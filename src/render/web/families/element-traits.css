@@ -212,7 +212,7 @@
 .jot-span[data-dragging], .jot-span[data-resizing], .jot-span[data-drawing] { box-shadow: var(--shadow-md); cursor: grabbing; z-index: 2; }
 .jot-span:focus-visible { outline: none; box-shadow: var(--focus); z-index: 2; }
 .jot-span-title { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.jot-span-time { font: 500 10.5px var(--mono); opacity: 0.8; white-space: nowrap; }
+.jot-span-time { font: 500 10.5px var(--mono); opacity: 0.88; white-space: nowrap; }
 .jot-span-edge { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }
 .jot-span-edge[data-span-edge="start"] { inset-inline-start: 0; }
 .jot-span-edge[data-span-edge="end"] { inset-inline-end: 0; }

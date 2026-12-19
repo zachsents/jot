@@ -457,6 +457,8 @@ ui-toolbar[orientation="vertical"].jot-toolbar { flex-direction: column; flex-wr
   --b-fg: var(--fg-2);
 }
 .jot-toolbar .jot-btn:not([data-tone]):not([data-variant]):hover { background: var(--surface-3); --b-fg: var(--fg); }
+/* the flat look drops the button's shadow; the ring comes back on focus */
+.jot-toolbar .jot-btn:not([data-tone]):not([data-variant]):focus-visible { box-shadow: var(--focus); }
 .jot-toolbar .jot-btn { height: 30px; }
 .jot-toolbar .jot-btn-icon { width: 30px; }
 .jot-toolbar ui-toggle[data-pressed] .jot-btn,
