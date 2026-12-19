@@ -8,9 +8,9 @@
  },
  "tokens": {
   "iui": {
-   "claude": 133,
-   "o200k": 89,
-   "chars": 278
+   "claude": 118,
+   "o200k": 75,
+   "chars": 251
   },
   "jot": {
    "claude": 75,
@@ -36,7 +36,7 @@
  },
  "side": "side/launch-tasks.png",
  "match": "partial",
- "notes": "Checkboxes, count and divider match, inside a bordered card on both sides as in the frame. At their 127 px column Jot's card padding wraps the labels.",
+ "notes": "Checkboxes, count and divider match. The frame's bordered box is their widget frame (the article's bake-sale example gets the same box with no card), so their form has none and Jot draws it with a card. At their 127 px column Jot's card padding wraps the labels.",
  "gaps": [
   {
    "gap": "strike-through when checked",
