@@ -174,3 +174,13 @@ fn checks_hold_a_list() {
     let msgs = to_a2ui(&c.ir, None);
     assert_eq!(msgs.as_arr().unwrap()[0].at("createSurface").at("dataModel").at("c").to_json(), r#"["a","b"]"#);
 }
+
+#[test]
+fn tabs_with_no_default_start_on_none() {
+    let c = done("tabs #view\n  tab \"One\"\n  tab \"Two\"\ntabs #t =two\n  tab \"Two\"\ninput #name\nsegmented #s a | b\n");
+    let d = |id: &str| c.ir.at("state").at(id).at("default").clone();
+    assert_eq!(d("view"), Value::Null);
+    assert_eq!(d("t"), Value::str("two"));
+    assert_eq!(d("name"), Value::str(""));
+    assert_eq!(d("s"), Value::str("a"));
+}

@@ -451,10 +451,13 @@ impl Builder<'_> {
                                 None => Value::Num(0.0),
                             },
                             "boolean" => Value::Bool(false),
-                            // a string control starts on its first choice only when it has a real list of choices (a | b)
+                            // a string control starts on its first choice only when it has a real list of choices (a | b);
+                            // tabs (their choices are their `tab`s) start on none, and draw their first
                             "string" => {
                                 if piped {
                                     Value::Str(options.first().cloned().unwrap_or_default())
+                                } else if ty == "tabs" {
+                                    Value::Null
                                 } else {
                                     Value::str("")
                                 }

@@ -1,0 +1,8 @@
+tabs #view
+  tab "One"
+    text "first"
+  tab "Two"
+    text "second"
+tabs #t =two
+  tab "One"
+  tab "Two"

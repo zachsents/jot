@@ -87,3 +87,8 @@ test("checks hold a list", () => {
   expect([ir.state.c.default, ir.state.d.default, ir.state.e.default]).toEqual([["a", "b"], ["x"], []])
   expect(ir.state.c.kind).toBe("list")
 })
+
+test("tabs with no default start on none", () => {
+  const { ir } = compile('tabs #view\n  tab "One"\n  tab "Two"\ntabs #t =two\n  tab "Two"\ninput #name\n', { final: true })
+  expect([ir.state.view.default, ir.state.t.default, ir.state.name.default]).toEqual([null, "two", ""])
+})
