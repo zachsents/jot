@@ -1,0 +1,119 @@
+data @readings
+  ```json
+  [
+    {"t": 0, "energy": 0.05, "level": "calm"},
+    {"t": 1, "energy": 0.20, "level": "calm"},
+    {"t": 2, "energy": 0.45, "level": "calm"},
+    {"t": 3, "energy": 0.30, "level": "calm"}
+  ]
+  ```
+card "Signal Lab" "draw on the canvas: strokes feed the shader and the chart" w:[600px] pad:0
+  shader h:[180px]
+    ```wgsl
+    fn frag(uv: vec2f) -> vec4f {
+      let p = centered(uv);
+      let m = centered(u.mouse);
+      let e = u.energy * u.gain;
+      var c = vec3f(0.0);
+      for (var i = 0.0; i < 4.0; i += 1.0) {
+        let q = p * (1.5 + i * 0.5) + vec2f(sin(u.time * 0.4 + i), cos(u.time * 0.3 + i * 1.3)) * 0.4;
+        let d = abs(sin(length(q - m * 0.5) * (4.0 + e * 8.0) - u.time * (1.0 + e * 3.0))) * 0.2 + 0.01;
+        c += palette(u.hue + i * 0.1 + length(q) * 0.2) * 0.015 / d;
+      }
+      let flash = select(0.0, 0.25, u.energy > u.limit);
+      c = c * (0.4 + e) + vec3f(flash, 0.0, 0.0);
+      c *= smoothstep(1.6, 0.2, length(p));
+      return vec4f(c, 1.0);
+    }
+    ```
+  col pad:4 gap:3
+    row gap:4 align:between
+      stat "{#ink}" "strokes"
+      stat "{#peak}" "peak energy"
+      meter #energy =0 w:[160px]
+    row gap:4
+      col grow gap:2
+        canvas h:[220px]
+          ```js
+          let strokes = []
+          let cur = null
+          let energy = 0
+          pointer(p => {
+            if (p.type === "down") {
+              const hue = state.mode === "rainbow" ? (strokes.length * 47) % 360 : state.hue * 360
+              cur = { pts: [[p.x, p.y]], hue }
+              strokes.push(cur)
+              set("ink", strokes.length)
+            } else if (p.type === "move" && cur) {
+              const last = cur.pts[cur.pts.length - 1]
+              cur.pts.push([p.x, p.y])
+              energy = Math.min(1, energy + Math.hypot(p.x - last[0], p.y - last[1]) / 400 * state.gain)
+              set("energy", energy)
+            } else if (p.type === "up" || p.type === "leave") {
+              cur = null
+            }
+          })
+          on("clear", () => {
+            strokes = []
+            cur = null
+            set("ink", 0)
+          })
+          frame(t => {
+            clear()
+            grid(24)
+            if (!strokes.length) text("draw here", w / 2, h / 2, "fg-3", 16)
+            for (const s of strokes) {
+              if (s.pts.length > 1) path(s.pts, hsl(s.hue, 80, 60), 2 + energy * 4)
+            }
+            energy = Math.max(0, energy - 0.004)
+            if (Math.abs(state.energy - energy) > 0.01) set("energy", energy)
+            circle(mouse.x, mouse.y, 6 + energy * 20, "accent", 2)
+          })
+          ```
+        row gap:2
+          segmented #mode pen | rainbow
+          button "Clear" icon:x variant:soft !clear
+      chart @readings h:[220px] grow
+        ```vega-lite
+        {
+          "layer": [
+            {
+              "mark": {"type": "area", "line": true, "opacity": 0.25},
+              "encoding": {
+                "x": {"field": "t", "type": "quantitative", "title": "tick"},
+                "y": {"field": "energy", "type": "quantitative", "scale": {"domain": [0, 1]}}
+              }
+            },
+            {
+              "mark": {"type": "point", "filled": true},
+              "encoding": {
+                "x": {"field": "t", "type": "quantitative"},
+                "y": {"field": "energy", "type": "quantitative"},
+                "color": {
+                  "field": "level",
+                  "type": "nominal",
+                  "scale": {"domain": ["calm", "hot"], "range": ["#8a8f98", "#e5484d"]},
+                  "legend": null
+                }
+              }
+            }
+          ]
+        }
+        ```
+    row gap:4
+      slider #gain 0..3 =1 step:0.1 "Gain" grow
+      slider #hue 0..1 =0.3 step:0.05 "Hue" grow
+      slider #limit 0..1 =0.7 step:0.05 "Alert limit" grow
+      switch #live =on "Record"
+  ```js
+  set("energy", 0)
+  set("ink", 0)
+  let n = 3
+  derive("peak", s => Math.round(Math.max(0, ...s.readings.map(r => r.energy)) * 100) / 100)
+  every(500, () => {
+    if (!state.live) return
+    n += 1
+    const e = Math.round(state.energy * 100) / 100
+    push("readings", { t: n, energy: e, level: e > state.limit ? "hot" : "calm" })
+  })
+  ```

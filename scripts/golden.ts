@@ -9,6 +9,7 @@
 //
 // Files (read by `cargo test` too, see compiler/tests/golden.rs):
 //   cases.jsonl     one case per line: {"name", "source", "opts"}
+//   extra/*.jot     sources kept only for the corpus (model output from a live run the site no longer shows)
 //   expected.txt    four lines per case: its name, then compile(source, opts) as JSON ({ir, report}),
 //                   toWire(ir) and toA2UI(ir), each exactly as JSON.stringify writes it; a streaming or
 //                   no-data variant, a mutation or a case over 100 KB keeps "fnv32:" and the hash instead
@@ -104,13 +105,10 @@ function sources(): { cases: Case[]; prefixes: Case[] } {
     both(`live ${f}`, read(`bench/results/live/${f}`))
     prefixSet(`live ${f}`, read(`bench/results/live/${f}`))
   }
-  for (const f of readdirSync(join(root, "src/app/replays")).filter((f) => f.endsWith(".json")).sort()) {
-    const r = JSON.parse(read(`src/app/replays/${f}`))
-    ;(r.turns ?? []).forEach((t: { text?: string }, i: number) => {
-      if (!t.text) return
-      both(`replay ${f} turn ${i}`, t.text)
-      prefixSet(`replay ${f} turn ${i}`, t.text)
-    })
+  // model output kept for the corpus alone (the site's old replay of a live run)
+  for (const f of readdirSync(join(dir, "extra")).filter((f) => f.endsWith(".jot")).sort()) {
+    both(`extra ${f}`, readFileSync(join(dir, "extra", f), "utf8"))
+    prefixSet(`extra ${f}`, readFileSync(join(dir, "extra", f), "utf8"))
   }
   // stress inputs
   const kinds = ["col", "row", "card", "section", "stack", "grid cols:1"]
@@ -219,30 +217,8 @@ function prefixHashes(c: Case): string {
   return h
 }
 
-async function main() {
-  await init()
-  const mode = process.argv[2] ?? "check"
-  if (mode === "write") {
-    const { cases, prefixes } = sources()
-    mkdirSync(dir, { recursive: true })
-    const t0 = performance.now()
-    writeFileSync(join(dir, "cases.jsonl"), cases.map((c) => JSON.stringify(c)).join("\n") + "\n")
-    writeFileSync(join(dir, "expected.txt"), cases.map((c) => [c.name, ...stored(c, outputs(c))].join("\n")).join("\n") + "\n")
-    let n = 0
-    writeFileSync(
-      join(dir, "prefixes.jsonl"),
-      prefixes
-        .map((c) => {
-          const hashes = prefixHashes(c)
-          n += hashes.length / 8
-          return JSON.stringify({ ...c, hashes })
-        })
-        .join("\n") + "\n",
-    )
-    console.log(`wrote ${cases.length} cases and ${prefixes.length} prefix sets (${n} prefixes) in ${((performance.now() - t0) / 1000).toFixed(1)}s`)
-    return
-  }
-  // check: the current compiler against the files
+/** The current compiler against the corpus files. */
+export function check(): { pass: number; total: number; ppass: number; ptotal: number; fails: string[] } {
   const cases = readFileSync(join(dir, "cases.jsonl"), "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as Case)
   const exp = readFileSync(join(dir, "expected.txt"), "utf8").trimEnd().split("\n")
   let pass = 0
@@ -256,19 +232,41 @@ async function main() {
   })
   let ppass = 0
   let ptotal = 0
-  const pfails: string[] = []
+  let pfails = 0
   for (const line of readFileSync(join(dir, "prefixes.jsonl"), "utf8").trimEnd().split("\n")) {
     const c = JSON.parse(line) as Case & { hashes: string }
     const got = prefixHashes(c)
     for (let k = 0; k < c.hashes.length; k += 8) {
       ptotal++
       if (got.slice(k, k + 8) === c.hashes.slice(k, k + 8)) ppass++
-      else if (pfails.length < 20) pfails.push(`${c.name}: prefix of ${k / 8 + 1} code points differs`)
+      else if (pfails++ < 20) fails.push(`${c.name}: the prefix of ${k / 8 + 1} code points differs`)
     }
   }
-  for (const f of [...fails.slice(0, 30), ...pfails]) console.log("FAIL", f)
-  console.log(`golden: ${pass}/${cases.length} cases, ${ppass}/${ptotal} prefixes match`)
-  if (pass !== cases.length || ppass !== ptotal) process.exit(1)
+  return { pass, total: cases.length, ppass, ptotal, fails }
+}
+
+async function main() {
+  await init()
+  if (process.argv[2] === "write") {
+    const { cases, prefixes } = sources()
+    mkdirSync(dir, { recursive: true })
+    const t0 = performance.now()
+    writeFileSync(join(dir, "cases.jsonl"), cases.map((c) => JSON.stringify(c)).join("\n") + "\n")
+    writeFileSync(join(dir, "expected.txt"), cases.map((c) => [c.name, ...stored(c, outputs(c))].join("\n")).join("\n") + "\n")
+    let n = 0
+    const lines = prefixes.map((c) => {
+      const hashes = prefixHashes(c)
+      n += hashes.length / 8
+      return JSON.stringify({ ...c, hashes })
+    })
+    writeFileSync(join(dir, "prefixes.jsonl"), lines.join("\n") + "\n")
+    console.log(`wrote ${cases.length} cases and ${prefixes.length} prefix sets (${n} prefixes) in ${((performance.now() - t0) / 1000).toFixed(1)}s`)
+    return
+  }
+  const r = check()
+  for (const f of r.fails.slice(0, 40)) console.log("FAIL", f)
+  console.log(`golden: ${r.pass}/${r.total} cases, ${r.ppass}/${r.ptotal} prefixes match`)
+  if (r.pass !== r.total || r.ppass !== r.ptotal) process.exit(1)
 }
 
 function firstDiff(a: string, b: string): string {
