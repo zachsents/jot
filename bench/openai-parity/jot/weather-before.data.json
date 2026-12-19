@@ -1,0 +1,24 @@
+{
+ "seaDays": [
+  {"d":"Sat","i":"⛅","hi":54,"lo":43,"bg":"transparent"},
+  {"d":"Sun","i":"⛅","hi":53,"lo":40,"bg":"#3d3626"},
+  {"d":"Mon","i":"☁️","hi":53,"lo":46,"bg":"transparent"},
+  {"d":"Tue","i":"☁️","hi":57,"lo":46,"bg":"transparent"},
+  {"d":"Wed","i":"🌧️","hi":57,"lo":49,"bg":"transparent"},
+  {"d":"Thu","i":"🌧️","hi":56,"lo":49,"bg":"transparent"}
+ ],
+ "porDays": [
+  {"d":"Sat","i":"⛅","hi":55,"lo":42,"bg":"transparent"},
+  {"d":"Sun","i":"⛅","hi":56,"lo":40,"bg":"#3d3626"},
+  {"d":"Mon","i":"☁️","hi":57,"lo":47,"bg":"transparent"},
+  {"d":"Tue","i":"☁️","hi":60,"lo":44,"bg":"transparent"},
+  {"d":"Wed","i":"🌧️","hi":58,"lo":47,"bg":"transparent"},
+  {"d":"Thu","i":"🌧️","hi":58,"lo":46,"bg":"transparent"}
+ ],
+ "seaHours": [
+  {"h":"12am","t":45},{"h":"3am","t":45},{"h":"6am","t":44},{"h":"9am","t":46},{"h":"12pm","t":50},{"h":"3pm","t":53},{"h":"6pm","t":48},{"h":"9pm","t":45}
+ ],
+ "porHours": [
+  {"h":"12am","t":44},{"h":"3am","t":42},{"h":"6am","t":42},{"h":"9am","t":45},{"h":"12pm","t":52},{"h":"3pm","t":56},{"h":"6pm","t":50},{"h":"9pm","t":44}
+ ]
+}

@@ -1,0 +1,26 @@
+Both cities look cool on Sunday, with Portland a few degrees warmer than Seattle.
+
+```js
+const [m, setM] = useState("Temperature")
+const cities = [["Seattle, WA", "53°", "Patchy Fog then Partly Sunny", seaDays, seaHours], ["Portland, OR", "56°", "Areas Of Fog then Mostly Sunny", porDays, porHours]]
+```
+
+{cities.map(([name, temp, cond, days, hours]) => <card key={name}>
+  <text>{name}</text>
+  <text>{temp} F / C</text>
+  <text>{cond}</text>
+  <box direction="row">
+    {days.map(d => <box key={d.d} style={{ background: d.bg }}>
+      <text>{d.d}</text>
+      <text>{d.i}</text>
+      <text>**{d.hi}°**</text>
+      <text>{d.lo}°</text>
+    </box>)}
+  </box>
+  <select value={m} onChange={setM}>
+    <option>Temperature</option>
+    <option>Precipitation</option>
+    <option>Wind</option>
+  </select>
+  <chart type="area" data={hours} x="h" y="t" labels/>
+</card>)}

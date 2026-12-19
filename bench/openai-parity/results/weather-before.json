@@ -1,0 +1,67 @@
+{
+ "page": "iui",
+ "theirs": "theirs/weather-before.png",
+ "source": "their frame theirs/weather-before.png",
+ "compile": {
+  "warnings": [],
+  "lines": 34
+ },
+ "tokens": {
+  "iui": {
+   "claude": 407,
+   "o200k": 282,
+   "chars": 869
+  },
+  "jot": {
+   "claude": 950,
+   "o200k": 614,
+   "chars": 1936
+  },
+  "jotWire": {
+   "claude": 2238,
+   "o200k": 1316,
+   "chars": 4326
+  },
+  "data": {
+   "claude": 685,
+   "o200k": 437,
+   "chars": 1023
+  }
+ },
+ "shot": {
+  "file": "jot/weather-before.png",
+  "width": 410,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/weather-before.png",
+ "match": "partial",
+ "notes": "Both cards, the six-day strips with Sunday highlighted, the Temperature picker and the labelled hourly line draw. The big temperature is smaller, icons are emoji and the chart is a Vega-Lite block. [guess] in the iui form: select, and a chart labels prop.",
+ "gaps": [
+  {
+   "gap": "hero number size",
+   "kind": "vocab",
+   "detail": "Their 53° is about 4x body text. `size:3xl` or `size:4xl` on text would match; 2xl is the largest."
+  },
+  {
+   "gap": "hourly line with point labels and fade",
+   "kind": "vocab",
+   "detail": "Needed a Vega-Lite block. A `lines` option for `labels`, `points` and `area` with a gradient would replace it."
+  },
+  {
+   "gap": "weather icons",
+   "kind": "limit",
+   "detail": "Their drawn sun and cloud icons are images; Jot uses emoji, with no weather icon set."
+  },
+  {
+   "gap": "a def can't take a collection",
+   "kind": "vocab",
+   "detail": "The city card is a def, but each city's strip and chart name their own @collection; a `@rows` prop on a def would let one def hold both."
+  },
+  {
+   "gap": "inline picker",
+   "kind": "limit",
+   "detail": "Their picker is a bare label with a chevron; Jot's select is a bordered button."
+  }
+ ]
+}
