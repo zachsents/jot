@@ -6,6 +6,7 @@
 - [Why it exists](https://jotui.sents.dev/why), in four short paragraphs.
 - [How to use it](https://jotui.sents.dev/integrate): in Claude and other MCP Apps hosts, or in a system of your own ([docs/INTEGRATE.md](docs/INTEGRATE.md)).
 - [The spec](docs/SPEC.md) is one page with a frozen grammar. It's followed by the vocabulary, generated from the source.
+- Recordings: [a widget streaming in](docs/media/stream.mp4), [drag and keyboard reorder](docs/media/reorder.mp4), and [a broken widget repaired by Claude](docs/media/repair.mp4).
 
 ```jot
 card "Launch checklist" w:[420px]
