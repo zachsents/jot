@@ -1026,11 +1026,20 @@ registerGroupTrait({
         if (!g.has("virtual") || g.has("grid") || g.has("spatial") || g.has("wheel")) return false
         return nav(event, el, key) !== undefined
       },
-      itemAttrs(_state: any, part: any) {
+      // where a row sits among all of them, rendered or not: a grid's rows say it with aria-rowindex (and the grid
+      // its aria-rowcount), an option or a listitem with aria-posinset of aria-setsize
+      itemAttrs(state: any, part: any) {
         const rec = g.has("virtual") ? virtualOf(g) : undefined
         if (!rec) return {}
         const i = rec.keyIndex().get(part.key)
-        return { "aria-setsize": String(rec.keys().length), "aria-posinset": i === undefined ? undefined : String(i + 1) }
+        const at = i === undefined ? undefined : String(i + 1)
+        if (part.api?.shape?.(state) === "grid") return { "aria-rowindex": at }
+        return { "aria-setsize": String(rec.keys().length), "aria-posinset": at }
+      },
+      rootAttrs(state: any, part: any) {
+        const rec = g.has("virtual") ? virtualOf(g) : undefined
+        if (!rec || part.api?.shape?.(state) !== "grid") return {}
+        return { "aria-rowcount": String(rec.keys().length) }
       },
       itemBind(el: HTMLElement, part: any) {
         const rec = g.has("virtual") ? virtualOf(g) : undefined

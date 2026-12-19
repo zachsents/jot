@@ -74,7 +74,9 @@ export async function run(d: Driver, t: T) {
 
   // ------------------------------------------------ +virtual, +stick (a fresh log starts at its latest row)
   t("virtual: 200 rows in the collection, a window in the page", (await all()).length === 200 && (await rendered()) < 60, `${(await all()).length} rows, ${await rendered()} rendered`)
-  t("virtual: rows say where they sit (aria-setsize)", (await d.eval(`document.querySelector('${A} jot-item').getAttribute("aria-setsize")`)) === "200")
+  // rows with their own controls in a selecting list make a grid of rows: the grid says aria-rowcount, a row its
+  // aria-rowindex (a listbox's options would say aria-setsize and aria-posinset)
+  t("virtual: rows say where they sit (a grid's aria-rowcount, a row's aria-rowindex)", (await d.eval(`document.querySelector('${A}').getAttribute("role")`)) === "grid" && (await d.eval(`document.querySelector('${A}').getAttribute("aria-rowcount")`)) === "200" && !!(await d.eval(`document.querySelector('${A} jot-item').getAttribute("aria-rowindex")`)))
   t("stick: the list opens at its latest row", await atBottom(), JSON.stringify(await scroll()))
   await d.eval(`jot.renderer.store.set("all", [...jot.renderer.store.get("all"), { id: "new1", name: "Zest 201" }])`)
   await Bun.sleep(400)
@@ -245,7 +247,7 @@ export async function run(d: Driver, t: T) {
   await Bun.sleep(200)
   const rows = await all()
   t("virtual: End reaches the last row", (await active())?.value === rows.at(-1), `${JSON.stringify(await active())} vs ${rows.at(-1)}`)
-  t("virtual: it says it's n of n", (await d.eval(`document.activeElement.getAttribute("aria-posinset")`)) === String(rows.length) && (await d.eval(`document.activeElement.getAttribute("aria-setsize")`)) === String(rows.length))
+  t("virtual: it says it's n of n", (await d.eval(`document.activeElement.getAttribute("aria-rowindex")`)) === String(rows.length) && (await d.eval(`document.querySelector('${A}').getAttribute("aria-rowcount")`)) === String(rows.length))
   t("virtual: still a window after End", (await rendered()) < 60, await rendered())
   await d.key("Home")
   await Bun.sleep(200)
