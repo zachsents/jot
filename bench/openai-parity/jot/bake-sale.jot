@@ -1,4 +1,4 @@
 card
   text "Bake sale" size:2xl
   text "${#n * 2} raised" #n =10 size:lg
-  button "Sell a cookie" inc:#n bg:[#fff] fg:[#000] size:lg
+  button "Sell a cookie" inc:#n bg:[#fff] fg:[#000] size:lg radius:full

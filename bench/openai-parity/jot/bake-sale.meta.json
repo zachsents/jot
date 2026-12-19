@@ -11,12 +11,6 @@
  ],
  "source": "their frame theirs/bake-sale.png",
  "match": "close",
- "notes": "Same parts, state and math. The look differs only in house defaults.",
- "gaps": [
-  {
-   "gap": "pill button",
-   "kind": "vocab",
-   "detail": "Their button is a full pill; Jot's house button is a rounded rectangle. A `radius:full` value on button would match."
-  }
- ]
+ "notes": "Same parts, state and math. The look differs only in house defaults; `radius:full` makes their pill button.",
+ "gaps": []
 }
