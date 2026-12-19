@@ -1,0 +1,67 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/wardrobe.png",
+ "source": "the GPT-6 side of 'Building a wardrobe' (everyday questions tabs), whole response",
+ "compile": {
+  "warnings": [],
+  "lines": 97
+ },
+ "tokens": {
+  "iui": {
+   "claude": 2347,
+   "o200k": 1499,
+   "chars": 5295
+  },
+  "jot": {
+   "claude": 2432,
+   "o200k": 1600,
+   "chars": 5479
+  },
+  "jotWire": {
+   "claude": 3903,
+   "o200k": 2392,
+   "chars": 8638
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/wardrobe.png",
+  "width": 511,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/wardrobe.png",
+ "match": "close",
+ "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot.",
+ "gaps": [
+  {
+   "gap": "circle checks and radios in their style",
+   "kind": "limit",
+   "detail": "Round dark check circles with a white tick, and the filled pill button, are their house look."
+  },
+  {
+   "gap": "checkbox strike with a label",
+   "kind": "vocab",
+   "detail": "A checkbox bound to a row shows no label of its own, so each row is a checkbox plus a text. `checkbox ^done label:^item` would be one line."
+  },
+  {
+   "gap": "progress bar thickness",
+   "kind": "vocab",
+   "detail": "Their bar is a thin green line; `progress` has no `size:` for track height."
+  },
+  {
+   "gap": "grouped checklists from one collection",
+   "kind": "vocab",
+   "detail": "Clothing and Shoes are two collections because a `list` can't group by a field; `list @pack group:^kind` would do it."
+  },
+  {
+   "gap": "house look",
+   "kind": "limit",
+   "detail": "Type scale, card fills and dividers are Jot's."
+  }
+ ]
+}

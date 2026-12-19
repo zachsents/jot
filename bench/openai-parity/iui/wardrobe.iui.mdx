@@ -1,0 +1,107 @@
+## Your 7-day Italy wedding wardrobe
+
+```js
+const looks = [
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-sunlit-urban-elegance-with-woven-tote.webp", "title": "Sightseeing chic", "text": "Linen trousers, a simple top, comfortable sandals."},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-sunlit-mediterranean-village-walk.webp", "title": "Long Italian lunches", "text": "A breezy sundress and woven accessories."},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-urban-chic-at-the-paneled-door.webp", "title": "Exploring the city", "text": "Tailored separates and understated accessories."},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-mediterranean-wedding-terrace-elegance.webp", "title": "Wedding day", "text": "A beautiful statement dress with elegant heels."}
+]
+const days = [
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-1.webp", "title": "Arrival and aperitivo", "text": "Linen trousers, fitted tank, leather sandals and gold jewelry"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-2.webp", "title": "Sightseeing and shopping", "text": "Tailored shorts, white linen shirt, comfortable sneakers and crossbody bag"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-3.webp", "title": "Long lunch and exploring", "text": "Breezy sundress, flat sandals and woven tote"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-4.webp", "title": "Wedding welcome drinks", "text": "Silk slip dress, statement earrings and dressy sandals"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-5.webp", "title": "The wedding", "text": "Formal or cocktail dress, elegant heels and small evening bag"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-6.webp", "title": "Slow morning and countryside", "text": "Linen trousers, lightweight knit or tank and comfortable sandals"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-7.webp", "title": "Final Italian dinner", "text": "Rewear your slip dress with different accessories or style your tailored separates"}
+]
+const [packed, setPacked] = useState(["1 pair tailored shorts", "2 versatile tops", "Evening clutch"])
+const groups = [["Clothing", ["1 wedding guest dress", "1 silk slip dress", "1 casual sundress", "1 pair linen trousers", "1 pair tailored shorts", "2 versatile tops", "1 white linen shirt", "1 lightweight sweater or jacket"]], ["Shoes and accessories", ["Comfortable walking sneakers", "Flat leather sandals", "Dressy wedding heels", "Crossbody bag", "Evening clutch", "Sunglasses and gold jewelry"]]]
+const [when, setWhen] = useState("September to October")
+const [where, setWhere] = useState("Lake Como")
+const [code, setCode] = useState("Cocktail")
+const toggle = (t, on) => setPacked(on ? [...packed, t] : packed.filter(x => x != t))
+```
+
+The goal: effortlessly chic Italian summer style, with outfits that work for sightseeing, long lunches, aperitivo, and a wedding, without overpacking.
+
+I’d build your wardrobe around linen, breezy dresses, tailored separates, and a few beautiful accessories. Aim for 10 to 12 versatile pieces that you can mix and match.
+
+I’m assuming mild to warm weather for now. The season and wedding dress code will determine the final choices.
+
+### 1. Your Italy outfit inspiration
+
+<box direction="row">
+{looks.map(l => <box key={l.title}>
+  <image src={l.img} alt={l.title}/>
+  **{l.title}**
+
+  {l.text}
+</box>)}
+</box>
+
+### 2. Your week of outfits
+
+<card>
+{days.map((d, i) => <box key={i} direction="row">
+  <image src={d.img} alt={d.title}/>
+  <box>
+    Day {i + 1}
+
+    ### {d.title}
+
+    {d.text}
+  </box>
+</box>)}
+</card>
+
+### 3. Your packing checklist
+
+<card>
+**Your suitcase** {packed.length}/14 packed
+
+<progress value={packed.length / 14} tone="positive"/>
+
+{groups.map(([g, items]) => <box key={g}>
+  **{g}**
+  {items.map(t => <checkbox key={t} label={t} value={packed.includes(t)} onChange={on => toggle(t, on)}/>)}
+</box>)}
+</card>
+
+### 4. Personalize your wardrobe
+
+Three details will make a big difference, especially for the wedding.
+
+<card>
+<radio label="When are you going?" value={when} onChange={setWhen}>
+  <option>April to May</option>
+  <option>June to August</option>
+  <option>September to October</option>
+  <option>November to March</option>
+</radio>
+
+---
+
+<radio label="Where in Italy?" value={where} onChange={setWhere}>
+  <option>Amalfi Coast / Capri</option>
+  <option>Lake Como</option>
+  <option>Tuscany / Florence</option>
+  <option>Rome</option>
+  <option>Venice</option>
+  <option>Multiple destinations</option>
+  <option>Not sure yet</option>
+</radio>
+
+---
+
+<radio label="What's the wedding dress code?" value={code} onChange={setCode}>
+  <option>Black tie / Formal</option>
+  <option>Cocktail</option>
+  <option>Garden / Semi-formal</option>
+  <option>Casual</option>
+  <option>Not sure yet</option>
+</radio>
+
+<button icon="external" onClick={() => action("personalize", {when, where, code})}>Personalize my wardrobe</button>
+</card>
