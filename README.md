@@ -3,8 +3,8 @@
 **You jot, it renders.** Jot is a terse UI language an agent writes instead of HTML, JSX or MDX. Nouns are components. Verbs are [UI SDK](https://ui-sdk.dev) behaviors, written as stackable `+traits`. It compiles to a platform-neutral IR, A2UI v1.0 plus a few fields, which the web draws today and gpui (Mac) and SwiftUI (iPhone) are built to draw natively.
 
 - Live site: **[jotui.sents.dev](https://jotui.sents.dev)**. It has a streaming split view, a gallery of every component, the benchmark with every widget live, how to integrate it, and the spec.
-- [Why it exists](https://jotui.sents.dev/#/why), in four short paragraphs.
-- [How to use it](https://jotui.sents.dev/#/integrate): in Claude and other MCP Apps hosts, or in a system of your own ([docs/INTEGRATE.md](docs/INTEGRATE.md)).
+- [Why it exists](https://jotui.sents.dev/why), in four short paragraphs.
+- [How to use it](https://jotui.sents.dev/integrate): in Claude and other MCP Apps hosts, or in a system of your own ([docs/INTEGRATE.md](docs/INTEGRATE.md)).
 - [The spec](docs/SPEC.md) is one page with a frozen grammar. It's followed by the vocabulary, generated from the source.
 
 ```jot
@@ -125,13 +125,15 @@ What we tested, on a Mac mini, by hand and with scripted checks:
 
 ```sh
 npm install
-npm run dev          # the site, with the gallery and the split view
+npm run dev          # the site (site/, TanStack Start) on :3000
+npm run build        # every page prerendered to site/dist/client
 npm run serve        # the built site plus the model API the harness uses (needs AI_GATEWAY_API_KEY)
+npm run harness      # the harness and examples/ on :5179, which the checks drive
 bun test             # compiler, IR and A2UI round trip
 bun bench/run.ts     # the benchmark (serves from JOT_URL, default :4796)
 ```
 
-The checks in `tests/web/*.check.ts` drive every family in headless Chrome with WebGPU, by real keyboard and pointer.
+The checks in `tests/web/*.check.ts` drive every family in headless Chrome with WebGPU, by real keyboard and pointer. `tests/site.check.ts` loads every page of the site cold and checks it (JOT_SITE picks the server).
 
 ## License
 

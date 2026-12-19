@@ -35,7 +35,7 @@ export class Driver {
     private closeFn: () => Promise<void>,
   ) {}
 
-  static async open(opts: { path?: string; width?: number; height?: number; dark?: boolean } = {}) {
+  static async open(opts: { path?: string; base?: string; width?: number; height?: number; dark?: boolean } = {}) {
     const { cdp, close } = await launchChrome({ width: opts.width ?? 1200, height: opts.height ?? 900 })
     const d = new Driver(cdp, close)
     await cdp.send("Page.enable")
@@ -48,7 +48,7 @@ export class Driver {
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `(() => { const W = window.WebSocket; window.WebSocket = function (url, proto) { if (String(proto).includes("vite-hmr")) return { readyState: 0, addEventListener() {}, removeEventListener() {}, send() {}, close() {} }; return new W(url, proto) }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }) })()`,
     })
-    await cdp.send("Page.navigate", { url: `${BASE}${opts.path ?? "/harness.html"}` })
+    await cdp.send("Page.navigate", { url: `${opts.base ?? BASE}${opts.path ?? "/harness.html"}` })
     if (!(await cdp.waitFor("!!window.jot || document.documentElement.dataset.ready === '1'", 30000))) throw new Error("the page didn't load")
     return d
   }

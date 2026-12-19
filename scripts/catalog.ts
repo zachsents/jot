@@ -1,4 +1,4 @@
-// The Jot A2UI catalog (public/catalog/v1.json, served at the catalogId the wire IR names): every component
+// The Jot A2UI catalog (site/public/catalog/v1.json, served at the catalogId the wire IR names): every component
 // with its A2UI name, state kind, parts and doc, every behavior, and the superset fields any component may carry.
 // Run: bun scripts/catalog.ts
 import { mkdirSync, writeFileSync } from "node:fs"
@@ -45,6 +45,6 @@ const catalog = {
   components,
   behaviors,
 }
-mkdirSync(`${root}public/catalog`, { recursive: true })
-writeFileSync(`${root}public/catalog/v1.json`, JSON.stringify(catalog, null, 1) + "\n")
+mkdirSync(`${root}site/public/catalog`, { recursive: true })
+writeFileSync(`${root}site/public/catalog/v1.json`, JSON.stringify(catalog, null, 1) + "\n")
 console.log(`${Object.keys(components).length} components, ${Object.keys(behaviors).length} behaviors`)

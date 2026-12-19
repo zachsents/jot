@@ -1,7 +1,8 @@
-// A small markdown renderer for the spec: headings, paragraphs, lists, tables, fenced code, quotes, rules,
-// inline code, bold, italics and links. Jot code blocks (no language, or `jot`) are highlighted.
+// A small markdown renderer for the spec and the integrate page: headings, paragraphs, lists, tables,
+// fenced code, quotes, rules, inline code, bold, italics and links. Jot code blocks (no language, or `jot`)
+// are highlighted. It gives blocks: runs of HTML, and code blocks a page draws itself (with a copy button).
 import { highlightShorthand } from "./highlight"
-import { REPO, esc } from "./ui"
+import { REPO, esc } from "./format"
 
 export interface Heading {
   level: number
@@ -17,12 +18,20 @@ const slug = (s: string) =>
     .trim()
     .replace(/\s+/g, "-")
 
+// docs with a page on this site link there instead of to GitHub
+const PAGES: Record<string, string> = { "docs/SPEC.md": "/spec", "docs/INTEGRATE.md": "/integrate" }
+
 function link(href: string, text: string) {
-  if (/^https?:/.test(href)) return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`
-  if (href.startsWith("#")) return `<a href="${esc(href)}" data-anchor="${esc(href.slice(1))}">${text}</a>`
-  // a sibling doc: link to it on GitHub
+  if (/^https?:/.test(href)) {
+    const page = Object.entries(PAGES).find(([doc]) => href === `${REPO}/blob/main/${doc}`)
+    if (page) return `<a href="${page[1]}">${text}</a>`
+    return `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${text}</a>`
+  }
+  if (href.startsWith("#")) return `<a href="${esc(href)}">${text}</a>`
+  // a sibling doc: its page here, or the file on GitHub
   const path = href.replace(/^\.\//, "")
   const full = path.startsWith("../") ? path.replace(/^\.\.\//, "") : `docs/${path}`
+  if (PAGES[full]) return `<a href="${PAGES[full]}">${text}</a>`
   return `<a href="${REPO}/blob/main/${esc(full)}" target="_blank" rel="noopener noreferrer">${text}</a>`
 }
 
@@ -70,15 +79,25 @@ function splitRow(line: string): string[] {
   return cells
 }
 
-export function codeBlock(lang: string, code: string) {
+export interface CodeBlock {
+  kind: "code"
+  /** what the block's head says: jot, or the fence's language */
+  lang: string
+  code: string
+  /** the code as highlighted HTML */
+  html: string
+  jot: boolean
+}
+export type Block = { kind: "html"; html: string } | CodeBlock
+
+export function codeBlock(lang: string, code: string): CodeBlock {
   const jot = !lang || lang === "jot" || lang === "ui"
-  const body = jot ? highlightShorthand(code).join("\n") : esc(code)
-  return `<div class="md-code"><span class="md-lang">${esc(jot ? "jot" : lang)}</span><pre class="code-block${jot ? " is-jot" : ""}">${body}</pre></div>`
+  return { kind: "code", lang: jot ? "jot" : lang, code, html: jot ? highlightShorthand(code).join("\n") : esc(code), jot }
 }
 
-export function markdown(src: string): { html: string; headings: Heading[] } {
+export function markdown(src: string): { blocks: Block[]; headings: Heading[] } {
   const lines = src.replace(/\r\n?/g, "\n").split("\n")
-  const out: string[] = []
+  const out: (string | CodeBlock)[] = []
   const headings: Heading[] = []
   const used = new Set<string>()
   let i = 0
@@ -153,5 +172,13 @@ export function markdown(src: string): { html: string; headings: Heading[] } {
     while (i < lines.length && lines[i].trim() && !isBlockStart(lines[i])) para.push(lines[i++].trim())
     out.push(`<p>${inline(para.join(" "))}</p>`)
   }
-  return { html: out.join("\n"), headings }
+  // runs of HTML between code blocks join into one block
+  const blocks: Block[] = []
+  for (const o of out) {
+    const last = blocks[blocks.length - 1]
+    if (typeof o !== "string") blocks.push(o)
+    else if (last?.kind === "html") last.html += "\n" + o
+    else blocks.push({ kind: "html", html: o })
+  }
+  return { blocks, headings }
 }

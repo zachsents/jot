@@ -1,5 +1,6 @@
 // The benchmark's results (bench/results/latest.json). A glob import, so the site builds when the file
 // doesn't exist yet: then every section says "not measured yet" instead of showing a number.
+import { useSyncExternalStore } from "react"
 
 export interface Tok {
   jot?: number
@@ -30,15 +31,25 @@ export interface Results {
   parity?: { widget: string; recreated: "yes" | "partial" | "no"; jotTokens?: number; originalTokens?: number; delta?: number; missing?: string }[]
 }
 
-const found = import.meta.glob<Results>("../../bench/results/latest.json", { eager: true, import: "default" })
+const found = import.meta.glob<Results>("../../../bench/results/latest.json", { eager: true, import: "default" })
 let results: Results | null = (Object.values(found)[0] as Results | undefined) ?? null
+const listeners = new Set<() => void>()
 
 export function getResults(): Results | null {
   return results
 }
-/** Tests and previews can swap the results (null = not measured). */
+/** Tests and previews can swap the results (null = not measured); every page showing them redraws. */
 export function setResults(r: Results | null) {
   results = r
+  listeners.forEach((fn) => fn())
+}
+export function subscribeResults(fn: () => void) {
+  listeners.add(fn)
+  return () => void listeners.delete(fn)
+}
+/** The results, redrawing when a test swaps them. */
+export function useResults(): Results | null {
+  return useSyncExternalStore(subscribeResults, getResults, getResults)
 }
 
 /** The headline: Jot vs hand-written JSX on the Claude tokenizer, if measured. */

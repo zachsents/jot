@@ -1,8 +1,8 @@
 // The examples for the split view: every src/examples/*.jot or *.ui file, picked up by a glob so new ones
 // show up on their own. Titles and blurbs come from src/examples/index.ts when it names the file.
-import { EXAMPLES } from "../examples"
-import { DATA } from "../examples/data"
-import { dataFor } from "./ui"
+import { EXAMPLES } from "../../../src/examples"
+import { DATA } from "../../../src/examples/data"
+import { dataFor } from "./format"
 
 export interface SiteExample {
   id: string
@@ -12,7 +12,7 @@ export interface SiteExample {
   data: Record<string, unknown[]>
 }
 
-const files = import.meta.glob<string>("../examples/*.{jot,ui}", { query: "?raw", import: "default", eager: true })
+const files = import.meta.glob<string>("../../../src/examples/*.{jot,ui}", { query: "?raw", import: "default", eager: true })
 const ORDER = EXAMPLES.map((e) => e.id)
 
 function titleOf(id: string) {

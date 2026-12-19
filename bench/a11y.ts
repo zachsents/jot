@@ -77,7 +77,7 @@ export interface A11yEntry {
 
 // ------------------------------------------------------------------ targets
 
-/** Split a gallery file the way the site's gallery does (src/app/pages/gallery.ts parseGallery). */
+/** Split a gallery file the way the site's gallery does (site/src/lib/gallery.ts parseGallery). */
 export function parseGallery(family: string, text: string) {
   const out: { family: string; name: string; caption: string; source: string }[] = []
   let cur: (typeof out)[number] | null = null

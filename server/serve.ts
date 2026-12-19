@@ -1,4 +1,5 @@
-// A tiny static server for the built site, plus the live-mode model proxy and token counts.
+// A tiny static server for the built site (site/dist/client: every page prerendered), plus the model proxy
+// and token counts.
 // The model key never reaches the browser.
 import { readFileSync, existsSync, statSync } from "node:fs"
 import { join, normalize } from "node:path"
@@ -7,7 +8,7 @@ import { findKey, passOk, streamModel, systemPrompt, DEFAULT_MODEL, type Generat
 
 const PORT = Number(process.env.PORT ?? 4797)
 const root = new URL("..", import.meta.url).pathname
-const dist = join(root, "dist")
+const dist = join(root, "site/dist/client")
 const read = (p: string) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "")
 const SYSTEM = () => systemPrompt(read("docs/SPEC.md"), read("docs/ESCAPES.md"), [read("src/examples/todo.ui"), read("src/examples/shader.ui")])
 const { key, reason } = await findKey()
@@ -18,6 +19,7 @@ const TYPES: Record<string, string> = {
   ".css": "text/css; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".xml": "application/xml",
   ".json": "application/json",
   ".woff2": "font/woff2",
 }
@@ -49,11 +51,18 @@ Bun.serve({
       return Response.json(out)
     }
     let p = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "")
+    // a page is its prerendered index.html; a path with no page gets 404.html, as the host serves it
     let file = join(dist, p)
-    if (!file.startsWith(dist) || !existsSync(file) || statSync(file).isDirectory()) file = join(dist, "index.html")
+    if (file.startsWith(dist) && existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html")
+    let status = 200
+    if (!file.startsWith(dist) || !existsSync(file)) {
+      file = join(dist, "404.html")
+      status = 404
+    }
     const ext = file.slice(file.lastIndexOf("."))
     const immutable = file.includes("/assets/")
     return new Response(Bun.file(file), {
+      status,
       headers: {
         "content-type": TYPES[ext] ?? "application/octet-stream",
         "cache-control": immutable ? "public, max-age=31536000, immutable" : "no-cache",

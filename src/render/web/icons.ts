@@ -106,4 +106,6 @@ export function icon(name: string, size = 16): SVGSVGElement {
   return svg
 }
 
+/** each icon's path data, for a page that draws its own svg (the site, on the server) */
+export const ICON_PATHS: Readonly<Record<string, string>> = P
 export const ICON_NAMES = Object.keys(P)

@@ -7,11 +7,12 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["@webgpu/types", "node", "bun-types"],
+    "types": ["@webgpu/types", "node", "bun-types", "vite/client"],
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "noUnusedLocals": false
+    "noUnusedLocals": false,
+    "jsx": "react-jsx"
   },
-  "include": ["src", "scripts", "server", "bench", "examples"],
+  "include": ["src", "site/src", "site/vite.config.ts", "scripts", "server", "bench", "examples"],
   "exclude": ["src/**/*.test.ts"]
 }

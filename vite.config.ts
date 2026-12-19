@@ -1,8 +1,10 @@
+// The harness and the examples (harness.html, examples/*): the dev server the checks and the bench drive.
+// The site is its own app, in site/ (TanStack Start).
 import { defineConfig } from "vite"
 
 export default defineConfig({
   build: {
-    rollupOptions: { input: { main: "index.html", harness: "harness.html" } },
+    rollupOptions: { input: { harness: "harness.html" } },
     target: "es2022",
     chunkSizeWarningLimit: 2000,
   },

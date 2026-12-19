@@ -1,11 +1,14 @@
-// The site's screenshots and recordings for the README and the report, from a built site (JOT_URL).
-//   JOT_URL=http://127.0.0.1:4796 bun scripts/media.ts [shots|stream|reorder|all]
+// The site's screenshots and recordings for the README and the report, from the site (JOT_SITE: a dev
+// server, `npm run preview`, or https://jotui.sents.dev) and the harness (JOT_URL).
+//   JOT_SITE=http://127.0.0.1:3000 bun scripts/media.ts [shots|og|stream|reorder|all]
 // (the self-repair recording is scripts/record-repair.ts, on the harness)
-// Writes docs/media/site/*.png, docs/media/stream.mp4, docs/media/reorder.mp4.
+// Writes docs/media/site/*.png, site/public/og.png (the link preview), docs/media/stream.mp4,
+// docs/media/reorder.mp4.
 import { mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Driver } from "./drive"
 import { Recorder } from "./record"
+import { SITE, shot } from "./shot"
 import { DATA } from "../src/examples/data"
 
 const root = new URL("..", import.meta.url).pathname
@@ -14,36 +17,34 @@ const site = join(out, "site")
 mkdirSync(site, { recursive: true })
 const what = process.argv[2] ?? "all"
 
-const ROUTES = ["", "why", "gallery", "bench", "integrate", "spec"]
-const DEVICES = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } }
+const ROUTES = ["/", "/why", "/gallery", "/bench", "/integrate", "/spec"]
+const DEVICES = { desktop: "wide", phone: "narrow" } as const
 
+/** Every page, wide and narrow, light and dark, each a cold load. */
 async function shots() {
-  for (const [device, size] of Object.entries(DEVICES))
-    for (const dark of [false, true]) {
-      const d = await Driver.open({ path: "/", ...size, dark })
-      try {
-        for (const r of ROUTES) {
-          await d.eval(`location.hash = "#/${r}"`)
-          await Bun.sleep(r === "" ? 4500 : r === "gallery" || r === "bench" ? 3500 : 1800)
-          const name = `${r || "home"}-${device}-${dark ? "dark" : "light"}.png`
-          await d.shot(join(site, name))
-          console.log(`shot ${name}`)
-        }
-      } finally {
-        await d.close()
+  for (const [device, viewport] of Object.entries(DEVICES))
+    for (const scheme of ["light", "dark"] as const)
+      for (const route of ROUTES) {
+        const name = `${route === "/" ? "home" : route.slice(1)}-${device}-${scheme}.png`
+        const r = await shot({ route, viewport, scheme, out: join(site, name) })
+        console.log(`shot ${name}${r.errors.length ? ` (console: ${r.errors.join(" | ")})` : ""}`)
       }
-    }
 }
 
-/** The landing's split view: Jot streaming in on the left, the widget building on the right. */
+/** The link-preview card: the overview at 1200x630. */
+async function og() {
+  const r = await shot({ route: "/", viewport: "1200x630", scheme: "light", dpr: 1, out: join(root, "site/public/og.png") })
+  console.log(`og.png${r.errors.length ? ` (console: ${r.errors.join(" | ")})` : ""}`)
+}
+
+/** The overview's split view: Jot streaming in on the left, the widget building on the right. */
 async function stream() {
-  const d = await Driver.open({ path: "/", width: 1280, height: 800 })
+  const d = await Driver.open({ base: SITE, path: "/", width: 1280, height: 800 })
   try {
-    await d.eval(`location.hash = "#/"`)
     const rec = await Recorder.start(d.cdp, 1280, 800)
     await Bun.sleep(600)
     // start the stream over so the recording catches it from the first token
-    await d.eval(`(() => { const b = [...document.querySelectorAll("button")].find(b => /restart/i.test(b.getAttribute("aria-label") || b.textContent || "")); b?.click(); return !!b })()`)
+    await d.eval(`(() => { const b = [...document.querySelectorAll("button")].find(b => /restart|replay/i.test(b.getAttribute("aria-label") || b.textContent || "")); b?.click(); return !!b })()`)
     await Bun.sleep(14000)
     console.log(`stream.mp4: ${await rec.save(join(out, "stream.mp4"))} frames`)
   } finally {
@@ -81,5 +82,6 @@ async function reorder() {
 }
 
 if (what === "shots" || what === "all") await shots()
+if (what === "og" || what === "all") await og()
 if (what === "stream" || what === "all") await stream()
 if (what === "reorder" || what === "all") await reorder()

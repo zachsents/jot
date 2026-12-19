@@ -1,21 +1,37 @@
-// The site, end to end in headless Chrome: every route at 1440x900 and 390x844, light and dark. No console
-// errors, nothing wider than the phone, the gallery draws every block (tiles = blocks, none threw), the
-// split view streams to completion and a ?action waits for Approve, bench draws every scenario's widget and
-// handles both no data and data, the integrate page renders with a copy button on every code block.
+// The site, end to end in headless Chrome, against a running server (JOT_SITE: the dev server, `npm run
+// serve` for the built site, or https://jotui.sents.dev):
+// - every path is served as a page of its own, prerendered (title, link-preview tags, its content in the HTML)
+// - every path loads cold (cookies, cache and storage cleared first) and again on a reload, at 1440x900 and
+//   390x844, light and dark: no console errors, nothing wider than the screen, external links in a new
+//   tab, a tooltip on every icon-only button
+// - a path with no page shows the not-found page (status 404 from a static host); an old #/x link lands on /x;
+//   the nav moves between pages without a reload; a table-of-contents link is a real #anchor
+// - per page: the split view streams and a ?action waits for Approve; the gallery draws every block; the
+//   bench draws every scenario's widget and handles no data and data; the docs render with copy buttons
 // Screenshots (the viewport, and the full page) go to ~/scratch/task-e9ade727d3a3/site/.
 //
-//   bun tests/site.check.ts            (dev server on :5179; JOT_URL overrides)
+//   JOT_SITE=http://127.0.0.1:3000 bun tests/site.check.ts
 //   ONLY=gallery bun tests/site.check.ts
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { launchChrome, type CDP } from "../scripts/chrome"
-import { BASE } from "../scripts/drive"
+import { SITE } from "../scripts/shot"
 import { check, done } from "./web/assert"
 
 const OUT = process.env.SHOTS ?? join(process.env.HOME!, "scratch/task-e9ade727d3a3/site")
 mkdirSync(OUT, { recursive: true })
 const ONLY = process.env.ONLY?.split(",")
-const ROUTES = ["", "why", "gallery", "bench", "integrate", "spec"].filter((r) => !ONLY || ONLY.includes(r || "home"))
+const ALL = [
+  { path: "/", name: "home", title: "Jot: you jot, it renders" },
+  { path: "/why", name: "why", title: "Why Jot" },
+  { path: "/gallery", name: "gallery", title: "Gallery · Jot" },
+  { path: "/bench", name: "bench", title: "Bench · Jot" },
+  { path: "/integrate", name: "integrate", title: "Integrate · Jot" },
+  { path: "/spec", name: "spec", title: "Spec · Jot" },
+
+]
+const PAGES = ALL.filter((p) => !ONLY || ONLY.includes(p.name))
+type Page = (typeof ALL)[number]
 const SIZES = [
   { name: "desk", w: 1440, h: 900 },
   { name: "phone", w: 390, h: 844 },
@@ -36,20 +52,21 @@ const FIXTURE = {
   parity: [{ widget: "Weather", recreated: "yes", jotTokens: 180, originalTokens: 620, delta: -440, missing: "" }, { widget: "Diff", recreated: "partial", jotTokens: 300, originalTokens: 400, delta: -100, missing: "inline word diff" }],
 }
 
-const { cdp, close } = await launchChrome({ width: 1440, height: 900 })
 const consoleErrors = (logs: string[]) => logs.filter((l) => l.startsWith("exception") || l.startsWith("console.error"))
+const ready = (p: Page) => `document.documentElement.dataset.ready === "1" && location.pathname === ${JSON.stringify(p.path)} && document.title === ${JSON.stringify(p.title)}`
 
 async function setup(c: CDP, w: number, h: number, scheme: string, dpr = 2) {
   await c.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: scheme }] })
   await c.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: dpr, mobile: w < 600 })
 }
 
-async function open(c: CDP, route: string) {
+/** Load a path cold: no cookies, no cache, no saved theme or storage. */
+async function cold(c: CDP, path: string) {
   await c.send("Page.navigate", { url: "about:blank" })
-  await Bun.sleep(80)
-  await c.send("Page.navigate", { url: `${BASE}/#/${route}` })
-  if (!(await c.waitFor(`document.documentElement?.dataset.ready === "1" && document.querySelector("#main")?.dataset.route === ${JSON.stringify(route || "home")}`, 30000)))
-    throw new Error(`#/${route} didn't load`)
+  await c.send("Network.clearBrowserCookies")
+  await c.send("Network.clearBrowserCache")
+  await c.send("Storage.clearDataForOrigin", { origin: new URL(SITE).origin, storageTypes: "all" })
+  await c.send("Page.navigate", { url: `${SITE}${path}` })
 }
 
 async function shot(c: CDP, file: string, full = false, maxHeight = 7000) {
@@ -65,136 +82,234 @@ async function shot(c: CDP, file: string, full = false, maxHeight = 7000) {
   writeFileSync(join(OUT, file), Buffer.from(r.data, "base64"))
 }
 
+// ------------------------------------------------------------------ served: each path is a page of its own
+
+const home = await fetch(`${SITE}/`).then((r) => r.text())
+// the dev server serves Vite's client; a static host has no such file
+const dev = (await fetch(`${SITE}/@vite/client`)).ok
+for (const p of PAGES) {
+  const res = await fetch(`${SITE}${p.path}`)
+  const html = await res.text()
+  const main = /<main[^>]*>([\s\S]*?)<\/main>/.exec(html)?.[1] ?? ""
+  const text = main.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "").trim()
+  check(`${p.path}: served as its own page (200, its title, link-preview tags, content in the HTML)`, res.status === 200 && html.includes(`<title>${p.title.replace(/&/g, "&amp;")}</title>`) && html.includes('property="og:title"') && html.includes('property="og:image"') && text.length > 40, `${res.status}, ${text.length} chars of text`)
+}
+{
+  const res = await fetch(`${SITE}/no-such-page`)
+  const html = await res.text()
+  // a static host serves 404.html with a 404; the dev server renders the same page with a 200
+  check(`a path with no page is the not-found page${dev ? "" : " with a 404"}`, (dev || res.status === 404) && html.includes("Nothing here") && html.includes("noindex"), res.status)
+  const sitemap = await fetch(`${SITE}/sitemap.xml`)
+  const map = await sitemap.text()
+  if (!dev) check("sitemap.xml lists the pages, not the 404", sitemap.ok && ["/gallery", "/bench", "/integrate", "/spec"].every((p) => map.includes(`jotui.sents.dev${p}<`)) && !map.includes("/404"), sitemap.status)
+}
+
+const { cdp, close } = await launchChrome({ width: 1440, height: 900 })
 try {
-  await c0()
+  await cdp.send("Page.enable")
+  await cdp.send("Runtime.enable")
+  await cdp.send("Network.enable")
+  await flows()
+  for (const size of SIZES)
+    for (const scheme of SCHEMES)
+      for (const p of PAGES)
+        try {
+          await one(size, scheme, p)
+        } catch (e) {
+          check(`${p.name}-${size.name}-${scheme}: checks ran`, false, e)
+        }
 } finally {
   await close()
 }
 done()
 
-async function c0() {
-  await cdp.send("Page.enable")
-  await cdp.send("Runtime.enable")
-  for (const size of SIZES)
-    for (const scheme of SCHEMES)
-      for (const route of ROUTES)
-        try {
-          await one(size, scheme, route)
-        } catch (e) {
-          check(`${route || "home"}-${size.name}-${scheme}: checks ran`, false, e)
-        }
+// ------------------------------------------------------------------ moving around
+
+async function flows() {
+  cdp.logs = []
+  await setup(cdp, 1440, 900, "light")
+  // old #/x links land on /x
+  await cold(cdp, "/#/spec")
+  check("an old #/spec link lands on /spec", await cdp.waitFor(`location.pathname === "/spec" && !location.hash && document.documentElement.dataset.ready === "1"`, 30000), await cdp.eval(`location.href`))
+  // a table-of-contents link is a real #anchor: the path stays, the hash names the heading, it scrolls there
+  const toc = await cdp.eval<string>(`document.querySelectorAll(".spec-toc a[href^='#']")[3]?.getAttribute("href")`)
+  await cdp.eval(`document.querySelectorAll(".spec-toc a[href^='#']")[3].click()`)
+  await Bun.sleep(600)
+  const at = await cdp.eval<any>(`({ path: location.pathname, hash: location.hash, top: Math.round(document.getElementById(location.hash.slice(1))?.getBoundingClientRect().top ?? -1) })`)
+  check("a contents link is a #anchor that scrolls to its heading", !!toc && at.path === "/spec" && at.hash === toc && at.top >= 0 && at.top < 160, JSON.stringify(at))
+  // a page loaded with a hash opens at the heading
+  await cold(cdp, `/spec${toc}`)
+  await cdp.waitFor(`document.documentElement.dataset.ready === "1"`, 30000)
+  await Bun.sleep(600)
+  const top = await cdp.eval<number>(`Math.round(document.getElementById(location.hash.slice(1))?.getBoundingClientRect().top ?? -1)`)
+  check("/spec#heading loads at the heading", top >= 0 && top < 160, top)
+  // the nav moves between pages without a reload (every page in the nav, whatever ONLY says)
+  await cdp.eval(`window.__stay = 1`)
+  const nav = ALL.filter((p) => p.path !== "/why")
+  for (const p of nav) {
+    await cdp.eval(`[...document.querySelectorAll(".nav a")].find(a => a.getAttribute("href") === ${JSON.stringify(p.path)}).click()`)
+    const ok = await cdp.waitFor(ready(p), 30000)
+    const stay = await cdp.eval(`window.__stay === 1`)
+    const current = await cdp.eval<string>(`document.querySelector('.nav a[aria-current="page"]')?.getAttribute("href")`)
+    check(`the nav goes to ${p.path} without a reload, and marks it`, ok && stay && current === p.path, `${await cdp.eval(`location.pathname`)}, current ${current}`)
+  }
+  // back goes back
+  await cdp.eval(`history.back()`)
+  const before = nav[nav.length - 2]
+  check(`back returns to the page before (${before.path})`, await cdp.waitFor(ready(before), 30000), await cdp.eval(`location.pathname`))
+  // the theme menu: a saved choice wins over the system, before the first paint
+  await cold(cdp, "/why")
+  await cdp.waitFor(`document.documentElement.dataset.ready === "1"`, 30000)
+  await cdp.eval(`document.querySelector(".top-actions [aria-haspopup=menu]").click()`)
+  await Bun.sleep(250)
+  await cdp.eval(`[...document.querySelectorAll("[data-slot=menu-radio-item]")].find(i => /dark/i.test(i.textContent)).click()`)
+  await Bun.sleep(250)
+  const dark = await cdp.eval<any>(`({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor })`)
+  await cdp.send("Page.reload", {})
+  await cdp.waitFor(`document.documentElement.dataset.ready === "1"`, 30000)
+  const kept = await cdp.eval<string>(`document.documentElement.dataset.theme`)
+  check("the theme menu picks dark, and a reload keeps it", dark.theme === "dark" && kept === "dark", JSON.stringify({ ...dark, kept }))
+  await cdp.eval(`localStorage.clear()`)
+  const errs = consoleErrors(cdp.logs)
+  check("moving around: no console errors", errs.length === 0, errs.slice(0, 4).join(" | "))
 }
 
-async function one(size: (typeof SIZES)[number], scheme: (typeof SCHEMES)[number], route: string) {
-  const tag = `${route || "home"}-${size.name}-${scheme}`
+// ------------------------------------------------------------------ each page, cold, then reloaded
+
+async function one(size: (typeof SIZES)[number], scheme: (typeof SCHEMES)[number], p: Page) {
+  const tag = `${p.name}-${size.name}-${scheme}`
   cdp.logs = []
   await setup(cdp, size.w, size.h, scheme)
-  try {
-    await open(cdp, route)
-  } catch (e) {
-    check(`${tag}: loads`, false, e)
+  await cold(cdp, p.path)
+  if (!(await cdp.waitFor(ready(p), 60000))) {
+    check(`${tag}: loads cold`, false, await cdp.eval(`location.href + " ready=" + document.documentElement.dataset.ready`))
     return
   }
-
-  if (route === "") {
-    const ok = await cdp.waitFor(`document.querySelector(".split")?.dataset.done === "1"`, 60000)
-    const info = await cdp.eval<any>(`(async () => { const v = await __jotSite.view(); return { done: v?.done, src: v?.source?.length, total: v?.total } })()`)
-    check(`${tag}: the split view streams to completion`, ok && info.done, info)
-    const panes = await cdp.eval<number>(`document.querySelectorAll(".split > .pane").length`)
-    check(`${tag}: two panes, the source and the render`, panes === 2, panes)
-    const band = await cdp.eval<any>(`({ stats: [...document.querySelectorAll(".tokens-band .stat-v")].map(s => s.textContent), bars: document.querySelectorAll(".tokens-band .bar-row").length })`)
-    check(`${tag}: the token comparison sits above the demo`, band.stats.length >= 2 && band.bars >= 3, JSON.stringify(band))
-    if (size.name === "desk" && scheme === "light") {
-      // a ?approve waits in the bar under the widget; Approve lets it through
-      const has = await cdp.eval<boolean>(`!![...document.querySelectorAll(".sv-stage-inner button, .sv-stage-inner [role=button]")].find(b => /book/i.test(b.textContent))`)
-      if (has) {
-        await cdp.eval(`[...document.querySelectorAll(".sv-stage-inner button, .sv-stage-inner [role=button]")].find(b => /book/i.test(b.textContent)).click()`)
-        await Bun.sleep(300)
-        const pending = await cdp.eval<number>(`(async () => (await __jotSite.view()).pending.length)()`)
-        const bar = await cdp.eval<boolean>(`!document.querySelector(".sv-approval").hidden`)
-        check(`${tag}: ?approve waits for an answer`, pending === 1 && bar, pending)
-        await shot(cdp, `${tag}-approval.png`)
-        await cdp.eval(`document.querySelector(".sv-approval [data-decide=approve]").click()`)
-        await Bun.sleep(200)
-        const last = await cdp.eval<any>(`(async () => (await __jotSite.view()).sent.at(-1))()`)
-        check(`${tag}: Approve lets it through`, last?.decision === "approved", JSON.stringify(last))
-      }
-      // every example streams
-      const ids = await cdp.eval<string[]>(`[...document.querySelectorAll(".ex-picker .tab")].map(t => t.dataset.id)`)
-      for (const id of ids.slice(1)) {
-        await cdp.eval(`document.querySelector('.ex-picker .tab[data-id="${id}"]').click()`)
-        await cdp.eval(`document.querySelector(".sv-skip").click()`)
-        await Bun.sleep(1200)
-        const v = await cdp.eval<any>(`(async () => { const v = await __jotSite.view(); return { done: v?.done, errs: v?.renderer?.escapeErrors().map(e => e.block + ": " + e.message.slice(0, 80)) } })()`)
-        check(`example ${id}: renders to the end`, v.done, v)
-        if (v.errs?.length) console.log(`      note: ${id} escape errors: ${v.errs.join(" | ")}`)
-      }
-      await cdp.eval(`document.querySelector('.ex-picker .tab').click()`)
-      await cdp.waitFor(`document.querySelector(".split")?.dataset.done === "1"`, 60000)
-    }
-  }
-  if (route === "gallery") {
-    const ok = await cdp.waitFor(`document.querySelector(".page-gallery")?.dataset.rendered === "1"`, 60000)
-    await Bun.sleep(1500)
-    const g = await cdp.eval<any>(`(async () => { const g = await __jotSite.gallery(); return { ...g, dom: document.querySelectorAll(".tile").length, cards: document.querySelectorAll(".err-card").length } })()`)
-    check(`${tag}: every block drew (${g.rendered}/${g.blocks})`, ok && g.tiles === g.blocks && g.dom === g.blocks && g.rendered === g.blocks, { blocks: g.blocks, tiles: g.tiles, dom: g.dom, rendered: g.rendered })
-    check(`${tag}: no block threw`, g.thrown.length === 0 && g.cards === 0, g.thrown.map((t: any) => `${t.family}/${t.name}: ${t.error}`).join(" | "))
-    if (g.escapeErrors.length && size.name === "desk" && scheme === "light")
-      console.log(`      note: ${g.escapeErrors.length} escaped-block errors in gallery tiles: ${g.escapeErrors.slice(0, 6).map((e: any) => `${e.family}/${e.name}: ${e.message.slice(0, 80)}`).join(" | ")}`)
-    if (g.blocks && size.name === "desk" && scheme === "light") {
-      // filter, search and a source toggle
-      // other agents' edits can reload the dev page: wait until it's drawn again
-      await cdp.waitFor(`document.querySelector(".page-gallery")?.dataset.rendered === "1"`, 60000)
-      await cdp.eval(`document.querySelectorAll(".fchip")[1]?.click()`)
-      const fam = await cdp.eval<any>(`({ shown: [...document.querySelectorAll(".tile")].filter(t => !t.hidden).length, f: document.querySelectorAll(".fchip")[1]?.dataset.f })`)
-      check(`${tag}: a family chip filters`, fam.shown > 0 && fam.shown <= g.blocks, JSON.stringify(fam))
-      await cdp.eval(`document.querySelector(".fchip")?.click()`)
-      await cdp.eval(`document.querySelector(".tile-src-btn")?.click()`)
-      check(`${tag}: a tile shows its highlighted source`, await cdp.eval<boolean>(`!document.querySelector(".tile-src").hidden && !!document.querySelector(".tile-src .hl-comp")`))
-      await cdp.eval(`document.querySelector(".tile-src-btn")?.click()`)
-    }
-  }
-  if (route === "bench") {
-    const n = await cdp.eval<number>(`document.querySelectorAll(".bench-sec").length`)
-    check(`${tag}: seven sections`, n === 7, n)
-    const b = await cdp.eval<any>(`(async () => { const b = await __jotSite.bench(); return { ...b, dom: document.querySelectorAll(".wtile .tile-widget > .jot-root").length, links: document.querySelectorAll("#b-scen .row-link").length } })()`)
-    check(`${tag}: every scenario's widget drew (${b.rendered}/${b.tiles})`, b.tiles > 0 && b.rendered === b.tiles && b.dom === b.tiles && b.thrown.length === 0, JSON.stringify({ tiles: b.tiles, rendered: b.rendered, dom: b.dom, thrown: b.thrown }))
-    check(`${tag}: every table row links to its widget`, b.links === b.tiles, b.links)
-    if (b.escapeErrors.length && size.name === "desk" && scheme === "light")
-      console.log(`      note: escaped-block errors in bench widgets: ${b.escapeErrors.map((e: any) => `${e.id}: ${e.message.slice(0, 80)}`).join(" | ")}`)
-  }
-  if (route === "integrate") {
-    const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, code: document.querySelectorAll(".md .md-code").length, copy: document.querySelectorAll(".md .md-code .copy-btn").length, host: [...document.querySelectorAll(".md pre")].some(p => p.textContent.includes("new WebRenderer")), spec: !!document.querySelector('.md a[href="#/spec"]') })`)
-    check(`${tag}: the integrate page renders (sections, code with copy buttons, the example host, a link to the spec)`, h.h2 >= 2 && h.code >= 6 && h.copy === h.code && h.host && h.spec, JSON.stringify(h))
-  }
-  if (route === "spec") {
-    const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, tables: document.querySelectorAll(".md table").length, jot: document.querySelectorAll(".md .is-jot .hl-comp").length, ext: [...document.querySelectorAll('.md a[href^="http"]')].every(a => a.target === "_blank") })`)
-    check(`${tag}: the spec renders (headings, tables, highlighted Jot, external links in a new tab)`, h.h2 > 2 && h.tables > 0 && h.jot > 0 && h.ext, h)
-  }
+  await pageChecks(tag, size, scheme, p)
 
   const wide = await cdp.eval<any>(`({ sw: document.scrollingElement.scrollWidth, w: innerWidth })`)
   check(`${tag}: nothing wider than the viewport`, wide.sw <= wide.w, wide)
   const ext = await cdp.eval<string[]>(`[...document.querySelectorAll('a[href^="http"]')].filter(a => a.target !== "_blank").map(a => a.href)`)
   check(`${tag}: external links open in a new tab`, ext.length === 0, ext)
-  const bare = await cdp.eval<string[]>(`[...document.querySelectorAll(".icon-btn")].filter(b => !b.closest("ui-tooltip")).map(b => b.getAttribute("aria-label"))`)
+  // the site's own icon-only buttons (not the widgets'): each named by a tooltip
+  const bare = await cdp.eval<string[]>(
+    `[...document.querySelectorAll(".jot-btn-icon")].filter(b => !b.closest(".jot-root")).filter(b => { const ids = ((b.getAttribute("aria-labelledby") || "") + " " + (b.getAttribute("aria-describedby") || "")).trim().split(/\\s+/); return !ids.some(id => document.getElementById(id)?.getAttribute("role") === "tooltip") }).map(b => b.getAttribute("aria-label") || b.outerHTML.slice(0, 80))`,
+  )
   check(`${tag}: every icon-only button has a tooltip`, bare.length === 0, bare)
   await shot(cdp, `${tag}.png`)
   await setup(cdp, size.w, size.h, scheme, 1)
   await Bun.sleep(150)
-  await shot(cdp, `${tag}-full.png`, true, route === "gallery" ? 3600 : 7000)
+  await shot(cdp, `${tag}-full.png`, true, p.name === "gallery" ? 3600 : 7000)
+  await setup(cdp, size.w, size.h, scheme)
+  // a refresh lands on the same page
+  await cdp.send("Page.reload", { ignoreCache: true })
+  check(`${tag}: a refresh lands on the same page`, await cdp.waitFor(ready(p), 60000), await cdp.eval(`location.href`))
   const errs = consoleErrors(cdp.logs)
   check(`${tag}: no console errors`, errs.length === 0, errs.slice(0, 4).join(" | "))
-  if (route === "bench") {
-    // with data: every section fills in
-    await setup(cdp, size.w, size.h, scheme)
-    await cdp.eval(`__jotSite.setResults(${JSON.stringify(FIXTURE)})`)
-    await Bun.sleep(300)
-    const filled = await cdp.eval<number>(`document.querySelectorAll(".bench-sec .not-measured").length`)
-    check(`${tag}: with results, no section says "not measured"`, filled === 0, filled)
-    await shot(cdp, `${tag}-data.png`)
-    await setup(cdp, size.w, size.h, scheme, 1)
-    await Bun.sleep(150)
-    await shot(cdp, `${tag}-data-full.png`, true)
-    await cdp.eval(`__jotSite.setResults(null)`)
+}
+
+async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: string, p: Page) {
+  const first = size.name === "desk" && scheme === "light"
+  if (p.name === "home") {
+    const ok = await cdp.waitFor(`(async () => (await __jotSite.view())?.done)()`, 60000)
+    const info = await cdp.eval<any>(`(async () => { const v = await __jotSite.view(); return { done: v?.done, total: v?.total } })()`)
+    check(`${tag}: the split view streams to completion`, ok && info.done, JSON.stringify(info))
+    const band = await cdp.eval<any>(`({ stats: [...document.querySelectorAll(".tokens-band .stat-v")].map(s => s.textContent), bars: document.querySelectorAll(".tokens-band .bar-row").length })`)
+    check(`${tag}: the token comparison sits above the demo`, band.stats.length >= 2 && band.bars >= 3, JSON.stringify(band))
+    if (first) {
+      // a ?approve waits in the bar under the widget; Approve lets it through
+      const book = `[...document.querySelectorAll(".demo .jot-root button, .demo .jot-root [role=button]")].find(b => /book/i.test(b.textContent))`
+      if (await cdp.eval<boolean>(`!!${book}`)) {
+        await cdp.eval(`${book}.click()`)
+        await Bun.sleep(300)
+        const pending = await cdp.eval<number>(`(async () => (await __jotSite.view()).pending.length)()`)
+        check(`${tag}: ?approve waits for an answer`, pending === 1, pending)
+        await shot(cdp, `${tag}-approval.png`)
+        await cdp.eval(`[...document.querySelectorAll(".demo button")].find(b => b.textContent.trim() === "Approve").click()`)
+        await Bun.sleep(300)
+        const last = await cdp.eval<any>(`(async () => (await __jotSite.view()).sent.at(-1))()`)
+        check(`${tag}: Approve lets it through`, last?.decision === "approved", JSON.stringify(last))
+      }
+      // every example streams, and the URL names it
+      const tabs = await cdp.eval<number>(`document.querySelectorAll(".demo [role=tab]").length`)
+      for (let i = 1; i < tabs; i++) {
+        await cdp.eval(`document.querySelectorAll(".demo [role=tab]")[${i}].click()`)
+        await Bun.sleep(200)
+        await cdp.eval(`(async () => (await __jotSite.view()).skip())()`)
+        const ok = await cdp.waitFor(`(async () => (await __jotSite.view())?.done)()`, 20000)
+        const v = await cdp.eval<any>(`(async () => { const v = await __jotSite.view(); return { ex: new URLSearchParams(location.search).get("ex"), errs: v?.escapeErrors().map(e => e.block + ": " + e.message.slice(0, 80)) } })()`)
+        check(`example ${v.ex}: renders to the end`, ok && !!v.ex, JSON.stringify(v))
+        if (v.errs?.length) console.log(`      note: ${v.ex} escape errors: ${v.errs.join(" | ")}`)
+      }
+      await cdp.eval(`document.querySelectorAll(".demo [role=tab]")[0].click()`)
+      await cdp.waitFor(`(async () => (await __jotSite.view())?.done)()`, 60000)
+    }
+  }
+  if (p.name === "gallery") {
+    const g = await cdp.eval<any>(`(async () => { const g = await __jotSite.gallery(); return { ...g, dom: document.querySelectorAll(".tile").length, cards: document.querySelectorAll(".err-card").length } })()`)
+    check(`${tag}: every block drew (${g.rendered}/${g.blocks})`, g.blocks > 0 && g.tiles === g.blocks && g.dom === g.blocks && g.rendered === g.blocks, JSON.stringify({ blocks: g.blocks, tiles: g.tiles, dom: g.dom, rendered: g.rendered }))
+    check(`${tag}: no block threw`, g.thrown.length === 0 && g.cards === 0, g.thrown.map((t: any) => `${t.family}/${t.name}: ${t.error}`).join(" | "))
+    if (g.escapeErrors.length && first) console.log(`      note: ${g.escapeErrors.length} escaped-block errors in gallery tiles: ${g.escapeErrors.slice(0, 6).map((e: any) => `${e.family}/${e.name}: ${e.message.slice(0, 80)}`).join(" | ")}`)
+    if (first) {
+      // a family filters, and the URL says which; a tile shows its source
+      await cdp.eval(`document.querySelectorAll(".chips-filter [role=radio]")[1]?.click()`)
+      await Bun.sleep(300)
+      const fam = await cdp.eval<any>(`({ shown: [...document.querySelectorAll(".tile")].filter(t => !t.hidden && t.offsetParent).length, family: new URLSearchParams(location.search).get("family") })`)
+      check(`${tag}: a family chip filters, and the URL names it`, fam.shown > 0 && fam.shown < g.blocks && !!fam.family, JSON.stringify(fam))
+      await cdp.eval(`document.querySelectorAll(".chips-filter [role=radio]")[0]?.click()`)
+      await cdp.eval(`[...document.querySelectorAll(".tile-foot button")].find(b => /source/i.test(b.getAttribute("aria-label") || ""))?.click()`)
+      await Bun.sleep(300)
+      check(`${tag}: a tile shows its highlighted source`, await cdp.eval<boolean>(`!!document.querySelector(".tile-src .hl-comp")`))
+    }
+  }
+  if (p.name === "bench") {
+    const n = await cdp.eval<number>(`document.querySelectorAll(".bench-sec").length`)
+    check(`${tag}: seven sections`, n === 7, n)
+    const b = await cdp.eval<any>(`(async () => { const b = await __jotSite.bench(); return { ...b, dom: document.querySelectorAll(".wtile .tile-widget > .jot-root").length, links: document.querySelectorAll("#b-scen .row-link").length } })()`)
+    check(`${tag}: every scenario's widget drew (${b.rendered}/${b.tiles})`, b.tiles > 0 && b.rendered === b.tiles && b.dom === b.tiles && b.thrown.length === 0, JSON.stringify({ tiles: b.tiles, rendered: b.rendered, dom: b.dom, thrown: b.thrown }))
+    check(`${tag}: every table row links to its widget`, b.links === b.tiles, b.links)
+    if (b.escapeErrors.length && first) console.log(`      note: escaped-block errors in bench widgets: ${b.escapeErrors.map((e: any) => `${e.id}: ${e.message.slice(0, 80)}`).join(" | ")}`)
+    if (first) {
+      // a row's link is a real #anchor to its widget
+      const href = await cdp.eval<string>(`document.querySelector("#b-scen .row-link")?.getAttribute("href")`)
+      await cdp.eval(`document.querySelector("#b-scen .row-link")?.click()`)
+      await Bun.sleep(900)
+      const at = await cdp.eval<any>(`({ path: location.pathname, hash: location.hash, top: Math.round(document.querySelector(location.hash)?.getBoundingClientRect().top ?? -1) })`)
+      check(`${tag}: a row's link is a #anchor to its widget`, href?.startsWith("#w-") && at.path === "/bench" && at.hash === href && at.top >= 0 && at.top < 160, JSON.stringify(at))
+      // with data, every section fills in; without, each says so
+      await cdp.eval(`__jotSite.setResults(${JSON.stringify(FIXTURE)})`)
+      await Bun.sleep(400)
+      const filled = await cdp.eval<number>(`document.querySelectorAll(".bench-sec .not-measured").length`)
+      check(`${tag}: with results, no section says "not measured"`, filled === 0, filled)
+      await shot(cdp, `${tag}-data.png`)
+      await cdp.eval(`__jotSite.setResults(null)`)
+      await Bun.sleep(400)
+      const none = await cdp.eval<number>(`document.querySelectorAll(".bench-sec .not-measured").length`)
+      check(`${tag}: with no results, sections say "not measured"`, none > 0, none)
+      await shot(cdp, `${tag}-none.png`)
+    }
+  }
+  if (p.name === "integrate") {
+    const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, code: document.querySelectorAll(".md .md-code").length, copy: document.querySelectorAll(".md .md-code .copy-btn").length, host: [...document.querySelectorAll(".md pre")].some(p => p.textContent.includes("new WebRenderer")), spec: !!document.querySelector('.md a[href="/spec"]') })`)
+    check(`${tag}: the integrate page renders (sections, code with copy buttons, the example host, a link to the spec)`, h.h2 >= 2 && h.code >= 6 && h.copy === h.code && h.host && h.spec, JSON.stringify(h))
+    if (first) {
+      await cdp.send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"], origin: new URL(SITE).origin }).catch(() => {})
+      await cdp.eval(`document.querySelector(".md .copy-btn").click()`)
+      await Bun.sleep(300)
+      const copied = await cdp.eval<any>(`({ label: document.querySelector(".md .copy-btn").getAttribute("aria-label"), text: await navigator.clipboard.readText().catch(() => ""), code: document.querySelector(".md .md-code pre").textContent })`)
+      check(`${tag}: a copy button copies its block and says so`, copied.label === "Copied" && copied.text.trim() === copied.code.trim(), JSON.stringify({ label: copied.label, same: copied.text.trim() === copied.code.trim() }))
+      await cdp.eval(`document.querySelector('.md a[href="/spec"]').click()`)
+      check(`${tag}: the spec link goes to /spec without a reload`, await cdp.waitFor(`location.pathname === "/spec" && document.documentElement.dataset.ready === "1"`, 15000))
+      await cdp.eval(`history.back()`)
+      await cdp.waitFor(ready(p), 15000)
+    }
+  }
+  if (p.name === "spec") {
+    const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, tables: document.querySelectorAll(".md table").length, jot: document.querySelectorAll(".md .is-jot .hl-comp").length, copy: document.querySelectorAll(".md .md-code .copy-btn").length })`)
+    check(`${tag}: the spec renders (headings, tables, highlighted Jot, copy buttons)`, h.h2 > 2 && h.tables > 0 && h.jot > 0 && h.copy > 0, JSON.stringify(h))
+  }
+  if (p.name === "why") {
+    const h = await cdp.eval<any>(`({ paras: document.querySelectorAll(".why p").length, next: [...document.querySelectorAll(".why-next a")].map(a => a.getAttribute("href")) })`)
+    check(`${tag}: the why text, and where to go next`, h.paras >= 4 && h.next.includes("/") && h.next.includes("/spec"), JSON.stringify(h))
   }
 }
