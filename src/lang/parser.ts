@@ -176,8 +176,10 @@ export function lexLine(src: string, line: number, diags: Diagnostic[]): Tok[] {
       toks.push({ t: "word", v: readValue() })
       continue
     }
-    diags.push({ line, level: "warn", message: `unexpected '${c}' ignored` })
-    i++
+    // one character, even outside the Basic Multilingual Plane (an emoji is two UTF-16 units)
+    const ch = String.fromCodePoint(src.codePointAt(i)!)
+    diags.push({ line, level: "warn", message: `unexpected '${ch}' ignored` })
+    i += ch.length
   }
   return toks
 }

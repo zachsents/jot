@@ -20,8 +20,12 @@ export interface DefTable {
   defs: Map<string, AstNode>
 }
 
+let instanceSeq = 0
+
 /** Pull every `def` out of the tree (anywhere), returning the table. */
 export function collectDefs(nodes: AstNode[], diags: Diagnostic[]): DefTable {
+  // instances are numbered per compile, so every streamed prefix gives a def's local ids the same names
+  instanceSeq = 0
   const defs = new Map<string, AstNode>()
   const walk = (list: AstNode[]) => {
     for (let i = 0; i < list.length; i++) {
@@ -72,7 +76,6 @@ function argText(raw: string): string {
   return raw
 }
 
-let instanceSeq = 0
 
 /**
  * Expand instances of defs in place (recursively, with a depth cap against a def that uses itself).

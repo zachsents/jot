@@ -46,7 +46,8 @@
   },
   "AudioPlayer": {
    "jot": "audio",
-   "doc": "an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio \"Episode 12\" \"The data issue\" src:\"/media/ep12.mp3\"`"
+   "doc": "an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio \"Episode 12\" \"The data issue\" src:\"/media/ep12.mp3\"`",
+   "basic": true
   },
   "Autocomplete": {
    "jot": "autocomplete",
@@ -111,6 +112,7 @@
   "Card": {
    "jot": "card",
    "doc": "a surface with an optional title and subtitle: `card \"Stays\" \"3 nights\" w:[420px]`",
+   "basic": true,
    "parts": [
     "title",
     "body"
@@ -168,7 +170,8 @@
   },
   "Column": {
    "jot": "col",
-   "doc": "vertical stack: `col gap:1`"
+   "doc": "vertical stack: `col gap:1`",
+   "basic": true
   },
   "Collapsible": {
    "jot": "collapsible",
@@ -274,6 +277,7 @@
   "Divider": {
    "jot": "divider",
    "doc": "a hairline: `divider` (or `divider vertical`)",
+   "basic": true,
    "uiSdk": "separator"
   },
   "Donut": {
@@ -567,7 +571,8 @@
   },
   "Row": {
    "jot": "row",
-   "doc": "horizontal stack: `row gap:2 align:between`"
+   "doc": "horizontal stack: `row gap:2 align:between`",
+   "basic": true
   },
   "Scatter": {
    "jot": "scatter",
@@ -785,7 +790,7 @@
   },
   "Tooltip": {
    "jot": "tooltip",
-   "doc": "a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip \"Copy link\"` + child `button icon:copy !copy`",
+   "doc": "a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip \"Copy link\"` + child `button icon:copy !copy`; or `tip:\"…\"` on any element: `stat \"Revenue\" \"$12.4k\" tip:\"Last 30 days\"`",
    "parts": [
     "popup"
    ],
@@ -803,7 +808,8 @@
   },
   "Video": {
    "jot": "video",
-   "doc": "a video with native controls: `src:` the file, `poster:` a still, `captions:` a VTT track; flags `autoplay muted loop`; `!play` `!ended`. `video \"Launch film\" src:\"/media/film.mp4\" poster:\"/media/film.jpg\"`"
+   "doc": "a video with native controls: `src:` the file, `poster:` a still, `captions:` a VTT track; flags `autoplay muted loop`; `!play` `!ended`. `video \"Launch film\" src:\"/media/film.mp4\" poster:\"/media/film.jpg\"`",
+   "basic": true
   },
   "Waterfall": {
    "jot": "waterfall",
