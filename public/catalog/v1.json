@@ -1,0 +1,1548 @@
+{
+ "catalogId": "https://jotui.sents.dev/catalog/v1.json",
+ "extends": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+ "doc": "Jot's A2UI v1.0 catalog: a superset of the basic catalog. Clients that don't know a field ignore it. Spec: https://github.com/zachsents/jot/blob/main/docs/IR.md",
+ "fields": {
+  "traits": "behaviors on the component, by name (see behaviors)",
+  "events": "[{ name, approve? }]: an action fired after a change; approve: true makes it a before hook that waits for the agent",
+  "style": "tokens, and tokens per state under \":state\" keys",
+  "parts": "{ part: { placement?, ...tokens } } for addressed parts",
+  "lang": "an escaped block's language (wgsl, js, vega-lite, css, html, json)",
+  "code": "an escaped block's source"
+ },
+ "functions": {
+  "math": "{ op: + - * /, a, b }",
+  "concat": "{ values: [...] }",
+  "formatString": "A2UI basic"
+ },
+ "components": {
+  "Accordion": {
+   "jot": "accordion",
+   "doc": "stacked disclosures: `item \"Title\"` children whose own children are the panel; `multiple`; `#open` holds the open titles. `accordion #open multiple =Shipping`",
+   "parts": [
+    "item",
+    "trigger",
+    "panel"
+   ],
+   "uiSdk": "accordion"
+  },
+  "Alert": {
+   "jot": "alert",
+   "doc": "a confirm/cancel alert dialog; confirming fires its events (`?x` waits for approval). `alert #del \"Delete file?\" \"This can't be undone\" confirm:\"Delete\" tone:danger ?delete`",
+   "state": "boolean",
+   "parts": [
+    "trigger",
+    "backdrop",
+    "popup",
+    "title",
+    "confirm",
+    "cancel"
+   ],
+   "uiSdk": "alert-dialog"
+  },
+  "Area": {
+   "jot": "area",
+   "doc": "an area chart, like `lines`; `stack` stacks the series. `area @usage x:day y:gb color:plan stack`"
+  },
+  "AudioPlayer": {
+   "jot": "audio",
+   "doc": "an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio \"Episode 12\" \"The data issue\" src:\"/media/ep12.mp3\"`"
+  },
+  "Autocomplete": {
+   "jot": "autocomplete",
+   "doc": "free text with suggestions (`a | b`, `item` children or `@rows`); the value is the text, `!action` on choosing a suggestion or Enter. `autocomplete #city \"City\" Lisbon | Porto | Faro !go`",
+   "parts": [
+    "input",
+    "popup",
+    "item"
+   ],
+   "collection": true,
+   "uiSdk": "autocomplete"
+  },
+  "Avatar": {
+   "jot": "avatar",
+   "doc": "an image url, emoji or initials: `avatar ^photo` / `avatar \"Zach Sents\"`",
+   "uiSdk": "avatar"
+  },
+  "Avatars": {
+   "jot": "avatars",
+   "doc": "an overlapping group of avatars from `@people` (each row's `avatar`/`photo`/`image` or its `name` initials), `max:4` then +N. `avatars @team max:4`",
+   "collection": true
+  },
+  "Badge": {
+   "jot": "badge",
+   "doc": "a small label: `badge \"New\" tone:accent icon:sparkle`"
+  },
+  "Bars": {
+   "jot": "bars",
+   "doc": "a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height. `bars @sales x:month y:revenue color:region stack h:[220px]`"
+  },
+  "Button": {
+   "jot": "button",
+   "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number: `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete`",
+   "basic": true,
+   "parts": [
+    "icon"
+   ],
+   "uiSdk": "button"
+  },
+  "Calendar": {
+   "jot": "calendar",
+   "doc": "a month grid; `mode:range` (a [start, end] list) or `mode:multiple` (a list), `months:2`, `min:` `max:`: `calendar #stay mode:range months:2`",
+   "state": "string",
+   "parts": [
+    "day",
+    "heading"
+   ],
+   "uiSdk": "calendar"
+  },
+  "Canvas": {
+   "jot": "canvas",
+   "doc": "a sandboxed draw script with a tiny draw API",
+   "escape": [
+    "js",
+    "javascript"
+   ]
+  },
+  "Caption": {
+   "jot": "caption",
+   "doc": "small secondary text: `caption \"Updated 2m ago\"`"
+  },
+  "Card": {
+   "jot": "card",
+   "doc": "a surface with an optional title and subtitle: `card \"Stays\" \"3 nights\" w:[420px]`",
+   "parts": [
+    "title",
+    "body"
+   ]
+  },
+  "Carousel": {
+   "jot": "carousel",
+   "doc": "slides with previous/next, indicators and autoplay (`play:5` seconds, `loop`, `per:2`); children are slides, or one slide per row of `@collection`; `#page` from 1. `carousel @photos \"Featured\" play:5`",
+   "state": "number",
+   "parts": [
+    "slide",
+    "prev",
+    "next",
+    "indicator"
+   ],
+   "collection": true,
+   "uiSdk": "carousel"
+  },
+  "Chart": {
+   "jot": "chart",
+   "doc": "a Vega-Lite spec; `@collection` fills its data",
+   "escape": [
+    "vega-lite",
+    "vegalite",
+    "json"
+   ]
+  },
+  "CheckBox": {
+   "jot": "checkbox",
+   "doc": "a checkbox with its label and an optional description; `^field` binds it to a row: `checkbox #terms \"I agree to the terms\" \"Required to continue\"`",
+   "basic": true,
+   "state": "boolean",
+   "parts": [
+    "indicator"
+   ],
+   "uiSdk": "checkbox"
+  },
+  "ChoicePicker": {
+   "jot": "checks",
+   "doc": "several of several options; its value is the list checked, in option order; `=a` or `=\"a,b\"` checks some at first, `row` lays them out in a line: `checks #days mon | tue | wed`",
+   "basic": true,
+   "state": "order",
+   "parts": [
+    "checkbox",
+    "indicator"
+   ],
+   "uiSdk": "checkbox-group",
+   "also": [
+    "radio"
+   ]
+  },
+  "Code": {
+   "jot": "code",
+   "doc": "inline code: `code \"npm i jot\"`"
+  },
+  "Column": {
+   "jot": "col",
+   "doc": "vertical stack: `col gap:1`"
+  },
+  "Collapsible": {
+   "jot": "collapsible",
+   "doc": "one disclosure: a trigger and a body that shows while #id is true. `collapsible #more \"Show details\"`",
+   "state": "boolean",
+   "parts": [
+    "trigger",
+    "panel"
+   ],
+   "uiSdk": "collapsible"
+  },
+  "Color": {
+   "jot": "color",
+   "doc": "a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex: `color #brand \"Brand\" =\"#3a63f0\"`",
+   "state": "string",
+   "parts": [
+    "area",
+    "hue",
+    "swatch",
+    "input"
+   ],
+   "uiSdk": "color-picker"
+  },
+  "TableColumn": {
+   "jot": "column",
+   "doc": "a table column: header text, then the cell's value; its own children are a cell template drawn per row. `align:end mono w:[120px]`. `column \"Status\" ^status` / `column \"Done\"` + child `checkbox ^done`"
+  },
+  "Combobox": {
+   "jot": "combobox",
+   "doc": "type to filter, then choose: options from `a | b`, `item` children, `section \"Group\"` children or `@rows` (`^label`/`^name`); `multiple` shows chips, `creatable` offers the query; `!action` on choose. `combobox #fruit \"Fruit\" apple | banana | cherry !pick`",
+   "parts": [
+    "input",
+    "popup",
+    "item",
+    "chip"
+   ],
+   "collection": true,
+   "uiSdk": "combobox"
+  },
+  "Command": {
+   "jot": "command",
+   "doc": "a command palette: a search field over `item \"Label\" icon:x shortcut:\"mod+k\" !action` children, grouped by `section \"Group\"`; running an item fires its `!action` (and the palette's). Works inline or in a dialog. `command \"Search commands…\"`",
+   "parts": [
+    "input",
+    "item",
+    "group"
+   ],
+   "uiSdk": "command"
+  },
+  "Cropper": {
+   "jot": "cropper",
+   "doc": "crop an image: drag or arrow-key the selection, resize from its handles, zoom, rotate and flip; `src:`, `aspect:1`, `circle`, `frame` (pan the image under a fixed frame); its value is the crop { x y width height rotation flipX flipY }: `cropper #crop src:\"https://…/photo.jpg\" aspect:1 circle`",
+   "parts": [
+    "viewport",
+    "selection",
+    "handle",
+    "zoom"
+   ],
+   "uiSdk": "image-cropper"
+  },
+  "Data": {
+   "jot": "data",
+   "doc": "`data @name` + a JSON fence: a collection",
+   "escape": [
+    "json"
+   ]
+  },
+  "DateTimeInput": {
+   "jot": "date",
+   "doc": "type a date or pick it from a calendar popup; `min:` `max:` (ISO dates), `range` for a start and end (a list), `> popup :above`; its value is an ISO date: `date #due \"Due\" =2026-12-24`",
+   "basic": true,
+   "state": "string",
+   "parts": [
+    "input",
+    "trigger",
+    "popup",
+    "day"
+   ],
+   "uiSdk": "date-picker"
+  },
+  "DateInput": {
+   "jot": "dateinput",
+   "doc": "a date typed one segment at a time in the locale's order; `time` (or `granularity:minute`) adds the time; its value is ISO: `dateinput #birthday \"Birthday\"`",
+   "state": "string",
+   "parts": [
+    "segment"
+   ],
+   "uiSdk": "date-input"
+  },
+  "Dialog": {
+   "jot": "dialog",
+   "doc": "a modal dialog: title, description, children are its body; opened by `trigger:\"…\"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it. `dialog #edit \"Edit profile\" \"Saved to your account\" trigger:\"Edit\"`",
+   "state": "boolean",
+   "parts": [
+    "trigger",
+    "backdrop",
+    "popup",
+    "title",
+    "body"
+   ],
+   "uiSdk": "dialog"
+  },
+  "Divider": {
+   "jot": "divider",
+   "doc": "a hairline: `divider` (or `divider vertical`)",
+   "uiSdk": "separator"
+  },
+  "Donut": {
+   "jot": "donut",
+   "doc": "a donut chart: `theta:` the value, `color:` the category (or `y:` / `x:`). `donut @share theta:value color:browser`"
+  },
+  "Drawer": {
+   "jot": "drawer",
+   "doc": "a sheet from an edge (`side:bottom|right|left|top`), drag to dismiss, `snap:[0.5,1]` snap points; children are its body. `drawer #cart \"Cart\" side:right trigger:\"Cart\"`",
+   "state": "boolean",
+   "parts": [
+    "trigger",
+    "backdrop",
+    "popup",
+    "handle",
+    "title",
+    "body"
+   ],
+   "uiSdk": "drawer"
+  },
+  "Empty": {
+   "jot": "empty",
+   "doc": "an empty state: a title, a description, `icon:`; children are its actions. `empty \"No results\" \"Try another search\" icon:search`"
+  },
+  "Event": {
+   "jot": "event",
+   "doc": "an event on a timeline: `event \"Deployed\" \"v2.4.1 is live\" time:\"2:32 PM\" status:complete`"
+  },
+  "Field": {
+   "jot": "field",
+   "doc": "labels, describes and validates the control inside it: errors show after a submit attempt or when you leave a filled field, from the browser's checks (`required`, `kind:email`) or from `error:\"…\"` / `error:#id`; a `?submit`/`!submit` button waits until every field is valid: `field \"Email\" \"We never share it\"` with `input #email kind:email required` inside",
+   "parts": [
+    "label",
+    "description",
+    "error"
+   ],
+   "uiSdk": "field"
+  },
+  "FieldSet": {
+   "jot": "fieldset",
+   "doc": "groups fields under a legend and an optional description; `disabled:` disables every control in it: `fieldset \"Shipping\" \"Where we send your order\"` with `field`s inside",
+   "parts": [
+    "legend",
+    "description"
+   ],
+   "uiSdk": "field-set"
+  },
+  "File": {
+   "jot": "file",
+   "doc": "files from a drop zone, a paste or the picker, listed with remove buttons; `accept:\"image/*,.pdf\"`, `multiple`, `max:` files, `size:` max bytes; its value is a list of { name size type }: `file #docs \"Attachments\" accept:\".pdf,image/*\" multiple`",
+   "parts": [
+    "dropzone",
+    "trigger",
+    "list",
+    "item"
+   ],
+   "uiSdk": "file-input"
+  },
+  "Grid": {
+   "jot": "grid",
+   "doc": "a grid: `grid cols:3 gap:2`"
+  },
+  "Heading": {
+   "jot": "heading",
+   "doc": "a section heading: `heading \"Recent\"`"
+  },
+  "Heatmap": {
+   "jot": "heatmap",
+   "doc": "a calendar heatmap: one square per day by week (columns) and weekday (rows), shaded by `y:`. `heatmap @days x:date y:count tone:positive`"
+  },
+  "Histogram": {
+   "jot": "histogram",
+   "doc": "a histogram of one numeric field: `x:` the field, `bins:` how many. `histogram @orders x:total bins:20`"
+  },
+  "Hovercard": {
+   "jot": "hovercard",
+   "doc": "a link that previews its children in a card while the pointer rests on it. `hovercard \"Ada Lovelace\" href:\"/people/ada\"`",
+   "parts": [
+    "trigger",
+    "popup"
+   ],
+   "uiSdk": "hover-card"
+  },
+  "Html": {
+   "jot": "html",
+   "doc": "raw HTML",
+   "escape": [
+    "html"
+   ]
+  },
+  "Icon": {
+   "jot": "icon",
+   "doc": "an icon from the uniform set: `icon bed` (or `icon ^kind`)",
+   "basic": true
+  },
+  "Image": {
+   "jot": "image",
+   "doc": "an image: `image src:^url aspect:[16/9] alt:\"Lisbon\"`",
+   "basic": true
+  },
+  "TextField": {
+   "jot": "input",
+   "doc": "a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events: `input #email kind:email placeholder:\"you@example.com\" required`",
+   "basic": true,
+   "state": "string",
+   "parts": [
+    "icon"
+   ],
+   "uiSdk": "input",
+   "also": [
+    "password",
+    "textarea"
+   ]
+  },
+  "Item": {
+   "jot": "item",
+   "doc": "an item in a menu, list, accordion or tree: `item \"Copy\" icon:copy !copy`"
+  },
+  "Json": {
+   "jot": "json",
+   "doc": "a raw widget-IR node in JSON",
+   "escape": [
+    "json"
+   ]
+  },
+  "Kbd": {
+   "jot": "kbd",
+   "doc": "a key cap: `kbd \"⌘K\"`"
+  },
+  "Kv": {
+   "jot": "kv",
+   "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value). `kv` + `item \"Plan\" \"Pro\"`"
+  },
+  "Label": {
+   "jot": "label",
+   "doc": "a form label; `for:#id` names that control and a press on it reaches it: `label \"Plan\" for:#plan`",
+   "uiSdk": "label"
+  },
+  "Lines": {
+   "jot": "lines",
+   "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series. `lines @visits x:day y:count color:source`"
+  },
+  "Link": {
+   "jot": "link",
+   "doc": "a link; external links open in a new tab: `link \"Docs\" href:\"https://ui-sdk.dev\"`"
+  },
+  "List": {
+   "jot": "list",
+   "doc": "a list over `@collection`; its children repeat per row (`^field` reads it); stack behaviors: `list @todos +sortable +typeahead`",
+   "basic": true,
+   "state": "order",
+   "parts": [
+    "item"
+   ],
+   "collection": true
+  },
+  "Listbox": {
+   "jot": "listbox",
+   "doc": "an inline list to choose one (or several with `multiple`); type to jump, `section \"Group\"` children group options. `listbox #size \"Size\" small | medium | large !pick`",
+   "parts": [
+    "item",
+    "group"
+   ],
+   "collection": true,
+   "uiSdk": "listbox"
+  },
+  "Logic": {
+   "jot": "logic",
+   "doc": "sandboxed JS that may only read and write this widget's state",
+   "escape": [
+    "js",
+    "javascript"
+   ]
+  },
+  "Mention": {
+   "jot": "mention",
+   "doc": "a message field where typing the trigger (`trigger:@`, default `@`) opens a menu of `@rows` or `item` children; a `section \"/\"` child adds a trigger of its own. `!action` on choose. `mention #msg \"Message\" trigger:@ @people !mention`",
+   "parts": [
+    "input",
+    "popup",
+    "item"
+   ],
+   "collection": true,
+   "uiSdk": "trigger-menu"
+  },
+  "Menu": {
+   "jot": "menu",
+   "doc": "a menu button; children are `item`s (nested items are submenus), `divider`s, `checkbox` items: `menu icon:more label:\"Actions\"`",
+   "state": "boolean",
+   "parts": [
+    "trigger",
+    "popup",
+    "item"
+   ],
+   "uiSdk": "menu"
+  },
+  "Menubar": {
+   "jot": "menubar",
+   "doc": "an app menu bar: `menu \"File\"` children each holding `item \"New\" shortcut:\"⌘N\" !new`, `divider`, nested items (submenus), `checkbox` items. `menubar \"App\"`",
+   "parts": [
+    "trigger",
+    "popup",
+    "item"
+   ],
+   "uiSdk": "menubar"
+  },
+  "Meter": {
+   "jot": "meter",
+   "doc": "a meter, 0..1 or `max:`: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"`",
+   "parts": [
+    "track",
+    "indicator"
+   ],
+   "uiSdk": "meter"
+  },
+  "Nav": {
+   "jot": "nav",
+   "doc": "site navigation: `item \"Products\"` children whose `link \"Title\" \"Blurb\" href:\"…\"` children open in a flyout; `link` children are top-level links. `nav \"Main\"`",
+   "parts": [
+    "trigger",
+    "popup",
+    "link"
+   ],
+   "uiSdk": "navigation-menu"
+  },
+  "Number": {
+   "jot": "number",
+   "doc": "a number field with − and + buttons, arrow keys and a drag-to-scrub label; a range clamps it, `step:`, `unit:`: `number #qty \"Quantity\" 0..99 =1 step:1`",
+   "state": "number",
+   "parts": [
+    "decrement",
+    "increment",
+    "scrub"
+   ],
+   "uiSdk": "number-input"
+  },
+  "Otp": {
+   "jot": "otp",
+   "doc": "a one-time code in boxes; `length:` (6), `letters` or `alphanumeric`; filling every box fires its events: `otp #code length:6 !verify`",
+   "state": "string",
+   "parts": [
+    "slot"
+   ],
+   "uiSdk": "otp-input"
+  },
+  "Pagination": {
+   "jot": "pagination",
+   "doc": "page links with previous and next; `#id` holds the page (from 1), `pages:` the count (or `total:` and `size:`). `pagination #page pages:12 !page`",
+   "parts": [
+    "item",
+    "current"
+   ],
+   "uiSdk": "pagination"
+  },
+  "Pane": {
+   "jot": "pane",
+   "doc": "one pane of a `split`: `pane \"Files\" size:30 min:20`; its children are the pane"
+  },
+  "Panel": {
+   "jot": "panel",
+   "doc": "a panel shown while its #id is true; pair with `+dismissable` and a `button toggles:#id`: `panel #help +dismissable > popup :below`",
+   "state": "boolean"
+  },
+  "Popover": {
+   "jot": "popover",
+   "doc": "a trigger and a popup of any content: `popover \"Filters\" icon:settings > popup :below`",
+   "state": "boolean",
+   "parts": [
+    "trigger",
+    "popup"
+   ],
+   "uiSdk": "popover"
+  },
+  "Progress": {
+   "jot": "progress",
+   "doc": "progress, 0..1 (or a percentage); no value is indeterminate: `progress #pct / 100 tone:accent`",
+   "parts": [
+    "track",
+    "indicator"
+   ],
+   "uiSdk": "progress"
+  },
+  "Rating": {
+   "jot": "rating",
+   "doc": "stars; `max:` (5), `readonly`, or a value expression to show one: `rating #stars =4`",
+   "state": "number",
+   "parts": [
+    "star"
+   ],
+   "uiSdk": "rating"
+  },
+  "Row": {
+   "jot": "row",
+   "doc": "horizontal stack: `row gap:2 align:between`"
+  },
+  "Scatter": {
+   "jot": "scatter",
+   "doc": "a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size. `scatter @cars x:hp y:mpg color:origin`"
+  },
+  "Scroll": {
+   "jot": "scroll",
+   "doc": "a scrolling region with slim custom scrollbars; give it `h:`; `stick` keeps the end in view as content grows. `scroll h:[240px]`",
+   "parts": [
+    "scrollbar",
+    "thumb"
+   ],
+   "uiSdk": "scroll-area"
+  },
+  "Section": {
+   "jot": "section",
+   "doc": "a titled group inside a card: `section \"Network\"`",
+   "parts": [
+    "title"
+   ]
+  },
+  "Segmented": {
+   "jot": "segmented",
+   "doc": "a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`",
+   "state": "string",
+   "parts": [
+    "item",
+    "indicator"
+   ],
+   "uiSdk": "segmented-control"
+  },
+  "Select": {
+   "jot": "select",
+   "doc": "a select from options, children `item`s or a bound `@collection`; `multiple`, `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
+   "state": "string",
+   "parts": [
+    "trigger",
+    "popup",
+    "item"
+   ],
+   "uiSdk": "select"
+  },
+  "Shader": {
+   "jot": "shader",
+   "doc": "a WGSL fragment shader: `fn frag(uv: vec2f) -> vec4f`; uniforms u.time u.mouse u.res + every numeric #id",
+   "escape": [
+    "wgsl"
+   ]
+  },
+  "Slider": {
+   "jot": "slider",
+   "doc": "a slider over a range with its value shown; `step:` `unit:`: `slider #nights 1..14 =5 \"Nights\"`",
+   "basic": true,
+   "state": "number",
+   "parts": [
+    "track",
+    "thumb",
+    "value"
+   ],
+   "uiSdk": "slider"
+  },
+  "Spacer": {
+   "jot": "spacer",
+   "doc": "pushes siblings apart: `row` → `text \"a\"`, `spacer`, `text \"b\"`"
+  },
+  "Sparkline": {
+   "jot": "sparkline",
+   "doc": "a tiny line with no axes for a trend inline: `y:` the value (`x:` optional, else the row order); `area` fills under it. `sparkline @trend y:v tone:positive`"
+  },
+  "Split": {
+   "jot": "split",
+   "doc": "resizable panes: `pane` children with `size:30` (percent) `min:20` `collapse`; drag or arrow-key the handles (`vertical`); `!resize` on release, `#layout` holds the sizes. `split h:[280px]`",
+   "state": "order",
+   "parts": [
+    "pane",
+    "handle"
+   ],
+   "uiSdk": "resizable"
+  },
+  "Stack": {
+   "jot": "stack",
+   "doc": "children layered on top of each other (the last on top): `stack h:[200px]`"
+  },
+  "Stat": {
+   "jot": "stat",
+   "doc": "a label over a big value: `stat \"Revenue\" \"$12.4k\" delta:4.2`"
+  },
+  "Step": {
+   "jot": "step",
+   "doc": "a step of a stepper; its children are its panel: `step \"Payment\" \"Card or wallet\"`"
+  },
+  "Stepper": {
+   "jot": "stepper",
+   "doc": "steps in order: `step \"Title\" \"desc\"` children whose children are each step's panel, with Back and Next (`finish:\"Place order\"` on the last); `#id` holds the current step, `!action` on each change. `stepper #step`",
+   "parts": [
+    "item",
+    "panel",
+    "indicator"
+   ],
+   "uiSdk": "stepper"
+  },
+  "Style": {
+   "jot": "style",
+   "doc": "CSS scoped to this widget",
+   "escape": [
+    "css"
+   ]
+  },
+  "Switch": {
+   "jot": "switch",
+   "doc": "an on/off switch beside its label: `switch #wifi \"Wi-Fi\" =on`",
+   "state": "boolean",
+   "parts": [
+    "thumb"
+   ],
+   "uiSdk": "switch"
+  },
+  "Tab": {
+   "jot": "tab",
+   "doc": "one tab and its panel: `tab \"Activity\" icon:bell badge:3`"
+  },
+  "Table": {
+   "jot": "table",
+   "doc": "a data grid over `@rows`; children `column \"Name\" ^field` (a column's own children are its cell template). Flags: `select` (checkbox column), props `sort:#s` `filter:#q` `limit:`, `h:` for a scrolling height; `!sort` `!select` `!activate` `!copy`. `table @people #picked select sort:#by filter:#q h:[360px]`",
+   "parts": [
+    "header",
+    "row",
+    "cell",
+    "selected"
+   ],
+   "collection": true
+  },
+  "Tabs": {
+   "jot": "tabs",
+   "doc": "tabs: `tabs #view` with `tab \"Overview\"` children whose children are the panel",
+   "basic": true,
+   "state": "string",
+   "parts": [
+    "list",
+    "tab",
+    "panel"
+   ],
+   "uiSdk": "tabs"
+  },
+  "Text": {
+   "jot": "text",
+   "doc": "text, live: `text \"{#n} left\" size:sm tone:muted`",
+   "basic": true
+  },
+  "TimeInput": {
+   "jot": "time",
+   "doc": "a time typed one segment at a time on the locale's clock; `cycle:24`, `seconds`; its value is 24-hour `HH:MM`: `time #at \"Starts at\" =09:30`",
+   "state": "string",
+   "parts": [
+    "segment"
+   ],
+   "uiSdk": "time-input"
+  },
+  "Timeline": {
+   "jot": "timeline",
+   "doc": "events on a line: `event \"Title\" \"detail\" time:\"9:41\" status:current icon:check` children, or `@rows` (`^title` `^detail` `^time` `^status`); `horizontal` runs it sideways. `timeline \"Activity\"`",
+   "parts": [
+    "item",
+    "marker"
+   ],
+   "collection": true,
+   "uiSdk": "timeline"
+  },
+  "Title": {
+   "jot": "title",
+   "doc": "a heading: `title \"Aurora\"`"
+  },
+  "Toast": {
+   "jot": "toast",
+   "doc": "a notification that shows when its #id turns true (then resets it); `action:\"Undo\"` + `!undo`, `sticky`, `duration:6000`. `toast #saved \"Saved\" \"Your changes are live\" tone:positive`",
+   "state": "boolean",
+   "parts": [
+    "popup",
+    "title",
+    "action"
+   ],
+   "uiSdk": "toast"
+  },
+  "Toggle": {
+   "jot": "toggle",
+   "doc": "a button that stays pressed; `icon:` for an icon-only one: `toggle #pin \"Pin\" icon:star`",
+   "state": "boolean",
+   "uiSdk": "toggle"
+  },
+  "Toggles": {
+   "jot": "toggles",
+   "doc": "a row of toggle buttons with one tab stop; an option that names an icon draws it (named by its tooltip); one pressed (its value) or `multiple` (a list): `toggles #fmt bold | italic | underline multiple`",
+   "state": "order",
+   "parts": [
+    "item"
+   ],
+   "uiSdk": "toggle-group"
+  },
+  "Tokens": {
+   "jot": "tokens",
+   "doc": "tag entry: type and press Enter or a comma to add a tag, Backspace or × removes one; its value is a list; options are the starting tags: `tokens #tags \"Tags\" design | research`",
+   "state": "order",
+   "parts": [
+    "token"
+   ],
+   "uiSdk": "token-input"
+  },
+  "Toolbar": {
+   "jot": "toolbar",
+   "doc": "a row of buttons, toggles, menus and `divider`s with one Tab stop and arrow keys between them (`vertical`). `toolbar \"Formatting\"`",
+   "parts": [
+    "separator"
+   ],
+   "uiSdk": "toolbar"
+  },
+  "Tooltip": {
+   "jot": "tooltip",
+   "doc": "a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip \"Copy link\"` + child `button icon:copy !copy`",
+   "parts": [
+    "popup"
+   ],
+   "uiSdk": "tooltip"
+  },
+  "Tree": {
+   "jot": "tree",
+   "doc": "a tree: nested `item \"Label\"` children (`open` starts expanded) or `@rows` with a `children` field; arrows expand and collapse, `#id` holds the selection (or the checked values with `checks`); `+sortable` drags rows and nests them (createTreeReorder). `tree #file @files checks +sortable !open`",
+   "parts": [
+    "item",
+    "label"
+   ],
+   "collection": true,
+   "uiSdk": "tree"
+  },
+  "Video": {
+   "jot": "video",
+   "doc": "a video with native controls: `src:` the file, `poster:` a still, `captions:` a VTT track; flags `autoplay muted loop`; `!play` `!ended`. `video \"Launch film\" src:\"/media/film.mp4\" poster:\"/media/film.jpg\"`"
+  },
+  "Waterfall": {
+   "jot": "waterfall",
+   "doc": "a timing waterfall over `@spans` rows with `^start` `^end` (ms) and `^label` (`^parent` nests); arrows move, Enter selects a span into `#id` and fires `!action`. `waterfall #span @spans !inspect`",
+   "parts": [
+    "row",
+    "bar",
+    "axis"
+   ],
+   "collection": true,
+   "uiSdk": "waterfall"
+  },
+  "Wrap": {
+   "jot": "wrap",
+   "doc": "a row that wraps: `wrap gap:1` (tags, chips)"
+  }
+ },
+ "behaviors": {
+  "announce": {
+   "doc": "screen readers hear its text whenever it changes (polite; `tone:danger` or `urgent:true` is assertive): `text \"{#count} results\" +announce`",
+   "kind": "element",
+   "uiSdk": "announce",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core announce"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui announce (platform accessibility notification)"
+    ],
+    "swiftui": [
+     "native",
+     "AccessibilityNotification.Announcement(text).post()"
+    ]
+   }
+  },
+  "autoscroll": {
+   "doc": "a drag near a scroller's edge scrolls it: on by default in +sortable/+transfer; +autoscroll adds it to +lasso and sets `edge:` and `speed:`: `list @rows +transfer +autoscroll edge:64`",
+   "kind": "group",
+   "uiSdk": "createAutoScroll",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createAutoScroll (built into createReorder/createTransfer)"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_auto_scroll"
+    ],
+    "swiftui": [
+     "degraded",
+     "List drags autoscroll natively; custom ScrollView drags need a timer near the edge"
+    ]
+   }
+  },
+  "avoidkeyboard": {
+   "doc": "a bar at the bottom lifts above the on-screen keyboard while a field has focus (it gets `data-keyboard` then): `row +avoidkeyboard` holding an input and a Send button",
+   "kind": "element",
+   "uiSdk": "bindAvoidKeyboard",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindAvoidKeyboard (visualViewport); a no-op on desktop"
+    ],
+    "gpui": [
+     "unsupported",
+     "desktop only: there is no on-screen keyboard"
+    ],
+    "swiftui": [
+     "native",
+     "SwiftUI's keyboard safe area does it by default (.ignoresSafeArea(.keyboard) opts out)"
+    ]
+   }
+  },
+  "collapse": {
+   "doc": "opens and closes with an animated height as its `#id` flips (a button with `toggles:#id` drives it; focus inside returns to that button when it closes); with `+findable` a closed one is searchable: `col #details =off +collapse`",
+   "kind": "element",
+   "uiSdk": "bindPanel",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindPanel"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui bind_panel (animated height)"
+    ],
+    "swiftui": [
+     "native",
+     "if-shown content with .transition(.opacity.combined(with: .move)) and withAnimation"
+    ]
+   }
+  },
+  "connect": {
+   "doc": "children marked `port` can be wired: drag from one port to another, or focus a port, press Enter, pick a port with the arrows and press Enter (Escape cancels, Delete unplugs); `#id` holds `[{from,to}]`: `row #wires +connect` with `card \"Prompt\" port` children",
+   "kind": "element",
+   "uiSdk": "createConnect",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createConnect"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_connect"
+    ],
+    "swiftui": [
+     "degraded",
+     "drag-to-connect with DragGesture + Canvas paths; keyboard connecting needs custom focus code"
+    ]
+   }
+  },
+  "dismissable": {
+   "doc": "Escape or a press outside sets its `#id` false (it hides while false) and fires its `!action` with the reason; joins the UI SDK layer stack, so a menu opened inside closes first. A `panel` binds its own layer: `card #tip =on +dismissable !dismissed`",
+   "kind": "element",
+   "uiSdk": "bindLayer",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindLayer"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui push_layer (Escape and outside clicks dismiss the top layer)"
+    ],
+    "swiftui": [
+     "native",
+     ".onExitCommand + a tap-outside overlay; sheets and popovers dismiss natively"
+    ]
+   }
+  },
+  "drag": {
+   "doc": "a drag of the element (3px threshold, pointer captured, Escape cancels) fires its `!action` with `{dx,dy}` when it ends, and writes that to `#id`; focused, the arrows send 10px steps (Shift 50): `card \"Drag me\" #delta +drag !dragged`",
+   "kind": "element",
+   "uiSdk": "bindDrag",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindDrag"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui bind_drag"
+    ],
+    "swiftui": [
+     "native",
+     "DragGesture(minimumDistance: 3) .onEnded; keyboard steps via .onMoveCommand / .onKeyPress"
+    ]
+   }
+  },
+  "editable": {
+   "doc": "Enter, F2 or double-click edits an item's text in place (the `field:` prop, else the first `^field` it shows); Enter saves, Escape cancels, `!action` gets it: `list @files +editable field:name !rename`",
+   "kind": "group",
+   "uiSdk": "createInlineEdit",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createInlineEdit; needs @collection rows"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_inline_edit"
+    ],
+    "swiftui": [
+     "native",
+     "a TextField swapped in with @FocusState, onSubmit saves, onExitCommand cancels"
+    ]
+   }
+  },
+  "findable": {
+   "doc": "while its `#id` is false it's hidden but searchable (hidden=until-found): the browser's find-in-page, or a link to an id inside it, finds the text, opens it and fires `!action`: `col #more =off +findable`",
+   "kind": "element",
+   "uiSdk": "bindFindable + hiddenAttrs",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindFindable + hiddenAttrs (hidden=until-found, beforematch); a plain hidden fallback where unsupported"
+    ],
+    "gpui": [
+     "unsupported",
+     "gpui has no find-in-page; the content is just hidden"
+    ],
+    "swiftui": [
+     "degraded",
+     "no find-in-page for hidden views; .searchable must be wired to open it"
+    ]
+   }
+  },
+  "fling": {
+   "doc": "a card you throw sideways: momentum (velocity × projection) decides whether it flies off left or right or springs back, it rubber-bands past `limit:`, and a fling fires `!action` with the side and sets `#id`; Left/Right arrows fling, Escape springs back; it returns when `#id` is cleared: `card \"Swipe me\" #swiped +fling !swiped`",
+   "kind": "element",
+   "uiSdk": "createVelocityTracker + projectDistance + solveSpring + rubberBand (@ui-sdk/core/gesture)",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core gesture (createVelocityTracker, projectDistance, solveSpring, rubberBand)"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui gesture::{VelocityTracker, project_distance, solve_spring, rubber_band}"
+    ],
+    "swiftui": [
+     "native",
+     "DragGesture predictedEndTranslation + .spring animation; keyboard via .onKeyPress"
+    ]
+   }
+  },
+  "float": {
+   "doc": "floats beside its anchor (the button that `toggles:` its #id, else its previous sibling), flipping and shifting at the viewport edges; `:above :below :left :right` pick the side; hides while its #id is false: `card #tip =off +float :right +dismissable`",
+   "kind": "element",
+   "uiSdk": "position",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core position"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui anchored() with flip and shift"
+    ],
+    "swiftui": [
+     "degraded",
+     ".popover(attachmentAnchor:arrowEdge:) when the anchor is the trigger; arbitrary anchors need GeometryReader + overlay"
+    ]
+   }
+  },
+  "grid": {
+   "doc": "2D arrow keys over items wrapped in rows (`cols:4`, else the measured columns); Home/End row ends, Ctrl+Home/End corners, PageUp/PageDown: `grid @photos +grid +multiselect cols:4`",
+   "kind": "group",
+   "uiSdk": "createGridFocus",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createGridFocus; replaces the group's roving focus"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_grid_focus"
+    ],
+    "swiftui": [
+     "degraded",
+     "LazyVGrid has no 2D keyboard model: onMoveCommand + @FocusState by row and column"
+    ]
+   }
+  },
+  "history": {
+   "doc": "ArrowUp/ArrowDown in its input bring back earlier entries, like a terminal; Enter records the entry (and fires `!action`) and clears the field: `input #cmd \"Command\" +history !run`",
+   "kind": "element",
+   "uiSdk": "createInputHistory",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createInputHistory"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_input_history"
+    ],
+    "swiftui": [
+     "degraded",
+     "TextField + .onKeyPress(.upArrow/.downArrow) with the same history list"
+    ]
+   }
+  },
+  "hold": {
+   "doc": "its `!action` fires only after a long press (pointer, or Space/Enter held; Escape cancels; the button fills over `delay:`); a short press just says \"press and hold\": `button \"Delete project\" tone:danger +hold delay:1200 !delete`",
+   "kind": "element",
+   "uiSdk": "bindHold",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindHold"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui bind_hold"
+    ],
+    "swiftui": [
+     "native",
+     ".onLongPressGesture(minimumDuration:) with a progress overlay; keyboard hold via .onKeyPress phases"
+    ]
+   }
+  },
+  "lasso": {
+   "doc": "drag a rectangle from empty space to select the items it touches (Shift adds, Escape cancels); shares +multiselect's selection: `wrap @photos +multiselect +lasso`",
+   "kind": "group",
+   "uiSdk": "createLasso",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createLasso"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_lasso"
+    ],
+    "swiftui": [
+     "degraded",
+     "macOS List/Table rubber-band natively; custom layouts need a DragGesture + rect hit test"
+    ]
+   }
+  },
+  "movable": {
+   "doc": "drag it anywhere inside its parent, or focus it and press the arrows (Alt+arrows per the UI SDK; Shift for a big step); its offset binds to `#id` as `{x,y}`; Escape cancels a drag; `step:` snaps: `card \"Note\" #note +movable step:8 !moved`",
+   "kind": "element",
+   "uiSdk": "createMove",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createMove"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_move"
+    ],
+    "swiftui": [
+     "degraded",
+     "DragGesture + .offset; keyboard nudging needs .onMoveCommand (macOS) or custom focus code"
+    ]
+   }
+  },
+  "multiselect": {
+   "doc": "pick many: Ctrl/Cmd-click or Space toggles, Shift-click and Shift+Arrow select ranges, Ctrl/Cmd+A all, Escape clears; binds a list of values: `list #picked @files +multiselect`",
+   "kind": "group",
+   "uiSdk": "createSelection (multiple)",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createSelection (multiple); aria-multiselectable"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_selection(multiple)"
+    ],
+    "swiftui": [
+     "degraded",
+     "List(selection: Set) is native on macOS (Shift/Cmd ranges); iOS needs edit mode for many"
+    ]
+   }
+  },
+  "pad": {
+   "doc": "a 2D pad: press or drag to pick a point, or focus its thumb and use the arrows (Shift, PageUp/PageDown, Home/End); `#id` holds `{x,y}` from 0 to 1 (y grows upward); its `!action` fires when a gesture settles: `col #mix +pad label:\"Mix\" h:[180px] !mixed`",
+   "kind": "element",
+   "uiSdk": "createArea",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createArea"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_area"
+    ],
+    "swiftui": [
+     "degraded",
+     "a DragGesture on a shape + .accessibilityAdjustableAction for one axis; two axes need custom accessibility actions"
+    ]
+   }
+  },
+  "pan": {
+   "doc": "pans and zooms its content: drag empty space, scroll, pinch or Ctrl/Cmd+scroll; focus it and press + − 0 (and arrows); Space+drag pans from anywhere; `#id` holds `{x,y,zoom}`: `card \"Floor plan\" #view +pan h:[260px]`",
+   "kind": "element",
+   "uiSdk": "createViewport",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createViewport"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_viewport"
+    ],
+    "swiftui": [
+     "degraded",
+     "ScrollView with .scrollPosition + MagnifyGesture; keyboard zoom needs custom commands"
+    ]
+   }
+  },
+  "persist": {
+   "doc": "its `#id` (or `@collection`, or every #id inside it when it has none) is kept in localStorage and comes back after a reload, in every tab; `persist:\"name\"` picks the storage key: `switch #dark \"Dark mode\" +persist`",
+   "kind": "element",
+   "uiSdk": "createLocalStorage",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createLocalStorage"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui Storage (a JSON file in the app's data dir)"
+    ],
+    "swiftui": [
+     "native",
+     "@AppStorage / UserDefaults"
+    ]
+   }
+  },
+  "preview": {
+   "doc": "its options preview before they're chosen: hover or arrow to an option and `#id` shows it, click/Enter/Space keeps it (firing `!action`), Escape or leaving puts it back; a press can slide across options: `row #font +preview Inter | Georgia | Menlo !font`",
+   "kind": "element",
+   "uiSdk": "createPreview",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createPreview"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_preview"
+    ],
+    "swiftui": [
+     "degraded",
+     ".onHover (macOS/iPadOS pointer) + focus changes write a preview binding; no press-and-slide"
+    ]
+   }
+  },
+  "recover": {
+   "doc": "when the focused item is removed, focus moves to its neighbor (on in every group; `recover:false` turns it off): `list @todos +recover`",
+   "kind": "group",
+   "uiSdk": "createFocusRecovery",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createFocusRecovery"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_focus_recovery"
+    ],
+    "swiftui": [
+     "degraded",
+     "@FocusState is reassigned by hand in onChange of the collection"
+    ]
+   }
+  },
+  "repeat": {
+   "doc": "steps once on press and keeps stepping while held (pointer or Space/Enter), each step doing its `inc:`/`dec:`/`set:` and firing its `!action`: `button icon:plus label:\"More\" inc:#qty +repeat`",
+   "kind": "element",
+   "uiSdk": "bindRepeat",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindRepeat"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui bind_repeat"
+    ],
+    "swiftui": [
+     "degraded",
+     "a Stepper repeats natively; a custom button needs a long-press + Timer loop"
+    ]
+   }
+  },
+  "resizable": {
+   "doc": "pull its right edge, bottom edge or corner (focusable handles; arrows resize, Shift for big steps, Escape cancels a drag); its size binds to `#id` as `{width,height}`: `card \"Notes\" #size +resizable !resized`",
+   "kind": "element",
+   "uiSdk": "createResize",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createResize"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_resize"
+    ],
+    "swiftui": [
+     "degraded",
+     "DragGesture on handle overlays + .frame; no keyboard resizing without custom focus code"
+    ]
+   }
+  },
+  "roving": {
+   "doc": "one Tab stop; arrows, Home and End move focus between items (on by default in a group; `loop:false` stops at the ends): `list @rows +roving`",
+   "kind": "group",
+   "uiSdk": "createRovingFocus",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createRovingFocus"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui RovingFocus"
+    ],
+    "swiftui": [
+     "native",
+     "focusable() items + onKeyPress arrows; a focusSection gives one Tab stop"
+    ]
+   }
+  },
+  "select": {
+   "doc": "pick one item: click, Space or Enter selects; the value binds to `#id` (else `#<collection>_selected`), `:selected` styles it, `!action` gets it: `list #plan @plans +select !pick`",
+   "kind": "group",
+   "uiSdk": "createSelection",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createSelection; aria-selected on options"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_selection"
+    ],
+    "swiftui": [
+     "native",
+     "List(selection:) with a single optional binding"
+    ]
+   }
+  },
+  "shortcut": {
+   "doc": "a page-wide keyboard shortcut that presses the element; `key:` takes `mod` (Cmd on Apple, Ctrl elsewhere) `shift alt`; it shows the keys (⌘K / Ctrl+K) and sets aria-keyshortcuts: `button \"Search\" +shortcut key:\"mod+k\" !search`",
+   "kind": "element",
+   "uiSdk": "registerShortcut (@ui-sdk/core/shortcuts), formatShortcut, ariaKeyshortcuts",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core registerShortcut"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui keymap binding (KeyBinding + action)"
+    ],
+    "swiftui": [
+     "native",
+     ".keyboardShortcut(\"k\", modifiers: .command)"
+    ]
+   }
+  },
+  "sortable": {
+   "doc": "drag to reorder (scrolls at the edges); Space picks up, arrows move, Space drops, Escape cancels; Alt+Arrow moves one place: `list @tasks +sortable !reorder`",
+   "kind": "group",
+   "uiSdk": "createReorder (its createAutoScroll is on)",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createReorder"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_reorder"
+    ],
+    "swiftui": [
+     "degraded",
+     "List.onMove covers dragging; keyboard pick-up needs custom focus code"
+    ]
+   }
+  },
+  "spans": {
+   "doc": "ranges on tracks, like a schedule: drag empty track to draw, drag a span to move it, pull its ends to resize; focused span: arrows move, Shift+arrows resize, Up/Down change track, Delete removes; tracks are its options, spans its `@collection` (or `#id`) of `{id,track,start,end,title}`: `card \"Rooms\" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h`",
+   "kind": "element",
+   "uiSdk": "createSpans",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createSpans"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_spans"
+    ],
+    "swiftui": [
+     "degraded",
+     "absolute-positioned views with DragGestures per span; no keyboard model without custom focus code"
+    ]
+   }
+  },
+  "spatial": {
+   "doc": "arrows move to the visually nearest item in that direction, for free layouts (wraps, masonry, boards): `wrap @tiles +spatial`",
+   "kind": "group",
+   "uiSdk": "spatialMove, nearestInDirection",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core spatialMove over measured rects"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui spatial_move"
+    ],
+    "swiftui": [
+     "degraded",
+     "native on tvOS (the focus engine is spatial); macOS/iOS need onKeyPress + the same nearest search"
+    ]
+   }
+  },
+  "stick": {
+   "doc": "a log that follows new rows unless the reader scrolled up, with a jump-to-latest button: `list @messages +stick h:[320px]`",
+   "kind": "group",
+   "uiSdk": "createStickToBottom",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createStickToBottom; new rows announced politely; a Jump to latest button when scrolled up"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_stick_to_bottom"
+    ],
+    "swiftui": [
+     "native",
+     "ScrollView + defaultScrollAnchor(.bottom) / scrollPosition; the jump button is a plain overlay"
+    ]
+   }
+  },
+  "swipe": {
+   "doc": "swipe a row aside to reveal its actions (item children `row > actions`, or `button \"…\" swipe`); a full swipe runs the first; Left/Right on a row opens them, Escape closes: `list @mail +swipe`",
+   "kind": "group",
+   "uiSdk": "createSwipeActions",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createSwipeActions (vertical lists)"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_swipe_actions"
+    ],
+    "swiftui": [
+     "native",
+     ".swipeActions(edge:allowsFullSwipe:) in a List; outside a List it degrades to a context menu"
+    ]
+   }
+  },
+  "transfer": {
+   "doc": "drag or carry items between lists that share `group:name` (a kanban); Space picks up, arrows place, Left/Right change list, Alt+Arrow moves at once; both collections update and it's announced: `list @todo +transfer group:board !move`",
+   "kind": "group",
+   "uiSdk": "createTransfer",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createTransfer, one per group name; needs @collection lists"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_transfer"
+    ],
+    "swiftui": [
+     "degraded",
+     "draggable()/dropDestination() move items between lists by pointer; keyboard carrying needs custom code"
+    ]
+   }
+  },
+  "trap": {
+   "doc": "a focus trap for a custom modal region: while it shows (its `#id` isn't false) focus moves in, Tab and Shift+Tab cycle inside, focus can't leave, and it returns to where it was when the region hides: `card #sheet =on +trap +dismissable`",
+   "kind": "element",
+   "uiSdk": "keepFocus",
+   "platforms": {
+    "web": [
+     "native",
+     "Jot's own trap (Tab cycling + focusin guard) with @ui-sdk/core keepFocus to return focus; createPopup's modal focus trap only runs on a popup content part, and the tabbables/inertOutside helpers aren't exported"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui modal layer focus scope (FocusHandle trapping)"
+    ],
+    "swiftui": [
+     "degraded",
+     "no general focus trap: a .sheet/.fullScreenCover traps natively; an inline region uses @FocusState + .focusSection() on tvOS/macOS"
+    ]
+   }
+  },
+  "typeahead": {
+   "doc": "type letters to jump to an item by its label: `list @people +typeahead`",
+   "kind": "group",
+   "uiSdk": "createTypeahead, labelOf",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createTypeahead"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_typeahead"
+    ],
+    "swiftui": [
+     "degraded",
+     "List on macOS has type-select; custom stacks need onKeyPress + the same matcher"
+    ]
+   }
+  },
+  "undo": {
+   "doc": "Cmd/Ctrl+Z undoes and Shift+Cmd/Ctrl+Z (or Ctrl+Y) redoes the state changes made inside it (every #id and @collection of its children; a slider drag is one step); fires `!action` with `undo`/`redo`: `card \"Editor\" +undo`",
+   "kind": "element",
+   "uiSdk": "createUndoStack + matchesShortcut",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createUndoStack"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui UndoStack"
+    ],
+    "swiftui": [
+     "native",
+     "UndoManager from @Environment(\\.undoManager), registered on each change"
+    ]
+   }
+  },
+  "virtual": {
+   "doc": "render only the visible rows of a big `@collection` in a fixed-height list (10,000 rows stay fast); Home/End/PageUp/PageDown reach unrendered rows: `list @log +virtual h:[400px]`",
+   "kind": "group",
+   "uiSdk": "createVirtualizer",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core createVirtualizer; rows absolutely placed, measured, aria-setsize/posinset"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui create_virtualizer (gpui uniform_list/list)"
+    ],
+    "swiftui": [
+     "native",
+     "List / LazyVStack render lazily on their own"
+    ]
+   }
+  },
+  "wheel": {
+   "doc": "an iOS-style wheel picker: scroll, drag or arrow keys; the centered item is the value `#id`: `list #hour @hours +wheel`",
+   "kind": "group",
+   "uiSdk": "bindScrollPicker (+ createSelection)",
+   "platforms": {
+    "web": [
+     "native",
+     "@ui-sdk/core bindScrollPicker over the listbox"
+    ],
+    "gpui": [
+     "native",
+     "ui-sdk-gpui bind_scroll_picker"
+    ],
+    "swiftui": [
+     "degraded",
+     "Picker(.wheel) on iOS; macOS has no wheel style (a menu Picker)"
+    ]
+   }
+  }
+ }
+}
