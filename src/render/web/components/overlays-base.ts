@@ -11,7 +11,7 @@ import { btn, h, icon, partClass, sideOf } from "./dom"
 
 /** A trigger button for a popup component: its icon and text, or an accessible name. */
 export function triggerButton(r: WebRenderer, n: IRNode, ctx: Ctx, fallbackName: string) {
-  const b = btn(undefined, { icon: n.props.icon ? String(n.props.icon) : undefined, cls: partClass(n, "trigger") })
+  const b = btn(undefined, { icon: n.props.icon ? String(n.props.icon) : undefined, cls: partClass(n, "trigger"), iconOnly: false })
   const label = n.props.trigger ?? n.text
   if (label) {
     const s = h("span", "jot-btn-label")

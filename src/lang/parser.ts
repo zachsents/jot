@@ -346,12 +346,18 @@ export function parseTemplate(s: string): Expr {
     }
     if (open > i) parts.push(s.slice(i, open))
     const close = s.indexOf("}", open)
-    if (close < 0) break // streaming: hide the half-written interpolation
+    if (close < 0) {
+      // a half-written interpolation (`{#sc` while streaming) is hidden; a lone literal brace stays text
+      if (/^\{\s*[#^\w(]/.test(s.slice(open)) && !/[\s;]$/.test(s)) break
+      parts.push(s.slice(open))
+      break
+    }
     const inner = s.slice(open + 1, close)
     const toks = lexLine(inner, 0, [])
     const r = readExpr(toks, 0)
     if (r) parts.push(r.expr)
     i = close + 1
   }
+  if (parts.every((p) => typeof p === "string")) return { k: "str", v: parts.join("") }
   return { k: "tpl", parts }
 }

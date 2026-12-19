@@ -50,7 +50,7 @@ function wireSetters(r: WebRenderer, n: IRNode, ctx: Ctx, b: HTMLElement) {
 registerComponent("button", {
   build({ n, ctx, r }) {
     const iconName = n.props.icon !== undefined ? String(evalValue(n.props.icon, r.scope(ctx))) : undefined
-    const b = btn(undefined, { icon: iconName })
+    const b = btn(undefined, { icon: iconName, iconOnly: false })
     if (n.text) {
       const s = h("span", "jot-btn-label")
       r.text(s, n, ctx)
@@ -85,7 +85,7 @@ registerComponent("button", {
 registerComponent("toggle", {
   build({ n, ctx, r }) {
     const el = h("ui-toggle")
-    const b = btn(undefined, { icon: n.props.icon ? String(n.props.icon) : undefined })
+    const b = btn(undefined, { icon: n.props.icon ? String(n.props.icon) : undefined, iconOnly: !n.text && !!n.props.icon })
     if (n.text) {
       const s = h("span", "jot-btn-label")
       r.text(s, n, ctx)

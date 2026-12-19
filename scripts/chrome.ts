@@ -44,7 +44,8 @@ export class CDP {
   async waitFor(expr: string, ms = 15000) {
     const t = Date.now()
     while (Date.now() - t < ms) {
-      if (await this.eval(expr)) return true
+      // the page may be between documents (a reload): that's "not yet", not a failure
+      if (await this.eval(expr).catch(() => false)) return true
       await Bun.sleep(100)
     }
     return false

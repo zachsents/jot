@@ -19,13 +19,15 @@ export function h(tag: string, cls?: string, text?: string): HTMLElement {
 export const partClass = (n: IRNode, part: string) => `k-${cssKey(n.key)}-${part}`
 
 /** A native button with the house look. */
-export function btn(label?: string, opts: { icon?: string; cls?: string; aria?: string } = {}) {
+/** A button. It's icon-only (square, `jot-btn-icon`) only when it has an icon and will get no label:
+ *  callers that append their label after pass `iconOnly: false`. */
+export function btn(label?: string, opts: { icon?: string; cls?: string; aria?: string; iconOnly?: boolean } = {}) {
   const b = h("button", `jot-btn${opts.cls ? ` ${opts.cls}` : ""}`)
   b.type = "button"
   if (opts.icon) b.append(icon(opts.icon, 16))
   if (label) b.append(h("span", "jot-btn-label", label))
   if (!label && opts.aria) b.setAttribute("aria-label", opts.aria)
-  if (!label && opts.icon) b.classList.add("jot-btn-icon")
+  if (opts.iconOnly ?? (!label && !!opts.icon)) b.classList.add("jot-btn-icon")
   return b
 }
 

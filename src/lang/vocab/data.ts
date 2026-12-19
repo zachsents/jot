@@ -29,6 +29,7 @@ const defs: Record<string, DataDef> = {
     },
   },
   column: {
+    a2ui: "TableColumn",
     doc: 'a table column: header text, then the cell\'s value; its own children are a cell template drawn per row. `align:end mono w:[120px]`. `column "Status" ^status` / `column "Done"` + child `checkbox ^done`',
     impl: "self",
     platforms: {

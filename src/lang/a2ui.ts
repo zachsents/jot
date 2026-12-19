@@ -194,7 +194,8 @@ export function toSurface(ir: IR, opts: { surfaceId?: string } = {}): Surface {
     return id
   }
   const dataModel: J = {}
-  for (const [id, st] of Object.entries(ir.state)) if (st.default !== null && st.default !== undefined) dataModel[id] = st.default
+  // state in a stable order (by id), so a round trip writes the same bytes
+  for (const [id, st] of Object.entries(ir.state).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) if (st.default !== null && st.default !== undefined) dataModel[id] = st.default
   for (const [name, rows] of Object.entries(ir.data)) dataModel[name] = rows
 
   const emit = (n: IRNode, forcedId?: string): string => {
@@ -303,7 +304,7 @@ export function toSurface(ir: IR, opts: { surfaceId?: string } = {}): Surface {
 
   const tops = ir.nodes.filter((n) => n.type !== "data")
   if (tops.length === 1) emit(tops[0], "root")
-  else {
+  else if (tops.length > 1) {
     const root: J = { id: "root", component: "Column" }
     used.add("root")
     comps.push(root)
@@ -383,7 +384,7 @@ export function fromA2UI(input: unknown[] | Surface): IR {
       const lc = comps.get(c.child)
       if (lc && lc.component === "Text") n.text = toExpr(undyn(lc.text))
     }
-    if (c.sub !== undefined) n.props.sub = toExpr(undyn(c.sub))
+    if (c.sub !== undefined) n.props.sub = typeof c.sub === "string" ? c.sub : toExpr(undyn(c.sub))
     const val = undyn(c.value)
     if (val && typeof val === "object" && (val as Expr).k === "state" && !c.state) n.id = (val as { id: string }).id
     else if (val !== undefined) n.value = toExpr(val)

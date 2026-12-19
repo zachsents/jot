@@ -68,7 +68,7 @@ export interface IRNode {
 
 export interface StateEntity {
   id: string
-  kind: "number" | "boolean" | "string" | "order" | "any"
+  kind: "number" | "boolean" | "string" | "order" | "list" | "any"
   default: unknown
   node: string
 }

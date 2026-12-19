@@ -25,8 +25,11 @@ for (const [name, src] of sources) {
     const msgs = toA2UI(ir)
     const back = fromA2UI(msgs)
     // a node's =default lives in the data model on the wire (checked below)
-    const norm = (x: unknown) => JSON.stringify(x, (k, v) => (k === "default" ? undefined : v))
+    // and a data fence's rows live in the data model (checked below), wherever the fence sat
+    const norm = (x: unknown) =>
+      JSON.stringify(x, (k, v) => (k === "default" ? undefined : k === "children" && Array.isArray(v) ? v.filter((c: any) => c?.type !== "data") : v))
     expect(norm(toWire(back))).toBe(norm(toWire(ir)))
+    expect(back.data).toEqual(ir.data)
     // a second trip changes nothing
     expect(JSON.stringify(toA2UI(back))).toBe(JSON.stringify(msgs))
     // state defaults survive

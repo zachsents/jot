@@ -15,7 +15,7 @@ import type {
 } from "./ir"
 import { type AstNode, type Tok, parse, parseTemplate, readExpr } from "./parser"
 import { collectDefs, expandDefs } from "./defs"
-import { COMPONENTS, componentPlatforms, FENCE_TYPES, FLAGS, PLACEMENTS, STATES, STYLE_KEYS, TRAITS } from "./vocab"
+import { COMPONENTS, componentPlatforms, FENCE_TYPES, FLAGS, GLOBAL_FLAGS, PLACEMENTS, STATES, STYLE_KEYS, TRAITS } from "./vocab"
 
 export interface Compiled {
   ir: IR
@@ -96,6 +96,8 @@ export function compile(source: string, opts: { data?: Record<string, unknown[]>
 
     const toks = a.head
     const options: string[] = []
+    let piped = false
+    const flagWords = COMPONENTS[type]?.flags
     const styleHolder = { style: node.style, placement: undefined as string | undefined }
     let scope = node.style.base
     for (let i = 0; i < toks.length; i++) {
@@ -104,13 +106,25 @@ export function compile(source: string, opts: { data?: Record<string, unknown[]>
       const nextPipe = toks[i + 1]?.t === "pipe"
       switch (tok.t) {
         case "str":
-          if (prevPipe || nextPipe) options.push(tok.v)
+          if (prevPipe || nextPipe) {
+            options.push(tok.v)
+            piped = true
+          }
           else if (!node.text) node.text = parseTemplate(tok.v)
-          else node.props.sub = parseTemplate(tok.v)
+          else {
+            // a plain subtitle stays a plain string (the same on the wire both ways)
+            const t = parseTemplate(tok.v)
+            node.props.sub = t.k === "str" ? t.v : t
+          }
           break
         case "word":
           if (FLAGS.has(tok.v) && !prevPipe && !nextPipe) scope[tok.v] = true
-          else options.push(tok.v)
+          // a bare flag word (`multiple`, `required`, a component's own) is a boolean prop, not an option
+          else if (!prevPipe && !nextPipe && (GLOBAL_FLAGS.has(tok.v) || flagWords?.includes(tok.v))) node.props[tok.v] = true
+          else {
+            options.push(tok.v)
+            if (prevPipe || nextPipe) piped = true
+          }
           break
         case "pipe":
           break
@@ -119,6 +133,7 @@ export function compile(source: string, opts: { data?: Record<string, unknown[]>
         case "num": {
           if (tok.t === "num" && (prevPipe || nextPipe)) {
             options.push(String(tok.v))
+            piped = true
             break
           }
           if (tok.t === "id" && toks[i + 1]?.t !== "op") {
@@ -187,9 +202,13 @@ export function compile(source: string, opts: { data?: Record<string, unknown[]>
       if (d === undefined) {
         if (def.state === "number") d = node.range ? node.range[0] : 0
         else if (def.state === "boolean") d = false
-        else if (def.state === "string") d = node.options?.[0] ?? ""
+        // a string control starts on its first choice only when it has a real list of choices (a | b)
+        else if (def.state === "string") d = piped ? (node.options?.[0] ?? "") : ""
+        else if (def.state === "list") d = []
         else d = null
       }
+      if (def.state === "list" && typeof d === "string") d = d.split(",").map((x) => x.trim()).filter(Boolean)
+      if (def.state === "list" && d !== null && !Array.isArray(d)) d = [d]
       state[node.id] = { id: node.id, kind: def.state, default: d, node: node.key }
     } else if (node.id && !state[node.id]) {
       state[node.id] = { id: node.id, kind: "any", default: node.default ?? null, node: node.key }

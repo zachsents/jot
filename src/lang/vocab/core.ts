@@ -11,8 +11,14 @@ export interface ComponentDef {
   a2ui?: string
   /** A2UI's basic catalog has this component under the same name: the wire IR uses basic's props */
   basic?: boolean
-  /** what kind of state an #id on it holds */
-  state?: "number" | "boolean" | "string" | "order"
+  /** what kind of state an #id on it holds (list: several picked values, [] by default) */
+  state?: "number" | "boolean" | "string" | "order" | "list"
+  /** bare words it reads as boolean props (`multiple`, `creatable`), never as options */
+  flags?: string[]
+  /** built on the UI SDK's own element ("package"), or by Jot ("self") */
+  impl?: "package" | "self"
+  /** the @ui-sdk/core behaviors it uses */
+  behaviors?: string[]
   /** a fenced block in an existing language is its body */
   escape?: string[]
   /** collection component: children are the per-item template */
@@ -257,6 +263,9 @@ export const TONES = ["neutral", "accent", "positive", "warning", "danger", "inf
 
 /** bare words that are style flags, not options: `col grow`, `text "$4" mono` */
 export const FLAGS = new Set(["grow", "wrap", "mono", "center"])
+
+/** Bare words that are boolean props on any component (not options), when not part of an a | b list. */
+export const GLOBAL_FLAGS = new Set(["multiple", "required", "disabled", "readonly", "vertical", "horizontal"])
 
 const pascal = (s: string) => s.replace(/(^|-)([a-z])/g, (_, __, c: string) => c.toUpperCase())
 
