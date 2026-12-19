@@ -1,31 +1,32 @@
 // Sandboxed canvas: an OffscreenCanvas and a tiny draw API, in a Worker with no DOM and no network.
+// This is the interim worker sandbox (the script runs as JS in a locked-down Worker), kept as the
+// `?sandbox=worker` fallback. The default is wasm.worker.ts: the same API, run in QuickJS compiled to wasm.
 import { errorInfo, lockdown, makeScope, reportUncaught, runScript } from "./lockdown"
+import { painter, type Surface } from "./paint"
 
 const post = lockdown()
 reportUncaught(post)
 let ctx: OffscreenCanvasRenderingContext2D | null = null
 let canvas: OffscreenCanvas | null = null
 let dpr = 1
-let colors: Record<string, string> = {}
 const state: Record<string, any> = {}
 const mouse = { x: -100, y: -100, down: false }
 const handlers = new Map<string, ((ev: any) => void)[]>()
 let pointerFns: ((p: any) => void)[] = []
 let frameFn: ((t: number) => void) | null = null
-let size = { w: 0, h: 0 }
+const surface: Surface = { ctx: null, w: 0, h: 0, colors: {} }
+const draw = painter(surface)
 let running = false
 const t0 = performance.now()
-
-const col = (c: unknown) => (typeof c === "string" ? colors[c] ?? c : "#888")
 
 const api: Record<string, unknown> = {
   state,
   mouse,
   get w() {
-    return size.w
+    return surface.w
   },
   get h() {
-    return size.h
+    return surface.h
   },
   set(id: string, v: unknown) {
     state[id] = v
@@ -40,93 +41,7 @@ const api: Record<string, unknown> = {
   frame(fn: (t: number) => void) {
     frameFn = fn
   },
-  clear(c: string = "surface") {
-    if (!ctx) return
-    ctx.fillStyle = col(c)
-    ctx.fillRect(0, 0, size.w, size.h)
-  },
-  rect(x: number, y: number, w: number, h: number, c: string, r = 0) {
-    if (!ctx) return
-    ctx.fillStyle = col(c)
-    ctx.beginPath()
-    ctx.roundRect(x, y, w, h, r)
-    ctx.fill()
-  },
-  circle(x: number, y: number, r: number, c: string, stroke?: number) {
-    if (!ctx) return
-    ctx.beginPath()
-    ctx.arc(x, y, Math.max(0, r), 0, Math.PI * 2)
-    if (stroke) {
-      ctx.strokeStyle = col(c)
-      ctx.lineWidth = stroke
-      ctx.stroke()
-    } else {
-      ctx.fillStyle = col(c)
-      ctx.fill()
-    }
-  },
-  line(x1: number, y1: number, x2: number, y2: number, c: string, w = 1) {
-    if (!ctx) return
-    ctx.strokeStyle = col(c)
-    ctx.lineWidth = w
-    ctx.lineCap = "round"
-    ctx.beginPath()
-    ctx.moveTo(x1, y1)
-    ctx.lineTo(x2, y2)
-    ctx.stroke()
-  },
-  path(pts: [number, number][], c: string, w = 2) {
-    if (!ctx || !pts.length) return
-    ctx.strokeStyle = col(c)
-    ctx.fillStyle = col(c)
-    ctx.lineWidth = w
-    ctx.lineCap = "round"
-    ctx.lineJoin = "round"
-    if (pts.length === 1) {
-      ctx.beginPath()
-      ctx.arc(pts[0][0], pts[0][1], w / 2, 0, Math.PI * 2)
-      ctx.fill()
-      return
-    }
-    ctx.beginPath()
-    ctx.moveTo(pts[0][0], pts[0][1])
-    for (let i = 1; i < pts.length - 1; i++) {
-      const mx = (pts[i][0] + pts[i + 1][0]) / 2
-      const my = (pts[i][1] + pts[i + 1][1]) / 2
-      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my)
-    }
-    const last = pts[pts.length - 1]
-    ctx.lineTo(last[0], last[1])
-    ctx.stroke()
-  },
-  text(s: string, x: number, y: number, c = "fg", sizePx = 14, align: CanvasTextAlign = "center") {
-    if (!ctx) return
-    ctx.fillStyle = col(c)
-    ctx.font = `500 ${sizePx}px ui-sans-serif, system-ui, -apple-system, sans-serif`
-    ctx.textAlign = align
-    ctx.textBaseline = "middle"
-    ctx.fillText(String(s), x, y)
-  },
-  dots(gap = 20, c = "line", r = 1) {
-    if (!ctx) return
-    ctx.fillStyle = col(c)
-    for (let x = gap / 2; x < size.w; x += gap) for (let y = gap / 2; y < size.h; y += gap) ctx.fillRect(x - r / 2, y - r / 2, r * 1.2, r * 1.2)
-  },
-  grid(gap = 24, c = "line") {
-    if (!ctx) return
-    ctx.strokeStyle = col(c)
-    ctx.lineWidth = 1
-    ctx.beginPath()
-    for (let x = gap; x < size.w; x += gap) {
-      ctx.moveTo(Math.round(x) + 0.5, 0)
-      ctx.lineTo(Math.round(x) + 0.5, size.h)
-    }
-    for (let y = gap; y < size.h; y += gap) {
-      ctx.moveTo(0, Math.round(y) + 0.5)
-      ctx.lineTo(size.w, Math.round(y) + 0.5)
-    }
-    ctx.stroke()
-  },
+  ...draw,
   hsl: (h: number, s = 70, l = 55) => `hsl(${h} ${s}% ${l}%)`,
   console: { log: (...a: unknown[]) => post({ t: "log", a: a.map(String) }) },
 }
@@ -153,12 +68,13 @@ self.addEventListener("message", (e: MessageEvent) => {
   if (m.t === "ping") return post({ t: "pong" })
   if (m.t === "init") {
     canvas = m.canvas
-    ctx = canvas!.getContext("2d")
+    ctx = surface.ctx = canvas!.getContext("2d")
     dpr = m.dpr
-    size = { w: m.w, h: m.h }
+    surface.w = m.w
+    surface.h = m.h
     canvas!.width = Math.round(m.w * dpr)
     canvas!.height = Math.round(m.h * dpr)
-    colors = m.colors
+    surface.colors = m.colors
     Object.assign(state, m.state)
     try {
       runScript(m.source, makeScope(api))
@@ -169,11 +85,12 @@ self.addEventListener("message", (e: MessageEvent) => {
       post({ t: "error", ...errorInfo(err) })
     }
   } else if (m.t === "resize" && canvas) {
-    size = { w: m.w, h: m.h }
+    surface.w = m.w
+    surface.h = m.h
     dpr = m.dpr
     canvas.width = Math.round(m.w * dpr)
     canvas.height = Math.round(m.h * dpr)
-  } else if (m.t === "colors") colors = m.colors
+  } else if (m.t === "colors") surface.colors = m.colors
   else if (m.t === "state") Object.assign(state, m.state)
   else if (m.t === "pointer") {
     mouse.x = m.p.x

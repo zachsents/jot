@@ -1,4 +1,6 @@
 // Sandboxed widget logic. It can only read and write the state of the widget that owns it.
+// This is the interim worker sandbox (the script runs as JS in a locked-down Worker), kept as the
+// `?sandbox=worker` fallback. The default is wasm.worker.ts: the same API, run in QuickJS compiled to wasm.
 import { errorInfo, lockdown, makeScope, reportUncaught, runScript } from "./lockdown"
 
 const post = lockdown()

@@ -9,7 +9,7 @@ import { Store } from "./store"
 import { cssKey, styleSheetFor, tokenDecls } from "./style"
 import { componentImpl, elementTrait, isGroupTrait, type Built, type Ctx, type Entry } from "./registry"
 import { cssProblems, jsonProblem } from "../escapes/validate"
-import LogicWorker from "../escapes/workers/logic.worker.ts?worker"
+import { logicWorker, watchdogLimit } from "../escapes/sandbox"
 import { watchdog } from "../escapes/watchdog"
 
 export type { Ctx, Entry } from "./registry"
@@ -238,7 +238,7 @@ export class WebRenderer {
   private startLogic(source: string) {
     this.logic?.stop?.()
     this.logic?.worker.terminate()
-    const worker = new LogicWorker()
+    const worker = logicWorker()
     worker.onmessage = (e) => {
       const m = e.data
       if (m.t === "set") {
@@ -262,7 +262,7 @@ export class WebRenderer {
     const stop = watchdog(worker, (message) => {
       const b = this.logicBlocks[0]
       if (b) this.escapeFailed(b.key, message)
-    })
+    }, watchdogLimit())
     this.logic = { worker, source, stop }
   }
 

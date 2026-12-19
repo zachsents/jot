@@ -43,7 +43,7 @@ fn palette(t: f32) -> vec3f { return vec3f(0.5) + vec3f(0.5) * cos(6.28318 * (ve
 
 ## ```js under `canvas h:[280px]`
 
-A sandboxed script in a Worker (no DOM, no `ctx`, no `document`, `window`, `fetch` or `requestAnimationFrame`). Its whole API:
+A script run in QuickJS (JavaScript compiled to wasm) in a Worker: no DOM, no `ctx`, no `document`, `window`, `fetch` or `requestAnimationFrame`. Its whole API:
 
 - `frame(t => ...)`: draw every frame; `t` is seconds. One frame function (the last one wins).
 - `pointer(p => ...)`: `p = { type: "down" | "move" | "up" | "leave", x, y, pressure, buttons }` in CSS pixels.
@@ -51,14 +51,35 @@ A sandboxed script in a Worker (no DOM, no `ctx`, no `document`, `window`, `fetc
 - Read `w`, `h` (CSS pixels), `mouse` (`{ x, y, down }`), `state` (the widget's state, read-only copy, kept live); write with `set(id, value)`.
 - Draw: `clear(color = "surface")`, `rect(x, y, w, h, color, radius = 0)`, `circle(x, y, r, color, strokeWidth?)` (filled unless a stroke width is given), `line(x1, y1, x2, y2, color, width = 1)`, `path([[x, y], ...], color, width = 2)` (a smoothed stroke), `text(str, x, y, color = "fg", sizePx = 14, align = "center")`, `dots(gap = 20, color = "line", r = 1)`, `grid(gap = 24, color = "line")`, `hsl(h, s = 70, l = 55)` returns a color string.
 - Colors: a tone (`neutral accent positive warning danger info muted`, or `accent-soft` etc.), `fg fg-2 fg-3 bg surface surface-2 line`, or any CSS color string (`"#f60"`, `hsl(...)`, `"rgb(0 0 0 / .4)"`).
-- There is nothing else: no `fill`, `stroke`, `ellipse`, `arc`, `beginPath`, gradients or images. Plain JS (`Math`, arrays, objects, `Date`) works.
+- There is nothing else: no `fill`, `stroke`, `ellipse`, `arc`, `beginPath`, gradients or images (calling one is `ReferenceError: 'fill' is not defined`). Plain JS (`Math`, arrays, objects, `Date`) works.
 
 ## ```js on its own: logic
 
-Runs once in a sandboxed Worker; it can only read and write its widget's state. `state` (read-only copy, kept live), `set(id, value)`, `push(listId, item)` (adds an `id` if missing), `on(action, ev => ...)` with `ev = { action, value, item, node }`, `derive(id, s => value)` (recomputed when state changes), `every(ms, fn)`, `after(ms, fn)`, `console.log`. No DOM, no network, no `setInterval`/`setTimeout` (use `every`/`after`).
+Runs once in QuickJS (wasm) in a Worker; it can only read and write its widget's state. `state` (read-only copy, kept live), `set(id, value)`, `push(listId, item)` (adds an `id` if missing), `on(action, ev => ...)` with `ev = { action, value, item, node }`, `derive(id, s => value)` (recomputed when state changes), `every(ms, fn)`, `after(ms, fn)`, `console.log`. No DOM, no network, no `setInterval`/`setTimeout` (use `every`/`after`).
+
+## Both js blocks: QuickJS, not the browser's engine
+
+A js block gets exactly the functions listed above and standard JavaScript (ES2023: classes, `async`/`await`, `Map`/`Set`, typed arrays, `JSON`, `Math`, `Date`). What differs from browser JS:
+
+- A name that doesn't exist is a `ReferenceError` (`'missing' is not defined`), as in plain JS. There is no `window`, `self`, `document`, `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts`, `setTimeout`, `setInterval`, `queueMicrotask`, `performance`, `structuredClone`, `TextEncoder` or `atob`.
+- No `Intl`: `toLocaleString()` doesn't group digits or localize. Format by hand (`n.toFixed(1)`, `String(n).padStart(2, "0")`). `Date` works (local time zone, millisecond `Date.now()`); for animation use the frame's `t`.
+- Values cross as JSON (`set`, `state`, `ev`): a `Map`, `Set` or function doesn't survive, a `Date` arrives as its ISO string, `NaN` and `Infinity` as `null`. Keep state plain: numbers, strings, booleans, arrays, objects.
+- Each call into the block (the script, a handler, a timer, one frame) gets 3s; past that it's stopped as an endless loop. Memory is capped (64 MB); runaway recursion is `InternalError: stack overflow`.
+- It's an interpreter: a frame of a few hundred draw calls takes 1 to 2 ms, but per-pixel loops are slow (use a shader).
 
 ## ```vega-lite under `chart @rows h:[160px]`
 
 - Strict JSON: double quotes, no comments, no trailing commas, no JS expressions outside Vega expression strings.
 - With `chart @rows`, the rows of `data @rows` are the data: leave `data` out (it is replaced). Without a binding, include `"data": {"values": [...]}`.
 - Every `field` must exist in the rows (or be made by a `transform`). Width fills the container and height comes from `h:[...]`: don't set `width`/`height`. Vega-Lite v6; `mark`, `encoding`, `transform`, `layer`, `params` all work.
+
+## Runtime
+
+Blocks that run code (`logic`, `canvas`) run in one wasm runtime on every platform: the browser's wasm on the web, wasmtime in the native (gpui) app, wasm3 on iPhone (an interpreter: iOS allows no JIT). The code itself runs in QuickJS, a small JavaScript engine compiled to wasm, so the agent keeps writing JS and a fix is just a re-render, with no build step.
+
+- Capabilities: a block gets only the host functions handed to it (read state, write state, draw, actions, timers, log). wasm has no ambient authority: no network, files, DOM, or memory outside its own.
+- The host interface is small and the same everywhere: values cross as JSON strings and numbers.
+- wasm can't draw. A canvas frame builds a compact list of draw commands (`[op, ...args]`) and the host paints it (on the web, onto an OffscreenCanvas in a Worker). A pixel buffer is the other option, for blocks that compute pixels.
+- Limits: a deadline per call (QuickJS's interrupt handler) and a memory cap. On the web the Worker runs off the page's thread, and a watchdog that terminates a silent Worker is the backstop.
+- Later, heavy blocks could be compiled languages (Rust, Zig, C to wasm) behind the same host functions. They're faster but need a build step, which slows the write-and-fix loop, so QuickJS stays the default.
+- On the web, the interim sandbox (the script as plain JS in a locked-down Worker) is still selectable with `?sandbox=worker`.

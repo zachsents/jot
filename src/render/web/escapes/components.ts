@@ -11,7 +11,7 @@ import { htmlProblems, jsonProblem } from "./validate"
 import type { WebRenderer } from "../core/renderer"
 import { mountChart } from "./chart"
 import { mountShader, uniformFields } from "./shader"
-import CanvasWorker from "./workers/canvas.worker.ts?worker"
+import { canvasWorker, watchdogLimit } from "./sandbox"
 import { watchdog } from "./watchdog"
 
 function frame(n: IRNode, fallback = 200) {
@@ -132,7 +132,7 @@ registerComponent("canvas", {
       rep.unsupported("This browser can't hand a canvas to a sandboxed worker (OffscreenCanvas), so the script doesn't run.")
       return { el }
     }
-    const worker = new CanvasWorker()
+    const worker = canvasWorker()
     const sink = {
       state: (s: Record<string, unknown>) => worker.postMessage({ t: "state", state: r.plain(s) }),
       event: (action: string, event: unknown) => worker.postMessage({ t: "event", action, event }),
@@ -149,7 +149,7 @@ registerComponent("canvas", {
       e.preventDefault()
       rep.fail(e.message || "the canvas script crashed")
     }
-    cleanups.push(watchdog(worker, (m) => rep.fail(m)))
+    cleanups.push(watchdog(worker, (m) => rep.fail(m), watchdogLimit()))
     let started = false
     const dpr = () => Math.min(2, devicePixelRatio || 1)
     const start = () => {
