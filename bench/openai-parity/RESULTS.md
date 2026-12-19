@@ -92,7 +92,7 @@ These were in src/, which the parity work itself didn't change. The renderer one
 - Fixed: `caption` and `heading` had no styling on the web. A heading is a section title a step under `title`; a caption is small `--fg-3` text (AA).
 - Fixed: `button` ignored `radius:`. An icon-only button's tokens landed on its tooltip wrapper, so its radius, variant and tone did nothing; they reach the button now. `radius:` also rounds a segmented control, tabs (a pill track), a checkbox or `checks` (round checks) and a plain col, row or grid.
 - Fixed: `on("pick")` on a segmented control read the old value from `state`: the event reached the logic before the change did. Changes now go to the logic ahead of the event that follows them. (A control with no `!pick` fires no `pick`, as before.)
-- Fixed: a `checks` default like `="a,b"` reached logic as a string; the control now seeds its #id as a list. The compiler still emits the default as one string.
+- Fixed: a `checks` default like `="a,b"` reached logic as a string; the control now seeds its #id as a list, and the compiler emits the default as one (`["a", "b"]`, `[]` with no default).
 - Fixed: numeric row ids on a `+select` group came back as strings (`#step` turned from 1 into "3" after a click). The hang in clapping's screenshot step didn't reproduce on current main or on the renderer the widget was written against; clapping now uses numeric ids and shoots cleanly.
 - Fixed: a `def` instance given a `@collection` dropped it. `plist @people` over `def plist` / `list` compiled to a list with no bind, and a parameter `rows:@people` read as `list ^rows` was dropped too. An instance's `@collection` now lands on the def's root like its other tokens, and a parameter can hold one.
 

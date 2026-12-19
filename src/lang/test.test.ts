@@ -81,3 +81,9 @@ test("a def instance keeps its collection", () => {
   expect(b.ir.nodes.map((n) => n.bind)).toEqual(["people", "x"])
   expect(b.ir.nodes[0].options).toBeUndefined()
 })
+
+test("checks hold a list", () => {
+  const { ir } = compile('checks #c a | b | c ="a,b"\nchecks #d x | y =x\nchecks #e x | y\n', { final: true })
+  expect([ir.state.c.default, ir.state.d.default, ir.state.e.default]).toEqual([["a", "b"], ["x"], []])
+  expect(ir.state.c.kind).toBe("list")
+})

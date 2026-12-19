@@ -1,0 +1,4 @@
+checks #c a | b | c ="a,b"
+checks #d x | y =x
+checks #e x | y
+checks #f "Mon" | "Tue" =Mon

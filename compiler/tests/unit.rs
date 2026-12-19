@@ -162,3 +162,15 @@ fn a_def_instance_keeps_its_collection() {
     assert!(node(&p, &[0]).at("options").is_undefined());
     assert_eq!(node(&p, &[1]).at("bind"), &Value::str("x"));
 }
+
+#[test]
+fn checks_hold_a_list() {
+    let c = done("checks #c a | b | c =\"a,b\"\nchecks #d x | y =x\nchecks #e x | y\n");
+    let d = |id: &str| c.ir.at("state").at(id).at("default").to_json();
+    assert_eq!(d("c"), r#"["a","b"]"#);
+    assert_eq!(d("d"), r#"["x"]"#);
+    assert_eq!(d("e"), "[]");
+    assert_eq!(c.ir.at("state").at("c").at("kind"), &Value::str("list"));
+    let msgs = to_a2ui(&c.ir, None);
+    assert_eq!(msgs.as_arr().unwrap()[0].at("createSurface").at("dataModel").at("c").to_json(), r#"["a","b"]"#);
+}

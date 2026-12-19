@@ -923,7 +923,7 @@
       "sdk": "checkbox-group",
       "a2ui": "ChoicePicker",
       "basic": true,
-      "state": "order",
+      "state": "list",
       "parts": ["checkbox", "indicator"],
       "platforms": {
         "web": ["native", "@ui-sdk/web ui-checkbox-group"],
