@@ -1,0 +1,39 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "vite build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 300,
+      "includeFiles": "{docs/SPEC.md,docs/ESCAPES.md,src/examples/*.ui}"
+    }
+  },
+  "redirects": [
+    {
+      "source": "/why",
+      "destination": "/#/why",
+      "permanent": false
+    },
+    {
+      "source": "/gallery",
+      "destination": "/#/gallery",
+      "permanent": false
+    },
+    {
+      "source": "/live",
+      "destination": "/#/live",
+      "permanent": false
+    },
+    {
+      "source": "/bench",
+      "destination": "/#/bench",
+      "permanent": false
+    },
+    {
+      "source": "/spec",
+      "destination": "/#/spec",
+      "permanent": false
+    }
+  ]
+}

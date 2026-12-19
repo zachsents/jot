@@ -36,8 +36,8 @@ async function claude(text: string) {
   return (await claudeInput(PREFIX + text)) - base
 }
 
-export async function counts(text: string) {
-  return { claude: await claude(text), o200k: enc.encode(text).length, chars: text.length }
+export async function counts(text: string, opts: { claude?: boolean } = {}) {
+  return { claude: opts.claude === false ? undefined : await claude(text), o200k: enc.encode(text).length, chars: text.length }
 }
 
 if (import.meta.main) {

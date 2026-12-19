@@ -1,0 +1,7 @@
+node_modules
+dist
+docs/media
+bench/results/shots
+bench/switch-parity/shots
+mcp/dist/*.html
+.env*

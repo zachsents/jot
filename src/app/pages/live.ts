@@ -46,7 +46,7 @@ export interface RunInfo {
   outcome: "running" | "clean" | "repaired" | "failed" | "error"
   status?: LiveStatus
 }
-export const liveState: { lastRun?: Replay; run: RunInfo | null; generator: Generator | null; view: SplitView | null; health: { live: boolean; reason?: string } | null; runLive?: (p: string, m?: string) => Promise<RunInfo | null> } = {
+export const liveState: { lastRun?: Replay; run: RunInfo | null; generator: Generator | null; view: SplitView | null; health: { live: boolean; locked?: boolean; reason?: string } | null; runLive?: (p: string, m?: string) => Promise<RunInfo | null> } = {
   run: null,
   generator: null,
   view: null,
@@ -97,17 +97,37 @@ export function mount(el: HTMLElement) {
     busy = b
     go.innerHTML = b ? `${ic("pause", 15)}<span>Stop</span>` : `${ic("send", 15)}<span>Write it</span>`
     go.classList.toggle("primary", !b)
-    go.disabled = !b && !liveState.health?.live
+    go.disabled = !b && (!liveState.health?.live || (!!liveState.health.locked && !livePass()))
     go.type = b ? "button" : "submit"
   }
 
   const paintHealth = () => {
     const h = liveState.health
+    const locked = !!h?.live && !!h.locked && !livePass()
     if (!h) note.textContent = "checking the model server…"
-    else if (h.live) note.textContent = "⌘ Enter writes it"
+    else if (locked) {
+      note.innerHTML = `<span>Live mode here takes a passcode (it spends real model credits). The recorded runs below play for anyone.</span> <input id="live-pass" type="password" placeholder="passcode" autocomplete="off" aria-label="Passcode" />`
+      $("#live-pass", note).addEventListener("keydown", (e) => {
+        if ((e as KeyboardEvent).key !== "Enter") return
+        e.preventDefault()
+        const v = ($("#live-pass", note) as HTMLInputElement).value.trim()
+        if (!v) return
+        fetch("/api/health", { headers: { "x-jot-pass": v } })
+          .then((r) => r.json())
+          .then((j) => {
+            if (j.locked) {
+              note.querySelector("span")!.textContent = "That passcode didn't work."
+              return
+            }
+            localStorage.setItem("jot.pass", v)
+            paintHealth()
+          })
+          .catch(() => {})
+      })
+    } else if (h.live) note.textContent = "⌘ Enter writes it"
     else note.textContent = `Live mode is off here: ${h.reason ?? "the server has no model key"}.`
-    note.dataset.kind = h && !h.live ? "warn" : ""
-    go.disabled = busy ? false : !h?.live
+    note.dataset.kind = h && (!h.live || locked) ? "warn" : ""
+    go.disabled = busy ? false : !h?.live || locked
     paintReplays()
   }
 
@@ -220,9 +240,12 @@ export function mount(el: HTMLElement) {
   setBusy(false)
   paintHealth()
   if (!liveState.health)
-    fetch("/api/health")
+    fetch("/api/health", { headers: livePass() ? { "x-jot-pass": livePass()! } : {} })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`${r.status}`))))
-      .then((j) => (liveState.health = { live: !!j.live, reason: j.reason }))
+      .then((j) => {
+        if (j.locked && livePass()) localStorage.removeItem("jot.pass")
+        liveState.health = { live: !!j.live, locked: !!j.locked, reason: j.reason }
+      })
       .catch(() => (liveState.health = { live: false, reason: "this copy of the site has no model server behind it" }))
       .finally(() => alive && paintHealth())
 
@@ -232,6 +255,15 @@ export function mount(el: HTMLElement) {
     sv.destroy()
     if (liveState.view === sv) liveState.view = null
     liveState.runLive = undefined
+  }
+}
+
+/** The live-mode passcode this browser was given, if the server asks for one. */
+function livePass() {
+  try {
+    return localStorage.getItem("jot.pass") ?? undefined
+  } catch {
+    return undefined
   }
 }
 
