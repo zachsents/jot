@@ -4,7 +4,7 @@
  "source": "frame at 0:46 of the 'GDP explained simply' learning video (vimeo 1233622912), light mode",
  "compile": {
   "warnings": [],
-  "lines": 24
+  "lines": 16
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 968
   },
   "jot": {
-   "claude": 415,
-   "o200k": 313,
-   "chars": 844
+   "claude": 408,
+   "o200k": 295,
+   "chars": 821
   },
   "jotWire": {
-   "claude": 1348,
-   "o200k": 915,
-   "chars": 2789
+   "claude": 972,
+   "o200k": 635,
+   "chars": 1995
   },
   "data": {
    "claude": 0,
@@ -36,22 +36,17 @@
  },
  "side": "side/gdp.png",
  "match": "close",
- "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Jot's sliders are blue-filled, and their $710B readouts are a def row over a bare slider. Start values (600/200/170/30) and slider ranges are guessed.",
+ "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Each slider is one line: `slider … \"Consumer spending\" prefix:\"$\" suffix:\"B\"` draws label and $710B, and the total/percent are numbers shown with `fmt:2`/`fmt:1`. Jot's sliders are blue-filled; `radius:full` makes the reset button their pill. Start values (600/200/170/30) and slider ranges are guessed.",
  "gaps": [
-  {
-   "gap": "dollar prefix on the slider value",
-   "kind": "vocab",
-   "detail": "Theirs reads $710B, which Jot draws as a def row of label and value over a slider with no head. A `prefix:\"$\"` prop beside `unit:` on slider would make each one line."
-  },
   {
    "gap": "trend icon",
    "kind": "vocab",
    "detail": "There is no trending-up icon; we use the ↗ character. `icon trend` would match."
   },
   {
-   "gap": "flat grey pill sliders, uppercase caption, pill reset button",
+   "gap": "flat grey pill sliders, uppercase caption",
    "kind": "limit",
-   "detail": "House look: Jot's slider is a blue-filled line, and the button is a squarer outline."
+   "detail": "House look: Jot's slider is a blue-filled line on a thin track, and the caption isn't letter-spaced like theirs."
   }
  ]
 }

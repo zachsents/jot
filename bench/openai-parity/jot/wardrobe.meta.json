@@ -6,17 +6,12 @@
  "crop": 190,
  "source": "the GPT-6 side of 'Building a wardrobe' (everyday questions tabs), whole response",
  "match": "close",
- "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. The checklist is two `checks` groups. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot. Their format has no grid, so its four looks are one row of four, not two by two.",
+ "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. The checklist is two `checks` groups. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot. Their format has no grid, so its four looks are one row of four, not two by two. Checks and the pill button use `radius:full` (round checks), and packed items are struck through and muted with `:checked strike tone:muted`.",
  "gaps": [
   {
-   "gap": "circle checks and radios in their style",
+   "gap": "check and radio colors, button fill",
    "kind": "limit",
-   "detail": "Round dark check circles with a white tick, and the filled pill button, are their house look."
-  },
-  {
-   "gap": "checked items struck through",
-   "kind": "vocab",
-   "detail": "Their packed items are struck through and faded. `checks` draws no mark on a checked option's label; a `:checked` state on its `label` part (`> label :checked strike`) would match."
+   "detail": "Their round checks are dark with a white tick and the pill button is filled; Jot's round checks (`radius:full`) take its accent and the button is outline-neutral."
   },
   {
    "gap": "progress bar thickness",

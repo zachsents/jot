@@ -4,7 +4,7 @@
  "source": "their frame theirs/sunset.png",
  "compile": {
   "warnings": [],
-  "lines": 102
+  "lines": 82
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 5941
   },
   "jot": {
-   "claude": 3131,
-   "o200k": 2360,
-   "chars": 6480
+   "claude": 2877,
+   "o200k": 2145,
+   "chars": 5953
   },
   "jotWire": {
-   "claude": 4761,
-   "o200k": 3152,
-   "chars": 9157
+   "claude": 4580,
+   "o200k": 2935,
+   "chars": 8801
   },
   "data": {
    "claude": 0,
@@ -35,38 +35,18 @@
   "warnings": 0
  },
  "side": "side/sunset.png",
- "match": "partial",
- "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
+ "match": "close",
+ "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. The bold phrases and the bold-led bullets are Markdown in text strings; the date is `{#day + 1}` with `fmt:date` (no month list); the dial is their SVG in an html fence, its sun and ray turned by `rotate({#tilt} 165 155)` from one derived number. The season control is a pill (`radius:full`) but one joined group, not three separate outlined pills. [guess] The month slider has no label, and we take it to show no value without a prop. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
  "gaps": [
-  {
-   "gap": "inline bold in prose",
-   "kind": "vocab",
-   "detail": "Their prose bolds phrases mid-sentence (23.4° axial tilt, 60°). Jot text is one run; inline marks (Markdown `**` inside text) would match."
-  },
-  {
-   "gap": "bulleted list",
-   "kind": "vocab",
-   "detail": "Their bullets have a hanging indent and a bold lead. Jot writes them as text lines starting with a dot; a `bullets` component (or Markdown lists in text) would match."
-  },
-  {
-   "gap": "state in html fences",
-   "kind": "vocab",
-   "detail": "Their dial is SVG with live {expr} attributes. Jot's html fence can't read state, so the dial is a canvas script; `{#id}` interpolation in html attributes would let it stay SVG."
-  },
   {
    "gap": "full-width pill segmented",
    "kind": "vocab",
-   "detail": "Their Winter/Spring/Summer are three wide outlined pills. Jot's segmented is a compact inline group; `w:full` stretching its items (or `variant:pill`) would match."
-  },
-  {
-   "gap": "date formatting",
-   "kind": "vocab",
-   "detail": "Day of year to \"June 21\" needs a month list and a derive in logic; a `fmt:date` on text would drop them."
+   "detail": "Their Winter/Spring/Summer are three wide, separate outlined pills. `radius:full w:full` gives Jot's segmented a pill shape and the full width, but it stays one filled group with items at their natural width; `variant:outline` items that stretch (or `variant:chips`) would match."
   },
   {
    "gap": "house look",
    "kind": "limit",
-   "detail": "Jot's slider has an accent fill and thin track, cards have a surface fill, and code blocks carry a JS badge."
+   "detail": "Jot's slider has an accent fill and thin track, cards have a surface fill, and list bullets are small muted dots where theirs are white."
   }
  ]
 }

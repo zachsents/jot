@@ -1,11 +1,6 @@
-def ticks a:"" b:"" c:""
-  row align:between size:xs tone:muted
-    text ^a
-    text ^b
-    text ^c
 card
   caption "Illustrative Roth IRA growth calculator"
-  text "${#total}" size:2xl weight:semibold tone:positive
+  text "{#total}" size:2xl weight:semibold tone:positive fmt:usd
   caption "Projected balance after {#years} years"
   canvas h:[22px]
     ```js
@@ -23,20 +18,17 @@ card
       row gap:1
         text "■" fg:[#4f91ca]
         caption "Your contributions"
-      text "${#monthly * #years * 12}" size:lg weight:semibold
+      text "{#monthly * #years * 12}" size:lg weight:semibold fmt:usd
     col align:end
       row gap:1
         text "■" fg:[#3a9b74]
         caption "Investment growth"
-      text "${#total - #monthly * #years * 12}" size:lg weight:semibold
+      text "{#total - #monthly * #years * 12}" size:lg weight:semibold fmt:usd
   divider
-  slider #monthly 0..625 =500 step:25 "Monthly contribution"
-  ticks a:"$0" b:"$300" c:"$625"
-  slider #years 5..45 =30 step:5 "Years invested" unit:" years"
-  ticks a:"5" b:"25" c:"45"
-  slider #rate 0..12 =5 "Annual return (assumed)" unit:"%"
-  ticks a:"0%" b:"6%" c:"12%"
+  slider #monthly 0..625 =500 step:25 prefix:"$" ticks:0,300,625 "Monthly contribution"
+  slider #years 5..45 =30 step:5 suffix:" years" ticks:5,25,45 "Years invested"
+  slider #rate 0..12 =5 suffix:"%" ticks:0,6,12 "Annual return (assumed)"
   caption "Assumes monthly deposits at the end of each month and a constant return compounded monthly. Actual investments fluctuate, and this illustration excludes fees and inflation. Contributions must remain within your applicable annual limit."
 ```js
-derive("total", (s) => { const m = s.years * 12, r = s.rate / 1200; return r ? s.monthly * (Math.pow(1 + r, m) - 1) / r : s.monthly * m })
+derive("total", (s) => { const m = s.years * 12, r = s.rate / 1200; return Math.round(r ? s.monthly * (Math.pow(1 + r, m) - 1) / r : s.monthly * m) })
 ```

@@ -1,12 +1,7 @@
-def pt
-  row
-    text "•"
-    text ^text weight:bold
-    text ^sub grow
-def qty v:0
+def qty
   row align:between
     text ^text
-    text "{^v}" weight:bold
+    text ^sub weight:bold fmt:^f
 title "Your Sunday lamb roast 🍷" size:xl
 row gap:1
   image src:"https://images.openai.com/static-rsc-4/PMfCnjAa4XNWJR8g6sBTC0gJhpIppQW2k2PM1l1rdLh7uoSktc_q2WqrhVQVaPO31l8SpVq4d0gnuQiFVKfkcirn5K1OGbWpEzQuRI6h9bgV5izwPVki9OadrbMmZKLNl7MB7fUZGLqWyYwlXVqgaH4GQ3ISPAW3n8fK3L5egho?purpose=inline" alt:"Roast lamb" w:[300px] h:[256px] radius:3
@@ -18,10 +13,10 @@ text "Since you haven't finalized your guest list, we'll build a flexible menu t
 card
   caption "YOUR DINNER PLAN"
   title "Sunday roast with friends"
-  pt "Style:" "Cozy, generous, slightly elevated"
-  pt "Prep:" "Most work happens before guests arrive"
-  pt "Cooking:" "Approximately 2 to 3 hours, depending on the lamb"
-  pt "Serving:" "Family-style, with everything in the middle of the table"
+  "- **Style:** Cozy, generous, slightly elevated"
+  "- **Prep:** Most work happens before guests arrive"
+  "- **Cooking:** Approximately 2 to 3 hours, depending on the lamb"
+  "- **Serving:** Family-style, with everything in the middle of the table"
 heading "1. The menu"
 data @menu
   ```json
@@ -51,17 +46,17 @@ card
     button icon:plus label:"More" inc:#n radius:full
   divider
   title "Your shopping quantities" size:md
-  qty "Bone-in leg of lamb" v:#lamb
-  qty "Potatoes" v:#potatoes
-  qty "Carrots" v:#carrots
-  qty "Parsnips" v:#n
-  qty "Tenderstem broccoli" v:#broccoli
-  qty "Apples for crumble" v:#apples
+  qty "Bone-in leg of lamb" "{#lamb} kg" f:1
+  qty "Potatoes" "{#potatoes} g"
+  qty "Carrots" "{#carrots}"
+  qty "Parsnips" "{#n}"
+  qty "Tenderstem broccoli" "{#broccoli} g"
+  qty "Apples for crumble" "{#apples}"
   caption "Generous portions, with a little extra. Lamb weight includes the bone. Ask your butcher for help selecting the closest available size."
-  button "Copy shopping list" variant:outline radius:full !copy
+  button "Copy shopping list" variant:outline radius:full copy:"Bone-in leg of lamb: {#lamb} kg, Potatoes: {#potatoes} g, Carrots: {#carrots}, Parsnips: {#n}, Tenderstem broccoli: {#broccoli} g, Apples for crumble: {#apples}"
 text "Also pick up garlic, rosemary, thyme, lemons, honey, almonds, olive oil, gravy ingredients, mint sauce, crumble topping and vanilla ice cream."
 heading "3. Your Sunday cooking timeline"
-text "Let's assume you're eating at 5 PM. This example uses a roughly 2.4 kg bone-in leg of lamb for six people. Adjust the roasting time to your actual joint."
+text "Let's assume you're eating at **5 PM.** This example uses a roughly 2.4 kg bone-in leg of lamb for six people. Adjust the roasting time to your actual joint."
 card
   row align:between
     title "Cooking checklist" size:md
@@ -89,15 +84,15 @@ card
     > item :checked tone:muted
 text "For food safety, the USDA recommends cooking whole cuts of lamb to an internal temperature of 145°F, followed by at least a three-minute rest. Your actual cooking time will vary by joint size and oven."
 heading "4. Three hosting tips"
-pt "Buy the lamb last:" "Confirm your numbers before purchasing. Your butcher can help you choose the right size."
-pt "Make dessert ahead:" "One less thing to think about on Sunday."
-pt "Protect your oven space:" "The lamb and potatoes both need room. If you're cooking for eight or more, consider two smaller roasting trays and prepare the vegetables ahead."
+"- **Buy the lamb last:** Confirm your numbers before purchasing. Your butcher can help you choose the right size."
+"- **Make dessert ahead:** One less thing to think about on Sunday."
+"- **Protect your oven space:** The lamb and potatoes both need room. If you're cooking for eight or more, consider two smaller roasting trays and prepare the vegetables ahead."
 text "My one addition would be a simple starter of olives, good bread and whipped feta. Guests can nibble while you finish cooking, without spoiling their appetites."
 ```js
-derive("lamb", (s) => (s.n * 0.4).toFixed(1) + " kg")
-derive("potatoes", (s) => s.n * 300 + " g")
+derive("lamb", (s) => s.n * 0.4)
+derive("potatoes", (s) => s.n * 300)
 derive("carrots", (s) => Math.ceil(s.n * 1.6))
-derive("broccoli", (s) => s.n * 125 + " g")
+derive("broccoli", (s) => s.n * 125)
 derive("apples", (s) => Math.ceil(s.n * 0.8))
 derive("left", (s) => s.steps.filter((t) => t.done).length)
 ```

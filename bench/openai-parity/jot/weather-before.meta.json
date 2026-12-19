@@ -5,17 +5,12 @@
  "bg": "#212121",
  "source": "their frame theirs/weather-before.png",
  "match": "partial",
- "notes": "Both cards, the six-day strips with Sunday highlighted, the Temperature picker and the labelled hourly line draw. The big temperature is smaller, icons are emoji and the chart is a Vega-Lite block. [guess] in the iui form: select, and a chart labels prop.",
+ "notes": "Both cards, the six-day strips with Sunday highlighted, the Temperature picker and the labelled hourly line draw. The hero temperature uses `size:4xl` and the hourly chart is `lines ... labels` (point labels), no Vega-Lite block. Approximated: icons are emoji, the line has axes and no gradient fade under it. [guess] in the iui form: select, and a chart labels prop.",
  "gaps": [
   {
-   "gap": "hero number size",
+   "gap": "hourly line fade and bare axes",
    "kind": "vocab",
-   "detail": "Their 53\u00b0 is about 4x body text. `size:3xl` or `size:4xl` on text would match; 2xl is the largest."
-  },
-  {
-   "gap": "hourly line with point labels and fade",
-   "kind": "vocab",
-   "detail": "Needed a Vega-Lite block. A `lines` option for `labels`, `points` and `area` with a gradient would replace it."
+   "detail": "Their hourly line fades into a gradient and has no axes; `lines labels` draws the points and labels with axes and no fill. A gradient `area` fade and an `axis:none` option would match."
   },
   {
    "gap": "weather icons",

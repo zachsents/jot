@@ -6,17 +6,12 @@
  "crop": 540,
  "source": "cdn.openai.com/ctf-cdn/intelligent-ui/bill-splitter-v5.html, the 'Bill splitter' tab, first screen",
  "match": "partial",
- "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and a copy block. Only the first screen of theirs is shown, so the side-by-side compares first screens; the clipboard look is only a tan board with a dark sheet. [guess] Their board color is a `style` background on an outer `card`, the tip slider takes `max` (min 0 and step 1 are its defaults), and the copied text shows in a `textarea readOnly`.",
+ "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and Copy split, which puts the receipt text on the clipboard (`copy:#split`). The logic block derives plain numbers and the texts that show them format them (`item \"Tax\" #ftax prefix:\"$\" fmt:2`, `caption \"Food ${^food} · Tax ${^tax} · Tip ${^tip}\" fmt:2`), so dollars always show cents as theirs do; only the clipboard text still formats dollars in JS. Only the first screen of theirs is shown, so the side-by-side compares first screens; the clipboard look is only a tan board with a dark sheet. [guess] Their board color is a `style` background on an outer `card`, the tip slider takes `max` (min 0 and step 1 are its defaults), and Copy split writes `navigator.clipboard.writeText`.",
  "gaps": [
   {
    "gap": "clipboard clip and paper look",
    "kind": "limit",
    "detail": "House look: no clip, paper texture, rounded board or uppercase eyebrow styling beyond a nested card with bg colors."
-  },
-  {
-   "gap": "copy to clipboard",
-   "kind": "vocab",
-   "detail": "Logic blocks have no clipboard access, so Copy split shows the text to select. A `copy:` prop or `!copy` host action on button would do it."
   },
   {
    "gap": "per-row editors in lists",
@@ -36,7 +31,7 @@
   {
    "gap": "currency and number format",
    "kind": "vocab",
-   "detail": "Dollar text, fixed 2 decimals and grouping are hand-written in the logic block (no Intl); a `fmt:usd` on text and number would drop it."
+   "detail": "Shown dollars use `fmt:2` (with `prefix:\"$\"` on the summary items). The copied receipt is a `copy:` string, which has no `fmt:`, so the logic block still keeps a usd helper to build it."
   }
  ],
  "jotCrop": 640

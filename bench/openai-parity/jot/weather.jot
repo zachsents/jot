@@ -1,6 +1,4 @@
-```html
-For <b>Sunday</b>, both Seattle and Portland are looking pleasantly dry, with sunshine developing through the day. Portland will be slightly warmer and sunnier earlier.
-```
+"For **Sunday**, both Seattle and Portland are looking pleasantly dry, with sunshine developing through the day. Portland will be slightly warmer and sunnier earlier."
 text "Seattle vs. Portland" weight:semibold
 def city
   card grow
@@ -16,12 +14,11 @@ row gap:3
   city "Portland, OR" "56°F" is:"☀️ Mostly sunny" lo:"39°F" rain:"3%" sun:"9 AM–5 PM"
 text "Which city wins?" weight:semibold
 text "Winner: Portland"
-```html
-<ul><li><b>Warmer:</b> Portland by about 3°F.<li><b>More sunshine:</b> Portland, especially in the morning.<li><b>Drier:</b> Both are essentially rain-free.<li><b>Cooler mornings:</b> Seattle has more persistent fog.</ul>
-```
+"- **Warmer:** Portland by about 3°F."
+"- **More sunshine:** Portland, especially in the morning."
+"- **Drier:** Both are essentially rain-free."
+"- **Cooler mornings:** Seattle has more persistent fog."
 text "My recommendation" weight:semibold
-```html
-<p>If you’re planning outdoor activities, <b>Portland has the edge.</b> It’s a better bet for morning walks, brunch patios, and exploring outdoors.
-<p>Seattle should be lovely too, but I’d plan outdoor activities for the afternoon once the fog clears.
-<p><b>Bottom line:</b> Bring a light jacket in either city. Expect crisp mornings, comfortable afternoons, and very little chance of rain.
-```
+"If you’re planning outdoor activities, **Portland has the edge.** It’s a better bet for morning walks, brunch patios, and exploring outdoors."
+"Seattle should be lovely too, but I’d plan outdoor activities for the afternoon once the fog clears."
+"**Bottom line:** Bring a light jacket in either city. Expect crisp mornings, comfortable afternoons, and very little chance of rain."

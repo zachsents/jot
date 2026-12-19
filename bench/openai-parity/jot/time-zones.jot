@@ -2,28 +2,15 @@ text "With 7 am–11 pm days, you overlap for 8 hours."
 grid @cities cols:2
   col gap:1
     text ^name tone:muted
-    text ^t size:xl weight:bold
+    text ^t fmt:time size:xl weight:bold
     text ^now
-canvas h:[150px]
-  ```js
-  const rows = [["San Francisco", [[7, 23]], "#4a7fc1"], ["London", [[0, 15], [23, 24]], "#4a7fc1"], ["Both awake", [[7, 15]], "#6cc57e"]]
-  frame(() => {
-    clear("transparent")
-    const x0 = w * 0.4, tw = w - x0 - 16, X = (hr) => x0 + (hr / 24) * tw
-    rows.forEach(([name, spans, color], i) => {
-      const y = 12 + i * 38
-      text(name, 0, y + 10, "fg", 14, "left")
-      rect(x0, y, tw, 20, "#333", 4)
-      for (const [a, b] of spans) rect(X(a), y, X(b) - X(a), 20, color, 4)
-    })
-    const cx = X(state.hour)
-    for (let i = 0; i < 3; i++) rect(cx - 1.5, 8 + i * 38, 3, 28, "#f5c84c")
-    ;["12 am", "6 am", "12 pm", "6 pm", "12 am"].forEach((l, i) => text(l, x0 + (i / 4) * tw, 136, "fg-3", 11))
-  })
-  ```
+col @day +spans "San Francisco" | London | "Both awake" min:0 max:24 readonly mark:#hour fmt:time
 slider #hour 0..24 =10 step:0.5
+data @day
+  ```json
+  [{"track":"San Francisco","start":7,"end":23},{"track":"London","start":0,"end":15},{"track":"London","start":23,"end":24},{"track":"Both awake","start":7,"end":15,"tone":"positive"}]
+  ```
 ```js
-const fmt = (h) => { h %= 24; const m = Math.round((h % 1) * 60), hh = Math.floor(h); return `${hh % 12 || 12}:${String(m).padStart(2, "0")} ${hh < 12 ? "am" : "pm"}` }
 const awake = (h) => h % 24 >= 7 && h % 24 < 23
-derive("cities", (s) => [["San Francisco · PDT", 0], ["London · BST", 8]].map(([name, o]) => ({ name, t: fmt(s.hour + o), now: awake(s.hour + o) ? "☀️ Awake" : "🌙 Asleep" })))
+derive("cities", (s) => [["San Francisco · PDT", 0], ["London · BST", 8]].map(([name, o]) => ({ name, t: s.hour + o, now: awake(s.hour + o) ? "☀️ Awake" : "🌙 Asleep" })))
 ```

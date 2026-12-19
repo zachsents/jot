@@ -13,14 +13,14 @@
    "chars": 251
   },
   "jot": {
-   "claude": 75,
-   "o200k": 47,
-   "chars": 143
+   "claude": 93,
+   "o200k": 61,
+   "chars": 199
   },
   "jotWire": {
-   "claude": 369,
-   "o200k": 230,
-   "chars": 754
+   "claude": 415,
+   "o200k": 258,
+   "chars": 860
   },
   "data": {
    "claude": 0,
@@ -36,18 +36,8 @@
  },
  "side": "side/launch-tasks.png",
  "match": "partial",
- "notes": "Checkboxes, count and divider match. The frame's bordered box is their widget frame (the article's bake-sale example gets the same box with no card), so their form has none and Jot draws it with a card. At their 127 px column Jot's card padding wraps the labels.",
+ "notes": "Checkboxes, count and divider match, including the struck label when checked (`:checked strike`) and the round check (`radius:full`). The frame's bordered box is their widget frame (the article's bake-sale example gets the same box with no card), so their form has none and Jot draws it with a card. At their 127 px column Jot's card padding wraps the labels.",
  "gaps": [
-  {
-   "gap": "strike-through when checked",
-   "kind": "vocab",
-   "detail": "Their checked label is struck through. Jot has no text decoration token; a `strike` flag usable after `:checked` would do it."
-  },
-  {
-   "gap": "round check",
-   "kind": "vocab",
-   "detail": "Their check is a circle. A `variant:round` on checkbox would match."
-  },
   {
    "gap": "card padding at tiny widths",
    "kind": "limit",

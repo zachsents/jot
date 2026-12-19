@@ -4,7 +4,7 @@
  "source": "frame at 0:34 of the 'Central limit theorem' learning video (vimeo 1233627618), light mode",
  "compile": {
   "warnings": [],
-  "lines": 26
+  "lines": 21
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 686
   },
   "jot": {
-   "claude": 558,
-   "o200k": 390,
-   "chars": 1089
+   "claude": 532,
+   "o200k": 366,
+   "chars": 1014
   },
   "jotWire": {
-   "claude": 998,
-   "o200k": 619,
-   "chars": 1879
+   "claude": 874,
+   "o200k": 534,
+   "chars": 1606
   },
   "data": {
    "claude": 0,
@@ -36,12 +36,12 @@
  },
  "side": "side/clt.png",
  "match": "partial",
- "notes": "Slider card, tick labels, green bars, dashed orange mean line and axes draw, and the bars change with the slider. The bars are the exact sampling distribution, not a random draw, and the slider is Jot's house slider. [guess] their chart takes x2, xTitle and mean props for the bin ends, the axis title and the dashed mean line.",
+ "notes": "Slider card, tick labels, green bars, dashed orange mean line and axes draw, and the bars change with the slider. The slider's 1/30/60/100 labels now come from `ticks:1,30,60,100` and its value from `suffix:\" people\"`. The bars are the exact sampling distribution, not a random draw, and the slider is Jot's house slider. The histogram is still a Vega-Lite layer fed by a derive. [guess] their chart takes x2, xTitle and mean props for the bin ends, the axis title and the dashed mean line.",
  "gaps": [
   {
-   "gap": "pill slider and tick marks",
+   "gap": "pill slider",
    "kind": "vocab",
-   "detail": "Their slider is a flat grey pill with 1/30/60/100 labels under it. A `ticks:1|30|60|100` prop and `variant:pill` on slider would match."
+   "detail": "Their slider is a flat grey pill; a `variant:pill` on slider would match. The tick labels are closed by `ticks:`."
   },
   {
    "gap": "value label font",
@@ -51,7 +51,7 @@
   {
    "gap": "histogram of random samples and y gridlines",
    "kind": "limit",
-   "detail": "Theirs is a noisy simulated draw with faint gridlines; ours is the exact gamma density, via a Vega-Lite layer, and carries a Vega-Lite badge."
+   "detail": "Theirs is a noisy simulated draw with faint gridlines; ours is the exact gamma density, via a Vega-Lite layer (no bin-edge `bars` with a mean rule), and carries a Vega-Lite badge."
   }
  ]
 }

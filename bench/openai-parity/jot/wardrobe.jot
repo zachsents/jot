@@ -44,8 +44,8 @@ card
     title "Your suitcase" size:md
     caption "{#packed}/14 packed"
   progress #packed / 14 tone:positive
-  checks #clothes "Clothing" "1 wedding guest dress" | "1 silk slip dress" | "1 casual sundress" | "1 pair linen trousers" | "1 pair tailored shorts" | "2 versatile tops" | "1 white linen shirt" | "1 lightweight sweater or jacket" ="1 pair tailored shorts,2 versatile tops"
-  checks #shoes "Shoes and accessories" "Comfortable walking sneakers" | "Flat leather sandals" | "Dressy wedding heels" | "Crossbody bag" | "Evening clutch" | "Sunglasses and gold jewelry" ="Evening clutch"
+  checks #clothes "Clothing" "1 wedding guest dress" | "1 silk slip dress" | "1 casual sundress" | "1 pair linen trousers" | "1 pair tailored shorts" | "2 versatile tops" | "1 white linen shirt" | "1 lightweight sweater or jacket" ="1 pair tailored shorts,2 versatile tops" radius:full :checked strike tone:muted
+  checks #shoes "Shoes and accessories" "Comfortable walking sneakers" | "Flat leather sandals" | "Dressy wedding heels" | "Crossbody bag" | "Evening clutch" | "Sunglasses and gold jewelry" ="Evening clutch" radius:full :checked strike tone:muted
 heading "4. Personalize your wardrobe"
 "Three details will make a big difference, especially for the wedding."
 card

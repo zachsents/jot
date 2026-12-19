@@ -13,14 +13,14 @@
    "chars": 4759
   },
   "jot": {
-   "claude": 2557,
-   "o200k": 1926,
-   "chars": 5131
+   "claude": 2565,
+   "o200k": 1935,
+   "chars": 5149
   },
   "jotWire": {
-   "claude": 4021,
-   "o200k": 2520,
-   "chars": 7295
+   "claude": 4043,
+   "o200k": 2536,
+   "chars": 7345
   },
   "data": {
    "claude": 0,
@@ -36,13 +36,8 @@
  },
  "side": "side/watch-sizes.png",
  "match": "partial",
- "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences and the tiles a def. Jot text has no inline bold, and the wrist photos are neutral gray placeholders since their image URLs aren't known. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
+ "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences and the tiles a def. The lead and closing sentences bold their phrases with `**…**` inside the text, and the placeholder tiles take `radius:md`. The wrist photos are neutral gray placeholders since their image URLs aren't known. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
  "gaps": [
-  {
-   "gap": "inline bold in prose",
-   "kind": "vocab",
-   "detail": "Their lead and closing sentences bold a phrase mid-paragraph. Jot text is one run; inline marks (Markdown `**` inside text) would match."
-  },
   {
    "gap": "plain table",
    "kind": "vocab",
@@ -52,11 +47,6 @@
    "gap": "photos",
    "kind": "limit",
    "detail": "The wrist photos are gray tiles: their URLs aren't known and Jot doesn't search for images, while their format writes an image query."
-  },
-  {
-   "gap": "radius on a box",
-   "kind": "vocab",
-   "detail": "`radius:` on a plain col sets a variable nothing reads, so the placeholder tiles are square; radius on layout boxes would round them."
   },
   {
    "gap": "card title bar",

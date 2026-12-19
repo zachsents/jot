@@ -1,6 +1,6 @@
 title "The ultimate 10-day Pacific Northwest road trip" size:xl
 text "Think misty coastlines, towering evergreens, turquoise lakes, mountain hikes, charming seaside towns, and some of the best coffee and food in America."
-text "I'd plan this as a 10-day adventure through Oregon and Washington, starting in Portland and finishing in Seattle, with a mix of iconic national parks, scenic drives, memorable places to stay, and time to explore."
+text "I'd plan this as a **10-day adventure through Oregon and Washington**, starting in Portland and finishing in Seattle, with a mix of iconic national parks, scenic drives, memorable places to stay, and time to explore."
 row gap:1 h:[283px]
   image src:"https://images.openai.com/static-rsc-4/CHnHZdXagJeIO5-XR7kVb2UWMcpN2kjX4iiCz8Zu7lBXv8cH0kus8E6mYMtCXR1HNpqmRNOu46iw46JJMi8mcggpJio7k2hqJVZIbnxu_4souY2WIXUwbPnhcpb7ormV9kcwZcEfUadrjcrT7K4fpZHjgGtJbjgI2_xFpWP3e34?purpose=inline" alt:"Why You Should Make Time For Astoria, Oregon" radius:4 grow
   col gap:1 w:[204px]
@@ -10,7 +10,7 @@ row gap:2
   badge "10 days"
   badge "Road trip"
   badge "Nature + cities"
-text "Best time: July through September for generally better mountain access and hiking conditions. October offers beautiful fall atmosphere, but mountain weather becomes less predictable."
+text "**Best time:** July through September for generally better mountain access and hiking conditions. October offers beautiful fall atmosphere, but mountain weather becomes less predictable."
 title "Your 10-day itinerary" size:lg
 data @days
   ```json
@@ -68,20 +68,14 @@ table @costs
   column "10-day estimate" ^cost
 caption "Planning estimates in USD, excluding flights. One-way rental fees, travel dates and lodging availability can change costs significantly."
 heading "Three things to know before booking"
-row gap:2 align:start
-  text "•"
-  text "Book Mount Rainier and Olympic lodging early. Cabins and park-area rooms can fill during peak summer." grow
-row gap:2 align:start
-  text "•"
-  text "Check park access. Mount Rainier did not require timed-entry reservations in 2026, but future rules may change. Hurricane Ridge access is weather-dependent." grow
-row gap:2 align:start
-  text "•"
-  text "Check waterfall permits. Multnomah Falls required timed-use permits for its I-84 parking access during the summer 2026 season." grow
+text "- Book Mount Rainier and Olympic lodging early. Cabins and park-area rooms can fill during peak summer."
+text "- Check park access. Mount Rainier did not require timed-entry reservations in 2026, but future rules may change. Hurricane Ridge access is weather-dependent."
+text "- Check waterfall permits. Multnomah Falls required timed-use permits for its I-84 parking access during the summer 2026 season."
 heading "Make this trip yours"
 card
-  radio #when "When are you going?" "Summer (June–August)" | "Fall (September–October)" | "Spring (April–May)" ="Summer (June–August)"
+  radio #when "When are you going?" "Summer (June–August)" | "Fall (September–October)" | "Spring (April–May)" ="Summer (June–August)" tone:neutral
   divider
-  radio #style "Your travel style" "A mix of adventure and downtime" | "Big hikes and outdoor adventures" | "Scenic stops, great food and beautiful hotels" ="A mix of adventure and downtime"
+  radio #style "Your travel style" "A mix of adventure and downtime" | "Big hikes and outdoor adventures" | "Scenic stops, great food and beautiful hotels" ="A mix of adventure and downtime" tone:neutral
   divider
-  radio #who "Who's coming?" "Family with kids" | "Couple" | "Friends" | "Solo" ="Family with kids"
-  button "Personalize my road trip" icon:external radius:full !personalize
+  radio #who "Who's coming?" "Family with kids" | "Couple" | "Friends" | "Solo" ="Family with kids" tone:neutral
+  button "Personalize my road trip" icon:external variant:solid radius:full !personalize

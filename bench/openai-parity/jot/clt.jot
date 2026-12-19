@@ -1,11 +1,6 @@
 title "3. See what happens as sample size grows" size:lg
 card
-  slider #n 1..100 =5 unit:" people" "Sample size"
-  row align:between size:xs tone:muted
-    text "1"
-    text "30"
-    text "60"
-    text "100"
+  slider #n 1..100 =5 suffix:" people" ticks:1,30,60,100 "Sample size"
   data @bins
     ```json
     [{"a":0,"b":0.7,"p":0}]

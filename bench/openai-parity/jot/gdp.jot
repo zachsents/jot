@@ -1,24 +1,16 @@
-def usd v:0
-  row align:between
-    text ^text
-    text "${^v}B"
 title "2. Try growing an economy yourself" size:lg
 text "Change the four components to see how GDP responds."
 card
   caption "YOUR ECONOMY'S GDP"
-  title "${#gdp} trillion" size:2xl
-  text "↗ +{#pct}% vs. the starting economy" tone:positive
-  usd "Consumer spending" v:#c
-  slider #c 300..900 =710 w:full
-  usd "Business investment" v:#i
-  slider #i 50..400 =200 w:full
-  usd "Government spending" v:#g
-  slider #g 50..350 =170 w:full
-  usd "Net exports" v:#x
-  slider #x -30..70 =30 w:full
-  button "Reset economy" icon:refresh variant:outline !reset
+  title "${#gdp} trillion" size:2xl fmt:2
+  text "↗ +{#pct}% vs. the starting economy" tone:positive fmt:1
+  slider #c 300..900 =710 "Consumer spending" prefix:"$" suffix:"B" w:full
+  slider #i 50..400 =200 "Business investment" prefix:"$" suffix:"B" w:full
+  slider #g 50..350 =170 "Government spending" prefix:"$" suffix:"B" w:full
+  slider #x -30..70 =30 "Net exports" prefix:"$" suffix:"B" w:full
+  button "Reset economy" icon:refresh variant:outline radius:full !reset
 ```js
-derive("gdp", (s) => ((s.c + s.i + s.g + s.x) / 1000).toFixed(2))
-derive("pct", (s) => ((s.c + s.i + s.g + s.x - 1000) / 10).toFixed(1))
+derive("gdp", (s) => (s.c + s.i + s.g + s.x) / 1000)
+derive("pct", (s) => (s.c + s.i + s.g + s.x - 1000) / 10)
 on("reset", () => { set("c", 600); set("i", 200); set("g", 170); set("x", 30) })
 ```

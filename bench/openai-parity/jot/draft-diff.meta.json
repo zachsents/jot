@@ -6,17 +6,17 @@
  "crop": 98,
  "source": "their frame theirs/draft-diff.png",
  "match": "partial",
- "notes": "Tabs and the three views match, with the legend's swatch on both sides. The inline diff needs an html fence because Jot text has no inline marks. [guess] Their tabs are `<tabs>` with `<tab label>` children that hold each panel and keep their own state.",
+ "notes": "Tabs and the three views match. The inline diff is one Markdown text with `~~Tuesday~~ ==Thursday==` marks, no html fence. Approximated: the highlight is a faint amber, not their green, and the legend's Added swatch is the highlighted word because a whitespace-only `==  ==` mark doesn't parse. [guess] Their tabs are `<tabs>` with `<tab label>` children that hold each panel and keep their own state.",
  "gaps": [
-  {
-   "gap": "inline strike/highlight in text",
-   "kind": "vocab",
-   "detail": "Their diff strikes and highlights words inside a sentence. Jot text is one run; inline `del`/`ins` marks (or Markdown inside text) would replace the html fence."
-  },
   {
    "gap": "pill tabs",
    "kind": "vocab",
    "detail": "Their tabs are a pill segmented style; Jot's tabs underline. A `variant:pill` on tabs would match."
+  },
+  {
+   "gap": "highlight color",
+   "kind": "vocab",
+   "detail": "`==mark==` draws a dim amber; their added text is green. A tone on marks would match."
   }
  ]
 }

@@ -4,23 +4,23 @@
  "source": "the GPT-6 side of 'Planning a Sunday roast' (everyday questions tabs), whole response",
  "compile": {
   "warnings": [],
-  "lines": 103
+  "lines": 98
  },
  "tokens": {
   "iui": {
-   "claude": 3841,
-   "o200k": 2556,
-   "chars": 7391
+   "claude": 3905,
+   "o200k": 2594,
+   "chars": 7493
   },
   "jot": {
-   "claude": 3996,
-   "o200k": 2674,
-   "chars": 7745
+   "claude": 4050,
+   "o200k": 2693,
+   "chars": 7835
   },
   "jotWire": {
-   "claude": 6833,
-   "o200k": 4514,
-   "chars": 13717
+   "claude": 6258,
+   "o200k": 4080,
+   "chars": 12492
   },
   "data": {
    "claude": 0,
@@ -36,27 +36,17 @@
  },
  "side": "side/roast.png",
  "match": "close",
- "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets with bold lead-ins and the quantity rows are two small defs. [guess] Their checklist `checkbox` takes `label`, `description` and its time as children.",
+ "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com). The dinner-plan and hosting-tip bullets are Markdown lines (`\"- **Style:** Cozy…\"`) with a hanging indent, '**5 PM.**' is bold, the quantities are derived numbers shown through one small def with `fmt:1` on the lamb, and Copy shopping list puts the six quantities on the clipboard with `copy:\"…{#lamb} kg, …\"`. Jot groups 1,500 g where theirs shows 1500 g, and the copied lamb weight reads '2 kg' (a `copy:` string has no `fmt:`). [guess] Their checklist `checkbox` takes `label`, `description` and its time as children, and Copy writes `navigator.clipboard.writeText`.",
  "gaps": [
-  {
-   "gap": "inline bold and bullet lists in text",
-   "kind": "vocab",
-   "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so a def draws each as a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace it."
-  },
   {
    "gap": "computed lists",
    "kind": "vocab",
    "detail": "A `derive` that returns rows doesn't update a bound `list`, so the quantities are a def over five derived values and #n. A derived collection that re-binds would let one `list @shop` do it."
   },
   {
-   "gap": "rounding and number format in expressions",
+   "gap": "rounding in expressions",
    "kind": "vocab",
-   "detail": "Expressions have no ceil/round or `toFixed`, so the quantities need a logic block. `round()`/`ceil()` and a `fmt:` would remove it."
-  },
-  {
-   "gap": "copy to clipboard",
-   "kind": "vocab",
-   "detail": "Copy shopping list fires !copy but Jot has no clipboard action; a `copy:` prop on button would do it."
+   "detail": "`fmt:1` shows the lamb weight now, but expressions have no ceil/round, so carrots and apples (and the ids the copy text reads) still come from a small logic block. `round()`/`ceil()` would remove it."
   },
   {
    "gap": "house look",

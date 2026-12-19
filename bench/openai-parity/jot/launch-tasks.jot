@@ -1,6 +1,6 @@
 card
   text "Launch tasks" size:lg
-  checkbox #qa "QA pass"
-  checkbox #notes "Draft notes"
+  checkbox #qa "QA pass" radius:full :checked strike
+  checkbox #notes "Draft notes" radius:full :checked strike
   divider
   text "{#qa + #notes}/2 done" tone:muted

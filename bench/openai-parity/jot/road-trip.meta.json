@@ -6,7 +6,7 @@
  "crop": 180,
  "source": "the GPT-6 side of 'Planning a road trip' (everyday questions tabs), whole response",
  "match": "partial",
- "notes": "Same text, the photo collage, chips, ten day rows, budget table, three bullets and the three radio groups; the region filter really filters the days and Expand adds map height. Their Mapbox map with route, pins and place cards has nothing in Jot, so it is a neutral placeholder; images are the public ones from images.openai.com and cdn.openai.com. [guess] In their format the map is `<image query>`, the region filter is a `select` over `days.filter(...)`, and the budget `table` takes `<column field>` indexes into row arrays.",
+ "notes": "Same text, the photo collage, chips, ten day rows, budget table, three bullets and the three radio groups; the region filter really filters the days and Expand adds map height. The two bold runs are `**…**` inside their paragraphs and the three bullets are `- ` Markdown items, so both draw as in their frame; the radios take `tone:neutral` for their white checked ring and the button is a light pill (`variant:solid radius:full`). Their Mapbox map with route, pins and place cards has nothing in Jot, so it is a neutral placeholder; images are the public ones from images.openai.com and cdn.openai.com. [guess] In their format the map is `<image query>`, the region filter is a `select` over `days.filter(...)`, and the budget `table` takes `<column field>` indexes into row arrays.",
  "gaps": [
   {
    "gap": "map with route, pins and place cards",
@@ -19,24 +19,9 @@
    "detail": "`filter:#id` is a substring over every value of the row, so the region is a marker field (`~or~`) and the All option is an empty value. `filter:#zone field:zone` would match one field."
   },
   {
-   "gap": "inline bold in text",
-   "kind": "vocab",
-   "detail": "'10-day adventure through Oregon and Washington' and 'Best time:' are bold runs inside a paragraph. Jot text is one run, so they are plain. Markdown or `**bold**` inside text would match."
-  },
-  {
-   "gap": "bullet list",
-   "kind": "vocab",
-   "detail": "Each bullet is a row of a dot and a text. A `bullets` component or `list` marker would say it once."
-  },
-  {
-   "gap": "circle radios and filled pill button",
-   "kind": "limit",
-   "detail": "Round dark radios and the white pill button are their house look."
-  },
-  {
    "gap": "house look",
    "kind": "limit",
-   "detail": "Type scale, card fills, the table style and the dividers are Jot's."
+   "detail": "Type scale, card fills, the table style and the dividers are Jot's; the button's icon sits before its label (theirs trails an arrow) and the bullet list is spaced like paragraphs."
   }
  ]
 }

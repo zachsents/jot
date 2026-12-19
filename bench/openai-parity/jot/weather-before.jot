@@ -3,7 +3,7 @@ def city "Seattle, WA" "53°"
   card pad:5
     text ^text
     row align:start
-      text ^sub size:2xl weight:bold
+      text ^sub size:4xl weight:bold
       text "F / C" tone:muted
     slot
 city "Seattle, WA" "53°"
@@ -15,10 +15,7 @@ city "Seattle, WA" "53°"
       text "{^hi}°" weight:bold
       text "{^lo}°" tone:muted
   select #msea =Temperature | Precipitation | Wind
-  chart @seaHours h:[120px]
-    ```vega-lite
-    {"layer":[{"mark":{"type":"area","line":{"color":"#fff"},"point":{"color":"#fff"},"interpolate":"monotone","color":"#8a7a4a"}},{"mark":{"type":"text","dy":-14,"color":"#fff"},"encoding":{"text":{"field":"t"}}}],"encoding":{"x":{"field":"h","sort":null,"title":null,"axis":{"labelAngle":0,"domain":false}},"y":{"field":"t","type":"quantitative","axis":null,"scale":{"domain":[40,56]}}}}
-    ```
+  lines @seaHours x:h y:t labels h:[120px]
 city "Portland, OR" "56°"
   text "Areas Of Fog then Mostly Sunny" size:lg
   grid @porDays cols:6
@@ -28,7 +25,4 @@ city "Portland, OR" "56°"
       text "{^hi}°" weight:bold
       text "{^lo}°" tone:muted
   select #mpor =Temperature | Precipitation | Wind
-  chart @porHours h:[120px]
-    ```vega-lite
-    {"layer":[{"mark":{"type":"area","line":{"color":"#fff"},"point":{"color":"#fff"},"interpolate":"monotone","color":"#8a7a4a"}},{"mark":{"type":"text","dy":-14,"color":"#fff"},"encoding":{"text":{"field":"t"}}}],"encoding":{"x":{"field":"h","sort":null,"title":null,"axis":{"labelAngle":0,"domain":false}},"y":{"field":"t","type":"quantitative","axis":null,"scale":{"domain":[38,60]}}}}
-    ```
+  lines @porHours x:h y:t labels h:[120px]

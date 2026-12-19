@@ -4,7 +4,7 @@
  "source": "their frame theirs/weather.png",
  "compile": {
   "warnings": [],
-  "lines": 27
+  "lines": 24
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 1082
   },
   "jot": {
-   "claude": 613,
-   "o200k": 377,
-   "chars": 1322
+   "claude": 562,
+   "o200k": 331,
+   "chars": 1258
   },
   "jotWire": {
-   "claude": 1330,
-   "o200k": 860,
-   "chars": 2841
+   "claude": 1365,
+   "o200k": 885,
+   "chars": 2980
   },
   "data": {
    "claude": 0,
@@ -36,13 +36,8 @@
  },
  "side": "side/weather.png",
  "match": "close",
- "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Jot's cards are one def and theirs two cards of Markdown; the differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
+ "notes": "Two city cards side by side with every figure, then the sections and bullets, all present in both forms. Bold runs, the bullet list and the paragraphs are Markdown text lines (`**bold**`, `\"- \"` items), no html fences. Jot's cards are one def and theirs two cards of Markdown; the differences are house look: boxed stats, smaller type, looser bullet spacing.",
  "gaps": [
-  {
-   "gap": "inline bold and bullets in prose",
-   "kind": "vocab",
-   "detail": "Text has no Markdown, so bold runs and the bullet list are html blocks. A `md` component, or `**bold**` in text, would drop them."
-  },
   {
    "gap": "section heading size",
    "kind": "vocab",

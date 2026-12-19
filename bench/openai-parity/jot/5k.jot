@@ -1,24 +1,19 @@
 text "You’ve gone from 28:10 to 25:40."
-data @pts
+data @runs
   ```json
-  []
+  [{"run":1,"s":1690},{"run":2,"s":1650},{"run":3,"s":1660},{"run":4,"s":1610},{"run":5,"s":1615},{"run":6,"s":1570},{"run":7,"s":1560},{"run":8,"s":1540}]
   ```
-chart @pts h:[165px]
-  ```vega-lite
-  {"layer":[{"mark":{"type":"line","point":true}},{"transform":[{"filter":"datum.sel"}],"mark":{"type":"point","size":260,"strokeWidth":2}}],"encoding":{"x":{"field":"run","type":"ordinal","axis":{"labelAngle":0}},"y":{"field":"s","type":"quantitative","scale":{"domain":[1500,1710]},"axis":{"values":[1560,1620,1680],"labelExpr":"floor(datum.value/60)+':00'","gridDash":[1,3]}}},"config":{"mark":{"color":"#6fe3c1"},"axis":{"title":null,"domain":false,"ticks":false,"gridColor":"#3b4545"}}}
-  ```
+lines @runs x:run y:s highlight:#run fmt:mmss h:[165px]
 row align:between
   col
     caption "Selected run"
-    text "Run {#run} · {#t}" size:lg weight:bold
+    text "Run {#run} · {#t}" size:lg weight:bold fmt:_,mmss
   col align:end
     caption "Versus first run"
-    text "{#d} faster" size:lg tone:positive
-segmented #run =8 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+    text "{#d} faster" size:lg tone:positive fmt:mmss
+segmented #run =8 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 radius:full variant:outline
 ```js
 const runs = [1690, 1650, 1660, 1610, 1615, 1570, 1560, 1540]
-const mmss = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
-derive("pts", (s) => runs.map((v, i) => ({ run: i + 1, s: v, sel: i + 1 == s.run })))
-derive("t", (s) => mmss(runs[s.run - 1]))
-derive("d", (s) => mmss(runs[0] - runs[s.run - 1]))
+derive("t", (s) => runs[s.run - 1])
+derive("d", (s) => runs[0] - runs[s.run - 1])
 ```

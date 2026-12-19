@@ -4,7 +4,7 @@
  "source": "their frame theirs/5k.png",
  "compile": {
   "warnings": [],
-  "lines": 24
+  "lines": 19
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 692
   },
   "jot": {
-   "claude": 629,
-   "o200k": 443,
-   "chars": 1175
+   "claude": 398,
+   "o200k": 297,
+   "chars": 720
   },
   "jotWire": {
-   "claude": 1110,
-   "o200k": 698,
-   "chars": 2104
+   "claude": 805,
+   "o200k": 555,
+   "chars": 1596
   },
   "data": {
    "claude": 0,
@@ -36,22 +36,17 @@
  },
  "side": "side/5k.png",
  "match": "close",
- "notes": "Line chart with the selected run circled, the two readouts with the green delta and the 1 to 8 chips all work, and a chip changes the selection. The chart is a Vega-Lite block and a logic block formats the times; chips are a segmented bar, not circles. [guess] `highlight` on their chart circles the point at that x, and `format` formats its y-axis labels.",
+ "notes": "Line chart with the selected run circled, the two readouts with the green delta and the 1 to 8 chips all work, and a chip changes the selection. Uses `lines @runs x:run y:s highlight:#run fmt:mmss` on a data fence (axis in mm:ss, ring follows the chip), `fmt:_,mmss` / `fmt:mmss` on the readouts (a derive only looks up run N's time and returns numbers) and `segmented … radius:full variant:outline`. [guess] `highlight` on their chart circles the point at that x, and `format` formats its y-axis labels.",
  "gaps": [
   {
-   "gap": "chart with a highlighted point",
-   "kind": "vocab",
-   "detail": "Needs a Vega-Lite block fed by a derived collection. A `highlight:#run` prop on `lines` would replace it and the derive."
-  },
-  {
-   "gap": "mm:ss formatting",
-   "kind": "vocab",
-   "detail": "Time text and the axis labels need a logic block and a Vega-Lite labelExpr; a `fmt:mmss` on text and on `lines` would drop both."
-  },
-  {
    "gap": "round chips",
-   "kind": "vocab",
-   "detail": "Their chips are circles with the pick filled white. `segmented` with `radius:full` and `variant:outline` would match."
+   "kind": "limit",
+   "detail": "Their chips are separate circles with the pick filled white; `radius:full` on `segmented` gives one rounded pill bar with the pick marked."
+  },
+  {
+   "gap": "chart look",
+   "kind": "limit",
+   "detail": "Jot draws a smooth blue line with axis titles (run, s) and a different tick set; theirs is a straight mint line, no axis titles, dotted gridlines and a 26:00 to 28:00 range."
   },
   {
    "gap": "readout colors and size",

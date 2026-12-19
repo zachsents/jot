@@ -1,9 +1,9 @@
 def size
   col align:center
-    col aspect:1 w:full bg:[#555]
+    col aspect:1 w:full bg:[#555] radius:md
     text ^text weight:bold
     text ^sub tone:muted center
-"The four main dimensions of a wristwatch are case diameter, lug-to-lug length, case thickness, and lug width. Together, they determine how large a watch looks and how comfortably it fits your wrist."
+"The four main dimensions of a wristwatch are **case diameter, lug-to-lug length, case thickness, and lug width.** Together, they determine how large a watch looks and how comfortably it fits your wrist."
 card "Wristwatch dimensions"
   html
     ```html
@@ -65,4 +65,4 @@ grid cols:3 gap:3
   size "36 mm" "Classic and understated"
   size "40 mm" "Balanced everyday size"
   size "44 mm" "Bold and sporty"
-"Lug-to-lug length is arguably the most important measurement for fit. Ideally, the lugs should not extend beyond the edges of your wrist. A 42 mm watch with short lugs can actually fit better than a 40 mm watch with long lugs."
+"**Lug-to-lug length is arguably the most important measurement for fit.** Ideally, the lugs should not extend beyond the edges of your wrist. A 42 mm watch with short lugs can actually fit better than a 40 mm watch with long lugs."

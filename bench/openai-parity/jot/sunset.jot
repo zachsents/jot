@@ -1,8 +1,4 @@
-def season
-  col center
-    text ^text weight:bold
-    caption ^sub
-"The Sun appears to set in different locations throughout the year because of Earth’s 23.4° axial tilt. In the Northern Hemisphere, the Sun sets farther northwest in summer and farther southwest in winter. It sets almost directly west during the spring and autumn equinoxes."
+"The Sun appears to set in different locations throughout the year because of Earth’s **23.4° axial tilt.** In the Northern Hemisphere, the Sun sets farther northwest in summer and farther southwest in winter. It sets almost directly west during the spring and autumn equinoxes."
 title "How the sunset moves throughout the year"
 card
   html
@@ -41,45 +37,30 @@ html
   <text x="310" y="178" font-size="12" font-weight="700">December</text><text x="310" y="195">Tilted away</text>
   </svg>
   ```
-"• Summer: The Northern Hemisphere tilts toward the Sun. The Sun travels a longer, higher path across the sky and sets farther north."
-"• Winter: The Northern Hemisphere tilts away from the Sun. The Sun follows a shorter, lower path and sets farther south."
-"• Spring and autumn: Neither hemisphere tilts toward the Sun, so it sets approximately due west."
+"- **Summer:** The Northern Hemisphere tilts toward the Sun. The Sun travels a longer, higher path across the sky and sets farther north."
+"- **Winter:** The Northern Hemisphere tilts away from the Sun. The Sun follows a shorter, lower path and sets farther south."
+"- **Spring and autumn:** Neither hemisphere tilts toward the Sun, so it sets approximately due west."
 title "How much does it move?"
-"Along the San Francisco Bay Area coast, the sunset direction changes by approximately 60° over the course of a year."
+"Along the San Francisco Bay Area coast, the sunset direction changes by approximately **60°** over the course of a year."
 card
   row align:between
     col
       caption "Simulated date"
-      "{#date}" size:xl weight:bold
+      "{#day + 1}" fmt:date size:xl weight:bold
     col align:end
       caption "Sunset bearing"
       "{#bearing}°" size:xl weight:bold
-  canvas h:[195px]
-    ```js
-    const P = (b, r = 129) => { const a = ((b - 270) * Math.PI) / 180; return [w / 2 + r * Math.sin(a), 155 - r * Math.cos(a)] }
-    frame(() => {
-      const c = w / 2, [sx, sy] = P(state.bearing), arc = [], L = (t) => [c + (sx - c) * t, 155 + (sy - 155) * t]
-      clear("transparent")
-      rect(0, 0, w, h, "#fff", 8)
-      circle(c, 155, 129, "#eef4f7")
-      circle(c, 155, 129, "#9aa4a8", 1)
-      rect(0, 156, w, 40, "#fff")
-      line(c - 136, 155, c - 129, 155, "#9aa4a8")
-      line(c + 129, 155, c + 136, 155, "#9aa4a8")
-      for (let b = 240; b <= 300; b += 5) arc.push(P(b))
-      path(arc, "rgb(240 200 140 / .7)", 5)
-      for (const b of [210, 240, 300, 330]) line(...P(b), ...P(b, 121), "#888")
-      for (let y = 150; y > 20; y -= 9) line(c, y, c, y - 4, "#aaa")
-      for (let t = 0; t < 1; t += 1 / 16) line(...L(t), ...L(t + 0.035), "#f0a03a", 3)
-      circle(c, 155, 5, "#111")
-      circle(sx, sy, 10, "#f9c22e")
-      circle(sx, sy, 10, "#e8a92a", 1)
-      text("W · 270°", c, 12, "#222", 12)
-      text("Winter", c - 89, 31, "#222", 12)
-      text("Summer", c + 90, 31, "#222", 12)
-      text("S", c - 129, 171, "#222", 12)
-      text("N", c + 129, 171, "#222", 12)
-    })
+  html
+    ```html
+    <svg viewBox="0 0 330 195" style="display:block;width:100%;background:#fff;border-radius:8px" font-size="12" text-anchor="middle">
+    <path d="M36 155A129 129 0 0 1 294 155Z" fill="#eef4f7" stroke="#9aa4a8"/>
+    <path d="M100.5 43.3A129 129 0 0 1 229.5 43.3" fill="none" stroke="#f0c88c" stroke-width="5"/>
+    <path d="M53.3 90.5L60.2 94.5M100.5 43.3L104.5 50.2M229.5 43.3L225.5 50.2M276.7 90.5L269.8 94.5" stroke="#888"/>
+    <path d="M165 155V26" stroke="#aaa" stroke-dasharray="4 5"/>
+    <g transform="rotate({#tilt} 165 155)"><path d="M165 155V26" stroke="#f0a03a" stroke-width="3" stroke-dasharray="5 4"/><circle cx="165" cy="26" r="10" fill="#f9c22e" stroke="#e8a92a"/></g>
+    <circle cx="165" cy="155" r="5"/>
+    <text x="165" y="16">W · 270°</text><text x="76" y="35">Winter</text><text x="255" y="35">Summer</text><text x="36" y="175">S</text><text x="294" y="175">N</text>
+    </svg>
     ```
   slider #day 0..364 =171 w:full
   row align:between
@@ -88,15 +69,14 @@ card
     "Jul" tone:muted
     "Oct" tone:muted
     "Dec" tone:muted
-  segmented #season Winter | Spring | Summer =Summer
+  segmented #season Winter | Spring | Summer =Summer radius:full w:full
   caption "Move the slider to see how the sunset shifts along the horizon throughout the year. Bearings are approximate."
 "The effect is particularly noticeable on the coast because you have an unobstructed horizon and fixed landmarks against which to compare the Sun’s position each evening."
 ```js
-const M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
 const at = { Winter: 354, Spring: 79, Summer: 171 }
 let last
 derive("day", (s) => (s.season === last ? s.day : at[(last = s.season)]))
 derive("bearing", (s) => Math.round(270 + 30 * Math.sin((2 * Math.PI * (s.day - 79)) / 365)))
 derive("season", (s) => (last = s.bearing < 255 ? "Winter" : s.bearing > 285 ? "Summer" : "Spring"))
-derive("date", (s) => { const d = new Date(2026, 0, s.day + 1); return `${M[d.getMonth()]} ${d.getDate()}` })
+derive("tilt", (s) => s.bearing - 270)
 ```

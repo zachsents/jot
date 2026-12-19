@@ -58,13 +58,13 @@ card bg:[#4b443b] pad:3
     card bg:[#34352f] pad:3 gap:2
       text "BILL SUMMARY" weight:bold tone:muted
       kv
-        item "Food & drinks" #fsub align:end
-        item "Tax" #ftax align:end
-        item "Tip" #ftip align:end
+        item "Food & drinks" #fsub align:end prefix:"$" fmt:2
+        item "Tax" #ftax align:end prefix:"$" fmt:2
+        item "Tip" #ftip align:end prefix:"$" fmt:2
       divider
       row align:between
         title "TOTAL" size:lg
-        title "{#ftotal}" size:lg
+        title "${#ftotal}" size:lg fmt:2
     text "{#problem}" tone:danger size:sm
     button "Split the check" icon:arrow-right tone:accent disabled:#cant !split
     col #showReceipt =off +collapse gap:2
@@ -74,10 +74,9 @@ card bg:[#4b443b] pad:3
         col gap:0
           row align:between
             text ^name weight:semibold
-            text ^total size:lg weight:semibold
-          caption ^breakdown
-      button "Copy split" icon:copy !copy
-      text "{#copied}" mono size:sm
+            text "${^total}" size:lg weight:semibold fmt:2
+          caption "Food ${^food} · Tax ${^tax} · Tip ${^tip}" fmt:2
+      button "Copy split" icon:copy copy:#split
       caption "Tax and tip are allocated proportionally to each person's food and drinks. Rounding is balanced to the cent so all shares add up to the bill."
     caption "GOOD FOOD. FAIR SPLITS. NO MATH." align:center
   data @items
@@ -124,14 +123,14 @@ card bg:[#4b443b] pad:3
     return ["THE CHECK, PLEASE.", "Everyone's share", "", ...r.shares.map((a, i) => nm(s, i) + ": " + usd(a) + "\n  Food " + usd(r.food[i]) + " · Tax " + usd(r.tx[i]) + " · Tip " + usd(r.tp[i])), "", "Food & drinks: " + usd(r.sub), "Tax: " + usd(r.tax), "Tip: " + usd(r.tip), "TOTAL: " + usd(r.total)].join("\n")
   }
   for (let i = 0; i < 5; i++) derive("nm" + i, (s) => nm(s, i))
-  for (const k of ["sub", "tax", "tip", "total"]) derive("f" + k, (s) => usd(calc(s)[k]))
+  for (const k of ["sub", "tax", "tip", "total"]) derive("f" + k, (s) => calc(s)[k] / 100)
   derive("pctMode", (s) => s.tipmode !== "Custom $")
   derive("amtMode", (s) => s.tipmode === "Custom $")
   derive("problem", (s) => (calc(s).bad ? "Choose who had each priced item before splitting." : ""))
   derive("cant", (s) => { const r = calc(s); return !(r.sub > 0 && !r.bad) })
-  derive("shares", (s) => { const r = calc(s); return r.shares.map((a, i) => ({ id: i, name: nm(s, i), total: usd(a), breakdown: "Food " + usd(r.food[i]) + " · Tax " + usd(r.tx[i]) + " · Tip " + usd(r.tp[i]) })) })
+  derive("shares", (s) => { const r = calc(s); return r.shares.map((a, i) => ({ id: i, name: nm(s, i), total: a / 100, food: r.food[i] / 100, tax: r.tx[i] / 100, tip: r.tp[i] / 100 })) })
+  derive("split", text)
   on("add", () => push("items", { no: String(state.items.length + 1).padStart(2, "0"), name: "", price: "", g0: true }))
   on("remove", (ev) => set("items", state.items.filter((i) => i.id !== ev.item.id).map((i, k) => ({ ...i, no: String(k + 1).padStart(2, "0") }))))
   on("split", () => set("showReceipt", true))
-  on("copy", () => set("copied", text(state)))
   ```

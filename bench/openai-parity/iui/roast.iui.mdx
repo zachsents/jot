@@ -21,7 +21,7 @@ const steps = [
   {"time": "5:00 PM", "title": "Dinner!", "text": "Enjoy. Reheat the apple crumble while everyone finishes their main course."}
 ]
 const shop = [["Bone-in leg of lamb", n * 0.4, "kg", 1], ["Potatoes", n * 300, "g"], ["Carrots", Math.ceil(n * 1.6)], ["Parsnips", n], ["Tenderstem broccoli", n * 125, "g"], ["Apples for crumble", Math.ceil(n * 0.8)]]
-const copy = () => action("copy", shop)
+const copy = () => navigator.clipboard.writeText(shop.map(([k, q, u, dp]) => `${k}: ${dp ? q.toFixed(1) : q}${u ? " " + u : ""}`).join(", "))
 ```
 
 <box direction="row">

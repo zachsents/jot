@@ -6,17 +6,17 @@
  "crop": 115,
  "source": "their frame theirs/time-zones.png",
  "match": "partial",
- "notes": "Clocks, states, the three tracks and the scrubber work. The timeline is a canvas, and the slider shows its value where theirs doesn't.",
+ "notes": "Clocks, states, the three tracks, the hour mark and the scrubber work. The tracks are a read-only `+spans` (`readonly mark:#hour fmt:time`, the overlap row `\"tone\":\"positive\"`) instead of a canvas, and the clock text is `fmt:time` on a derived hour (10 AM, not 10:00 am); the awake/asleep words still come from a derive. At this 268px width the read-only spans draw rough: each bar writes its times inside (clipped in short bars), the scale's 12 AM/6 AM and 6 PM/12 AM labels overlap, and London's one-hour 11 PM–12 AM bar runs past the track's end. The slider shows its value where theirs doesn't.",
  "gaps": [
   {
-   "gap": "read-only range bars",
+   "gap": "plain range bars",
    "kind": "vocab",
-   "detail": "The day tracks are spans on a 24 h axis. Jot's `+spans` is an editor; a read-only `spans` view (tracks of {start,end}) would replace the canvas."
+   "detail": "Their tracks are solid bars with no text and the scale under them. Read-only `+spans` draws soft tinted ranges that write their times inside, with the scale on top; a flag to hide the span text (and put the scale below) would match."
   },
   {
-   "gap": "time formatting",
-   "kind": "vocab",
-   "detail": "12-hour clock text needs a logic block with derive; a `fmt:time` on text would drop it."
+   "gap": "house look",
+   "kind": "limit",
+   "detail": "`fmt:time` writes 10 AM where theirs writes 10:00 am, and Jot's slider shows its value with an accent fill."
   }
  ]
 }
