@@ -6,7 +6,7 @@
  "crop": 112,
  "source": "their frame theirs/5k.png",
  "match": "close",
- "notes": "Line chart with the selected run circled, the two readouts with the green delta and the 1 to 8 chips all work, and a chip changes the selection. The chart is a Vega-Lite block and a logic block formats the times; chips are a segmented bar, not circles.",
+ "notes": "Line chart with the selected run circled, the two readouts with the green delta and the 1 to 8 chips all work, and a chip changes the selection. The chart is a Vega-Lite block and a logic block formats the times; chips are a segmented bar, not circles. [guess] `highlight` on their chart circles the point at that x, and `format` formats its y-axis labels.",
  "gaps": [
   {
    "gap": "chart with a highlighted point",
@@ -16,7 +16,7 @@
   {
    "gap": "mm:ss formatting",
    "kind": "vocab",
-   "detail": "Time text needs a logic block; a `fmt:mmss` on text and on axis labels would drop it."
+   "detail": "Time text and the axis labels need a logic block and a Vega-Lite labelExpr; a `fmt:mmss` on text and on `lines` would drop both."
   },
   {
    "gap": "round chips",

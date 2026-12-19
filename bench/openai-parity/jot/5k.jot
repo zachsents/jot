@@ -1,15 +1,11 @@
 text "You’ve gone from 28:10 to 25:40."
-data @runs
-  ```json
-  [{"id":"1","run":1,"s":1690},{"id":"2","run":2,"s":1650},{"id":"3","run":3,"s":1660},{"id":"4","run":4,"s":1610},{"id":"5","run":5,"s":1615},{"id":"6","run":6,"s":1570},{"id":"7","run":7,"s":1560},{"id":"8","run":8,"s":1540}]
-  ```
 data @pts
   ```json
   []
   ```
 chart @pts h:[165px]
   ```vega-lite
-  {"autosize":{"type":"fit","contains":"padding","resize":true},"layer":[{"mark":{"type":"line","point":{"filled":true,"color":"#6fe3c1"},"color":"#6fe3c1"}},{"transform":[{"filter":"datum.sel"}],"mark":{"type":"point","size":260,"filled":false,"color":"#6fe3c1","strokeWidth":2}}],"encoding":{"x":{"field":"run","type":"ordinal","title":null,"axis":{"labelAngle":0,"grid":false,"domain":false,"ticks":false}},"y":{"field":"s","type":"quantitative","title":null,"scale":{"domain":[1500,1710]},"axis":{"values":[1560,1620,1680],"labelExpr":"floor(datum.value/60)+':00'","domain":false,"ticks":false,"gridDash":[1,3]}}}}
+  {"layer":[{"mark":{"type":"line","point":true}},{"transform":[{"filter":"datum.sel"}],"mark":{"type":"point","size":260,"strokeWidth":2}}],"encoding":{"x":{"field":"run","type":"ordinal","axis":{"labelAngle":0}},"y":{"field":"s","type":"quantitative","scale":{"domain":[1500,1710]},"axis":{"values":[1560,1620,1680],"labelExpr":"floor(datum.value/60)+':00'","gridDash":[1,3]}}},"config":{"mark":{"color":"#6fe3c1"},"axis":{"title":null,"domain":false,"ticks":false,"gridColor":"#3b4545"}}}
   ```
 row align:between
   col
@@ -20,8 +16,9 @@ row align:between
     text "{#d} faster" size:lg tone:positive
 segmented #run =8 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 ```js
+const runs = [1690, 1650, 1660, 1610, 1615, 1570, 1560, 1540]
 const mmss = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
-derive("pts", (s) => s.runs.map((r) => ({ ...r, sel: r.run == s.run })))
-derive("t", (s) => mmss(s.runs[s.run - 1].s))
-derive("d", (s) => mmss(s.runs[0].s - s.runs[s.run - 1].s))
+derive("pts", (s) => runs.map((v, i) => ({ run: i + 1, s: v, sel: i + 1 == s.run })))
+derive("t", (s) => mmss(runs[s.run - 1]))
+derive("d", (s) => mmss(runs[0] - runs[s.run - 1]))
 ```

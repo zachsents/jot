@@ -7,7 +7,7 @@ const mmss = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
 const s = runs[run - 1].s
 ```
 
-<chart type="line" data={runs} x="run" y="s" highlight={run}/>
+<chart type="line" data={runs} x="run" y="s" highlight={run} format={mmss}/>
 <box direction="row" align="between">
   <box>
     <text>Selected run</text>
