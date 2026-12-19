@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-19T10:46:17",
+ "measuredAt": "2026-12-22T08:41:24",
  "method": {
   "tokens": "counts() from scripts/measure.ts: o200k_base locally, Claude (anthropic/claude-sonnet-5.5 via the AI Gateway, usage.input_tokens). original = createSurface + updateComponents minified, no updateDataModel; jot = the .jot source, no data sidecar. delta = 1 - jot/original. withData counts both sides with their data. jotWire = the Jot compiled to A2UI (toA2UI) without host data.",
   "shots": "headless Chrome against the harness dev server (vite, http://127.0.0.1:5181), 560 px column, light and dark, with a stand-in frame for cameras and a demo part for /blobs/ models; Switch pictures from the desktop app (live data)",
@@ -170,8 +170,6 @@
     "clock__timers.ringing",
     "clock__timers.running",
     "contacts__person",
-    "shop__orders",
-    "shop__orders.rows",
     "linux__vitals",
     "macos__vitals",
     "macos__vitals.laptop",
@@ -188,7 +186,9 @@
     "reader__documents",
     "resin__saturn",
     "resin__saturn.idle",
-    "resin__saturn.printing"
+    "resin__saturn.printing",
+    "shop__orders",
+    "shop__orders.rows"
    ]
   },
   {
@@ -221,7 +221,6 @@
    "name": "`when:`, `unless:` and data states",
    "what": "draw only while true or false; a state name as a prop turns that state on (`alert:^alert running:^running`); eight new states: running, ringing, paused, alert, needs, conflict, pending, failed.",
    "widgets": [
-    "ops__production",
     "analysis__studies",
     "archive__drive",
     "brain__view.components",
@@ -233,13 +232,12 @@
     "clock__timers.ringing",
     "clock__timers.running",
     "inbox__inbox",
-    "shop__orders",
-    "shop__orders.rows",
     "linux__vitals",
     "macos__vitals",
     "macos__vitals.laptop",
     "marketplace__chats",
     "marketplace__watches",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
@@ -251,6 +249,8 @@
     "resin__saturn",
     "resin__saturn.idle",
     "resin__saturn.printing",
+    "shop__orders",
+    "shop__orders.rows",
     "spotify__playing",
     "spotify__playing.paused",
     "spotify__playing.playing",
@@ -329,20 +329,20 @@
    "name": "`status`",
    "what": "Switch's house Row: a mark, the label, a detail, alert ink, figures, a 2 px progress rule, an h:mm countdown, a link, a hover note, and cells under it.",
    "widgets": [
-    "ops__production",
     "analysis__studies",
     "archive__drive",
     "business-identity__identity",
     "catalog__legacy",
-    "shop__orders",
-    "shop__orders.rows",
     "marketplace__chats",
     "marketplace__watches",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
+    "shop__orders",
+    "shop__orders.rows",
     "system__usage"
    ]
   },
@@ -351,7 +351,6 @@
    "name": "`mark`",
    "what": "running (animated), needs, ringing, stop, warn, conflict, done; by name, from data, or one per flag; an empty name draws nothing.",
    "widgets": [
-    "ops__production",
     "analysis__studies",
     "archive__drive",
     "calendar__agenda",
@@ -361,15 +360,16 @@
     "clock__timers.ringing",
     "clock__timers.running",
     "inbox__inbox",
-    "shop__orders",
-    "shop__orders.rows",
     "marketplace__chats",
     "marketplace__watches",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
+    "shop__orders",
+    "shop__orders.rows",
     "system__usage"
    ]
   },
@@ -559,7 +559,6 @@
     "note": ""
    },
    "before": [
-    "ops__production",
     "analysis__studies",
     "archive__drive",
     "brain__view.components",
@@ -570,19 +569,20 @@
     "clock__timers.ringing",
     "clock__timers.running",
     "inbox__inbox",
-    "shop__orders",
-    "shop__orders.rows",
     "linux__vitals",
     "macos__vitals",
     "macos__vitals.laptop",
     "marketplace__chats",
     "marketplace__watches",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "reader__diff.rows",
+    "shop__orders",
+    "shop__orders.rows",
     "spotify__playing",
     "spotify__playing.paused",
     "spotify__playing.playing",
@@ -601,7 +601,6 @@
     "note": ""
    },
    "before": [
-    "ops__production",
     "analysis__studies",
     "archive__drive",
     "brain__view.components",
@@ -613,15 +612,16 @@
     "clock__timers.ringing",
     "clock__timers.running",
     "inbox__inbox",
-    "shop__orders",
-    "shop__orders.rows",
     "marketplace__chats",
     "marketplace__watches",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
+    "shop__orders",
+    "shop__orders.rows",
     "system__usage"
    ],
    "left": []
@@ -647,12 +647,12 @@
     "clock__timers.ringing",
     "clock__timers.running",
     "contacts__person",
-    "shop__orders",
     "marketplace__chats",
     "marketplace__watches",
     "resin__saturn",
     "resin__saturn.idle",
-    "resin__saturn.printing"
+    "resin__saturn.printing",
+    "shop__orders"
    ],
    "left": []
   },
@@ -667,18 +667,18 @@
     "note": ""
    },
    "before": [
-    "ops__production",
     "analysis__part",
     "analysis__part.built",
     "analysis__studies",
     "archive__drive",
-    "shop__orders.rows",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "reader__diff.rows",
+    "shop__orders.rows",
     "system__usage"
    ],
    "left": []
@@ -694,17 +694,17 @@
     "note": ""
    },
    "before": [
-    "ops__production",
     "analysis__studies",
     "archive__drive",
-    "shop__orders",
-    "shop__orders.rows",
     "marketplace__watches",
+    "ops__production",
     "printers__printer-h2c",
     "printers__printer-p1p",
     "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
+    "shop__orders",
+    "shop__orders.rows",
     "system__usage"
    ],
    "left": []
@@ -1310,81 +1310,6 @@
   }
  ],
  "widgets": [
-  {
-   "id": "ops__production",
-   "app": "ops",
-   "widget": "production",
-   "title": "northwind.example",
-   "source": "live",
-   "mcpApp": false,
-   "recreated": "yes",
-   "before": {
-    "recreated": "partial",
-    "missing": [
-     "status",
-     "mark",
-     "data-states",
-     "nested-iteration"
-    ],
-    "jot": {
-     "o200k": 40,
-     "claude": 51
-    }
-   },
-   "uses": [
-    "status",
-    "mark",
-    "data-states"
-   ],
-   "approximated": "house look only: Jot's status line and its accent rule; alert reddens the detail where Switch gives it full ink",
-   "left": [],
-   "ir": "The legacy Lines root becomes `col @rows`; the Row becomes `status` with the same five bindings.",
-   "behaviorsNote": "display only: marks, alert, values and empty state from data, live updates",
-   "behaviors": {
-    "passed": 7,
-    "total": 7,
-    "failed": []
-   },
-   "tokens": {
-    "o200k": {
-     "original": 119,
-     "jot": 21,
-     "delta": 0.824
-    },
-    "claude": {
-     "original": 203,
-     "jot": 33,
-     "delta": 0.837
-    },
-    "jotWire": {
-     "o200k": 114,
-     "claude": 184
-    },
-    "withData": {
-     "original": {
-      "o200k": 243,
-      "claude": 428
-     },
-     "jot": {
-      "o200k": 129,
-      "claude": 228
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 2,
-    "jotComponents": 2
-   },
-   "shots": {
-    "jot": "shots/ops__production.jot.png",
-    "jotDark": "shots/ops__production.jot.dark.png",
-    "escapeErrors": 0,
-    "switch": null,
-    "switchNote": "seen live, not published",
-    "side": null
-   }
-  },
   {
    "id": "analysis__part",
    "app": "analysis",
@@ -3024,163 +2949,6 @@
    }
   },
   {
-   "id": "shop__orders",
-   "app": "shop",
-   "widget": "orders",
-   "title": "Orders",
-   "source": "live",
-   "mcpApp": false,
-   "recreated": "yes",
-   "before": {
-    "recreated": "partial",
-    "missing": [
-     "status",
-     "mark",
-     "data-states",
-     "scalar-root"
-    ],
-    "jot": {
-     "o200k": 84,
-     "claude": 110
-    }
-   },
-   "uses": [
-    "status",
-    "mark",
-    "data-states",
-    "scalar-root"
-   ],
-   "approximated": "house look only; northwind sends progress as 0 to 0.8, which Jot draws as meant and Switch's 0 to 100 Row draws under 1% (kept as sent)",
-   "left": [
-    "switch-bug"
-   ],
-   "ir": "Stack > Lines of Row + Empty becomes `col` > `col @rows` > `status` (`url` as `href:`, so the whole line is the link), plus `caption @empty`; `values[]` read as a list, no reshaping.",
-   "behaviorsNote": "each order line links out; marks, alert, values, progress and the empty caption from data",
-   "behaviors": {
-    "passed": 12,
-    "total": 12,
-    "failed": []
-   },
-   "tokens": {
-    "o200k": {
-     "original": 167,
-     "jot": 35,
-     "delta": 0.79
-    },
-    "claude": {
-     "original": 286,
-     "jot": 53,
-     "delta": 0.815
-    },
-    "jotWire": {
-     "o200k": 166,
-     "claude": 264
-    },
-    "withData": {
-     "original": {
-      "o200k": 196,
-      "claude": 340
-     },
-     "jot": {
-      "o200k": 48,
-      "claude": 76
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 4,
-    "jotComponents": 4
-   },
-   "shots": {
-    "jot": "shots/shop__orders.jot.png",
-    "jotDark": "shots/shop__orders.jot.dark.png",
-    "escapeErrors": 0,
-    "switch": null,
-    "switchNote": "seen live, not published",
-    "side": null
-   }
-  },
-  {
-   "id": "shop__orders.rows",
-   "app": "shop",
-   "widget": "orders",
-   "title": "Orders",
-   "source": "reconstructed",
-   "mcpApp": false,
-   "recreated": "yes",
-   "before": {
-    "recreated": "partial",
-    "missing": [
-     "status",
-     "mark",
-     "data-states",
-     "nested-iteration",
-     "switch-bug"
-    ],
-    "jot": {
-     "o200k": 84,
-     "claude": 110
-    }
-   },
-   "uses": [
-    "status",
-    "mark",
-    "data-states",
-    "scalar-root"
-   ],
-   "approximated": "house look only; northwind sends progress as 0 to 0.8, which Jot draws as meant and Switch's 0 to 100 Row draws under 1% (kept as sent)",
-   "left": [
-    "switch-bug"
-   ],
-   "ir": "Stack > Lines of Row + Empty becomes `col` > `col @rows` > `status` (`url` as `href:`, so the whole line is the link), plus `caption @empty`; `values[]` read as a list, no reshaping.",
-   "behaviorsNote": "each order line links out; marks, alert, values, progress and the empty caption from data",
-   "behaviors": {
-    "passed": 12,
-    "total": 12,
-    "failed": []
-   },
-   "tokens": {
-    "o200k": {
-     "original": 167,
-     "jot": 35,
-     "delta": 0.79
-    },
-    "claude": {
-     "original": 286,
-     "jot": 53,
-     "delta": 0.815
-    },
-    "jotWire": {
-     "o200k": 166,
-     "claude": 264
-    },
-    "withData": {
-     "original": {
-      "o200k": 376,
-      "claude": 627
-     },
-     "jot": {
-      "o200k": 228,
-      "claude": 363
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 4,
-    "jotComponents": 4
-   },
-   "shots": {
-    "jot": "shots/shop__orders.rows.jot.png",
-    "jotDark": "shots/shop__orders.rows.jot.dark.png",
-    "escapeErrors": 0,
-    "switch": null,
-    "switchNote": "none: reconstructed state (live northwind has no open orders)",
-    "side": null
-   }
-  },
-  {
    "id": "linux__vitals",
    "app": "linux-box-a",
    "widget": "vitals",
@@ -3559,6 +3327,81 @@
    "shots": {
     "jot": "shots/marketplace__watches.jot.png",
     "jotDark": "shots/marketplace__watches.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
+  },
+  {
+   "id": "ops__production",
+   "app": "ops",
+   "widget": "production",
+   "title": "northwind.example",
+   "source": "live",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "nested-iteration"
+    ],
+    "jot": {
+     "o200k": 40,
+     "claude": 51
+    }
+   },
+   "uses": [
+    "status",
+    "mark",
+    "data-states"
+   ],
+   "approximated": "house look only: Jot's status line and its accent rule; alert reddens the detail where Switch gives it full ink",
+   "left": [],
+   "ir": "The legacy Lines root becomes `col @rows`; the Row becomes `status` with the same five bindings.",
+   "behaviorsNote": "display only: marks, alert, values and empty state from data, live updates",
+   "behaviors": {
+    "passed": 7,
+    "total": 7,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 119,
+     "jot": 21,
+     "delta": 0.824
+    },
+    "claude": {
+     "original": 203,
+     "jot": 33,
+     "delta": 0.837
+    },
+    "jotWire": {
+     "o200k": 114,
+     "claude": 184
+    },
+    "withData": {
+     "original": {
+      "o200k": 243,
+      "claude": 428
+     },
+     "jot": {
+      "o200k": 129,
+      "claude": 228
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 2,
+    "jotComponents": 2
+   },
+   "shots": {
+    "jot": "shots/ops__production.jot.png",
+    "jotDark": "shots/ops__production.jot.dark.png",
     "escapeErrors": 0,
     "switch": null,
     "switchNote": "seen live, not published",
@@ -4532,6 +4375,163 @@
     "escapeErrors": 0,
     "switch": null,
     "switchNote": "none: reconstructed state (the live printer is offline)",
+    "side": null
+   }
+  },
+  {
+   "id": "shop__orders",
+   "app": "shop",
+   "widget": "orders",
+   "title": "Orders",
+   "source": "live",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 84,
+     "claude": 110
+    }
+   },
+   "uses": [
+    "status",
+    "mark",
+    "data-states",
+    "scalar-root"
+   ],
+   "approximated": "house look only; northwind sends progress as 0 to 0.8, which Jot draws as meant and Switch's 0 to 100 Row draws under 1% (kept as sent)",
+   "left": [
+    "switch-bug"
+   ],
+   "ir": "Stack > Lines of Row + Empty becomes `col` > `col @rows` > `status` (`url` as `href:`, so the whole line is the link), plus `caption @empty`; `values[]` read as a list, no reshaping.",
+   "behaviorsNote": "each order line links out; marks, alert, values, progress and the empty caption from data",
+   "behaviors": {
+    "passed": 12,
+    "total": 12,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 167,
+     "jot": 35,
+     "delta": 0.79
+    },
+    "claude": {
+     "original": 286,
+     "jot": 53,
+     "delta": 0.815
+    },
+    "jotWire": {
+     "o200k": 166,
+     "claude": 264
+    },
+    "withData": {
+     "original": {
+      "o200k": 196,
+      "claude": 340
+     },
+     "jot": {
+      "o200k": 48,
+      "claude": 76
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 4,
+    "jotComponents": 4
+   },
+   "shots": {
+    "jot": "shots/shop__orders.jot.png",
+    "jotDark": "shots/shop__orders.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
+  },
+  {
+   "id": "shop__orders.rows",
+   "app": "shop",
+   "widget": "orders",
+   "title": "Orders",
+   "source": "reconstructed",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "nested-iteration",
+     "switch-bug"
+    ],
+    "jot": {
+     "o200k": 84,
+     "claude": 110
+    }
+   },
+   "uses": [
+    "status",
+    "mark",
+    "data-states",
+    "scalar-root"
+   ],
+   "approximated": "house look only; northwind sends progress as 0 to 0.8, which Jot draws as meant and Switch's 0 to 100 Row draws under 1% (kept as sent)",
+   "left": [
+    "switch-bug"
+   ],
+   "ir": "Stack > Lines of Row + Empty becomes `col` > `col @rows` > `status` (`url` as `href:`, so the whole line is the link), plus `caption @empty`; `values[]` read as a list, no reshaping.",
+   "behaviorsNote": "each order line links out; marks, alert, values, progress and the empty caption from data",
+   "behaviors": {
+    "passed": 12,
+    "total": 12,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 167,
+     "jot": 35,
+     "delta": 0.79
+    },
+    "claude": {
+     "original": 286,
+     "jot": 53,
+     "delta": 0.815
+    },
+    "jotWire": {
+     "o200k": 166,
+     "claude": 264
+    },
+    "withData": {
+     "original": {
+      "o200k": 376,
+      "claude": 627
+     },
+     "jot": {
+      "o200k": 228,
+      "claude": 363
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 4,
+    "jotComponents": 4
+   },
+   "shots": {
+    "jot": "shots/shop__orders.rows.jot.png",
+    "jotDark": "shots/shop__orders.rows.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "none: reconstructed state (live northwind has no open orders)",
     "side": null
    }
   },
