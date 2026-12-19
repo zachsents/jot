@@ -149,3 +149,16 @@ fn an_option_that_starts_with_a_digit_is_one_label() {
     assert_eq!(s.ir.at("state").at("v").at("default"), &Value::Num(3.0));
     assert_eq!(node(&s, &[1]).at("value").to_json(), r#"{"k":"num","v":75}"#);
 }
+
+#[test]
+fn a_def_instance_keeps_its_collection() {
+    let c = done("def plist\n  list\n    text ^name\nplist @people\n");
+    assert_eq!(node(&c, &[0]).at("type"), &Value::str("list"));
+    assert_eq!(node(&c, &[0]).at("bind"), &Value::str("people"));
+    assert_eq!(node(&c, &[0, 0]).at("value").to_json(), r#"{"k":"field","name":"name"}"#);
+    // a parameter that holds a collection: the instance's, else the def's default
+    let p = done("def plist rows:@x\n  list ^rows\n    text ^name\nplist rows:@people\nplist\n");
+    assert_eq!(node(&p, &[0]).at("bind"), &Value::str("people"));
+    assert!(node(&p, &[0]).at("options").is_undefined());
+    assert_eq!(node(&p, &[1]).at("bind"), &Value::str("x"));
+}

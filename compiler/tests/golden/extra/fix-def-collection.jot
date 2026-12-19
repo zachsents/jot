@@ -1,0 +1,10 @@
+def plist
+  list
+    text ^name
+plist @people
+
+def rlist rows:@x
+  list ^rows
+    text ^name
+rlist rows:@people
+rlist

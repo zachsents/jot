@@ -94,7 +94,7 @@ These were in src/, which the parity work itself didn't change. The renderer one
 - Fixed: `on("pick")` on a segmented control read the old value from `state`: the event reached the logic before the change did. Changes now go to the logic ahead of the event that follows them. (A control with no `!pick` fires no `pick`, as before.)
 - Fixed: a `checks` default like `="a,b"` reached logic as a string; the control now seeds its #id as a list. The compiler still emits the default as one string.
 - Fixed: numeric row ids on a `+select` group came back as strings (`#step` turned from 1 into "3" after a click). The hang in clapping's screenshot step didn't reproduce on current main or on the renderer the widget was written against; clapping now uses numeric ids and shoots cleanly.
-- Compiler, open: a `def` instance given a `@collection` drops it. `plist @people` over `def plist` / `list` compiles to a list with no bind, and a parameter `rows:@people` read as `list ^rows` is dropped too (`argToken` in src/lang/defs.ts has no `@` case, and an instance's `@` token isn't carried to the def's root).
+- Fixed: a `def` instance given a `@collection` dropped it. `plist @people` over `def plist` / `list` compiled to a list with no bind, and a parameter `rows:@people` read as `list ^rows` was dropped too. An instance's `@collection` now lands on the def's root like its other tokens, and a parameter can hold one.
 
 ## Summary
 

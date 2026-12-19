@@ -46,7 +46,7 @@ stat-card "Revenue" "$12.4k"
   sparkline @trend y:v
 ```
 
-`def name` declares a component from Jot. Its first string arrives as `^text`, its second as `^sub`; tokens and events on an instance land on the def's root; `slot` is where an instance's children go. `#ids` inside a def are local to each instance.
+`def name` declares a component from Jot. Its first string arrives as `^text`, its second as `^sub`; tokens, an `@collection` and events on an instance land on the def's root (a parameter can hold one too: `rows:@people` read as `list ^rows`); `slot` is where an instance's children go. `#ids` inside a def are local to each instance.
 
 ## Fenced blocks: what the vocabulary can't say
 

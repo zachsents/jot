@@ -98,6 +98,10 @@ fn arg_token(raw: &str) -> Tok {
     if let Some(r) = raw.strip_prefix('#') {
         return Tok::Id(String::from(r));
     }
+    // `rows:@people` read as `list ^rows`: the list binds @people
+    if let Some(r) = raw.strip_prefix('@') {
+        return Tok::Bind(String::from(r));
+    }
     if let Some(r) = raw.strip_prefix('^') {
         return Tok::Field(String::from(r));
     }
@@ -352,7 +356,8 @@ fn instantiate(inst: &NodeRef, def: &NodeRef, table: &DefTable, diags: &mut Vec<
                     args.insert(k.clone(), v.clone());
                 }
             }
-            Tok::Trait(_) | Tok::After(_) | Tok::Before(_) | Tok::State(_) | Tok::Word(_) => root_mods.push(t.clone()),
+            // `plist @people`: an instance's @collection lands on the root too, like its traits and events
+            Tok::Trait(_) | Tok::After(_) | Tok::Before(_) | Tok::State(_) | Tok::Word(_) | Tok::Bind(_) => root_mods.push(t.clone()),
             Tok::Id(v) => inst_id = Some(v.clone()),
             _ => {}
         }

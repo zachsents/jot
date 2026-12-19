@@ -73,3 +73,11 @@ test("an option that starts with a digit is one label", () => {
   expect(ir.nodes[0].value).toBeUndefined()
   expect([ir.state.r.default, ir.state.m.default]).toEqual(["30d", "2026-07"])
 })
+
+test("a def instance keeps its collection", () => {
+  const a = compile("def plist\n  list\n    text ^name\nplist @people\n", { final: true })
+  expect([a.ir.nodes[0].type, a.ir.nodes[0].bind]).toEqual(["list", "people"])
+  const b = compile("def plist rows:@x\n  list ^rows\n    text ^name\nplist rows:@people\nplist\n", { final: true })
+  expect(b.ir.nodes.map((n) => n.bind)).toEqual(["people", "x"])
+  expect(b.ir.nodes[0].options).toBeUndefined()
+})
