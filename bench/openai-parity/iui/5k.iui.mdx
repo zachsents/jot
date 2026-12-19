@@ -1,0 +1,23 @@
+You’ve gone from 28:10 to 25:40.
+
+```js
+const [run, setRun] = useState(8)
+const runs = [1690, 1650, 1660, 1610, 1615, 1570, 1560, 1540].map((s, i) => ({ run: i + 1, s }))
+const mmss = (n) => Math.floor(n / 60) + ":" + String(n % 60).padStart(2, "0")
+const s = runs[run - 1].s
+```
+
+<chart type="line" data={runs} x="run" y="s" highlight={run}/>
+<box direction="row" align="between">
+  <box>
+    <text>Selected run</text>
+    <text>**Run {run} · {mmss(s)}**</text>
+  </box>
+  <box>
+    <text>Versus first run</text>
+    <text>{mmss(runs[0].s - s)} faster</text>
+  </box>
+</box>
+<radio value={run} onChange={setRun}>
+  {runs.map(r => <option key={r.run}>{r.run}</option>)}
+</radio>
