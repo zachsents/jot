@@ -12,7 +12,7 @@ The four main dimensions of a wristwatch are **case diameter, lug-to-lug length,
 <rect x="227" y="136" width="9" height="29" rx="2" fill="#aeb4ba"/>
 <circle cx="145" cy="150" r="82" fill="url(#steel)"/><circle cx="145" cy="150" r="72" fill="#1c2a38" stroke="#ccd2d6" stroke-width="2"/>
 <g fill="none" stroke="#e6eaee"><circle cx="145" cy="150" r="64" stroke-width="4" stroke-dasharray="0.8 5.9"/><circle cx="145" cy="150" r="60" stroke-width="9" stroke-dasharray="2.4 29" stroke-dashoffset="1.2"/></g>
-<text x="145" y="80" fill="#e6eaee" font-size="7" letter-spacing="2">AUTOMATIC</text>
+<text x="145" y="112" fill="#e6eaee" font-size="7" letter-spacing="2">AUTOMATIC</text>
 <g stroke="#fff" stroke-linecap="round"><path d="M145 150L116 125" stroke-width="4"/><path d="M145 150L188 113" stroke-width="3"/></g>
 <path d="M141 140L164 195" stroke="#d98a2a"/><circle cx="145" cy="150" r="3" fill="#ccd2d6"/>
 <rect x="63" y="168" width="166" height="22" fill="#4a90e2" opacity=".3"/>
@@ -55,7 +55,7 @@ The four main dimensions of a wristwatch are **case diameter, lug-to-lug length,
 <box direction="row">
   {[["36", "Classic and understated"], ["40", "Balanced everyday size"], ["44", "Bold and sporty"]].map(([mm, d]) => <box key={mm} align="center">
     <image query={`${mm} mm watch on a wrist`}/>
-    <text>**{mm} mm**</text>
+    <b>{mm} mm</b>
     <text>{d}</text>
   </box>)}
 </box>

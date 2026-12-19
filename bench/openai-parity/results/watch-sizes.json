@@ -4,23 +4,23 @@
  "source": "their frame theirs/watch-sizes.png",
  "compile": {
   "warnings": [],
-  "lines": 72
+  "lines": 68
  },
  "tokens": {
   "iui": {
-   "claude": 2433,
-   "o200k": 1818,
-   "chars": 4768
+   "claude": 2431,
+   "o200k": 1815,
+   "chars": 4759
   },
   "jot": {
-   "claude": 2639,
-   "o200k": 1992,
-   "chars": 5324
+   "claude": 2557,
+   "o200k": 1926,
+   "chars": 5131
   },
   "jotWire": {
-   "claude": 3993,
-   "o200k": 2491,
-   "chars": 7279
+   "claude": 4021,
+   "o200k": 2520,
+   "chars": 7295
   },
   "data": {
    "claude": 0,
@@ -36,7 +36,7 @@
  },
  "side": "side/watch-sizes.png",
  "match": "partial",
- "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences. Jot text has no inline bold, and the wrist photos are neutral gray placeholders since their image URLs aren't known.",
+ "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences and the tiles a def. Jot text has no inline bold, and the wrist photos are neutral gray placeholders since their image URLs aren't known. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
  "gaps": [
   {
    "gap": "inline bold in prose",
@@ -46,7 +46,7 @@
   {
    "gap": "plain table",
    "kind": "vocab",
-   "detail": "Theirs is a plain Markdown table with hairlines that wraps every cell. Jot's table is a bordered surface with sort controls, plain-text cells ellipsize, and column widths had to be set; a `variant:plain` table that wraps its cells would match."
+   "detail": "Theirs is a plain Markdown table with hairlines that wraps every cell. Jot's table is a bordered surface with sort controls, and the first column's width had to be set so the names wrap; a `variant:plain` table that sizes its columns to content would match."
   },
   {
    "gap": "photos",
