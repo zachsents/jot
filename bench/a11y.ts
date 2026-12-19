@@ -53,6 +53,10 @@ export interface KeyboardResult {
   interactive: number
   /** interactive elements counted reachable only because their composite (listbox, radiogroup, ...) has a Tab stop */
   viaComposite: number
+  /** tabindex=-1 controls counted reachable because the stop they act on (aria-controls) is reachable */
+  viaControls: number
+  /** tabindex=-1 members of a roving set whose Tab stop is reached */
+  viaRoving: number
   unreachable: string[]
   noRing: string[]
   trap: string | null
@@ -140,8 +144,9 @@ const PAGE_HELPERS = String.raw`(() => {
     const o = cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) > 0 ? cs.outlineStyle + " " + cs.outlineWidth + " " + cs.outlineColor : "none"
     return o + " | " + cs.boxShadow
   }
-  // where a ring can be drawn: the element, its pseudo-elements, and two ancestors (a :has(:focus-visible) host)
-  const spots = (e) => [[e, null], [e, "::before"], [e, "::after"], [e.parentElement, null], [e.parentElement && e.parentElement.parentElement, null]]
+  // where a ring can be drawn: the element, its pseudo-elements, two ancestors (a :has(:focus-visible) host), and
+  // its first two children (a focusable wrapper ringing the box inside it: a tree item's row, a header cell's checkbox)
+  const spots = (e) => [[e, null], [e, "::before"], [e, "::after"], [e.parentElement, null], [e.parentElement && e.parentElement.parentElement, null], [e.children[0], null], [e.children[1], null]]
   const snap = (e) => spots(e).map(([x, p]) => (x ? props(x, p) : "none | none"))
   const label = (e) => (e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent) || e.getAttribute("placeholder") || e.getAttribute("title") || e.textContent || "").trim().replace(/\s+/g, " ").slice(0, 40)
   const desc = (e) => e.tagName.toLowerCase() + (e.getAttribute("role") ? "[" + e.getAttribute("role") + "]" : "") + (e.getAttribute("type") ? "[type=" + e.getAttribute("type") + "]" : "") + (label(e) ? ' "' + label(e) + '"' : "")
@@ -184,6 +189,21 @@ const PAGE_HELPERS = String.raw`(() => {
         if (stops.includes(x.id)) return "stop"
         if (st.some((s) => e.contains(s))) return "contains"
         if (x.composite >= 0 && st.some((s) => els[x.composite].contains(s))) return "composite"
+        // one of a roving set (tabindex=-1, the same part as a sibling that is the set's Tab stop, in the same
+        // list): a roving group has one Tab stop and arrows move inside it (stepper steps, a tree's rows); the
+        // families checks drive those arrows
+        const slot = e.getAttribute("tabindex") === "-1" && e.getAttribute("data-slot")
+        if (slot) {
+          const set = (x) => x.closest("[role=list],[role=group],[role=tree],[role=listbox],[role=tablist],[role=toolbar],[role=radiogroup],[role=menu],[role=grid]")
+          const mine = set(e)
+          if (mine && st.some((s) => s.getAttribute("data-slot") === slot && set(s) === mine)) return "roving"
+        }
+        // kept out of the Tab order on purpose (tabindex=-1) and pointing at a stop it acts on: a number field's
+        // Increase/Decrease, whose field steps with ArrowUp/ArrowDown (APG spinbutton; tests/web/forms.check.ts
+        // drives those keys), so the buttons are pointer shortcuts, not a second way in
+        const ctl = e.getAttribute("tabindex") === "-1" && e.getAttribute("aria-controls")
+        const target = ctl && e.getRootNode().getElementById?.(ctl)
+        if (target && st.some((s) => s === target || target.contains(s))) return "controls"
         return "no"
       })
     },
@@ -202,8 +222,15 @@ const PAGE_HELPERS = String.raw`(() => {
 
 class Page {
   d!: Driver
+  /** why the page went away under us, when it did (a crash, a navigation): a harness fault, not a finding */
+  gone: string | null = null
   async open() {
     this.d = await Driver.open({ width: 1280, height: 900 })
+    this.gone = null
+    this.d.cdp.on("Inspector.targetCrashed", () => (this.gone = "the page crashed"))
+    this.d.cdp.on("Page.frameNavigated", (p: any) => {
+      if (!p.frame?.parentId) this.gone = `the page navigated to ${p.frame?.url}`
+    })
     await this.d.eval(`${readFileSync(AXE_PATH, "utf8")}\n;1`)
     await this.d.eval(PAGE_HELPERS)
     // the site paints var(--bg) behind every widget; the bare harness doesn't
@@ -222,7 +249,23 @@ class Page {
   }
   async axe(): Promise<AxeResult> {
     const r = await this.d.eval(`(async () => {
-      const res = await axe.run(jot.root(), { runOnly: { type: "tag", values: ${JSON.stringify(TAGS)} }, resultTypes: ["violations"], iframes: false })
+      const res = await axe.run(jot.root(), { runOnly: { type: "tag", values: ${JSON.stringify(TAGS)} }, resultTypes: ["violations"], iframes: false, elementRef: true })
+      // label-content-name-mismatch reads an expanded treeitem's text with its child rows in it; ARIA nests a
+      // branch's group inside its treeitem (APG tree view), so the rows' text isn't the item's own. Drop the node
+      // when its name holds its text without the nested groups (and anything aria-hidden).
+      const norm = (t) => (t || "").replace(/\\s+/g, " ").trim().toLowerCase()
+      const nameOf = (el) => el.getAttribute("aria-label") || (el.getAttribute("aria-labelledby") || "").split(/\\s+/).map((id) => el.getRootNode().getElementById?.(id)?.textContent || "").join(" ")
+      for (const v of res.violations) {
+        if (v.id !== "label-content-name-mismatch") continue
+        v.nodes = v.nodes.filter((n) => {
+          const el = n.element
+          if (!el || el.getAttribute("role") !== "treeitem" || !el.querySelector("[role=group]")) return true
+          const own = el.cloneNode(true)
+          own.querySelectorAll("[role=group], [aria-hidden=true]").forEach((x) => x.remove())
+          return !norm(nameOf(el)).includes(norm(own.textContent))
+        })
+      }
+      res.violations = res.violations.filter((v) => v.nodes.length)
       return {
         violations: res.violations.map((v) => ({ id: v.id, impact: v.impact, nodes: v.nodes.length, help: v.help,
           sample: v.nodes.slice(0, 3).map((n) => ({ target: n.target.join(" "), html: n.html.slice(0, 160), summary: (n.failureSummary || "").split("\\n").slice(1, 3).join(" ").trim().slice(0, 220) })) })),
@@ -308,6 +351,8 @@ class Page {
       stops: rows,
       interactive: interactive.length,
       viaComposite: reach.filter((x) => x === "composite").length,
+      viaControls: reach.filter((x) => x === "controls").length,
+      viaRoving: reach.filter((x) => x === "roving").length,
       unreachable,
       noRing,
       trap,
@@ -328,31 +373,52 @@ export async function runA11y(): Promise<{ entries: A11yEntry[]; meta: any }> {
   const entries: A11yEntry[] = []
   let page = new Page()
   await page.open()
+  let rendered = 0
   const t0 = Date.now()
   try {
     for (const t of list) {
-      const axeBy = {} as Record<Theme, AxeResult>
+      let axeBy = {} as Record<Theme, AxeResult>
       let kb: KeyboardResult | undefined
       let error: string | undefined
       let roles: string[] = []
-      for (const th of THEMES) {
-        try {
-          await page.theme(th)
-          await page.render(t)
-          axeBy[th] = await page.axe()
-          if (th === "light") {
-            roles = await page.d.eval(`window.__kb.roles()`)
-            if (t.kind === "scenario") kb = await page.keyboard()
-          }
-        } catch (e) {
-          error = `${th}: ${(e as Error).message.split("\n")[0]}`
-          axeBy[th] = { violations: [], passes: 0, incomplete: [], error }
-          // the page may be gone: start over with a fresh one
-          await page.close().catch(() => {})
-          page = new Page()
-          await page.open()
-        }
+      let retried: string | undefined
+      // a fresh page every 30 targets, so no run depends on what 100 earlier renders left in one page
+      if (++rendered % 30 === 0) {
+        await page.close().catch(() => {})
+        page = new Page()
+        await page.open()
       }
+      for (let attempt = 0; attempt < 2; attempt++) {
+        axeBy = {} as Record<Theme, AxeResult>
+        kb = undefined
+        error = undefined
+        let lost = false
+        for (const th of THEMES) {
+          try {
+            await page.theme(th)
+            await page.render(t)
+            axeBy[th] = await page.axe()
+            if (th === "light") {
+              roles = await page.d.eval(`window.__kb.roles()`)
+              if (t.kind === "scenario") kb = await page.keyboard()
+            }
+          } catch (e) {
+            const msg = (e as Error).message.split("\n")[0]
+            // the page itself went away (navigated, crashed, closed): that's the harness, not the widget
+            lost = !!page.gone || /navigated or closed|crashed|Target closed|WebSocket|socket/i.test(msg)
+            error = `${th}: ${page.gone ?? msg}`
+            axeBy[th] = { violations: [], passes: 0, incomplete: [], error }
+            await page.close().catch(() => {})
+            page = new Page()
+            await page.open()
+            if (lost) break
+          }
+        }
+        if (!lost) break
+        // run the whole target again on the fresh page, once, and say so
+        retried = error
+      }
+      for (const th of THEMES) axeBy[th] ??= { violations: [], passes: 0, incomplete: [], error: error ?? "not run" }
       const axeOk = THEMES.every((th) => !axeBy[th].error && axeBy[th].violations.length === 0)
       const ok = axeOk && (kb ? kb.ok : true)
       const notes = [
@@ -360,6 +426,7 @@ export async function runA11y(): Promise<{ entries: A11yEntry[]; meta: any }> {
         kb
           ? `keyboard: ${kb.stops.length} stops for ${kb.interactive} interactive${kb.unreachable.length ? `, ${kb.unreachable.length} unreachable (${kb.unreachable.slice(0, 3).join("; ")})` : ""}${kb.noRing.length ? `, ${kb.noRing.length} without a ring (${kb.noRing.slice(0, 3).join("; ")})` : ""}${kb.trap ? `, trap: ${kb.trap}` : ""}${kb.backward.trap ? `, ${kb.backward.trap}` : ""}`
           : "",
+        retried ? `retried on a fresh page (${retried})` : "",
       ].filter(Boolean)
       const entry: A11yEntry = {
         component: t.id,
