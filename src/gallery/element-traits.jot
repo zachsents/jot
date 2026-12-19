@@ -208,7 +208,7 @@ card "Chat" w:[380px]
     input #reply "Message" grow
     button icon:send label:"Send" tone:accent !reply
 
-// --- spans readonly: `readonly` only shows the ranges, `mark:#hour` draws a line across the tracks, a row's `tone` colors it
+// --- spans-readonly: `readonly` only shows the ranges, `mark:#hour` draws a line across the tracks, a row's `tone` colors it
 data @day
   ```json
   [
