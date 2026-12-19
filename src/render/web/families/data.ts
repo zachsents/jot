@@ -801,8 +801,31 @@ function vegaType(rows: Row[], f: string): "quantitative" | "temporal" | "nomina
 }
 const title = (f: string) => (f.length <= 3 ? f.toUpperCase() : f.replace(/[_-]+/g, " ").replace(/^\w/, (c) => c.toUpperCase()))
 
+/**
+ * `fmt:` for a chart's values as Vega-Lite takes it: a d3 format string, or (mm:ss) an expression of the value.
+ * Axis labels, tooltips and point labels all use it.
+ */
+export function vegaFormat(spec: unknown): { format?: string; expr?: (v: string) => string } {
+  const f = String(spec ?? "").trim().toLowerCase()
+  if (!f) return {}
+  if (/^\d$/.test(f)) return { format: `,.${f}f` }
+  switch (f) {
+    case "usd":
+      return { format: "$,.2~f" }
+    case "pct":
+      return { format: ".0%" }
+    case "int":
+      return { format: ",.0f" }
+    case "compact":
+      return { format: ".3~s" }
+    case "mmss":
+      return { expr: (v) => `floor(round(${v}) / 60) + ':' + (round(${v}) % 60 < 10 ? '0' : '') + (round(${v}) % 60)` }
+  }
+  return {}
+}
+
 /** Build a Vega-Lite spec from a chart line. Returns the spec, or a message naming what's missing. */
-export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Record<string, string>, height: number): { spec?: any; values?: Row[]; missing?: string } {
+export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Record<string, string>, height: number, live: { highlight?: unknown } = {}): { spec?: any; values?: Row[]; missing?: string } {
   const opts = new Set(n.options ?? [])
   const toneName = typeof n.style.base.tone === "string" && TONES.includes(n.style.base.tone) ? n.style.base.tone : "accent"
   const tone = colors[toneName] || colors.accent || "#3a63f0"
@@ -846,11 +869,14 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
       if (cat.type === "quantitative") {
         cat.title = title(x)
         cat.scale = { zero: false, nice: true }
+        // whole-number x (run 1..8, a year) ticks on whole numbers only
+        if (rows.every((r) => Number.isInteger(r?.[x!]))) cat.axis = { tickMinStep: 1, format: "d" }
       }
-      const val: any = { field: y, type: "quantitative", title: title(y), axis: { tickCount: 5, labelOverlap: true } }
+      const vf = vegaFormat(n.props.fmt)
+      const val: any = { field: y, type: "quantitative", title: title(y), axis: { tickCount: 5, labelOverlap: true, ...(vf.format ? { format: vf.format } : {}), ...(vf.expr ? { labelExpr: vf.expr("datum.value") } : {}) } }
       const enc: any = horizontal ? { y: cat, x: val } : { x: cat, y: val }
       if (colorEnc) enc.color = colorEnc
-      enc.tooltip = [{ field: x, type: cat.type, ...(cat.timeUnit ? { timeUnit: cat.timeUnit } : {}) }, { field: y, type: "quantitative", format: "," }, ...(color ? [{ field: color }] : [])]
+      enc.tooltip = [{ field: x, type: cat.type, ...(cat.timeUnit ? { timeUnit: cat.timeUnit } : {}) }, vf.expr ? { field: "__fmt", title: title(y) } : { field: y, type: "quantitative", format: vf.format ?? "," }, ...(color ? [{ field: color }] : [])]
       let mark: any
       if (type === "bars") {
         mark = { type: "bar", cornerRadiusEnd: 3, ...(colorEnc ? {} : { color: fixed }) }
@@ -869,7 +895,20 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
         const size = fieldProp(n, "size")
         if (size) enc.size = { field: size, type: "quantitative", legend: null, scale: { range: [16, 360] } }
       }
-      return { spec: { ...base, mark, encoding: enc }, values: rows }
+      // `highlight:#v` rings the point (or keeps the bar) whose x is v; `labels` writes each value by its point
+      const layers: any[] = [{ mark }]
+      const transform: any[] = vf.expr ? [{ calculate: vf.expr(`datum[${JSON.stringify(y)}]`), as: "__fmt" }] : []
+      const hv = live.highlight
+      const hit = hv === undefined || hv === null || hv === "" ? undefined : `toString(datum[${JSON.stringify(x)}]) == ${JSON.stringify(String(hv))}`
+      if (hit && type === "bars") enc.opacity = { condition: { test: hit, value: 1 }, value: 0.35 }
+      else if (hit) layers.push({ transform: [{ filter: hit }], mark: { type: "point", filled: false, size: 240, strokeWidth: 2.5, opacity: 1, ...(colorEnc ? {} : { color: fixed }) } })
+      if (opts.has("labels")) {
+        const t: any = { field: vf.expr ? "__fmt" : y, ...(vf.expr ? {} : { type: "quantitative", format: vf.format ?? "," }) }
+        const along = horizontal ? { align: "left", dx: 5, baseline: "middle" } : { baseline: "bottom", dy: type === "bars" ? -3 : -8 }
+        layers.push({ mark: { type: "text", fontSize: 11, color: colors["fg-2"] || colors.fg || "#555", ...along }, encoding: { text: t } })
+      }
+      if (layers.length === 1 && !transform.length) return { spec: { ...base, mark, encoding: enc }, values: rows }
+      return { spec: { ...base, ...(transform.length ? { transform } : {}), encoding: enc, layer: layers }, values: rows }
     }
     case "donut": {
       const theta = fieldProp(n, "theta") ?? y
@@ -1058,7 +1097,7 @@ registerComponent(CHARTS, {
         rep?.ok()
         return
       }
-      const built = chartSpec(type, n, rows, r.colors(), height)
+      const built = chartSpec(type, n, rows, r.colors(), height, { highlight: evalValue(n.props.highlight, r.scope(ctx)) })
       if (!built.spec) {
         handle?.destroy()
         handle = null
@@ -1088,7 +1127,7 @@ registerComponent(CHARTS, {
       })
     }
     r.watch(el, () => {
-      const deps = [n.bind ? r.store.get(n.bind) : null, evalValue(n.props.filter, { state: r.store.values }), evalValue(n.props.limit, { state: r.store.values })]
+      const deps = [n.bind ? r.store.get(n.bind) : null, evalValue(n.props.filter, { state: r.store.values }), evalValue(n.props.limit, { state: r.store.values }), evalValue(n.props.highlight, r.scope(ctx))]
       if (deps.every((d, i) => d === last[i]) && last.length) return
       last = deps
       checkAbsent()

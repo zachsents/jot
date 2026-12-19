@@ -207,3 +207,17 @@ card "Chat" w:[380px]
   row +avoidkeyboard gap:2
     input #reply "Message" grow
     button icon:send label:"Send" tone:accent !reply
+
+// --- spans readonly: `readonly` only shows the ranges, `mark:#hour` draws a line across the tracks, a row's `tone` colors it
+data @day
+  ```json
+  [
+    {"track": "San Francisco", "start": 7, "end": 23},
+    {"track": "London", "start": 0, "end": 15},
+    {"track": "London", "start": 23, "end": 24},
+    {"track": "Both awake", "start": 7, "end": 15, "tone": "positive"}
+  ]
+  ```
+card "Awake hours" w:[520px]
+  col @day +spans "San Francisco" | London | "Both awake" min:0 max:24 unit:h readonly mark:#hour label:"Awake hours"
+  slider #hour 0..24 =10 step:0.5 fmt:time "Pacific time"

@@ -44,6 +44,8 @@ import {
 import { registerShortcut } from "@ui-sdk/core/shortcuts"
 import { createVelocityTracker, projectDistance, rubberBand, solveSpring } from "@ui-sdk/core/gesture"
 import type { IRNode } from "../../../lang/ir"
+import { TONES } from "../../../lang/vocab"
+import { formatValue } from "../../../lang/format"
 import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerElementTrait, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
@@ -903,7 +905,7 @@ registerElementTrait("connect", {
 
 // ------------------------------------------------------------------ +spans (createSpans)
 
-type SpanRow = { id: string; track: string; start: number; end: number; title?: string }
+type SpanRow = { id: string; track: string; start: number; end: number; title?: string; tone?: string }
 
 registerElementTrait("spans", {
   attach({ el, n, ctx, r, entry, own }) {
@@ -912,7 +914,10 @@ registerElementTrait("spans", {
     const max = () => num(r, n, ctx, "max", 10)
     const step = () => num(r, n, ctx, "step", 1)
     const unit = String(evalValue(n.props.unit, r.scope(ctx)) ?? "")
-    const f = (v: number) => (unit === "h" ? `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, "0")}` : `${fmt(Math.round(v * 100) / 100)}${unit && unit !== "h" ? unit : ""}`)
+    // `readonly`: a view of the ranges (no drawing, moving or focus stops); `mark:#v` a line across the tracks at v
+    const ro = n.props.readonly === true
+    const fmtSpec = n.props.fmt !== undefined ? String(evalValue(n.props.fmt, r.scope(ctx))) : ""
+    const f = (v: number) => fmtSpec ? formatValue(v, fmtSpec) : (unit === "h" ? `${Math.floor(v)}:${String(Math.round((v % 1) * 60)).padStart(2, "0")}` : `${fmt(Math.round(v * 100) / 100)}${unit && unit !== "h" ? unit : ""}`)
     const source = (): SpanRow[] => {
       const v = n.bind ? r.store.get(n.bind) : n.id ? r.store.get(n.id) : undefined
       return Array.isArray(v) ? (v as any[]).filter((s) => s && typeof s === "object" && s.track !== undefined).map((s, i) => ({ ...s, id: String(s.id ?? `s${i}`), track: String(s.track), start: Number(s.start), end: Number(s.end) })) : []
@@ -948,6 +953,7 @@ registerElementTrait("spans", {
     const sp = inst.api as any
     const wrap = h("div", "jot-spans")
     wrap.setAttribute("role", "group")
+    if (ro) wrap.dataset.readonly = ""
     wrap.setAttribute("aria-label", r.ariaName(n, ctx))
     // the scale: a tick per unit (or per two when crowded)
     const scale = h("div", "jot-spans-scale")
@@ -955,7 +961,8 @@ registerElementTrait("spans", {
     const scaleTrack = h("div", "jot-spans-scale-track")
     scale.append(h("span", "jot-spans-label"), scaleTrack)
     const span = Math.max(1e-9, max() - min())
-    const every = span <= 12 ? 1 : span <= 24 ? 2 : Math.ceil(span / 10)
+    // a read-only view labels fewer ticks (quarters of a day): it has no grid to drag along
+    const every = ro && span > 8 ? Math.ceil(span / 4) : span <= 12 ? 1 : span <= 24 ? 2 : Math.ceil(span / 10)
     for (let v = Math.ceil(min()); v <= max(); v += every) {
       const t = h("span", "jot-spans-tick", f(v))
       t.style.insetInlineStart = `${((v - min()) / span) * 100}%`
@@ -968,13 +975,15 @@ registerElementTrait("spans", {
       const row = h("div", "jot-spans-row")
       const lab = h("span", "jot-spans-label", name)
       const track = h("div", "jot-spans-track")
-      track.setAttribute("role", "group")
+      track.setAttribute("role", ro ? "list" : "group")
       track.setAttribute("aria-label", name)
-      track.addEventListener("pointerdown", (e) => {
-        if ((e.target as HTMLElement).closest(".jot-span")) return
-        sp.trackPointerdown(e, name)
-      })
-      unbinds.push(sp.bindTrack(track, name))
+      if (!ro) {
+        track.addEventListener("pointerdown", (e) => {
+          if ((e.target as HTMLElement).closest(".jot-span")) return
+          sp.trackPointerdown(e, name)
+        })
+        unbinds.push(sp.bindTrack(track, name))
+      }
       row.append(lab, track)
       wrap.append(row)
       trackEls.set(name, track)
@@ -993,6 +1002,15 @@ registerElementTrait("spans", {
       }
       for (const row of list) {
         let rec = spanEls.get(row.id)
+        if (!rec && ro) {
+          const sel = h("div", "jot-span")
+          sel.setAttribute("role", "listitem")
+          const text = h("span", "jot-span-title")
+          const time = h("span", "jot-span-time")
+          sel.append(text, " ", time)
+          rec = { el: sel, text, time, unbind: () => {} }
+          spanEls.set(row.id, rec)
+        }
         if (!rec) {
           const sel = h("div", "jot-span")
           sel.tabIndex = 0
@@ -1024,6 +1042,9 @@ registerElementTrait("spans", {
           }
         }
         rec.el.setAttribute("style", sp.spanStyle(row))
+        // a row's `tone` colors its range
+        if (row.tone && TONES.includes(String(row.tone))) rec.el.dataset.tone = String(row.tone)
+        else rec.el.removeAttribute("data-tone")
         for (const [k, v] of Object.entries(sp.spanAttrs(s, row.id))) {
           if (v === undefined) rec.el.removeAttribute(k)
           else rec.el.setAttribute(k, String(v))
@@ -1035,6 +1056,22 @@ registerElementTrait("spans", {
     }
     const unsub = inst.store.subscribe(render)
     render()
+    if (n.props.mark !== undefined) {
+      const marks = [...trackEls.values()].map((t) => {
+        const m = h("span", "jot-spans-mark")
+        m.setAttribute("aria-hidden", "true")
+        t.append(m)
+        return m
+      })
+      r.watch(wrap, () => {
+        const v = Number(evalValue(n.props.mark, r.scope(ctx)))
+        const p = Number.isFinite(v) ? Math.max(0, Math.min(1, (v - min()) / span)) : -1
+        for (const m of marks) {
+          m.hidden = p < 0
+          m.style.insetInlineStart = `${p * 100}%`
+        }
+      })
+    }
     r.watch(el, () => {
       const src = source()
       const cur = inst.store.get().spans as SpanRow[]

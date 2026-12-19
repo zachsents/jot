@@ -103,3 +103,11 @@ card w:[300px]
 // --- calendar: an inline month grid; mode:range picks a span
 card "Pick your nights" w:[620px]
   calendar #nights mode:range months:2
+
+// --- slider ticks: `prefix:` and `fmt:` around its value, `ticks:` labels values under the track
+card "Roth IRA" w:[360px]
+  slider #save 0..7000 =500 step:100 prefix:"$" fmt:int ticks:0,3500,7000 "Yearly contribution"
+
+// --- checks strike: `:checked strike` crosses off what's done
+card "Packing" w:[300px]
+  checks #packed Passport | Charger | Sunscreen | "Rain jacket" =Passport :checked strike tone:muted

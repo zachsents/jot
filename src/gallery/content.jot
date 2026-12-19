@@ -1,0 +1,27 @@
+// The content family: text with inline Markdown, formatted values, copy to the clipboard, state in HTML.
+
+// --- text: Markdown inside a string: bold, em, strike, highlight, code and links; a `- ` or `1. ` string is a list item
+card "Launch notes" w:[460px]
+  text "The beta opens ~~Tuesday~~ ==Thursday==, and *Support* signs off. See the [spec](https://jotui.sents.dev/spec)."
+  "- **Faster:** charts draw in half the time"
+  "- **Simpler:** `fmt:usd` formats a value where it's shown"
+  "1. Open the widget"
+  "2. Drag the slider"
+
+// --- fmt: a value formatted where it's shown: currency, percent, compact, decimals, mm:ss, dates and times
+card "Formats" w:[460px]
+  slider #amt 0..20000 =12480 step:10 prefix:"$" fmt:int ticks:0,10000,20000 "Budget"
+  grid cols:3 gap:2
+    stat "Spent" #amt fmt:usd
+    stat "Of 20k" #amt / 20000 fmt:pct
+    stat "Compact" #amt fmt:compact
+  slider #doy 1..365 =172 "Day of the year"
+  text "Day {#doy} is **{#doy}**; at 10 s a day that's {#doy * 10}" fmt:int,date,mmss
+  button "Copy the budget" icon:copy copy:"Budget: ${#amt}" tone:accent
+
+// --- html: an html fence reads state with {#id}, live (escaped, then sanitized)
+card "Dial" w:[300px]
+  slider #deg 0..360 =60 unit:"°" "Angle"
+  ```html
+  <svg viewBox="-50 -50 100 100" width="120" height="120"><circle r="44" fill="none" stroke="currentColor" opacity=".2" stroke-width="6"/><line y2="-40" stroke="#f5a623" stroke-width="5" stroke-linecap="round" transform="rotate({#deg})"/></svg>
+  ```

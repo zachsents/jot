@@ -211,6 +211,16 @@
 }
 .jot-span[data-dragging], .jot-span[data-resizing], .jot-span[data-drawing] { box-shadow: var(--shadow-md); cursor: grabbing; z-index: 2; }
 .jot-span:focus-visible { outline: none; box-shadow: var(--focus); z-index: 2; }
+.jot-span[data-tone="neutral"] { background: var(--c-neutral-soft); border-color: var(--c-neutral-line); color: var(--c-neutral-ink); }
+.jot-span[data-tone="accent"] { background: var(--c-accent-soft); border-color: var(--c-accent-line); color: var(--c-accent-ink); }
+.jot-span[data-tone="positive"] { background: var(--c-positive-soft); border-color: var(--c-positive-line); color: var(--c-positive-ink); }
+.jot-span[data-tone="warning"] { background: var(--c-warning-soft); border-color: var(--c-warning-line); color: var(--c-warning-ink); }
+.jot-span[data-tone="danger"] { background: var(--c-danger-soft); border-color: var(--c-danger-line); color: var(--c-danger-ink); }
+.jot-span[data-tone="info"] { background: var(--c-info-soft); border-color: var(--c-info-line); color: var(--c-info-ink); }
+.jot-span[data-tone="muted"] { background: var(--c-muted-soft); border-color: var(--c-muted-line); color: var(--c-muted-ink); }
+.jot-spans[data-readonly] .jot-spans-track { cursor: default; touch-action: auto; user-select: text; }
+.jot-spans[data-readonly] .jot-span { cursor: default; }
+.jot-spans-mark { position: absolute; top: -3px; bottom: -3px; width: 3px; translate: -50% 0; border-radius: 2px; background: var(--c-warning); z-index: 3; pointer-events: none; }
 .jot-span-title { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jot-span-time { font: 500 10.5px var(--mono); opacity: 0.88; white-space: nowrap; }
 .jot-span-edge { position: absolute; top: 0; bottom: 0; width: 7px; cursor: ew-resize; }

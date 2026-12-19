@@ -5,6 +5,7 @@
 
 import type { IRNode } from "../../../lang/ir"
 import { evalValue } from "../../../lang/eval"
+import { fillRefs, readsRefs } from "../components/rich"
 import { arbitrary, sanitizeHTML } from "../core/style"
 import { registerComponent, componentImpl, type Ctx } from "../core/registry"
 import { htmlProblems, jsonProblem } from "./validate"
@@ -284,7 +285,7 @@ registerComponent("chart", {
 })
 
 registerComponent("html", {
-  build({ n, r, cleanups }) {
+  build({ n, ctx, r, cleanups }) {
     const el = document.createElement("div")
     el.className = "jot-html"
     if (!n.escape?.complete) {
@@ -293,7 +294,17 @@ registerComponent("html", {
     }
     const rep = reporter(r, n, el, cleanups)
     try {
-      el.append(sanitizeHTML(n.escape.source))
+      // `{#id}` (and `{^field}` in a collection's item) reads state, live: escaped, then sanitized like the rest
+      const src = n.escape.source
+      if (readsRefs(src)) {
+        let last: string | undefined
+        r.watch(el, () => {
+          const filled = fillRefs(src, r.scope(ctx), true)
+          if (filled === last) return
+          last = filled
+          el.replaceChildren(sanitizeHTML(filled))
+        })
+      } else el.append(sanitizeHTML(src))
       const problems = htmlProblems(n.escape.source)
       if (problems.length) rep.fail(problems.map((p) => (p.line ? `line ${p.line}: ${p.message}` : p.message)).join("; "), problems[0].line)
       else rep.ok()

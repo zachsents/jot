@@ -73,12 +73,12 @@
     },
     "text": {
       "family": "content",
-      "doc": "text, live: `text \"{#n} left\" size:sm tone:muted`",
+      "doc": "text, live: `text \"{#n} left\" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`): `text \"**{#n}** raised\" fmt:usd` / `\"- **Warmer:** Portland by 3°F\"`",
       "a2ui": "Text",
       "basic": true,
       "platforms": {
-        "gpui": ["native", "text element"],
-        "swiftui": ["native", "Text"]
+        "gpui": ["native", "text element; inline Markdown as StyledText runs (bold, strike, highlight, code, links), a list item as a bullet and its text"],
+        "swiftui": ["native", "Text(AttributedString(markdown:)), a list item as an HStack of bullet and Text"]
       }
     },
     "title": {
@@ -131,7 +131,7 @@
     },
     "stat": {
       "family": "content",
-      "doc": "a label over a big value: `stat \"Revenue\" \"$12.4k\" delta:4.2`",
+      "doc": "a label over a big value; `fmt:` `prefix:` `suffix:` format it: `stat \"Revenue\" \"$12.4k\" delta:4.2` / `stat \"Raised\" #total fmt:usd`",
       "a2ui": "Stat",
       "platforms": {
         "gpui": ["native", "two texts"],
@@ -158,7 +158,7 @@
     },
     "button": {
       "family": "controls",
-      "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number: `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete`",
+      "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`): `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list`",
       "parts": ["icon"],
       "sdk": "button",
       "a2ui": "Button",
@@ -207,7 +207,7 @@
     "slider": {
       "family": "forms",
       "state": "number",
-      "doc": "a slider over a range with its value shown; `step:` `unit:`: `slider #nights 1..14 =5 \"Nights\"`",
+      "doc": "a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly): `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000`",
       "parts": ["track", "thumb", "value"],
       "sdk": "slider",
       "a2ui": "Slider",
@@ -403,7 +403,7 @@
     },
     "html": {
       "escape": ["html"],
-      "doc": "raw HTML",
+      "doc": "raw HTML; `{#id}` in it reads state, live (escaped)",
       "a2ui": "Html",
       "platforms": {
         "web": ["native", "sanitized HTML"],
@@ -463,7 +463,7 @@
     },
     "bars": {
       "family": "data",
-      "doc": "a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height. `bars @sales x:month y:revenue color:region stack h:[220px]`",
+      "doc": "a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` formats them. `bars @sales x:month y:revenue color:region stack h:[220px]`",
       "a2ui": "Bars",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -475,7 +475,7 @@
     },
     "lines": {
       "family": "data",
-      "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series. `lines @visits x:day y:count color:source`",
+      "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series; `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` formats the values (axis, labels, tooltip). `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss`",
       "a2ui": "Lines",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -487,7 +487,7 @@
     },
     "area": {
       "family": "data",
-      "doc": "an area chart, like `lines`; `stack` stacks the series. `area @usage x:day y:gb color:plan stack`",
+      "doc": "an area chart, like `lines` (`highlight:`, `labels`, `fmt:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`",
       "a2ui": "Area",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -499,7 +499,7 @@
     },
     "scatter": {
       "family": "data",
-      "doc": "a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size. `scatter @cars x:hp y:mpg color:origin`",
+      "doc": "a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size; `highlight:`, `labels`, `fmt:` as on `lines`. `scatter @cars x:hp y:mpg color:origin`",
       "a2ui": "Scatter",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -762,11 +762,11 @@
     },
     "caption": {
       "family": "content",
-      "doc": "small secondary text: `caption \"Updated 2m ago\"`",
+      "doc": "small secondary text, with inline Markdown and `fmt:` like `text`: `caption \"Updated 2m ago\"`",
       "a2ui": "Caption",
       "platforms": {
-        "gpui": ["native", "text_xs muted"],
-        "swiftui": ["native", "Text .font(.caption)"]
+        "gpui": ["native", "text_xs muted; inline Markdown as StyledText runs"],
+        "swiftui": ["native", "Text(AttributedString(markdown:)) .font(.caption)"]
       }
     },
     "code": {
@@ -1294,7 +1294,7 @@
       "kind": "element",
       "impl": "package",
       "sdk": "createSpans",
-      "doc": "ranges on tracks, like a schedule: drag empty track to draw, drag a span to move it, pull its ends to resize; focused span: arrows move, Shift+arrows resize, Up/Down change track, Delete removes; tracks are its options, spans its `@collection` (or `#id`) of `{id,track,start,end,title}`: `card \"Rooms\" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h`",
+      "doc": "ranges on tracks, like a schedule: drag empty track to draw, drag a span to move it, pull its ends to resize; focused span: arrows move, Shift+arrows resize, Up/Down change track, Delete removes; tracks are its options, spans its `@collection` (or `#id`) of `{id,track,start,end,title,tone}`; `readonly` only shows them, `mark:#v` draws a line across the tracks at v: `card \"Rooms\" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h`",
       "platforms": {
         "web": ["native", "@ui-sdk/core createSpans"],
         "gpui": ["native", "ui-sdk-gpui create_spans"],
@@ -1587,9 +1587,9 @@
     "end": "end"
   },
   "states": ["checked", "unchecked", "open", "selected", "highlighted", "pressed", "hover", "focus", "disabled", "dragging", "moving", "empty"],
-  "styleKeys": ["tone", "size", "weight", "variant", "w", "h", "minw", "maxw", "minh", "maxh", "gap", "pad", "padx", "pady", "radius", "align", "justify", "cols", "bg", "fg", "grow", "wrap", "mono", "border", "shadow", "aspect", "opacity", "center"],
+  "styleKeys": ["tone", "size", "weight", "variant", "w", "h", "minw", "maxw", "minh", "maxh", "gap", "pad", "padx", "pady", "radius", "align", "justify", "cols", "bg", "fg", "grow", "wrap", "mono", "border", "shadow", "aspect", "opacity", "center", "strike"],
   "tones": ["neutral", "accent", "positive", "warning", "danger", "info", "muted"],
-  "flags": ["grow", "wrap", "mono", "center"],
+  "flags": ["grow", "wrap", "mono", "center", "strike"],
   "globalFlags": ["multiple", "required", "disabled", "readonly", "vertical", "horizontal"],
   "a2ui": {
     "catalog": "https://jotui.sents.dev/catalog/v1.json",

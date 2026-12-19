@@ -5,6 +5,8 @@ import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent } from "../core/registry"
 import { h, icon } from "./dom"
 import { componentReporter, deferredReporter } from "../escapes/components"
+import { isRich, richText, shown } from "./rich"
+import { formatsOf } from "../../../lang/format"
 
 registerComponent("card", {
   build({ n, ctx, r }) {
@@ -82,7 +84,9 @@ registerComponent(["text", "title", "kbd", "heading", "caption", "code"], {
   build({ n, ctx, r }) {
     const tag = n.type === "title" || n.type === "heading" ? "h2" : n.type === "kbd" ? "kbd" : n.type === "code" ? "code" : "span"
     const el = h(tag, `jot-${n.type}`)
-    r.text(el, n, ctx, n.options?.join(" ") ?? "")
+    // inline Markdown in the string, `fmt:` on its values (kbd and code show their string as written)
+    if (n.type !== "kbd" && n.type !== "code" && isRich(n)) richText(r, el, n, ctx, n.options?.join(" ") ?? "")
+    else r.text(el, n, ctx, n.options?.join(" ") ?? "")
     return { el }
   },
 })
@@ -172,7 +176,10 @@ registerComponent("stat", {
     // `stat #tminus =60 "T-minus"`: with no value of its own it shows its entity's state
     const own = n.bind ?? n.id
     const sub = n.props.sub ?? n.value ?? (own ? ({ k: "state", id: own } as const) : undefined)
-    if (sub) r.watch(v, () => (v.textContent = fmt(evalValue(sub, r.scope(ctx)))))
+    const formats = formatsOf(n.props.fmt)
+    const pre = n.props.prefix !== undefined ? String(n.props.prefix) : ""
+    const post = n.props.suffix ?? n.props.unit
+    if (sub) r.watch(v, () => (v.textContent = `${pre}${shown(evalValue(sub, r.scope(ctx)), formats, 0)}${post !== undefined ? String(post) : ""}`))
     el.append(l, v)
     if (n.props.delta !== undefined) {
       const d = h("div", "jot-stat-delta")

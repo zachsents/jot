@@ -15,6 +15,9 @@ import "@ui-sdk/web/rating"
 
 import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
+import { formatsOf } from "../../../lang/format"
+import { fillRefs, shown } from "./rich"
+import { announce } from "@ui-sdk/core"
 import { TONES } from "../../../lang/vocab"
 import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
@@ -118,8 +121,24 @@ registerComponent("button", {
     wireToggles(r, n, b)
     wireSetters(r, n, ctx, b)
     let busy = false
+    // `copy:"text"` (or `copy:#id`, or a string reading `{#id}`) puts that text on the clipboard on a press
+    let copied: ReturnType<typeof setTimeout> | undefined
+    const copy = () => {
+      const raw = evalValue(n.props.copy, r.scope(ctx))
+      const text = typeof raw === "string" ? fillRefs(raw, r.scope(ctx)) : Array.isArray(raw) ? raw.map((x) => (typeof x === "string" ? x : fmt(x))).join("\n") : fmt(raw)
+      void navigator.clipboard
+        ?.writeText(text)
+        .then(() => {
+          b.dataset.copied = ""
+          announce("Copied")
+          clearTimeout(copied)
+          copied = setTimeout(() => b.removeAttribute("data-copied"), 1600)
+        })
+        .catch(() => b.setAttribute("data-copied", "failed"))
+    }
     b.addEventListener("click", () => {
       if (busy || b.getAttribute("aria-disabled") === "true") return
+      if (n.props.copy !== undefined) copy()
       busy = true
       b.toggleAttribute("data-pending", r.hasBefore(n))
       void r.fire(n, ctx).finally(() => {
@@ -208,11 +227,34 @@ registerComponent("slider", {
     if (n.text || !n.style.base.w) el.append(head)
     el.append(s)
     r.bindValue(n, ctx, s, "valuechange", () => (s as any).value, (v) => ((s as any).value = v))
+    // the value as shown: `prefix:` + the value in its `fmt:` + `suffix:` (or `unit:`)
+    const formats = formatsOf(n.props.fmt)
+    const pre = n.props.prefix !== undefined ? String(n.props.prefix) : ""
+    const post = n.props.suffix ?? n.props.unit
+    const unit = post !== undefined ? String(post) : ""
+    const thumb = s.querySelector("ui-slider-thumb")!
     r.watch(val, () => {
       const v = r.valueOf(n, ctx)
-      const unit = n.props.unit ? String(n.props.unit) : ""
-      val.textContent = `${fmt(v)}${unit}`
+      val.textContent = `${pre}${shown(v, formats, 0)}${unit}`
+      if (pre || formats.length) thumb.setAttribute("aria-valuetext", val.textContent)
     })
+    // `ticks:1,30,60,100` labels those values under the track; `ticks:5` five, evenly from min to max
+    if (n.props.ticks !== undefined && n.props.ticks !== false) {
+      const raw = n.props.ticks
+      const list = typeof raw === "number" || /^\d+$/.test(String(raw)) ? undefined : String(raw).split(/[,|\s]+/).filter(Boolean).map(Number).filter(Number.isFinite)
+      const count = list ? 0 : Math.max(2, Math.min(21, Number(raw) || 2))
+      const at = list ?? Array.from({ length: count }, (_, i) => min + ((max - min) * i) / (count - 1))
+      const row = h("div", "jot-slider-ticks")
+      row.setAttribute("aria-hidden", "true")
+      const span = max - min || 1
+      for (const t of at) {
+        const tick = h("span", "jot-slider-tick", `${pre}${shown(Math.round(t * 1000) / 1000, formats, 0)}`)
+        const p = Math.max(0, Math.min(1, (t - min) / span))
+        tick.style.setProperty("--at", String(p))
+        row.append(tick)
+      }
+      el.append(row)
+    }
     return { el }
   },
 })

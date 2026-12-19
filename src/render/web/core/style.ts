@@ -117,6 +117,10 @@ export function tokenDecls(key: string, v: unknown, type: string): { css: Record
       if (v !== false) css["font-family"] = "var(--mono)"
       css["font-variant-numeric"] = "tabular-nums"
       break
+    case "strike":
+      // `:checked strike` on a checkbox or `checks` strikes a checked label
+      if (v !== false) css["text-decoration"] = "line-through"
+      break
     case "center":
       css["text-align"] = "center"
       css["justify-content"] = "center"
@@ -161,7 +165,12 @@ export function styleSheetFor(nodes: IRNode[]): string {
         if (m.tone !== undefined) rules.push(`.${cls}${sel}{--state-tone:1}`)
       }
     }
-    states(`k-${cssKey(n.key)}`, n.style, n.type)
+    // a `checks` group is never checked itself: its `:checked` and `:unchecked` style each option
+    if (n.type === "checks") {
+      const { checked, unchecked, ...rest } = n.style.states
+      states(`k-${cssKey(n.key)}`, { base: n.style.base, states: rest }, n.type)
+      states(`k-${cssKey(n.key)}-checkbox`, { base: {}, states: { ...(checked ? { checked } : {}), ...(unchecked ? { unchecked } : {}) } }, n.type)
+    } else states(`k-${cssKey(n.key)}`, n.style, n.type)
     for (const [part, spec] of Object.entries(n.parts)) {
       const cls = `k-${cssKey(n.key)}-${part}`
       const base = decl(spec.style.base, part)

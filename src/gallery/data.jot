@@ -125,3 +125,12 @@ card "Subscription" w:[400px]
     item "Status"
       badge "Active" tone:positive
     item "Renews" "Mar 4, 2026"
+
+// --- lines highlight: `highlight:#run` rings the picked point, `labels` writes each value, `fmt:mmss` formats them
+data @runs
+  ```json
+  [{"run":1,"secs":1690},{"run":2,"secs":1650},{"run":3,"secs":1660},{"run":4,"secs":1610},{"run":5,"secs":1615},{"run":6,"secs":1570},{"run":7,"secs":1560},{"run":8,"secs":1540}]
+  ```
+card "Eight 5Ks" w:[520px]
+  lines @runs x:run y:secs highlight:#run labels fmt:mmss h:[200px]
+  segmented #run =8 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
