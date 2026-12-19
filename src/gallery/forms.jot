@@ -1,0 +1,105 @@
+// --- field: a label, a description and validation; the ?submit button waits until every field is valid
+card "Create your account" w:[380px]
+  field "Email" "We send a confirmation link"
+    input #email kind:email placeholder:"you@example.com" required
+  field "Handle" error:"That handle is taken"
+    input #handle =ada
+  field "Password"
+    password #pw new required min:8
+  button "Sign up" tone:accent ?submit
+
+// --- fieldset: fields grouped under a legend
+card w:[420px]
+  fieldset "Shipping address" "Where we send your order"
+    field "Street"
+      input #street placeholder:"12 Rua das Flores"
+    row
+      field "City"
+        input #city placeholder:"Lisbon"
+      field "Postal code"
+        input #zip placeholder:"1200-195"
+
+// --- label: a label that names another control and reaches it on press
+card w:[360px]
+  row
+    label "Notifications" for:#notify
+    spacer
+    switch #notify =on
+
+// --- textarea: multi-line text that grows as you type, with a character count
+card "Feedback" w:[420px]
+  textarea #note "What could be better?" "We read every one" placeholder:"Tell us anything" max:280
+
+// --- password: a password field with a show/hide toggle
+card w:[340px]
+  password #secret "Password" placeholder:"Your password"
+
+// --- number: a number with − and +, arrow keys, and a label you drag to scrub
+card "Order" w:[340px]
+  row
+    number #qty "Quantity" 0..99 =1 step:1
+    number #weight "Weight" 0..50 =2.5 step:0.5 unit:kg
+
+// --- otp: a one-time code in boxes; a full code goes to the agent
+card "Check your phone" w:[340px]
+  text "Enter the 6-digit code we sent to •••• 0142" tone:muted
+  otp #code length:6 !verify
+
+// --- tokens: tags typed and committed with Enter or a comma
+card w:[400px]
+  tokens #tags "Tags" "Enter or a comma adds one" design | research | q3
+
+// --- file: a drop zone, the picker and a list with remove buttons
+card "Attachments" w:[420px]
+  file #docs accept:".pdf,image/*" multiple max:5
+
+// --- color: an area, a hue slider, a hex input and presets
+card "Brand color" w:[280px]
+  color #brand =#3a63f0
+
+// --- cropper: crop a photo; drag, resize, zoom, rotate and flip
+card "Profile photo" w:[440px]
+  cropper #crop src:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&q=70" aspect:1 circle
+
+// --- radio: one of several, with descriptions from item children
+card "Delivery" w:[360px]
+  radio #speed "Speed"
+    item "Standard" "3–5 business days" value:standard
+    item "Express" "Tomorrow, before noon" value:express
+    item "Pickup" "From the Alfama store" value:pickup
+
+// --- radio: a short set in a row
+card w:[300px]
+  radio #size "Size" s | m | l row
+
+// --- checks: several of several; its value is the list checked
+card "Repeat on" w:[320px]
+  checks #days mon | tue | wed | thu | fri row =mon
+
+// --- toggles: icon toggles with one tab stop; multiple keeps several pressed
+card w:[320px]
+  row
+    toggles #fmt bold | italic | underline multiple
+    toggles #align left | center | right =left
+
+// --- date: type a date or pick it from the calendar popup
+card "Due date" w:[320px]
+  date #due "Due" =2026-12-24
+
+// --- date: a range, with two months in the popup
+card "Your stay" w:[360px]
+  date #stay "Check in – check out" range
+
+// --- dateinput: a date typed one segment at a time
+card w:[300px]
+  dateinput #birthday "Birthday" "Month, day, year"
+
+// --- time: a time on the locale's clock
+card w:[300px]
+  row
+    time #start "Starts" =09:30
+    time #end "Ends" =17:00 cycle:24
+
+// --- calendar: an inline month grid; mode:range picks a span
+card "Pick your nights" w:[620px]
+  calendar #nights mode:range months:2
