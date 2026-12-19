@@ -1,6 +1,6 @@
-// The golden corpus (compiler/tests/golden, written by `bun scripts/golden.ts write` from the reference
-// TypeScript compiler before it was retired): every case's compile JSON, toWire and toA2UI must be the same
-// bytes, and every streamed prefix of the prefix sets must hash the same.
+// The golden corpus (compiler/tests/golden, written by `bun scripts/golden.ts write`; it started as the
+// TypeScript compiler's output, before that was retired): every case's compile JSON, toWire and toA2UI must
+// be the same bytes, and every streamed prefix of the prefix sets must hash the same.
 //
 //   cargo test --release --test golden -- --nocapture
 

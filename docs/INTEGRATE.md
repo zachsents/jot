@@ -78,7 +78,7 @@ Jot isn't on npm (`jot` there is someone else's package). Use it from a clone of
 git clone https://github.com/zachsents/jot && cd jot && npm install
 ```
 
-- **Compiler**: `src/lang/compile.ts`. `init()` once, then `compile(source, { data, final })` returns `{ ir, report }`. It ships as wasm, so `init()` loads it; it's safe to call more than once. Compiling never throws on bad Jot: problems come back in `report.diagnostics` as `{ line, level, message }`. `toWire(ir)` is the IR as JSON.
+- **Compiler**: `src/lang/compile.ts`. `init()` once, then `compile(source, { data, final })` returns `{ ir, report }`. It's the Rust compiler (`compiler/`) as wasm, so `init()` loads it; it's safe to call more than once. Compiling never throws on bad Jot: problems come back in `report.diagnostics` as `{ line, level, message }`. `toWire(ir)` is the IR as JSON. A native host can skip the wasm: link the crate from Rust, or call its C ABI (`compiler/include/jot.h`) from Swift or anything that links C. Every way gives the same bytes.
 - **Renderer**: `src/render/web/index.ts`. `new WebRenderer(element, hooks)`, then `render(ir)`. Call `render` again with each longer prefix while the model streams: every prefix renders, and what people already set is kept. `escapeErrors()` lists what's broken now, `plainState()` reads every `#id`, `destroy()` cleans up.
 - **Styles**: `src/render/web/styles/base.css`, light and dark from the system.
 

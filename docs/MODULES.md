@@ -1,16 +1,24 @@
 # Adding vocabulary: component and behavior modules
 
-Jot's grammar is frozen; it grows only by vocabulary. Every component and behavior is a module that
-registers itself. The compiler and the renderer core name none of them.
+Jot's grammar is frozen; it grows only by vocabulary. Every component and behavior is an entry in the
+vocabulary plus a module that registers itself. The compiler and the renderer core name none of them.
 
 A family adds four things, in its own files (never edit the core or another family's files):
 
 | What | Where | How |
 |---|---|---|
-| Vocabulary | `src/lang/vocab/<family>.ts` | `defineComponents("<family>", { name: { doc, sdk?, state?, parts?, platforms?, basic?, a2ui? } })`, `defineTraits({ name: { doc, sdk, kind, impl, platforms } })`. Import it from `src/lang/vocab/families.ts` (one line, append only). |
+| Vocabulary | `src/lang/vocab/vocab.json` | An entry under `components` (`{ family, doc, sdk?, a2ui?, basic?, state?, flags?, parts?, collection?, escape?, behaviors?, impl?, platforms? }`, typed in `src/lang/vocab/index.ts`) or under `traits` (`{ doc, sdk, kind, impl, platforms }`). The compiler (Rust, `compiler/`) embeds this file when it's built, so a change to it needs the wasm rebuilt: push, take `src/lang/jot.wasm` from the `jot-wasm` artifact of the compiler workflow's run on your push (or run `sh compiler/build-wasm.sh` where there's cargo), then `bun scripts/wasm.ts` and commit both. CI fails while the committed wasm isn't what the source builds. |
 | Web renderer | `src/render/web/families/<family>.ts` (+ `<family>.css` imported by it) | `registerComponent(name, { build, ownsChildren?, reconcile?, sig?, popup? })`, `registerElementTrait(name, { attach, connected? })`, `registerGroupTrait({ name, priority, state?, setup })`, `registerPropWrapper(prop, { wrap })` (a prop any element can carry that wraps it, like `tip:`). Import it from `src/render/web/families.ts` (one line, append only). |
 | Gallery | `src/gallery/<family>.jot` | One example per component/behavior, separated by `// --- name: one-line caption` header lines. Data a block needs goes in a `data @name` fence inside that block. |
 | Checks | `tests/web/<family>.check.ts` | Headless Chrome via `scripts/drive.ts` (`Driver`): render, operate with real keys and pointer, assert state, events, roles, focus. Run: `bun tests/web/<family>.check.ts` (dev server on :5179 must be up). |
+
+## The compiler
+
+One compiler, in Rust (`compiler/`, see its README): Jot to the IR and the report. The web, node and bun load
+it as wasm through `src/lang/compile.ts` (`await init()` once, then `compile(source, { data, final })`, which
+is synchronous); gpui uses the crate natively, and Swift calls its C ABI (`compiler/include/jot.h`). A change
+to the language itself goes there, with a cargo test and, when the IR changes, the golden corpus rewritten on
+purpose (`bun scripts/golden.ts write`).
 
 ## The IR a builder gets (`src/lang/ir.ts`)
 

@@ -2,6 +2,12 @@
 
 Jot compiles to one platform-neutral tree (`src/lang/ir.ts`), and the tree goes on the wire as **A2UI v1.0**: the format Switch and any A2UI client already draw. The tree and the wire convert both ways without loss (`toA2UI` / `fromA2UI` in `src/lang/a2ui.ts`, checked for every gallery block by `bun test`).
 
+One compiler writes both, in Rust (`compiler/`): the web, node and bun run it as wasm, gpui links the crate, and Swift calls its C ABI, so every platform gets the same bytes for the same Jot. The golden corpus (`compiler/tests/golden`, every Jot source in the repo and every streamed prefix of a representative set) pins them; a change to the IR rewrites it on purpose.
+
+## State
+
+`ir.state` holds an entry per `#id`: `{ id, kind, default, node }`. The kind comes from the component: `number`, `boolean`, `string`, `order` (a list's row order, a split's sizes, a toggle group), `list` (several picked values: `checks`) or `any` (an id only the logic sets). With no `=default`, a number starts at its range's low end (else 0), a boolean at false, a list at `[]`, and a string at the first of a real `a | b` list (else `""`; `tabs` at `null`, which draws the first tab). `="a,b"` on a list is `["a", "b"]`.
+
 ## On the wire
 
 A compiled widget is one `createSurface` message:

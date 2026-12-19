@@ -78,6 +78,7 @@ Their demos are mostly prose answers with a widget inside, and Markdown is alrea
 
   Live mode repairs only the broken blocks, at most 3 times, with a quiet "fixing" state.
 - **The IR** is A2UI v1.0 plus `traits`, `events`, `style`, `parts` and escape fields; see [docs/IR.md](docs/IR.md). The compiler reports, per subtree, what degrades on gpui and SwiftUI.
+- **One compiler, in Rust** ([compiler/](compiler/)). The web, node and bun run it as wasm: 375 KB, 134 KB gzipped, with no imports, so wasmtime and wasm3 run the same file. gpui links the crate and Swift calls its C ABI, so every platform gets the same IR for the same Jot. In Chrome a typical widget compiles in 0.08 ms (the median of the repo's 193) and the biggest, 9,548 characters, in 0.6 ms. A golden corpus of every Jot source in the repo, 1,264 cases and 163,611 streamed prefixes, pins its output.
 
 ## Use it from Claude
 
@@ -129,9 +130,12 @@ npm run dev          # the site (site/, TanStack Start) on :3000
 npm run build        # every page prerendered to site/dist/client
 npm run serve        # the built site plus the model API the harness uses (needs AI_GATEWAY_API_KEY)
 npm run harness      # the harness and examples/ on :5179, which the checks drive
-bun test             # compiler, IR and A2UI round trip
+bun test             # compiler, IR and A2UI round trip, the golden corpus
 bun bench/run.ts     # the benchmark (serves from JOT_URL, default :4796)
+bun scripts/compile-times.ts --chrome   # compile time per widget, in bun and Chrome
 ```
+
+The compiler is Rust, but none of this needs Rust: its wasm is committed (`src/lang/jot.wasm`). CI builds it with a pinned toolchain, runs `cargo test`, and fails if the committed wasm isn't what the source builds; see [compiler/README.md](compiler/README.md).
 
 The checks in `tests/web/*.check.ts` drive every family in headless Chrome with WebGPU, by real keyboard and pointer. `tests/site.check.ts` loads every page of the site cold and checks it (JOT_SITE picks the server).
 

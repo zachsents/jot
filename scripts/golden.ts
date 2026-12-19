@@ -1,8 +1,10 @@
-// The golden corpus: every Jot source in the repo, compiled by the reference compiler, so a new compiler can
-// prove it writes the same bytes. Sources: the examples, every gallery block, the 15 gauntlet scenarios, the
-// Switch and OpenAI parity widgets, recorded model output, the stress and adversarial inputs, and the Jot in
-// the docs and the vocabulary's own usage lines. Each is compiled finished and streaming, with and without
-// its host data; for a representative set, every prefix a stream can stop at (each code point) is hashed.
+// The golden corpus: every Jot source in the repo and the exact bytes the compiler makes of it, so a change
+// to the compiler can't move the IR by accident. It started as the TypeScript compiler's output, which the
+// Rust compiler matched byte for byte; a fix that changes the IR rewrites it on purpose. Sources: the
+// examples, every gallery block, the 15 gauntlet scenarios, the Switch and OpenAI parity widgets, recorded
+// model output, the stress and adversarial inputs, and the Jot in the docs and the vocabulary's own usage
+// lines. Each is compiled finished and streaming, with and without its host data; for a representative
+// set, every prefix a stream can stop at (each code point) is hashed.
 //
 //   bun scripts/golden.ts          check the current compiler against compiler/tests/golden
 //   bun scripts/golden.ts write    rewrite it (only for a deliberate change to the IR)

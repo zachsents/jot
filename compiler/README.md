@@ -5,7 +5,8 @@ each platform draws it, and the IR as A2UI messages. Written once, in Rust, and 
 
 - **Rust** (gpui): this crate, `jot`.
 - **wasm** (the web, node, bun): `src/lang/jot.wasm`, built from this crate with no std and no bindings
-  generator, so the same file loads in browsers, bun/node, wasmtime and wasm3. `src/lang/compile.ts` loads it.
+  generator: 375 KB (134 KB gzipped), no imports, so the same file loads in browsers, bun/node, wasmtime and
+  wasm3. `src/lang/compile.ts` loads it.
 - **C** (Swift, anything that links C): the same exports from the `cdylib`/`staticlib`, declared in
   [include/jot.h](include/jot.h).
 
@@ -13,7 +14,7 @@ each platform draws it, and the IR as A2UI messages. Written once, in Rust, and 
 let c = jot::compile(source, &jot::Options { final_: true, data: None });
 c.ir;                          // the IR, a jot::Value (JSON with JavaScript's key order and numbers)
 c.report;                      // subtrees, platforms, diagnostics, constructs
-c.to_json();                   // {"ir": …, "report": …}, the same bytes the TypeScript compiler wrote
+c.to_json();                   // {"ir": …, "report": …}, the same bytes the wasm gives JS
 jot::to_wire(&c.ir);           // the IR as an agent would write it
 jot::to_a2ui(&c.ir, None);     // [{"version": "1.0", "createSurface": …}]
 ```
@@ -49,11 +50,15 @@ runs the tests, builds the `.wasm` with the pinned toolchain and checks it's byt
 `src/lang/jot.wasm` (and that `src/lang/jot-wasm.ts`, which inlines it, matches).
 
 ```sh
-cargo test --release                                                   # unit tests and the golden corpus
-cargo build --release --target wasm32v1-none --no-default-features     # target/wasm32v1-none/release/jot.wasm
+cargo test --release      # unit tests and the golden corpus
+sh build-wasm.sh          # src/lang/jot.wasm, the bytes CI builds; then `bun scripts/wasm.ts` to inline it
 ```
 
-The golden corpus (`tests/golden`) is the reference TypeScript compiler's output for every Jot source in the
-repo (examples, gallery, scenarios, the parity sets, recorded model output, stress and adversarial inputs, 400
-seeded mutations, the docs' and the vocabulary's own snippets) and the hash of every streamed prefix of a
-representative set. A deliberate change to the IR rewrites it: `bun scripts/golden.ts write`.
+With no Rust at hand, push: the workflow's `jot-wasm` artifact is the .wasm your source builds.
+
+The golden corpus (`tests/golden`) is what the compiler writes for every Jot source in the repo (examples,
+gallery, scenarios, the parity sets, recorded model output, stress and adversarial inputs, 400 seeded mutations,
+the docs' and the vocabulary's own snippets, and each fixed bug's cases in `extra/`) and the hash of every
+streamed prefix of a representative set. It started as the TypeScript compiler's output, which this crate
+matched byte for byte before replacing it; every change since is deliberate and in git's log. A deliberate
+change to the IR rewrites it: `bun scripts/golden.ts write` (it runs the .wasm, so build that first).
