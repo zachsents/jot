@@ -26,6 +26,8 @@ export interface ComponentDef {
   escape?: string[]
   /** collection component: children are the per-item template */
   collection?: boolean
+  /** it shows one value: `@name` in its head reads that value of the data model (`title @day`), not a collection */
+  scalar?: boolean
   parts?: string[]
   platforms?: Partial<Record<Platform, [Support, string]>>
   doc: string
@@ -42,7 +44,13 @@ export interface TraitDef {
   platforms: Record<Platform, [Support, string]>
 }
 
+/** A prop any element takes (`when:`, `args:`, a state name as a prop), documented in the spec. */
+export interface PropDef {
+  doc: string
+}
+
 export const COMPONENTS = vocab.components as unknown as Record<string, ComponentDef>
+export const PROPS = (vocab as unknown as { props: Record<string, PropDef> }).props
 export const TRAITS = vocab.traits as unknown as Record<string, TraitDef>
 
 /** Fence languages and what node type a stray fence becomes. */

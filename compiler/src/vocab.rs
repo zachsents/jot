@@ -10,6 +10,8 @@ pub struct Component {
     pub state: Option<&'static str>,
     /// its children are the template for each item of an @collection
     pub collection: bool,
+    /// it shows one value: `@name` in its head reads that value of the data model (`title @day`), not a collection
+    pub scalar: bool,
     /// bare words it reads as boolean props
     pub flags: &'static [&'static str],
     /// (platform, support, note) in the vocabulary's order, the UI SDK default for gpui included
@@ -76,7 +78,7 @@ pub fn is_a2ui_field(k: &str) -> bool {
     has(A2UI_FIELDS, k)
 }
 
-/// Components whose body is a fenced block in an existing language.
+/// Components whose body is a fenced block in an existing language (the vocabulary's `escape`).
 pub fn is_fence_owner(t: &str) -> bool {
-    matches!(t, "shader" | "canvas" | "chart" | "data" | "html" | "json" | "style" | "logic")
+    has(FENCE_OWNERS, t)
 }

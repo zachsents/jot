@@ -110,5 +110,6 @@ export interface IR {
   version: 1
   nodes: IRNode[]
   state: Record<string, StateEntity>
-  data: Record<string, unknown[]>
+  /** the data model: a list is a collection (`@rows`), an object or a scalar one value (`@line.label`, `@day`) */
+  data: Record<string, unknown>
 }

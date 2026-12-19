@@ -98,6 +98,12 @@ fn parse_value(v: &str) -> Value {
     if let Some(id) = v.strip_prefix('#') {
         return Expr::State(String::from(id)).to_value();
     }
+    // `key:@name` reads that value of the data model (`asof:@asOf`, `args:@camera`, `src:@line.src`)
+    if let Some(name) = v.strip_prefix('@') {
+        if !name.is_empty() {
+            return Expr::State(String::from(name)).to_value();
+        }
+    }
     if let Some(name) = v.strip_prefix('^') {
         return Expr::Field(String::from(name)).to_value();
     }
@@ -381,7 +387,17 @@ impl Builder<'_> {
                     }
                 }
                 Tok::Bind(v) => {
-                    if comp.map_or(false, |c| c.collection) || ty == "chart" || ty == "data" {
+                    if comp.map_or(false, |c| c.scalar) && !node.opt.contains("value") {
+                        // an element that shows one value reads it: `title @day`, `meter @load / @cores`
+                        match read_expr(toks, i) {
+                            Some((e, next)) => {
+                                node.opt.set("value", e.to_value());
+                                i = next;
+                                continue;
+                            }
+                            None => node.opt.set("value", Expr::State(v.clone()).to_value()),
+                        }
+                    } else if comp.map_or(false, |c| c.collection) || ty == "chart" || ty == "data" {
                         node.opt.set("bind", Value::Str(v.clone()));
                     } else if comp.map_or(false, |c| c.state.is_some()) {
                         node.opt.set("id", Value::Str(v.clone()));
@@ -502,7 +518,8 @@ impl Builder<'_> {
                     if let Some(bind) = &bind {
                         match json::parse(esc.at("source").as_str().unwrap_or("")) {
                             Ok(v) => {
-                                let rows = if matches!(v, Value::Arr(_)) { v } else { Value::Arr(alloc::vec![v]) };
+                                // a list is a collection; an object or a scalar is one value of the data model
+                                let rows = v;
                                 if bind != "__proto__" || self.data.contains(bind) {
                                     self.host.retain(|k| k != bind);
                                 }

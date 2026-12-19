@@ -46,7 +46,8 @@ export function undyn(v: unknown): Value | undefined {
   const o = v as J
   if (typeof o["@path"] === "string") {
     const p = o["@path"] as string
-    return p.startsWith("/") ? { k: "state", id: p.slice(1) } : { k: "field", name: p }
+    // a JSON pointer's segments are a dotted name in Jot (`/line/label` is `@line.label`)
+    return p.startsWith("/") ? { k: "state", id: p.slice(1).replace(/\//g, ".") } : { k: "field", name: p.replace(/\//g, ".") }
   }
   if (typeof o["@call"] === "string") {
     const args = (o.args ?? {}) as J
@@ -233,7 +234,7 @@ export function fromA2UI(input: unknown[] | Surface): IR {
     if (Array.isArray(ch)) n.children = ch.map((x) => build(String(x), seen)).filter(Boolean) as IRNode[]
     else if (ch && typeof ch === "object") {
       const t = ch as { componentId: string; path: string }
-      n.bind = String(t.path ?? "").replace(/^\//, "")
+      n.bind = String(t.path ?? "").replace(/^\//, "").replace(/\//g, ".")
       const tn = build(t.componentId, seen)
       if (tn) n.children = tn.type === "col" && t.componentId.endsWith(".item") ? tn.children : [tn]
     }
@@ -251,7 +252,7 @@ export function fromA2UI(input: unknown[] | Surface): IR {
         return tab
       })
     }
-    if (c.data && typeof c.data === "object" && typeof (c.data as J)["@path"] === "string") n.bind = String((c.data as J)["@path"]).replace(/^\//, "")
+    if (c.data && typeof c.data === "object" && typeof (c.data as J)["@path"] === "string") n.bind = String((c.data as J)["@path"]).replace(/^\//, "").replace(/\//g, ".")
     if (n.id && !state[n.id]) {
       const kind = (COMPONENTS[type]?.state ?? "any") as StateEntity["kind"]
       state[n.id] = { id: n.id, kind, default: n.id in data ? data[n.id] : null, node: n.key }

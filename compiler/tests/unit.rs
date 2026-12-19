@@ -199,3 +199,51 @@ fn tabs_with_no_default_start_on_none() {
     assert_eq!(d("name"), Value::str(""));
     assert_eq!(d("s"), Value::str("a"));
 }
+
+#[test]
+fn at_name_reads_the_data_model_in_value_elements_props_and_strings() {
+    let c = done("title @day\nmeter @load / @cores\ntext \"# {@day}\"\ntimer asof:@asOf left:^remainingMs\ncol @line\n  text ^label\nstatus @line.label detail:@line.detail\n");
+    // an element that shows one value reads it, and binds nothing
+    assert_eq!(node(&c, &[0]).at("value").to_json(), r#"{"k":"state","id":"day"}"#);
+    assert!(node(&c, &[0]).at("bind").is_undefined());
+    assert_eq!(node(&c, &[1]).at("value").to_json(), r#"{"k":"bin","op":"/","a":{"k":"state","id":"load"},"b":{"k":"state","id":"cores"}}"#);
+    assert_eq!(node(&c, &[2]).at("text").to_json(), r##"{"k":"tpl","parts":["# ",{"k":"state","id":"day"}]}"##);
+    assert_eq!(node(&c, &[3]).at("props").at("asof").to_json(), r#"{"k":"state","id":"asOf"}"#);
+    assert_eq!(node(&c, &[3]).at("props").at("left").to_json(), r#"{"k":"field","name":"remainingMs"}"#);
+    // a container still binds (an object is one row)
+    assert_eq!(node(&c, &[4]).at("bind"), &Value::str("line"));
+    assert_eq!(node(&c, &[5]).at("value").to_json(), r#"{"k":"state","id":"line.label"}"#);
+    // on the wire a dotted name is a JSON pointer
+    let msgs = to_a2ui(&c.ir, None);
+    let comps = msgs.as_arr().unwrap()[0].at("createSurface").at("components").as_arr().unwrap().clone();
+    let status = comps.iter().find(|x| x.at("component").as_str() == Some("Status")).unwrap();
+    assert_eq!(status.at("value").to_json(), r#"{"@path":"/line/label"}"#);
+    let text = comps.iter().find(|x| x.at("text").to_json().contains("${/day}"));
+    assert!(text.is_some());
+}
+
+#[test]
+fn a_data_fence_keeps_an_object_as_one_value() {
+    let c = done("data @line\n  ```json\n  {\"label\": \"Delta\", \"cells\": [{\"id\": 1}]}\n  ```\ndata @rows\n  ```json\n  [{\"a\": 1}]\n  ```\n");
+    assert_eq!(c.ir.at("data").at("line").at("label"), &Value::str("Delta"));
+    assert_eq!(c.ir.at("data").at("rows").as_arr().unwrap().len(), 1);
+}
+
+#[test]
+fn a_markdown_fence_is_the_body_of_its_markdown() {
+    let c = done("markdown\n  ```md\n  # Hi\n  - one\n  ```\n```md\nalone\n```\n");
+    assert_eq!(node(&c, &[0]).at("type"), &Value::str("markdown"));
+    assert_eq!(node(&c, &[0]).at("escape").at("lang"), &Value::str("md"));
+    assert_eq!(node(&c, &[1]).at("type"), &Value::str("markdown"));
+}
+
+#[test]
+fn new_states_and_component_flags() {
+    let c = done("text \"x\" :running tone:accent\nmodel src:\"a.stl\" autorotate live !part_build\nfeed tool:camera interactive !browser_input\n");
+    assert_eq!(node(&c, &[0]).at("style").at("states").at("running").at("tone"), &Value::str("accent"));
+    assert_eq!(node(&c, &[1]).at("props").at("autorotate"), &Value::Bool(true));
+    assert_eq!(node(&c, &[1]).at("props").at("live"), &Value::Bool(true));
+    assert!(node(&c, &[1]).at("options").is_undefined());
+    assert_eq!(node(&c, &[2]).at("props").at("interactive"), &Value::Bool(true));
+    assert!(c.report.at("diagnostics").as_arr().unwrap().iter().all(|d| d.at("level").as_str() == Some("info")));
+}

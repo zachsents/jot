@@ -44,12 +44,13 @@
     },
     "grid": {
       "family": "layout",
-      "doc": "a grid: `grid cols:3 gap:2`",
+      "doc": "a grid: `cols:3`, or as many columns as fit at `min:` px each (a short last row's cells stretch); `divided` draws hairlines between cells: `grid cols:3 gap:2` / `grid min:220 divided`",
       "a2ui": "Grid",
       "platforms": {
         "gpui": ["native", "taffy grid"],
         "swiftui": ["native", "LazyVGrid / Grid"]
-      }
+      },
+      "flags": ["divided"]
     },
     "divider": {
       "family": "layout",
@@ -73,13 +74,14 @@
     },
     "text": {
       "family": "content",
-      "doc": "text, live: `text \"{#n} left\" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`): `text \"**{#n}** raised\" fmt:usd` / `\"- **Warmer:** Portland by 3°F\"`",
+      "doc": "text, live: `text \"{#n} left\" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`; `short` one decimal under ten, `count` a list's length, `plural:thread` \"1 thread\" / \"3 threads\"), `or:` stands in when the value is empty: `text \"**{#n}** raised\" fmt:usd` / `\"- **Warmer:** Portland by 3°F\"`",
       "a2ui": "Text",
       "basic": true,
       "platforms": {
         "gpui": ["native", "text element; inline Markdown as StyledText runs (bold, strike, highlight, code, links), a list item as a bullet and its text"],
         "swiftui": ["native", "Text(AttributedString(markdown:)), a list item as an HStack of bullet and Text"]
-      }
+      },
+      "scalar": true
     },
     "title": {
       "family": "content",
@@ -88,7 +90,8 @@
       "platforms": {
         "gpui": ["native", "text_xl"],
         "swiftui": ["native", "Text .font(.title3)"]
-      }
+      },
+      "scalar": true
     },
     "badge": {
       "family": "content",
@@ -97,7 +100,8 @@
       "platforms": {
         "gpui": ["native", "div pill"],
         "swiftui": ["native", "Text in a Capsule"]
-      }
+      },
+      "scalar": true
     },
     "icon": {
       "family": "content",
@@ -107,7 +111,8 @@
       "platforms": {
         "gpui": ["native", "svg path"],
         "swiftui": ["native", "Image(systemName:) mapped"]
-      }
+      },
+      "scalar": true
     },
     "avatar": {
       "family": "content",
@@ -117,7 +122,8 @@
       "platforms": {
         "gpui": ["native", "ui-sdk-gpui Avatar"],
         "swiftui": ["native", "AsyncImage in a Circle"]
-      }
+      },
+      "scalar": true
     },
     "image": {
       "family": "content",
@@ -127,7 +133,8 @@
       "platforms": {
         "gpui": ["native", "img()"],
         "swiftui": ["native", "AsyncImage"]
-      }
+      },
+      "scalar": true
     },
     "stat": {
       "family": "content",
@@ -136,7 +143,8 @@
       "platforms": {
         "gpui": ["native", "two texts"],
         "swiftui": ["native", "VStack of Texts"]
-      }
+      },
+      "scalar": true
     },
     "kbd": {
       "family": "content",
@@ -145,20 +153,22 @@
       "platforms": {
         "gpui": ["native", "bordered mono text"],
         "swiftui": ["native", "Text in a bordered RoundedRectangle"]
-      }
+      },
+      "scalar": true
     },
     "link": {
       "family": "content",
-      "doc": "a link; external links open in a new tab: `link \"Docs\" href:\"https://ui-sdk.dev\"`",
+      "doc": "a link; external links open in a new tab; with children, they are the link (a picture you press): `link \"Docs\" href:\"https://ui-sdk.dev\"` / `link href:@url` + child `image src:@image`",
       "a2ui": "Link",
       "platforms": {
         "gpui": ["native", "a pressable text that opens the URL"],
         "swiftui": ["native", "Link"]
-      }
+      },
+      "scalar": true
     },
     "button": {
       "family": "controls",
-      "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`): `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list`",
+      "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`), `confirm:\"Confirm\"` asks for a second press first (it relabels for 3 s), `open:` opens another widget (`open:reader/document args:doc`); with children, they are its face: `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list` / `button \"Delete\" confirm:\"Confirm\" !forget`",
       "parts": ["icon"],
       "sdk": "button",
       "a2ui": "Button",
@@ -194,7 +204,7 @@
     "checkbox": {
       "family": "forms",
       "state": "boolean",
-      "doc": "a checkbox with its label and an optional description; `^field` binds it to a row: `checkbox #terms \"I agree to the terms\" \"Required to continue\"`",
+      "doc": "a checkbox with its label and an optional description; `^field` binds it to a row; with `args:` it's the tool's: a press calls its action (dimmed while the call runs, the error under it if it fails) and only the data that comes back checks it: `checkbox #terms \"I agree to the terms\" \"Required to continue\"` / `checkbox ^done \"{^label}\" \"{^detail}\" args:id !todo_toggle`",
       "parts": ["indicator"],
       "sdk": "checkbox",
       "a2ui": "CheckBox",
@@ -207,7 +217,7 @@
     "slider": {
       "family": "forms",
       "state": "number",
-      "doc": "a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000`",
+      "doc": "a slider over a range with its value shown; `min:` `max:` `step:` (or `steps:` a count) and `unit:` can come from a row (`min:^min`), `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000` / `slider ^value min:^min max:^max steps:^steps unit:^unit \"{^label}\"`",
       "parts": ["track", "thumb", "value"],
       "sdk": "slider",
       "a2ui": "Slider",
@@ -220,7 +230,7 @@
     "segmented": {
       "family": "forms",
       "state": "string",
-      "doc": "a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`",
+      "doc": "a segmented control; tone names as options draw swatches; `options:^choices` takes them from a row (strings or `{label, value}`), and a value that came as a list stays one: `segmented #sort price | rating | distance` / `segmented ^value options:^options \"{^label}\"`",
       "a2ui": "Segmented",
       "parts": ["item", "indicator"],
       "sdk": "segmented-control",
@@ -266,7 +276,7 @@
     "input": {
       "family": "forms",
       "state": "string",
-      "doc": "a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events: `input #email kind:email placeholder:\"you@example.com\" required`",
+      "doc": "a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events; with `args:` Enter calls its action with the text under `field:` (`value`), waits, and clears when the call succeeds: `input #email kind:email placeholder:\"you@example.com\" required` / `input placeholder:\"Add a step\" args:list=move-in field:label !todo_add`",
       "sdk": "input",
       "a2ui": "TextField",
       "basic": true,
@@ -290,25 +300,27 @@
     },
     "meter": {
       "family": "controls",
-      "doc": "a meter, 0..1 or `max:`: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"`",
+      "doc": "a meter, 0..1 or `max:` (a number, `^field` or `@name`); `segments:20` draws it as cells (any value above zero lights one); options name its levels in order (`meter @pressure normal | warn | critical segments:3`); `figure:` is the number it shows when that isn't the value, `fmt:` `suffix:` format it, `alert:` turns it red: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"` / `meter @load max:@cores \"Load\" segments:20 fmt:short alert:@alerting.load`",
       "a2ui": "Meter",
       "parts": ["track", "indicator"],
       "sdk": "meter",
       "platforms": {
         "gpui": ["native", "ui-sdk-gpui Meter"],
-        "swiftui": ["native", "Gauge(.linearCapacity)"]
-      }
+        "swiftui": ["native", "Gauge(.linearCapacity); `segments:` is an HStack of cells"]
+      },
+      "scalar": true
     },
     "progress": {
       "family": "controls",
-      "doc": "progress, 0..1 (or a percentage); no value is indeterminate: `progress #pct / 100 tone:accent`",
+      "doc": "progress, 0..1 (or a percentage); no value is indeterminate; live: `at:` ms of `of:` ms from `asof:` (ms since epoch), moving while `running:` is true: `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`",
       "a2ui": "Progress",
       "parts": ["track", "indicator"],
       "sdk": "progress",
       "platforms": {
         "gpui": ["native", "ui-sdk-gpui Progress"],
         "swiftui": ["native", "ProgressView"]
-      }
+      },
+      "scalar": true
     },
     "popover": {
       "family": "controls",
@@ -463,7 +475,7 @@
     },
     "bars": {
       "family": "data",
-      "doc": "a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` formats them. `bars @sales x:month y:revenue color:region stack h:[220px]`",
+      "doc": "a bar chart: `x:` category, `y:` value, or wide data as `labels:` and `series:` (`[{name, values}]`); `color:field` groups (add `stack` to stack), `horizontal` turns it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` `prefix:` `suffix:` format them, `max:` the top, `limit:` a red rule: `bars @sales x:month y:revenue color:region stack h:[220px]` / `bars labels:@days series:@series suffix:\" g\"`",
       "a2ui": "Bars",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -475,7 +487,7 @@
     },
     "lines": {
       "family": "data",
-      "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series; `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` formats the values (axis, labels, tooltip). `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss`",
+      "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series, or wide data as `labels:` and `series:` (`[{name, values}]`, a null breaks the line); `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` `prefix:` `suffix:` format the values (axis, labels, tooltip), `ticks:` the y values to mark, `max:` the y top, `limit:` a red rule: `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss` / `lines labels:@days series:@series max:100 limit:100 suffix:%`",
       "a2ui": "Lines",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -487,7 +499,7 @@
     },
     "area": {
       "family": "data",
-      "doc": "an area chart, like `lines` (`highlight:`, `labels`, `fmt:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`",
+      "doc": "an area chart, like `lines` (`highlight:`, `labels`, `fmt:`, `labels:` + `series:`, `ticks:` `max:` `limit:` `prefix:` `suffix:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`",
       "a2ui": "Area",
       "impl": "self",
       "behaviors": ["vega-lite"],
@@ -607,7 +619,7 @@
     },
     "kv": {
       "family": "data",
-      "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it). `kv` + `item \"Plan\" \"Pro\"`",
+      "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it); over `@rows` its `item` repeats per row; `alert:` on an item inks its value and marks it: `kv` + `item \"Plan\" \"Pro\"` / `kv @fields` + `item ^label ^value alert:^alert`",
       "a2ui": "Kv",
       "impl": "self",
       "platforms": {
@@ -758,7 +770,8 @@
       "platforms": {
         "gpui": ["native", "text_lg"],
         "swiftui": ["native", "Text .font(.headline)"]
-      }
+      },
+      "scalar": true
     },
     "caption": {
       "family": "content",
@@ -767,7 +780,8 @@
       "platforms": {
         "gpui": ["native", "text_xs muted; inline Markdown as StyledText runs"],
         "swiftui": ["native", "Text(AttributedString(markdown:)) .font(.caption)"]
-      }
+      },
+      "scalar": true
     },
     "code": {
       "family": "content",
@@ -776,7 +790,8 @@
       "platforms": {
         "gpui": ["native", "mono text"],
         "swiftui": ["native", "Text .monospaced()"]
-      }
+      },
+      "scalar": true
     },
     "textarea": {
       "family": "forms",
@@ -859,8 +874,9 @@
         "web": ["native", "@ui-sdk/web ui-color-picker"],
         "swiftui": ["degraded", "ColorPicker opens the system color panel; no inline area, hue slider or preset row"]
       },
-      "doc": "a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex: `color #brand \"Brand\" =\"#3a63f0\"`",
-      "a2ui": "Color"
+      "doc": "a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex; `swatches` draws only the presets, 8 to a row (`custom` adds the hex field): `color #brand \"Brand\" =\"#3a63f0\"` / `color #color swatches custom 000000 | FFFFFF | 1E5AC8`",
+      "a2ui": "Color",
+      "flags": ["swatches", "custom"]
     },
     "cropper": {
       "family": "forms",
@@ -1144,6 +1160,145 @@
       "family": "overlays",
       "doc": "one pane of a `split`: `pane \"Files\" size:30 min:20`; its children are the pane",
       "a2ui": "Pane"
+    },
+    "status": {
+      "family": "live",
+      "doc": "a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage), `alert:` inks the detail, `href:` makes the whole line a link, `note:` a hover note; children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
+      "a2ui": "Status",
+      "impl": "self",
+      "parts": ["mark", "label", "detail", "values", "rule", "cells"],
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "a flex line with a 2px progress rule; the countdown ticks every 30 s"],
+        "gpui": ["native", "a div line with a quad as its progress rule and a 30 s timer for the countdown"],
+        "swiftui": ["native", "an HStack over a thin ProgressView(.linear); TimelineView ticks the countdown"]
+      }
+    },
+    "mark": {
+      "family": "live",
+      "doc": "a status glyph: `running` (a runner that moves), `needs` (a hand: it needs you), `ringing`, `stop`, `warn`, `conflict`, `done`; named (`mark warn`), from data (`mark ^mark`, empty draws nothing), or one per flag, each drawn while true (`mark running:^running needs:^needsYou conflict:^conflict`); it has a tooltip and an accessible name: `mark ^mark` / `mark running:^running ringing:^ringing`",
+      "a2ui": "Mark",
+      "impl": "self",
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "inline SVG glyphs from the house icon set; the runner animates unless reduced motion is on"],
+        "gpui": ["native", "svg() glyphs; the runner steps on a 125 ms timer"],
+        "swiftui": ["native", "SF Symbols (figure.run, hand.raised, bell, stop, exclamationmark.triangle); the runner uses a symbol effect"]
+      }
+    },
+    "timer": {
+      "family": "live",
+      "doc": "a live time: `left:` ms counting down or `elapsed:` ms counting up from `asof:` (ms since epoch) while `running:` is true, as m:ss or h:mm:ss; `ends:` (ms since epoch, or ISO) counts down to a moment as h:mm; past zero it stays at 0:00: `timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running` / `timer ends:^endsAt`",
+      "a2ui": "Timer",
+      "impl": "self",
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "tabular figures re-drawn each second (each 30 s for `ends:`) from the clock, never from a counter"],
+        "gpui": ["native", "a text re-drawn on a gpui timer"],
+        "swiftui": ["native", "Text(timerInterval:) or a TimelineView(.periodic)"]
+      }
+    },
+    "feed": {
+      "family": "live",
+      "doc": "a live picture: frames polled from a tool (`tool:camera args:^args every:1000`, Switch's way: unchanged frames cost nothing, a frame older than 10 s is dropped), or a stream `src:` (MJPEG, a still refreshed every `every:` ms, HLS, or WebRTC with `kind:whep`); `aspect:` (16/9); `interactive` sends presses, wheel scrolls and keys to its `!action` as `{kind, x, y, dy, text, key}` in the picture's pixels; children overlay it, the first on a plate at the top left and the rest in a band along its foot; errors draw on the picture and go to the agent: `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
+      "a2ui": "Feed",
+      "impl": "self",
+      "flags": ["interactive"],
+      "parts": ["picture", "plate", "band", "error"],
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "an <img> fed polled frames as object URLs (or an MJPEG stream directly), HLS in <video> where the browser plays it, WebRTC by WHEP into <video>"],
+        "gpui": ["native", "img() swapped per polled frame and MJPEG parts read from the stream; HLS and WebRTC degrade to polled stills (no media stack in gpui)"],
+        "swiftui": ["native", "an Image swapped per polled frame while the scene is active; HLS in AVPlayer; WebRTC through a WHEP client"]
+      }
+    },
+    "model": {
+      "family": "live",
+      "doc": "a 3D model to turn and zoom: `src:` a glTF, GLB or STL file; drag, or the arrow keys, turn it; the wheel, a pinch, or + and − zoom; 0 resets; `autorotate` spins it while nobody touches it; `up:z` for Z-up files (STL's default); `color:` and `material:` (matte, silk, glossy, metal, resin); `live` re-runs its `!action` (80 ms after its `args:` change, one call at a time, always with the newest values) and takes `src:`, `name:` and `error:` back from the result; a file that fails to load says why, on the model and to the agent: `model src:^src up:z autorotate` / `model src:@src color:@color live !part_build args:script,params,sliders`",
+      "a2ui": "Model",
+      "impl": "self",
+      "flags": ["autorotate", "live"],
+      "parts": ["view", "error"],
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "three.js (WebGLRenderer, STLLoader, GLTFLoader), loaded only when a model is on the page; Jot's own orbit, pinch and keyboard controls"],
+        "gpui": ["degraded", "a wgpu surface in a gpui canvas() drawing meshes from the gltf and stl_io crates; until it lands, a still the core renders"],
+        "swiftui": ["native", "SceneKit SCNView with allowsCameraControl (RealityKit Model3D on iOS 18+); STL through ModelIO"]
+      }
+    },
+    "pick": {
+      "family": "live",
+      "doc": "a key cell that opens a popover of choice groups and calls its action with `args:` plus the picks: Set waits until every group has a pick, shows a spinner while the call runs, closes when it succeeds and shows the error when it fails; groups are its children (a `segmented #type PLA | PETG` for words, a `color #color swatches custom 000000 | FFFFFF` for swatches) or `groups:^groups` from data (`{key, choices, swatches, custom}`); `swatch:` `title:` and `current:` (the picks it opens on), `strong`; `press:` true makes it a plain key that calls at once: `pick ^label swatch:^swatch title:^title current:^current args:^args !set_filament`",
+      "a2ui": "Pick",
+      "impl": "self",
+      "flags": ["strong", "press"],
+      "parts": ["key", "popup", "group", "set", "error"],
+      "platforms": {
+        "web": ["native", "a button cell and a @ui-sdk/web popover holding segmented controls and swatch grids"],
+        "gpui": ["native", "a ui-sdk-gpui Popover over ToggleGroups and swatch buttons"],
+        "swiftui": ["native", "a Button with .popover holding Pickers and a swatch LazyVGrid"]
+      }
+    },
+    "swatch": {
+      "family": "live",
+      "doc": "a color square: hex with or without `#`, a CSS color or a tone; empty draws a hollow square; a tooltip names it: `swatch ^hex` / `swatch \"#1E5AC8\" label:\"Cobalt\"`",
+      "a2ui": "Swatch",
+      "impl": "self",
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "a span with its color and a hairline ring"],
+        "gpui": ["native", "a div with the color as background"],
+        "swiftui": ["native", "a RoundedRectangle filled with the color"]
+      }
+    },
+    "markdown": {
+      "family": "content",
+      "doc": "Markdown: headings, paragraphs, **bold** *em* `code` [links](url), lists, quotes, tables, rules and code blocks; from its string, a value (`markdown ^body`, `markdown @notes`) or a ```md fence under it; links open in a new tab and raw HTML stays text: `markdown ^notes`",
+      "a2ui": "Markdown",
+      "escape": ["md", "markdown"],
+      "impl": "self",
+      "scalar": true,
+      "platforms": {
+        "web": ["native", "Jot's own small Markdown reader into DOM nodes (no HTML passes through)"],
+        "gpui": ["native", "the same blocks as divs and styled text runs (pulldown-cmark)"],
+        "swiftui": ["degraded", "AttributedString(markdown:) covers the inline marks; headings, lists, quotes and tables are laid out as Views"]
+      }
+    },
+    "diff": {
+      "family": "content",
+      "doc": "a diff of rows `{k, t, p, s, a, b}` from `@rows` (or `rows:^rows`): `k` is `=` same, `-` gone, `+` new or `~` changed, `t` the text, `p` word runs `[[text, -1|0|1]]`, `s` a style (h1 h2 h3 li code), `a`/`b` the line numbers before and after; unchanged stretches fold (a press unfolds them), `prose` sets text in a reading measure, and a wide one shows before and after side by side: `diff @rows prose`",
+      "a2ui": "Diff",
+      "impl": "self",
+      "flags": ["prose"],
+      "parts": ["row", "fold"],
+      "platforms": {
+        "web": ["native", "a list of lines with word marks; folds are buttons; two columns past 720px"],
+        "gpui": ["native", "a uniform_list of lines with styled runs"],
+        "swiftui": ["native", "a LazyVStack of Texts with AttributedString runs"]
+      }
+    },
+    "meta": {
+      "family": "live",
+      "doc": "what the host needs to know about the widget, drawn nowhere: `title:`, `aspect:` (wide square tall), `ratio:`, `empty:hide`, `refresh:` (the events that reload it, comma-separated, `*.x` for any app's), `size:` `min:` `max:` as cols×rows (`4x3`), `grows`; controls inside it are per-placement settings the host shows in its own settings and passes to the widget's tool: `meta title:\"Web page\" ratio:1.6 refresh:browser.preview` + `select #every \"Refresh\" 5m | 30m | 60m =30m`",
+      "a2ui": "Meta",
+      "impl": "self",
+      "flags": ["grows"],
+      "platforms": {
+        "web": ["native", "read by the host; draws nothing (its settings controls draw only in the host's settings)"],
+        "gpui": ["native", "read by the host: title, size hints and refresh events"],
+        "swiftui": ["native", "read by the host: title, size hints and refresh events"]
+      }
+    },
+    "widget": {
+      "family": "live",
+      "doc": "another widget, live, drawn by the host with its own data, refresh and actions: `src:app/name` and `input:` (an object from data, or JSON in brackets); without a host that can draw it, it says so: `widget src:printers/printer-p1p` / `widget src:browser/preview input:@page`",
+      "a2ui": "Widget",
+      "impl": "self",
+      "platforms": {
+        "web": ["native", "the host's `widget` hook fills the box (Switch draws the named widget); elsewhere a labelled placeholder"],
+        "gpui": ["native", "the host's own widget view, nested (depth 4 at most)"],
+        "swiftui": ["native", "the host's own widget view, nested (depth 4 at most)"]
+      }
     }
   },
   "traits": {
@@ -1574,7 +1729,9 @@
     "js": "logic",
     "javascript": "logic",
     "html": "html",
-    "json": "json"
+    "json": "json",
+    "md": "markdown",
+    "markdown": "markdown"
   },
   "placements": {
     "above": "top",
@@ -1586,7 +1743,7 @@
     "start": "start",
     "end": "end"
   },
-  "states": ["checked", "unchecked", "open", "selected", "highlighted", "pressed", "hover", "focus", "disabled", "dragging", "moving", "empty"],
+  "states": ["checked", "unchecked", "open", "selected", "highlighted", "pressed", "hover", "focus", "disabled", "dragging", "moving", "empty", "running", "ringing", "paused", "alert", "needs", "conflict", "pending", "failed"],
   "styleKeys": ["tone", "size", "weight", "variant", "w", "h", "minw", "maxw", "minh", "maxh", "gap", "pad", "padx", "pady", "radius", "align", "justify", "cols", "bg", "fg", "grow", "wrap", "mono", "border", "shadow", "aspect", "opacity", "center", "strike"],
   "tones": ["neutral", "accent", "positive", "warning", "danger", "info", "muted"],
   "flags": ["grow", "wrap", "mono", "center", "strike"],
@@ -1595,5 +1752,31 @@
     "catalog": "https://jotui.sents.dev/catalog/v1.json",
     "basicCatalog": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
     "fields": ["id", "component", "catalogId", "text", "label", "sub", "value", "state", "options", "min", "max", "traits", "action", "events", "style", "parts", "lang", "code", "children", "child", "tabs", "data", "variant", "enableDate", "url", "name", "tabValue"]
+  },
+  "props": {
+    "when": {
+      "doc": "draws the element only while its value is true (a `^field`, `@name` or `#id`; an empty list or string is false): `mark needs when:^needsYou`"
+    },
+    "unless": {
+      "doc": "draws the element only while its value is false: `row unless:^playing`"
+    },
+    "args": {
+      "doc": "makes its action a tool call: the body is an object from data (`args:^args`, `args:@camera`) or a list of keys, each `key=value` or a key read from the row, else the data model (`args:id`, `args:list=move-in`, `args:script,params`); controls add their value (`field:`), `pick` its picks; while the call runs the element is `:pending`, and `:failed` with the error shown if it fails"
+    },
+    "action": {
+      "doc": "the action's name from data, for elements whose tool the data names: `pick ^label action:^action args:^args`"
+    },
+    "open": {
+      "doc": "a press opens another widget in its own window, with `args:` as its input: `row open:reader/document args:doc`"
+    },
+    "or": {
+      "doc": "the text shown when the value is missing or empty: `text ^added or:0`"
+    },
+    "tip": {
+      "doc": "a tooltip on any element: `stat \"Revenue\" \"$12.4k\" tip:\"Last 30 days\"`"
+    },
+    "running": {
+      "doc": "a state name as a prop turns that state on while its value is true, so `:running` styles apply: `running:^running` (also `ringing paused alert needs conflict pending failed disabled`)"
+    }
   }
 }

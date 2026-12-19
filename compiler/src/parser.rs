@@ -541,6 +541,8 @@ pub fn read_expr(toks: &[Tok], from: usize) -> Option<(Expr, usize)> {
             Tok::Num(v) => Some(Expr::Num(*v)),
             Tok::Field(v) => Some(Expr::Field(v.clone())),
             Tok::Id(v) => Some(Expr::State(v.clone())),
+            // `@name` in an expression reads that value of the data model
+            Tok::Bind(v) => Some(Expr::State(v.clone())),
             Tok::Str { v, .. } => Some(Expr::Str(v.clone())),
             _ => None,
         }
@@ -641,7 +643,7 @@ pub fn parse_template(s: &str) -> Expr {
 fn starts_interpolation(s: &str) -> bool {
     let rest = s[1..].trim_start_matches(js::is_space);
     match rest.chars().next() {
-        Some(c) => c == '#' || c == '^' || c == '(' || c == '_' || c.is_ascii_alphanumeric(),
+        Some(c) => c == '#' || c == '^' || c == '@' || c == '(' || c == '_' || c.is_ascii_alphanumeric(),
         None => false,
     }
 }

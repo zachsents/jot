@@ -14,8 +14,8 @@ export interface Compiled {
 }
 
 export interface CompileOptions {
-  /** the host's rows for each @collection (a ```data fence of the same name wins) */
-  data?: Record<string, unknown[]>
+  /** the host's data model: rows for each @collection, or any JSON value (a ```data fence of the same name wins) */
+  data?: Record<string, unknown>
   /**
    * The source is complete (not a prefix of a stream): its last line is whole even with no trailing
    * newline, so nothing is left partial (a chart reports, a video loads at once).

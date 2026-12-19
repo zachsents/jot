@@ -69,10 +69,15 @@ fn path(p: String) -> Value {
     obj([("@path", Value::Str(p))])
 }
 
+/// A dotted name (`line.label`, `temp.c`) as a JSON pointer's segments (`line/label`).
+fn segs(name: String) -> String {
+    name.replace('.', "/")
+}
+
 fn tpl_part(e: &Value) -> Option<String> {
     match e.at("k").as_str() {
-        Some("state") => Some(format!("${{/{}}}", e.at("id").text())),
-        Some("field") => Some(format!("${{{}}}", e.at("name").text())),
+        Some("state") => Some(format!("${{/{}}}", segs(e.at("id").text()))),
+        Some("field") => Some(format!("${{{}}}", segs(e.at("name").text()))),
         _ => None,
     }
 }
@@ -86,8 +91,8 @@ pub fn dynamic(v: &Value) -> Value {
     };
     match o.at("k").as_str() {
         Some("num") | Some("str") | Some("bool") => o.at("v").clone(),
-        Some("state") => path(format!("/{}", o.at("id").text())),
-        Some("field") => obj([("@path", o.at("name").clone())]),
+        Some("state") => path(format!("/{}", segs(o.at("id").text()))),
+        Some("field") => path(segs(o.at("name").text())),
         Some("bin") => obj([
             ("@call", "math".into()),
             ("args", obj([("op", o.at("op").clone()), ("a", dynamic(o.at("a"))), ("b", dynamic(o.at("b")))])),
@@ -195,7 +200,7 @@ impl Emit {
         let nid = n.at("id");
         let nval = n.at("value");
         if nid.truthy() && !nval.truthy() {
-            c.set("value", path(format!("/{}", nid.text())));
+            c.set("value", path(format!("/{}", segs(nid.text()))));
         } else if nval.truthy() {
             c.set("value", dynamic(nval));
         }
@@ -312,9 +317,9 @@ impl Emit {
                 self.comps[col_slot] = obj([("id", Value::Str(tpl.clone())), ("component", "Column".into()), ("children", Value::Arr(children))]);
                 tpl
             };
-            c.set("children", obj([("componentId", Value::Str(tpl)), ("path", Value::Str(format!("/{}", bind.text())))]));
+            c.set("children", obj([("componentId", Value::Str(tpl)), ("path", Value::Str(format!("/{}", segs(bind.text()))))]));
         } else if bind.truthy() {
-            c.set("data", path(format!("/{}", bind.text())));
+            c.set("data", path(format!("/{}", segs(bind.text()))));
         } else if ty == "tabs" {
             let mut tabs = Vec::new();
             for t in &kids {

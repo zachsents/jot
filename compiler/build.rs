@@ -92,17 +92,20 @@ fn main() {
         }
         let _ = writeln!(
             out,
-            "    Component {{ name: {:?}, a2ui: {:?}, basic: {}, state: {:?}, collection: {}, flags: &{:?}, platforms: &{:?} }},",
+            "    Component {{ name: {:?}, a2ui: {:?}, basic: {}, state: {:?}, collection: {}, scalar: {}, flags: &{:?}, platforms: &{:?} }},",
             name,
             a2ui,
             d.at("basic").truthy(),
             d.at("state").as_str(),
             d.at("collection").truthy(),
+            d.at("scalar").truthy(),
             strs(d.at("flags")),
             plats
         );
     }
     out.push_str("];\n");
+    // components whose body is a fenced block in an existing language (a fence indented under one attaches to it)
+    list(&mut out, "FENCE_OWNERS", comps.iter().filter(|(_, d)| d.at("escape").as_arr().map_or(false, |a| !a.is_empty())).map(|(k, _)| k.clone()).collect());
 
     let mut traits: Vec<(String, Value)> = vocab.at("traits").as_obj().unwrap().iter().map(|(k, v)| (k.clone(), v.clone())).collect();
     traits.sort_by(|a, b| a.0.cmp(&b.0));
