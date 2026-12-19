@@ -1,0 +1,23 @@
+{
+  "id": "file-browser",
+  "title": "File browser",
+  "prompt": "Show my project as a file tree I can walk with the keyboard and type to jump in, select several files, with a toolbar to make a new folder, rename the selection and delete it (deleting needs my approval), and a details pane for what's selected.",
+  "data": {
+    "files": [
+      { "id": "src", "name": "src", "kind": "Folder", "size": "38 KB", "modified": "Today", "open": true, "children": [
+        { "id": "app", "name": "app.ts", "icon": "code", "kind": "TypeScript", "size": "12 KB", "modified": "Today" },
+        { "id": "lib", "name": "lib", "kind": "Folder", "size": "22 KB", "modified": "Yesterday", "children": [
+          { "id": "parse", "name": "parse.ts", "icon": "code", "kind": "TypeScript", "size": "9 KB", "modified": "Yesterday" },
+          { "id": "render", "name": "render.ts", "icon": "code", "kind": "TypeScript", "size": "13 KB", "modified": "Mon" }
+        ] },
+        { "id": "styles", "name": "styles.css", "icon": "code", "kind": "CSS", "size": "4 KB", "modified": "Mon" }
+      ] },
+      { "id": "docs", "name": "docs", "kind": "Folder", "size": "9 KB", "modified": "Mon", "children": [
+        { "id": "spec", "name": "SPEC.md", "icon": "pencil", "kind": "Markdown", "size": "7 KB", "modified": "Mon" },
+        { "id": "notes", "name": "notes.md", "icon": "pencil", "kind": "Markdown", "size": "2 KB", "modified": "Sun" }
+      ] },
+      { "id": "pkg", "name": "package.json", "icon": "braces", "kind": "JSON", "size": "1 KB", "modified": "Sun" },
+      { "id": "readme", "name": "README.md", "icon": "pencil", "kind": "Markdown", "size": "3 KB", "modified": "Sat" }
+    ]
+  }
+}

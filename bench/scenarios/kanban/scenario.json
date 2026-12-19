@@ -1,0 +1,20 @@
+{
+  "id": "kanban",
+  "title": "Kanban board",
+  "prompt": "Put my cards on a three-column board (To do, Doing, Done) where I can drag cards between and within columns or move them with the keyboard, add a card, and see how many cards each column has.",
+  "data": {
+    "todo": [
+      { "id": "c1", "title": "Write the launch post", "tag": "content", "tone": "info" },
+      { "id": "c2", "title": "Record the demo video", "tag": "content", "tone": "info" },
+      { "id": "c3", "title": "Fix the onboarding copy", "tag": "bug", "tone": "danger" }
+    ],
+    "doing": [
+      { "id": "c4", "title": "Pricing page", "tag": "design", "tone": "accent" },
+      { "id": "c5", "title": "Usage-based billing", "tag": "feature", "tone": "positive" }
+    ],
+    "done": [
+      { "id": "c6", "title": "Freeze the API", "tag": "feature", "tone": "positive" },
+      { "id": "c7", "title": "Pick a domain", "tag": "ops", "tone": "warning" }
+    ]
+  }
+}

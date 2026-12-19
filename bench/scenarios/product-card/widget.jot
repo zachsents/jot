@@ -1,0 +1,23 @@
+card w:[360px]
+  image src:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=720&q=70" alt:"Ridgeline trail runner" aspect:[4/3] radius:md
+  row align:between
+    col gap:1
+      title "Ridgeline Trail Runner"
+      row gap:2
+        rating 4.6
+        text "4.6 · 212 reviews" size:sm tone:muted
+    text "$128" size:xl weight:semibold
+  field "Color"
+    segmented #color danger | info | positive | neutral =danger
+  row gap:3
+    field "Size"
+      select #size 7 | 8 | 9 | 10 | 11 | 12 =9
+    field "Quantity"
+      number #qty 1..10 =1
+  button "Add to cart · ${#qty * 128}" icon:plus tone:accent !add_to_cart
+  collapsible #details "Details"
+    kv
+      item "Upper" "Recycled ripstop mesh"
+      item "Drop" "6 mm"
+      item "Weight" "268 g (size 9)"
+      item "Returns" "Free within 30 days"

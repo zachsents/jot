@@ -1,0 +1,14 @@
+{
+  "id": "music-player",
+  "title": "Music player",
+  "prompt": "Build a now-playing card: artwork, title and artist, a scrub bar with times, play/pause, previous and next, volume, and an up-next queue I can reorder.",
+  "data": {
+    "queue": [
+      { "id": "t1", "title": "Midnight Drive", "artist": "Neon Harbor", "length": 214, "time": "3:34", "art": "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?w=300&q=70" },
+      { "id": "t2", "title": "Paper Planes", "artist": "Lumen", "length": 187, "time": "3:07", "art": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=300&q=70" },
+      { "id": "t3", "title": "Slow Tide", "artist": "Marina Vale", "length": 245, "time": "4:05", "art": "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=300&q=70" },
+      { "id": "t4", "title": "Static Bloom", "artist": "Kites", "length": 198, "time": "3:18", "art": "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=300&q=70" },
+      { "id": "t5", "title": "Northern Lines", "artist": "The Quiet Hours", "length": 232, "time": "3:52", "art": "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?w=300&q=70" }
+    ]
+  }
+}

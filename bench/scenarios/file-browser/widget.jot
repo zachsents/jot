@@ -1,0 +1,37 @@
+card "Project" w:[620px]
+  toolbar "File actions"
+    button "New folder" icon:plus !new_folder
+    button "Rename" icon:pencil toggles:#renaming !edit
+    button "Delete" icon:trash ?delete
+  panel #renaming +dismissable > popup :below
+    input #newname "Name" !rename
+  grid cols:2 gap:4
+    tree #sel @files multiple label:"Files"
+    col gap:2
+      text "Details" weight:semibold
+      text "{#summary}" size:sm tone:muted
+      list @picked
+        col gap:0
+          text ^name weight:medium
+          text "{^kind} · {^size} · {^modified}" size:xs tone:muted
+  ```js
+  const flat = (xs) => xs.flatMap((x) => [x, ...flat(x.children ?? [])])
+  const prune = (xs, ids) => xs.filter((x) => !ids.includes(x.id)).map((x) => (x.children ? { ...x, children: prune(x.children, ids) } : x))
+  const rename = (xs, id, name) => xs.map((x) => (x.id === id ? { ...x, name } : x.children ? { ...x, children: rename(x.children, id, name) } : x))
+  derive("picked", (s) => flat(s.files).filter((f) => (s.sel ?? []).includes(f.id)))
+  derive("summary", (s) => ((s.sel ?? []).length ? `${s.sel.length} selected` : "Nothing selected"))
+  on("new_folder", () => {
+    const id = "f" + Date.now()
+    set("files", [...state.files, { id, name: "Untitled folder", kind: "Folder", size: "0 KB", modified: "Now", children: [] }])
+    set("sel", [id])
+  })
+  on("edit", () => set("newname", state.picked[0]?.name ?? ""))
+  on("rename", () => {
+    if (state.picked.length && state.newname.trim()) set("files", rename(state.files, state.picked[0].id, state.newname.trim()))
+    set("renaming", false)
+  })
+  on("delete", () => {
+    set("files", prune(state.files, state.sel ?? []))
+    set("sel", [])
+  })
+  ```

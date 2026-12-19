@@ -1,0 +1,6 @@
+{
+  "id": "product-card",
+  "title": "Product card",
+  "prompt": "Make a product card for the Ridgeline trail runner: photo, star rating, price, color swatches and a size picker, a quantity stepper, an Add to cart button that tells you what I picked, and a collapsible with the details.",
+  "data": {}
+}

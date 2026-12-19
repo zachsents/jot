@@ -1,0 +1,23 @@
+card "# design" w:[440px]
+  list @messages +stick h:[340px]
+    row gap:3 align:start
+      avatar ^name
+      col gap:0 grow
+        row gap:2
+          text ^name weight:semibold size:sm
+          text ^time tone:muted size:xs
+        text ^text wrap
+      menu icon:more label:"Message actions"
+        item "Copy" icon:copy !copy
+        item "Delete" icon:trash tone:danger ?delete
+  row gap:2
+    input #draft placeholder:"Message #design" grow !send
+    button "Send" icon:send tone:accent !send
+  ```js
+  on("send", () => {
+    if (!state.draft?.trim()) return
+    push("messages", { name: "You", time: "now", text: state.draft })
+    set("draft", "")
+  })
+  on("delete", (e) => set("messages", state.messages.filter((m) => m.id !== e.item.id)))
+  ```

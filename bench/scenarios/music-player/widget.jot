@@ -1,0 +1,60 @@
+card w:[380px]
+  row gap:3
+    image src:#art alt:"Album art" w:[88px] aspect:1 radius:md
+    col gap:0 grow
+      text "Now playing" size:xs tone:muted
+      title "{#track}"
+      text "{#artist}" tone:muted
+  col gap:1
+    slider #pos 0..100 step:0.1 label:"Seek" w:full
+    row align:between
+      text "{#elapsed}" size:xs tone:muted mono
+      text "-{#left}" size:xs tone:muted mono
+  row gap:2
+    button icon:restart label:"Previous" !prev
+    toggle #playing icon:play label:"Play" !play
+    button icon:skip label:"Next" !next
+    spacer
+    slider #volume 0..100 =70 label:"Volume" w:[120px]
+  text "Up next" weight:semibold size:sm
+  list @queue +sortable !reorder
+    row gap:2
+      icon grip tone:muted
+      avatar ^art
+      col gap:0 grow
+        text ^title
+        text ^artist size:sm tone:muted
+      text ^time size:sm tone:muted mono
+  ```js
+  const clock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`
+  const played = []
+  let now
+  const load = (t) => {
+    now = t
+    set("track", t.title)
+    set("artist", t.artist)
+    set("art", t.art)
+    set("pos", 0)
+  }
+  const next = () => {
+    if (!state.queue.length) return set("playing", false)
+    played.push(now)
+    load(state.queue[0])
+    set("queue", state.queue.slice(1))
+  }
+  load(state.queue[0])
+  set("queue", state.queue.slice(1))
+  derive("elapsed", (s) => clock(((s.pos ?? 0) / 100) * now.length))
+  derive("left", (s) => clock(now.length - ((s.pos ?? 0) / 100) * now.length))
+  on("next", next)
+  on("prev", () => {
+    if (state.pos > 2 || !played.length) return set("pos", 0)
+    set("queue", [now, ...state.queue])
+    load(played.pop())
+  })
+  every(1000, () => {
+    if (!state.playing) return
+    if (state.pos >= 100) next()
+    else set("pos", Math.min(100, state.pos + 100 / now.length))
+  })
+  ```

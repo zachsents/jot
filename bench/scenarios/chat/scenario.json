@@ -1,0 +1,17 @@
+{
+  "id": "chat",
+  "title": "Chat thread",
+  "prompt": "Show the #design channel's thread with avatars, keep it pinned to the newest message, let me send with Enter, and give each message a menu to copy it or delete it (deleting needs my approval).",
+  "data": {
+    "messages": [
+      { "id": "m1", "name": "Ana Ortiz", "time": "9:02", "text": "Morning! The new onboarding flow is up on staging." },
+      { "id": "m2", "name": "Ben Okafor", "time": "9:05", "text": "Nice. The empty states look much better." },
+      { "id": "m3", "name": "Ana Ortiz", "time": "9:06", "text": "Can someone check the copy on step 3?" },
+      { "id": "m4", "name": "Chloé Martin", "time": "9:11", "text": "On it. \"Get started\" reads better than \"Begin\"." },
+      { "id": "m5", "name": "Ben Okafor", "time": "9:14", "text": "Agreed. Also the progress dots are misaligned on mobile." },
+      { "id": "m6", "name": "Ana Ortiz", "time": "9:20", "text": "Fixed the dots, pushing now." },
+      { "id": "m7", "name": "Chloé Martin", "time": "9:24", "text": "Copy changes are in the doc, take a look when you can." },
+      { "id": "m8", "name": "Ben Okafor", "time": "9:31", "text": "Looks good to me. Ship it after lunch?" }
+    ]
+  }
+}

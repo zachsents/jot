@@ -1,0 +1,87 @@
+import type { Driver } from "../../../scripts/drive"
+import type { T } from "../../run"
+
+export default async function (d: Driver, t: T) {
+  const q = (s: string) => JSON.stringify(s)
+  const attr = (s: string, a: string) => d.eval<string | null>(`document.querySelector(${q(s)})?.getAttribute(${q(a)}) ?? null`)
+  const row = (v: string) => `ui-tree-item[value="${v}"] > ui-tree-item-label`
+  const sel = async () => [...((await d.state()).sel ?? [])].sort().join()
+  const flat = (xs: any[]): any[] => xs.flatMap((x) => [x, ...flat(x.children ?? [])])
+  const names = async () => flat((await d.state()).files).map((f) => f.name)
+  const details = () => d.eval<string>(`[...document.querySelectorAll(".jot-col")].find(c => c.textContent.startsWith("Details"))?.textContent ?? ""`)
+  const events = async (action: string, kind = "after") => (await d.events()).filter((e) => e.action === action && e.kind === kind)
+  const modClick = async (s: string, modifiers: number) => {
+    const c = await d.center(s)
+    await d.cdp.send("Input.dispatchMouseEvent", { type: "mousePressed", x: c.x, y: c.y, button: "left", buttons: 1, clickCount: 1, modifiers })
+    await d.cdp.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: c.x, y: c.y, button: "left", clickCount: 1, modifiers })
+    await d.frames(2)
+  }
+
+  t("a named, multi-selectable tree", (await attr("ui-tree", "role")) === "tree" && (await attr("ui-tree", "aria-label")) === "Files" && (await attr("ui-tree", "aria-multiselectable")) === "true")
+
+  await d.focus('ui-tree-item[value="src"]')
+  await d.key("ArrowDown")
+  await d.key("ArrowDown")
+  t("arrows walk the visible items", (await d.active())?.value === "lib")
+  await d.key("ArrowRight")
+  t("ArrowRight opens a folder", (await attr('ui-tree-item[value="lib"]', "aria-expanded")) === "true")
+  await d.key("p")
+  t("typing jumps to the next match (parse.ts)", (await d.active())?.value === "parse", (await d.active())?.value)
+  await Bun.sleep(900)
+
+  await d.click(row("app"))
+  await d.key("ArrowDown", { shift: true })
+  t("click selects, Shift+ArrowDown extends the selection", (await sel()) === "app,lib", await sel())
+  await modClick(row("readme"), 4)
+  t("Cmd-click adds one more", (await sel()) === "app,lib,readme", await sel())
+  const det = await details()
+  t("the details pane follows the selection", det.includes("3 selected") && det.includes("app.ts") && det.includes("TypeScript · 12 KB · Today") && det.includes("README.md"), det)
+
+  const toolbarStops = await d.eval<number>(`[...document.querySelectorAll('[role=toolbar] button')].filter(b => b.tabIndex === 0).length`)
+  await d.focus('[role=toolbar] button[tabindex="0"]')
+  await d.key("ArrowRight")
+  t("the toolbar is one Tab stop with arrow keys between its buttons", toolbarStops === 1 && (await d.active())?.label === "Rename", (await d.active())?.label)
+
+  await d.key("ArrowLeft")
+  await d.key("Enter")
+  await d.frames(3)
+  const added = flat((await d.state()).files).find((f) => f.name === "Untitled folder")
+  t("New folder adds a folder at the root and selects it", !!added && (await sel()) === added.id && (await events("new_folder")).length === 1)
+
+  await d.click(row(added?.id ?? ""))
+  t("a plain click toggles an item out of a multiple selection", (await sel()) === "")
+  await d.click(row("app"))
+  await d.click('ui-toolbar-button:nth-of-type(2) button')
+  await d.frames(3)
+  t("Rename opens its field prefilled with the name", (await d.eval(`!document.querySelector(".jot-panel").hidden`)) && (await d.state()).newname === "app.ts" && (await attr('ui-toolbar-button:nth-of-type(2) button', "aria-expanded")) === "true")
+  await d.click(".jot-panel input")
+  await d.eval(`document.querySelector(".jot-panel input").select()`)
+  await d.type("main")
+  await d.cdp.send("Input.insertText", { text: ".ts" })
+  await d.key("Enter")
+  await d.frames(3)
+  t("Enter renames it in the tree and closes the field", (await names()).includes("main.ts") && !(await names()).includes("app.ts") && (await d.eval(`document.querySelector(".jot-panel").hidden`)) && (await d.eval(`!!document.querySelector('ui-tree-item[value="app"]')?.textContent.includes("main.ts")`)))
+  await d.click('ui-toolbar-button:nth-of-type(2) button')
+  await d.frames(2)
+  await d.key("Escape")
+  await d.frames(2)
+  t("Escape dismisses the rename field", (await d.eval(`document.querySelector(".jot-panel").hidden`)) && (await d.state()).renaming === false)
+
+  await d.click(row("app"))
+  await d.click(row("pkg"))
+  await d.click(row("readme"))
+  await d.eval("jot.setApprove(false)")
+  await d.click('ui-toolbar-button:nth-of-type(3) button')
+  await Bun.sleep(200)
+  const asked = (await events("delete", "before")).at(-1)
+  t("Delete asks first; refused, both files stay", (await sel()) === "pkg,readme" && [...(asked?.state?.sel ?? [])].sort().join() === "pkg,readme" && (await names()).includes("package.json") && (await names()).includes("README.md"), JSON.stringify(asked?.state?.sel))
+  await d.eval("jot.setApprove(true)")
+
+  await d.eval(`(() => { const h = jot.renderer.hooks; window.__approve = h.approve; h.approve = (ev) => { jot.events.push(ev); return new Promise((r) => (window.__answer = r)) } })()`)
+  await d.click('ui-toolbar-button:nth-of-type(3) button')
+  await Bun.sleep(200)
+  t("while approval is pending nothing is deleted", (await names()).includes("package.json") && (await d.eval(`document.querySelector('ui-toolbar-button:nth-of-type(3) button').hasAttribute("data-pending")`)))
+  await d.eval(`window.__answer(true); jot.renderer.hooks.approve = window.__approve`)
+  await Bun.sleep(400)
+  t("approved, the selection is deleted and the details clear", !(await names()).includes("package.json") && !(await names()).includes("README.md") && (await sel()) === "" && (await details()).includes("Nothing selected"))
+}

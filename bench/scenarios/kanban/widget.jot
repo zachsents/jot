@@ -1,0 +1,39 @@
+grid cols:3 gap:3 w:[780px]
+  card
+    row
+      text "To do" weight:semibold grow
+      badge "{#n_todo}"
+    list @todo +transfer +sortable group:board label:"To do" !move
+      row gap:2
+        text ^title grow
+        badge ^tag tone:^tone
+      > item :dragging shadow:lg
+    input #draft placeholder:"Add a card…" !add
+  card
+    row
+      text "Doing" weight:semibold grow
+      badge "{#n_doing}"
+    list @doing +transfer +sortable group:board label:"Doing" !move
+      row gap:2
+        text ^title grow
+        badge ^tag tone:^tone
+      > item :dragging shadow:lg
+  card
+    row
+      text "Done" weight:semibold grow
+      badge "{#n_done}"
+    list @done +transfer +sortable group:board label:"Done" !move
+      row gap:2
+        text ^title grow
+        badge ^tag tone:^tone
+      > item :dragging shadow:lg
+  ```js
+  derive("n_todo", (s) => s.todo.length)
+  derive("n_doing", (s) => s.doing.length)
+  derive("n_done", (s) => s.done.length)
+  on("add", () => {
+    if (!state.draft?.trim()) return
+    push("todo", { title: state.draft.trim(), tag: "new", tone: "neutral" })
+    set("draft", "")
+  })
+  ```
