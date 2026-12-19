@@ -21,14 +21,24 @@ That's a card with a text field, and a list you can reorder by drag or keyboard,
 
 ## The numbers
 
-The benchmark covers 15 widgets: settings, todo, signup, checkout, onboarding, data table, dashboard, analytics, calendar, pricing, chat, product card, file browser, kanban and music player. Each one is written three ways: Jot, hand-written React/JSX, and the A2UI JSON it compiles to. Counts use Claude's own tokenizer (Messages API `usage.input_tokens`, claude-sonnet-5.5), with o200k_base as a cross-check.
+The benchmark covers 15 widgets: settings, todo, signup, checkout, onboarding, data table, dashboard, analytics, calendar, pricing, chat, product card, file browser, kanban and music player. Each one is written four ways:
+- Jot;
+- hand-written React/JSX;
+- OpenAI's [Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/) format (Markdown plus JSX primitives plus JS, what ChatGPT's model writes);
+- the A2UI JSON Jot compiles to.
 
-| | Jot | JSX | A2UI JSON | saved vs JSX | saved vs A2UI |
-|---|---:|---:|---:|---:|---:|
-| Claude tokens | 7,497 | 25,703 | 20,209 | **71%** | **63%** |
-| o200k tokens | 5,411 | 16,841 | 13,187 | 68% | 59% |
+Counts use Claude's own tokenizer (Messages API `usage.input_tokens`, claude-sonnet-5.5) and o200k_base, OpenAI's most recent published tokenizer (the one GPT-6 uses isn't public).
 
-The JSX baselines are hand-written (idiomatic React with shadcn, dnd-kit, tanstack and friends), so they're a fair guess at what a model writes, not a measurement of one. The full results, per scenario, with render, behavior, stress and accessibility checks, are in [bench/results/latest.md](bench/results/latest.md) ([json](bench/results/latest.json)).
+| | Jot | JSX | Intelligent UI | A2UI JSON | saved vs JSX | saved vs Intelligent UI | saved vs A2UI |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Claude tokens | 7,497 | 25,703 | 9,548 | 20,209 | **71%** | **21%** | **63%** |
+| o200k tokens | 5,411 | 16,841 | 6,724 | 13,187 | 68% | 20% | 59% |
+
+The JSX baselines are hand-written (idiomatic React with shadcn, dnd-kit, tanstack and friends), so they're a fair guess at what a model writes, not a measurement of one.
+
+OpenAI hasn't published Intelligent UI's grammar or component library: the article shows one full example. So that column is a reconstruction. [bench/iui/FORMAT.md](bench/iui/FORMAT.md) marks every rule as stated by the article or guessed, and every guess leans toward fewer tokens. Behaviors like keyboard reorder are given to it as a single prop, where Jot spells them out as traits. Read that column as a floor for their format.
+
+The full results, per scenario, with render, behavior, stress and accessibility checks, are in [bench/results/latest.md](bench/results/latest.md) ([json](bench/results/latest.json)).
 
 ## What's in it
 
