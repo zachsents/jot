@@ -1,0 +1,37 @@
+For **Sunday**, both Seattle and Portland are looking pleasantly dry, with sunshine developing through the day. Portland will be slightly warmer and sunnier earlier.
+
+### Seattle vs. Portland
+
+```js
+const cities = [["Seattle, WA", "53°F", "🌤️ Fog → Sun", "38°F", "2%", "1–5 PM"], ["Portland, OR", "56°F", "☀️ Mostly sunny", "39°F", "3%", "9 AM–5 PM"]]
+```
+
+<box direction="row">
+  {cities.map(([name, temp, cond, low, rain, sun]) => <card key={name}>
+    <text>{name}</text>
+    <text>**{temp}**</text>
+    <text>{cond}</text>
+    <text>Low: {low}</text>
+    <text>Rain chance</text>
+    <text>{rain}</text>
+    <text>Best sunshine</text>
+    <text>{sun}</text>
+  </card>)}
+</box>
+
+### Which city wins?
+
+Winner: Portland
+
+- **Warmer:** Portland by about 3°F.
+- **More sunshine:** Portland, especially in the morning.
+- **Drier:** Both are essentially rain-free.
+- **Cooler mornings:** Seattle has more persistent fog.
+
+### My recommendation
+
+If you’re planning outdoor activities, **Portland has the edge.** It’s a better bet for morning walks, brunch patios, and exploring outdoors.
+
+Seattle should be lovely too, but I’d plan outdoor activities for the afternoon once the fog clears.
+
+**Bottom line:** Bring a light jacket in either city. Expect crisp mornings, comfortable afternoons, and very little chance of rain.

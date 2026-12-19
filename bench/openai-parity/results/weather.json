@@ -1,0 +1,62 @@
+{
+ "page": "iui",
+ "theirs": "theirs/weather.png",
+ "source": "their frame theirs/weather.png",
+ "compile": {
+  "warnings": [],
+  "lines": 33
+ },
+ "tokens": {
+  "iui": {
+   "claude": 577,
+   "o200k": 354,
+   "chars": 1320
+  },
+  "jot": {
+   "claude": 653,
+   "o200k": 407,
+   "chars": 1424
+  },
+  "jotWire": {
+   "claude": 1315,
+   "o200k": 840,
+   "chars": 2824
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/weather.png",
+  "width": 410,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/weather.png",
+ "match": "close",
+ "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
+ "gaps": [
+  {
+   "gap": "inline bold and bullets in prose",
+   "kind": "vocab",
+   "detail": "Text has no Markdown, so bold runs and the bullet list are html blocks. A `md` component, or `**bold**` in text, would drop them."
+  },
+  {
+   "gap": "section heading size",
+   "kind": "vocab",
+   "detail": "`heading` is far larger than their small section titles, so text weight:semibold stands in. A `size:` on heading would fit."
+  },
+  {
+   "gap": "drawn weather icons",
+   "kind": "limit",
+   "detail": "Their line icons for fog and sun are images; Jot uses emoji."
+  },
+  {
+   "gap": "flat stat",
+   "kind": "limit",
+   "detail": "Jot's stat draws a boxed tile; theirs is plain muted label over value."
+  }
+ ]
+}

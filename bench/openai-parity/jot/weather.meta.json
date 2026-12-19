@@ -3,5 +3,29 @@
  "theirs": "weather.png",
  "width": 410,
  "bg": "#212121",
- "source": "their frame theirs/weather.png"
+ "source": "their frame theirs/weather.png",
+ "match": "close",
+ "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
+ "gaps": [
+  {
+   "gap": "inline bold and bullets in prose",
+   "kind": "vocab",
+   "detail": "Text has no Markdown, so bold runs and the bullet list are html blocks. A `md` component, or `**bold**` in text, would drop them."
+  },
+  {
+   "gap": "section heading size",
+   "kind": "vocab",
+   "detail": "`heading` is far larger than their small section titles, so text weight:semibold stands in. A `size:` on heading would fit."
+  },
+  {
+   "gap": "drawn weather icons",
+   "kind": "limit",
+   "detail": "Their line icons for fog and sun are images; Jot uses emoji."
+  },
+  {
+   "gap": "flat stat",
+   "kind": "limit",
+   "detail": "Jot's stat draws a boxed tile; theirs is plain muted label over value."
+  }
+ ]
 }
