@@ -190,25 +190,32 @@ async function stageSide() {
 async function stageReport() {
   const r = JSON.parse(readFileSync(join(here, "results.json"), "utf8"))
   const n = (x: number) => x.toLocaleString("en-US")
-  const pct = (a: number, b: number) => `${Math.round((1 - a / b) * 100)}%`
+  // Jot's size against theirs: "-12%" is smaller, "+81%" larger
+  const pct = (jot: number, theirs: number) => { const d = Math.round((jot / theirs - 1) * 100); return `${d > 0 ? "+" : ""}${d}%` }
+  const size = (jot: number, theirs: number) => (jot <= theirs ? `Jot ${Math.round((1 - jot / theirs) * 100)}% smaller` : `Jot ${Math.round((jot / theirs - 1) * 100)}% larger`)
+  const pages: Record<string, string> = { "gpt-6": "GPT-6", iui: "Intelligent UI" }
+  const median = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2 }
   const ws = Object.entries(r.results as Record<string, any>).filter(([, w]) => w.tokens)
   const t = r.totals
   const out: string[] = []
   out.push(`- **Widgets rebuilt:** ${ws.length}. ${["close", "partial", "no"].map((k) => `${r.match[k] ?? 0} ${k}`).join(", ")}.`)
   out.push(`- **Tokens, all ${ws.length} summed (their format → Jot):**`)
-  out.push(`  - Claude: ${n(t.claude.iui)} → ${n(t.claude.jot)} (${pct(t.claude.jot, t.claude.iui)} fewer).`)
-  out.push(`  - o200k: ${n(t.o200k.iui)} → ${n(t.o200k.jot)} (${pct(t.o200k.jot, t.o200k.iui)} fewer).`)
-  const larger = ws.filter(([, w]) => w.tokens.jot.claude > w.tokens.iui.claude).map(([id]) => id)
-  if (larger.length) out.push(`- **Where Jot is larger (Claude):** ${larger.join(", ")}.`)
-  out.push("", "| widget | page | match | Claude (theirs → Jot) | o200k (theirs → Jot) | Jot as A2UI wire (o200k) |", "|---|---|---|---:|---:|---:|")
+  out.push(`  - Claude: ${n(t.claude.iui)} → ${n(t.claude.jot)} (${size(t.claude.jot, t.claude.iui)}).`)
+  out.push(`  - o200k: ${n(t.o200k.iui)} → ${n(t.o200k.jot)} (${size(t.o200k.jot, t.o200k.iui)}).`)
+  for (const k of ["claude", "o200k"]) {
+    const d = ws.map(([, w]) => Math.round((w.tokens.jot[k] / w.tokens.iui[k] - 1) * 100))
+    const m = median(d)
+    out.push(`  - Per widget, ${k === "claude" ? "Claude" : "o200k"}: median ${m > 0 ? "+" : ""}${m}%; Jot is smaller in ${d.filter((x) => x < 0).length} of ${ws.length}.`)
+  }
+  out.push("", "| widget | post | match | Claude (theirs → Jot, change) | o200k (theirs → Jot, change) | Jot as A2UI wire (o200k) |", "|---|---|---|---:|---:|---:|")
   for (const [id, w] of ws) {
     const k = w.tokens
-    out.push(`| [${id}](#${id}) | ${w.page} | ${w.match ?? "unrated"} | ${k.iui.claude} → ${k.jot.claude}, ${pct(k.jot.claude, k.iui.claude)} | ${k.iui.o200k} → ${k.jot.o200k}, ${pct(k.jot.o200k, k.iui.o200k)} | ${k.jotWire.o200k} |`)
+    out.push(`| [${id}](#${id}) | ${pages[w.page] ?? w.page} | ${w.match ?? "unrated"} | ${k.iui.claude} → ${k.jot.claude}, ${pct(k.jot.claude, k.iui.claude)} | ${k.iui.o200k} → ${k.jot.o200k}, ${pct(k.jot.o200k, k.iui.o200k)} | ${k.jotWire.o200k} |`)
   }
   out.push(`| **total** | | | **${n(t.claude.iui)} → ${n(t.claude.jot)}, ${pct(t.claude.jot, t.claude.iui)}** | **${n(t.o200k.iui)} → ${n(t.o200k.jot)}, ${pct(t.o200k.jot, t.o200k.iui)}** | ${n(t.o200k.jotWire)} |`)
-  out.push("", "## Widgets", "")
+  out.push("", "## Widgets")
   for (const [id, w] of ws) {
-    out.push(`### ${id}`, "", `**${w.match ?? "unrated"}.** ${w.notes ?? ""} Source: ${w.source}. Files: [jot](jot/${id}.jot), [their format](iui/${id}.iui.mdx), [their frame](${w.theirs}).`, "")
+    out.push("", `### ${id}`, "", `**${w.match ?? "unrated"}.** ${w.notes ?? ""} Source: ${w.source}. Files: [jot](jot/${id}.jot), [their format](iui/${id}.iui.mdx), [their frame](${w.theirs}).`, "")
     if (w.side) out.push(`![${id}: theirs left, Jot right](${w.side})`, "")
     for (const g of w.gaps ?? []) out.push(`- **${g.gap}** (${g.kind === "vocab" ? "vocabulary we could add" : "stated limit"}): ${g.detail}`)
     if (w.compile?.warnings?.length) out.push(`- Compile warnings: ${w.compile.warnings.join("; ")}`)

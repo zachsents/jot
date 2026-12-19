@@ -41,6 +41,17 @@ OpenAI hasn't published Intelligent UI's grammar or component library: the artic
 
 The full results, per scenario, with render, behavior, stress and accessibility checks, are in [bench/results/latest.md](bench/results/latest.md) ([json](bench/results/latest.json)).
 
+### OpenAI's own demos
+
+We also rebuilt the 23 widgets OpenAI shows in its [GPT-6](https://openai.com/index/gpt-6-for-everyone/) and [Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/) posts, each in Jot and in their format. 13 match closely and 10 partly. Here Jot doesn't save tokens:
+
+| | Their format | Jot | |
+|---|---:|---:|---:|
+| Claude tokens | 31,664 | 33,151 | Jot 5% larger |
+| o200k tokens | 22,255 | 23,441 | Jot 5% larger |
+
+Their demos are mostly prose answers with a widget inside, and Markdown is already the cheapest way to write prose. Jot text has no inline bold or lists yet, and formatting a value takes a logic block. [bench/openai-parity/RESULTS.md](bench/openai-parity/RESULTS.md) has the side-by-sides, the per-widget table and every gap, ranked.
+
 ## What's in it
 
 - **107 components**:
