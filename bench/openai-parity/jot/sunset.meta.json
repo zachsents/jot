@@ -6,7 +6,7 @@
  "crop": 265,
  "source": "their frame theirs/sunset.png",
  "match": "partial",
- "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop.",
+ "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
  "gaps": [
   {
    "gap": "inline bold in prose",
@@ -31,7 +31,7 @@
   {
    "gap": "date formatting",
    "kind": "vocab",
-   "detail": "Day of year to \"June 21\" needs a derive in logic; a `fmt:date` on text would drop it."
+   "detail": "Day of year to \"June 21\" needs a month list and a derive in logic; a `fmt:date` on text would drop them."
   },
   {
    "gap": "house look",

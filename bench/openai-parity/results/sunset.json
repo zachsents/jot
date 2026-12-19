@@ -4,23 +4,23 @@
  "source": "their frame theirs/sunset.png",
  "compile": {
   "warnings": [],
-  "lines": 100
+  "lines": 102
  },
  "tokens": {
   "iui": {
-   "claude": 2920,
+   "claude": 2917,
    "o200k": 2173,
-   "chars": 5956
+   "chars": 5941
   },
   "jot": {
-   "claude": 3230,
-   "o200k": 2456,
-   "chars": 6699
+   "claude": 3131,
+   "o200k": 2360,
+   "chars": 6480
   },
   "jotWire": {
-   "claude": 4888,
-   "o200k": 3256,
-   "chars": 9381
+   "claude": 4761,
+   "o200k": 3152,
+   "chars": 9157
   },
   "data": {
    "claude": 0,
@@ -36,7 +36,7 @@
  },
  "side": "side/sunset.png",
  "match": "partial",
- "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop.",
+ "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
  "gaps": [
   {
    "gap": "inline bold in prose",
@@ -61,7 +61,7 @@
   {
    "gap": "date formatting",
    "kind": "vocab",
-   "detail": "Day of year to \"June 21\" needs a derive in logic; a `fmt:date` on text would drop it."
+   "detail": "Day of year to \"June 21\" needs a month list and a derive in logic; a `fmt:date` on text would drop them."
   },
   {
    "gap": "house look",
