@@ -172,7 +172,7 @@ const list = scenarios()
 const results: any = { ...prev, measuredAt: new Date().toISOString() }
 results.tokenizers = {
   claude: { label: `Claude tokenizer (${CLAUDE_MODEL.split("/")[1]}, Messages API usage.input_tokens)`, model: CLAUDE_MODEL },
-  o200k: { label: "o200k_base (tiktoken), cross-check" },
+  o200k: { label: "o200k_base (tiktoken)" },
 }
 if (want("tokens")) {
   const tk = await measureTokens(list)

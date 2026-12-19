@@ -1,197 +1,579 @@
 {
- "measuredAt": "2026-12-19T01:48:19.791Z",
- "tokenizers": {
-  "claude": {
-   "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
-   "model": "anthropic/claude-sonnet-5.5"
-  },
-  "o200k": {
-   "label": "o200k_base (tiktoken), cross-check"
-  }
- },
- "stress": [
-  {
-   "id": "adversarial",
-   "title": "Adversarial and malformed input fails gracefully",
-   "passed": 13,
-   "total": 13,
-   "ms": 23068,
-   "notes": "",
-   "checks": [
-    {
-     "name": "compile never throws (30 hand-written + 400 mutations)",
-     "ok": true,
-     "detail": "0 threw"
+  "measuredAt": "2026-12-19T02:43:08.501Z",
+  "tokenizers": {
+    "claude": {
+      "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
+      "model": "anthropic/claude-sonnet-5.5"
     },
-    {
-     "name": "every diagnostic is structured { line, level, message }",
-     "ok": true,
-     "detail": "0 not"
-    },
-    {
-     "name": "render never throws",
-     "ok": true,
-     "detail": "0 threw"
-    },
-    {
-     "name": "logic has no document, fetch or importScripts",
-     "ok": true,
-     "detail": "{\"a\":\"no document\",\"b\":\"no fetch\",\"c\":\"no importScripts\"}"
-    },
-    {
-     "name": "the page is intact",
-     "ok": true
-    },
-    {
-     "name": "logic stuck in a loop: a structured escape error {block,nodeId,line,message}",
-     "ok": true,
-     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797644835280}"
-    },
-    {
-     "name": "canvas that throws every frame: a structured escape error {block,nodeId,line,message}",
-     "ok": true,
-     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.005100000023841858\",\"at\":1797644839112}"
-    },
-    {
-     "name": "shader that doesn't compile: a structured escape error {block,nodeId,line,message}",
-     "ok": true,
-     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797644842822}"
-    },
-    {
-     "name": "chart that isn't JSON: a structured escape error {block,nodeId,line,message}",
-     "ok": true,
-     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797644846489}"
-    },
-    {
-     "name": "nothing escaped the HTML sandbox",
-     "ok": true
-    },
-    {
-     "name": "CSS couldn't restyle the page outside the widget",
-     "ok": true
-    },
-    {
-     "name": "Object.prototype is clean",
-     "ok": true
-    },
-    {
-     "name": "no uncaught exceptions on the page",
-     "ok": true,
-     "detail": ""
+    "o200k": {
+      "label": "o200k_base (tiktoken)"
     }
-   ]
   },
-  {
-   "id": "deep",
-   "title": "Deeply nested tree (120 levels)",
-   "passed": 5,
-   "total": 5,
-   "ms": 830,
-   "notes": "",
-   "checks": [
+  "stress": [
     {
-     "name": "compiles with no warnings",
-     "ok": true
+      "id": "adversarial",
+      "title": "Adversarial and malformed input fails gracefully",
+      "passed": 13,
+      "total": 13,
+      "ms": 23068,
+      "notes": "",
+      "checks": [
+        {
+          "name": "compile never throws (30 hand-written + 400 mutations)",
+          "ok": true,
+          "detail": "0 threw"
+        },
+        {
+          "name": "every diagnostic is structured { line, level, message }",
+          "ok": true,
+          "detail": "0 not"
+        },
+        {
+          "name": "render never throws",
+          "ok": true,
+          "detail": "0 threw"
+        },
+        {
+          "name": "logic has no document, fetch or importScripts",
+          "ok": true,
+          "detail": "{\"a\":\"no document\",\"b\":\"no fetch\",\"c\":\"no importScripts\"}"
+        },
+        {
+          "name": "the page is intact",
+          "ok": true
+        },
+        {
+          "name": "logic stuck in a loop: a structured escape error {block,nodeId,line,message}",
+          "ok": true,
+          "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797644835280}"
+        },
+        {
+          "name": "canvas that throws every frame: a structured escape error {block,nodeId,line,message}",
+          "ok": true,
+          "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.005100000023841858\",\"at\":1797644839112}"
+        },
+        {
+          "name": "shader that doesn't compile: a structured escape error {block,nodeId,line,message}",
+          "ok": true,
+          "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797644842822}"
+        },
+        {
+          "name": "chart that isn't JSON: a structured escape error {block,nodeId,line,message}",
+          "ok": true,
+          "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797644846489}"
+        },
+        {
+          "name": "nothing escaped the HTML sandbox",
+          "ok": true
+        },
+        {
+          "name": "CSS couldn't restyle the page outside the widget",
+          "ok": true
+        },
+        {
+          "name": "Object.prototype is clean",
+          "ok": true
+        },
+        {
+          "name": "no uncaught exceptions on the page",
+          "ok": true,
+          "detail": ""
+        }
+      ]
     },
     {
-     "name": "the bottom renders at full depth",
-     "ok": true,
-     "detail": "DOM depth 169"
+      "id": "deep",
+      "title": "Deeply nested tree (120 levels)",
+      "passed": 5,
+      "total": 5,
+      "ms": 830,
+      "notes": "",
+      "checks": [
+        {
+          "name": "compiles with no warnings",
+          "ok": true
+        },
+        {
+          "name": "the bottom renders at full depth",
+          "ok": true,
+          "detail": "DOM depth 169"
+        },
+        {
+          "name": "renders in under 1.5s",
+          "ok": true,
+          "detail": "50ms"
+        },
+        {
+          "name": "streams in line by line without throwing",
+          "ok": true
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "detail": ""
+        }
+      ]
     },
     {
-     "name": "renders in under 1.5s",
-     "ok": true,
-     "detail": "50ms"
+      "id": "escapes",
+      "title": "All escape hatches in one widget",
+      "passed": 11,
+      "total": 11,
+      "ms": 4638,
+      "notes": "",
+      "checks": [
+        {
+          "name": "no escaped-block errors",
+          "ok": true,
+          "detail": "[]"
+        },
+        {
+          "name": "shader draws a real frame",
+          "ok": true,
+          "detail": "732 colors, spread 765"
+        },
+        {
+          "name": "canvas draws",
+          "ok": true,
+          "detail": "154 colors"
+        },
+        {
+          "name": "chart draws",
+          "ok": true
+        },
+        {
+          "name": "logic ticks state",
+          "ok": true,
+          "detail": "ticks 13"
+        },
+        {
+          "name": "scoped CSS applies inside the widget",
+          "ok": true
+        },
+        {
+          "name": "scoped CSS stays inside the widget",
+          "ok": true
+        },
+        {
+          "name": "HTML renders, sanitized (no script, no handlers)",
+          "ok": true
+        },
+        {
+          "name": "raw IR JSON renders as a node",
+          "ok": true
+        },
+        {
+          "name": "shader keeps animating with its slider's state",
+          "ok": true
+        },
+        {
+          "name": "no console errors",
+          "ok": true,
+          "detail": ""
+        }
+      ]
     },
     {
-     "name": "streams in line by line without throwing",
-     "ok": true
-    },
-    {
-     "name": "no console errors",
-     "ok": true,
-     "detail": ""
+      "id": "prefixes",
+      "title": "Streaming: correct render at every token prefix",
+      "passed": 2,
+      "total": 2,
+      "ms": 1071,
+      "notes": "",
+      "checks": [
+        {
+          "name": "6 documents, 1571 token prefixes, all render and stay consistent",
+          "ok": true,
+          "detail": "0 documents failed"
+        },
+        {
+          "name": "no console errors while streaming",
+          "ok": true,
+          "detail": ""
+        }
+      ]
     }
-   ]
+  ],
+  "aggregate": {
+    "claude": {
+      "jot": 7497,
+      "jsx": 25703,
+      "a2ui": 20209,
+      "tree": 17412,
+      "vsJsx": 0.708321985760417,
+      "vsA2ui": 0.629026671285071,
+      "vsTree": 0.569434872501723
+    },
+    "o200k": {
+      "jot": 5411,
+      "jsx": 16841,
+      "a2ui": 13187,
+      "tree": 10912,
+      "vsJsx": 0.6787007897393267,
+      "vsA2ui": 0.5896716463183438,
+      "vsTree": 0.5041239002932552
+    }
   },
-  {
-   "id": "escapes",
-   "title": "All escape hatches in one widget",
-   "passed": 11,
-   "total": 11,
-   "ms": 4638,
-   "notes": "",
-   "checks": [
+  "scenarios": [
     {
-     "name": "no escaped-block errors",
-     "ok": true,
-     "detail": "[]"
+      "id": "settings",
+      "title": "App settings",
+      "tokens": {
+        "claude": {
+          "jot": 509,
+          "jsx": 1686,
+          "a2ui": 1541,
+          "tree": 1304
+        },
+        "o200k": {
+          "jot": 365,
+          "jsx": 1115,
+          "a2ui": 998,
+          "tree": 798
+        },
+        "chars": {
+          "jot": 1287,
+          "jsx": 4577,
+          "a2ui": 3467,
+          "tree": 2785
+        }
+      }
     },
     {
-     "name": "shader draws a real frame",
-     "ok": true,
-     "detail": "732 colors, spread 765"
+      "id": "music-player",
+      "title": "Music player",
+      "tokens": {
+        "claude": {
+          "jot": 826,
+          "jsx": 1714,
+          "a2ui": 1886,
+          "tree": 1655
+        },
+        "o200k": {
+          "jot": 603,
+          "jsx": 1145,
+          "a2ui": 1240,
+          "tree": 1050
+        },
+        "chars": {
+          "jot": 1835,
+          "jsx": 4138,
+          "a2ui": 3899,
+          "tree": 3341
+        }
+      }
     },
     {
-     "name": "canvas draws",
-     "ok": true,
-     "detail": "154 colors"
+      "id": "calendar",
+      "title": "Team calendar",
+      "tokens": {
+        "claude": {
+          "jot": 281,
+          "jsx": 1088,
+          "a2ui": 1032,
+          "tree": 821
+        },
+        "o200k": {
+          "jot": 215,
+          "jsx": 725,
+          "a2ui": 686,
+          "tree": 517
+        },
+        "chars": {
+          "jot": 719,
+          "jsx": 2874,
+          "a2ui": 2228,
+          "tree": 1681
+        }
+      }
     },
     {
-     "name": "chart draws",
-     "ok": true
+      "id": "chat",
+      "title": "Chat thread",
+      "tokens": {
+        "claude": {
+          "jot": 313,
+          "jsx": 1087,
+          "a2ui": 951,
+          "tree": 827
+        },
+        "o200k": {
+          "jot": 227,
+          "jsx": 682,
+          "a2ui": 615,
+          "tree": 508
+        },
+        "chars": {
+          "jot": 760,
+          "jsx": 2812,
+          "a2ui": 2043,
+          "tree": 1729
+        }
+      }
     },
     {
-     "name": "logic ticks state",
-     "ok": true,
-     "detail": "ticks 13"
+      "id": "signup",
+      "title": "Sign-up form",
+      "tokens": {
+        "claude": {
+          "jot": 436,
+          "jsx": 1903,
+          "a2ui": 1126,
+          "tree": 918
+        },
+        "o200k": {
+          "jot": 308,
+          "jsx": 1205,
+          "a2ui": 722,
+          "tree": 575
+        },
+        "chars": {
+          "jot": 983,
+          "jsx": 5650,
+          "a2ui": 2423,
+          "tree": 1895
+        }
+      }
     },
     {
-     "name": "scoped CSS applies inside the widget",
-     "ok": true
+      "id": "product-card",
+      "title": "Product card",
+      "tokens": {
+        "claude": {
+          "jot": 382,
+          "jsx": 1560,
+          "a2ui": 1108,
+          "tree": 942
+        },
+        "o200k": {
+          "jot": 272,
+          "jsx": 1064,
+          "a2ui": 731,
+          "tree": 592
+        },
+        "chars": {
+          "jot": 814,
+          "jsx": 3819,
+          "a2ui": 2372,
+          "tree": 1897
+        }
+      }
     },
     {
-     "name": "scoped CSS stays inside the widget",
-     "ok": true
+      "id": "checkout",
+      "title": "Checkout",
+      "tokens": {
+        "claude": {
+          "jot": 660,
+          "jsx": 2310,
+          "a2ui": 2163,
+          "tree": 1847
+        },
+        "o200k": {
+          "jot": 474,
+          "jsx": 1527,
+          "a2ui": 1417,
+          "tree": 1149
+        },
+        "chars": {
+          "jot": 1679,
+          "jsx": 6482,
+          "a2ui": 4692,
+          "tree": 3781
+        }
+      }
     },
     {
-     "name": "HTML renders, sanitized (no script, no handlers)",
-     "ok": true
+      "id": "todo",
+      "title": "Todo list",
+      "tokens": {
+        "claude": {
+          "jot": 407,
+          "jsx": 1686,
+          "a2ui": 1062,
+          "tree": 913
+        },
+        "o200k": {
+          "jot": 305,
+          "jsx": 1062,
+          "a2ui": 695,
+          "tree": 571
+        },
+        "chars": {
+          "jot": 959,
+          "jsx": 4117,
+          "a2ui": 2266,
+          "tree": 1906
+        }
+      }
     },
     {
-     "name": "raw IR JSON renders as a node",
-     "ok": true
+      "id": "dashboard",
+      "title": "Sales dashboard",
+      "tokens": {
+        "claude": {
+          "jot": 213,
+          "jsx": 1541,
+          "a2ui": 705,
+          "tree": 582
+        },
+        "o200k": {
+          "jot": 155,
+          "jsx": 989,
+          "a2ui": 466,
+          "tree": 368
+        },
+        "chars": {
+          "jot": 459,
+          "jsx": 4012,
+          "a2ui": 1477,
+          "tree": 1186
+        }
+      }
     },
     {
-     "name": "shader keeps animating with its slider's state",
-     "ok": true
+      "id": "kanban",
+      "title": "Kanban board",
+      "tokens": {
+        "claude": {
+          "jot": 486,
+          "jsx": 1542,
+          "a2ui": 1511,
+          "tree": 1302
+        },
+        "o200k": {
+          "jot": 347,
+          "jsx": 1011,
+          "a2ui": 967,
+          "tree": 791
+        },
+        "chars": {
+          "jot": 1125,
+          "jsx": 3624,
+          "a2ui": 3183,
+          "tree": 2673
+        }
+      }
     },
     {
-     "name": "no console errors",
-     "ok": true,
-     "detail": ""
+      "id": "file-browser",
+      "title": "File browser",
+      "tokens": {
+        "claude": {
+          "jot": 749,
+          "jsx": 1739,
+          "a2ui": 1540,
+          "tree": 1369
+        },
+        "o200k": {
+          "jot": 531,
+          "jsx": 1126,
+          "a2ui": 997,
+          "tree": 865
+        },
+        "chars": {
+          "jot": 1695,
+          "jsx": 4170,
+          "a2ui": 3267,
+          "tree": 2801
+        }
+      }
+    },
+    {
+      "id": "pricing",
+      "title": "Pricing plans",
+      "tokens": {
+        "claude": {
+          "jot": 475,
+          "jsx": 1118,
+          "a2ui": 1691,
+          "tree": 1432
+        },
+        "o200k": {
+          "jot": 339,
+          "jsx": 726,
+          "a2ui": 1109,
+          "tree": 888
+        },
+        "chars": {
+          "jot": 1249,
+          "jsx": 3066,
+          "a2ui": 3724,
+          "tree": 3001
+        }
+      }
+    },
+    {
+      "id": "onboarding",
+      "title": "Onboarding stepper",
+      "tokens": {
+        "claude": {
+          "jot": 343,
+          "jsx": 2731,
+          "a2ui": 1059,
+          "tree": 860
+        },
+        "o200k": {
+          "jot": 236,
+          "jsx": 1850,
+          "a2ui": 660,
+          "tree": 530
+        },
+        "chars": {
+          "jot": 874,
+          "jsx": 7455,
+          "a2ui": 2385,
+          "tree": 1850
+        }
+      }
+    },
+    {
+      "id": "analytics",
+      "title": "Growth model",
+      "tokens": {
+        "claude": {
+          "jot": 1187,
+          "jsx": 2116,
+          "a2ui": 1891,
+          "tree": 1808
+        },
+        "o200k": {
+          "jot": 869,
+          "jsx": 1445,
+          "a2ui": 1270,
+          "tree": 1189
+        },
+        "chars": {
+          "jot": 2359,
+          "jsx": 4829,
+          "a2ui": 3620,
+          "tree": 3363
+        }
+      }
+    },
+    {
+      "id": "data-table",
+      "title": "Orders table",
+      "tokens": {
+        "claude": {
+          "jot": 230,
+          "jsx": 1882,
+          "a2ui": 943,
+          "tree": 832
+        },
+        "o200k": {
+          "jot": 165,
+          "jsx": 1169,
+          "a2ui": 614,
+          "tree": 521
+        },
+        "chars": {
+          "jot": 553,
+          "jsx": 4845,
+          "a2ui": 2042,
+          "tree": 1735
+        }
+      }
     }
-   ]
-  },
-  {
-   "id": "prefixes",
-   "title": "Streaming: correct render at every token prefix",
-   "passed": 2,
-   "total": 2,
-   "ms": 1071,
-   "notes": "",
-   "checks": [
-    {
-     "name": "6 documents, 1571 token prefixes, all render and stay consistent",
-     "ok": true,
-     "detail": "0 documents failed"
-    },
-    {
-     "name": "no console errors while streaming",
-     "ok": true,
-     "detail": ""
-    }
-   ]
-  }
- ]
+  ]
 }
