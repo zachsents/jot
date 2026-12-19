@@ -4,23 +4,23 @@
  "source": "their frame theirs/star-trails.png",
  "compile": {
   "warnings": [],
-  "lines": 18
+  "lines": 17
  },
  "tokens": {
   "iui": {
-   "claude": 589,
-   "o200k": 406,
-   "chars": 1098
+   "claude": 596,
+   "o200k": 413,
+   "chars": 1121
   },
   "jot": {
-   "claude": 443,
-   "o200k": 326,
-   "chars": 812
+   "claude": 428,
+   "o200k": 314,
+   "chars": 782
   },
   "jotWire": {
-   "claude": 640,
-   "o200k": 454,
-   "chars": 1176
+   "claude": 624,
+   "o200k": 440,
+   "chars": 1147
   },
   "data": {
    "claude": 0,

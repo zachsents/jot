@@ -4,12 +4,11 @@ canvas h:[160px]
   const stars = Array.from({ length: 260 }, (_, i) => ({ r: 8 + ((i * 97) % 211) * 1.1, a: (i * 2.399) % 6.283 }))
   frame(() => {
     clear("#06101c")
-    const cx = w * 0.52, cy = h * 0.48, sweep = (state.hours / 24) * 6.283
-    for (const s of stars) {
-      const n = Math.max(2, Math.ceil(sweep * 8)), pts = []
-      for (let k = 0; k <= n; k++) { const a = s.a + (sweep * k) / n; pts.push([cx + s.r * Math.cos(a), cy + s.r * Math.sin(a)]) }
-      path(pts, "rgb(190 210 235 / .75)", 1)
-    }
+    const cx = w * 0.52, cy = h * 0.48, sweep = (state.hours / 24) * 6.283, n = Math.ceil(sweep * 8) + 2
+    for (const s of stars) path(Array.from({ length: n + 1 }, (_, k) => {
+      const a = s.a + (sweep * k) / n
+      return [cx + s.r * Math.cos(a), cy + s.r * Math.sin(a)]
+    }), "rgb(190 210 235 / .75)", 1)
     circle(cx, cy, 3, "#f5d76e")
     text("Celestial pole", cx + 8, cy - 16, "#dde", 12, "left")
     text("Same sky · fixed camera", 12, h - 18, "#8fb2d8", 12, "left")
