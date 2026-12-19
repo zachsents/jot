@@ -20,5 +20,12 @@ export function repairMessage(errors: EscapeErr[]): string {
 
 ${parts.join("\n\n")}
 
-Fix only those blocks (keep every other line the same) and re-emit the whole widget. Check the escape contracts: WGSL types and names, the canvas API's real functions, strict JSON. Shorthand only, no prose.`
+Fix only those blocks. Answer with nothing but, for each broken block, a line \`fix <nodeLine>\` followed by the whole corrected fence (opening \`\`\`lang line, the code, closing \`\`\`), for example:
+
+fix 12
+\`\`\`wgsl
+fn frag(uv: vec2f) -> vec4f { return vec4f(uv, 0.5, 1.0); }
+\`\`\`
+
+Check the escape contracts: WGSL types and reserved names, the canvas API's real functions, strict JSON for Vega-Lite. No prose.`
 }

@@ -35,10 +35,30 @@ function badge(n: IRNode) {
   return b
 }
 
+/**
+ * While live mode repairs a widget, a failed block shows a quiet "fixing" state instead of its error
+ * (the agent already has the error). After the repair cap, the errors show.
+ */
+export function setQuietErrors(r: WebRenderer, on: boolean) {
+  r.shared.set("quietErrors", on)
+  if (on) return
+  const pending = (r.shared.get("heldErrors") as Map<HTMLElement, () => void> | undefined) ?? new Map()
+  for (const [el, show] of pending) if (el.isConnected) show()
+  pending.clear()
+}
+
 /** Show a block's error in its own box (the agent hears it too). */
-function showError(el: HTMLElement, message: string | undefined, line?: number, unsupported = false) {
+function showError(el: HTMLElement, message: string | undefined, line?: number, unsupported = false, r?: WebRenderer) {
   el.querySelector(":scope > .jot-escape-error")?.remove()
+  el.removeAttribute("data-repairing")
   if (!message) return
+  if (r && r.shared.get("quietErrors") && !unsupported) {
+    el.setAttribute("data-repairing", "")
+    const held = (r.shared.get("heldErrors") as Map<HTMLElement, () => void> | undefined) ?? new Map()
+    r.shared.set("heldErrors", held)
+    held.set(el, () => showError(el, message, line, unsupported))
+    return
+  }
   const m = document.createElement("div")
   m.className = "jot-escape-error"
   m.dataset.kind = unsupported ? "unsupported" : "error"
@@ -58,7 +78,7 @@ function reporter(r: WebRenderer, n: IRNode, el: HTMLElement, cleanups: (() => v
     fail(message: string, line?: number) {
       failed = true
       t.fail(message, line)
-      showError(el, message, line)
+      showError(el, message, line, false, r)
     },
     unsupported(message: string) {
       t.unsupported(message)
