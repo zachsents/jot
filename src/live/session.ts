@@ -218,13 +218,7 @@ export class LiveSession {
 /** The server's model stream (`/api/generate`), as a Generator. */
 export function serverGenerator(base = ""): Generator {
   return async function* (req, signal) {
-    let pass: string | null = null
-    try {
-      pass = localStorage.getItem("jot.pass")
-    } catch {}
-    const headers: Record<string, string> = { "content-type": "application/json" }
-    if (pass) headers["x-jot-pass"] = pass
-    const res = await fetch(`${base}/api/generate`, { method: "POST", headers, body: JSON.stringify(req), signal })
+    const res = await fetch(`${base}/api/generate`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(req), signal })
     if (!res.ok || !res.body) throw new Error(await res.text())
     const reader = res.body.getReader()
     const dec = new TextDecoder()

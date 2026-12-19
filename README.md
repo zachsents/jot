@@ -5,6 +5,7 @@
 - Live site: **[jotui.sents.dev](https://jotui.sents.dev)**. It has a streaming split view, a gallery of every component, the benchmark with every widget live, how to integrate it, and the spec.
 - [Why it exists](https://jotui.sents.dev/why), in four short paragraphs.
 - [How to use it](https://jotui.sents.dev/integrate): in Claude and other MCP Apps hosts, or in a system of your own ([docs/INTEGRATE.md](docs/INTEGRATE.md)).
+- [Jot in Switch](docs/SWITCH.md): the integration plan and what's decided.
 - [The spec](docs/SPEC.md) is one page with a frozen grammar. It's followed by the vocabulary, generated from the source.
 - Recordings: [a widget streaming in](docs/media/stream.mp4), [drag and keyboard reorder](docs/media/reorder.mp4), and [a broken widget repaired by Claude](docs/media/repair.mp4).
 

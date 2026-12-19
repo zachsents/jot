@@ -3,11 +3,5 @@
   "framework": null,
   "buildCommand": "cd site && vite build",
   "outputDirectory": "site/dist/client",
-  "functions": {
-    "api/*.js": {
-      "maxDuration": 300,
-      "includeFiles": "{docs/SPEC.md,docs/ESCAPES.md,src/examples/*.ui}"
-    }
-  },
   "trailingSlash": false
 }

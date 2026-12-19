@@ -94,17 +94,6 @@ export async function streamModel(key: string, system: string, body: GenerateBod
   })
 }
 
-/** Live mode can sit behind a passcode (JOT_LIVE_PASSCODE), sent as x-jot-pass. True when the request may call the model. */
-export function passOk(req: Request) {
-  const want = process.env.JOT_LIVE_PASSCODE
-  if (!want) return true
-  const got = req.headers.get("x-jot-pass") ?? ""
-  if (got.length !== want.length) return false
-  let diff = 0
-  for (let i = 0; i < want.length; i++) diff |= want.charCodeAt(i) ^ got.charCodeAt(i)
-  return diff === 0
-}
-
 /** The gateway key: this process's env, else the one the Switch core on this Mac runs with. */
 export async function findKey(): Promise<{ key?: string; reason?: string }> {
   if (process.env.AI_GATEWAY_API_KEY) return { key: process.env.AI_GATEWAY_API_KEY }

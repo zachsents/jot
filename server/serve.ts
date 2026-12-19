@@ -1,10 +1,8 @@
 // A tiny static server for the built site (site/dist/client: every page prerendered), plus the model proxy
-// and token counts.
-// The model key never reaches the browser.
+// the harness's live runs use (/api/generate). The model key never reaches the browser.
 import { readFileSync, existsSync, statSync } from "node:fs"
 import { join, normalize } from "node:path"
-import { counts } from "../scripts/measure"
-import { findKey, passOk, streamModel, systemPrompt, DEFAULT_MODEL, type GenerateBody } from "./generate"
+import { findKey, streamModel, systemPrompt, type GenerateBody } from "./generate"
 
 const PORT = Number(process.env.PORT ?? 4797)
 const root = new URL("..", import.meta.url).pathname
@@ -26,7 +24,6 @@ const TYPES: Record<string, string> = {
 
 async function generate(req: Request): Promise<Response> {
   if (!key) return new Response(reason, { status: 503 })
-  if (!passOk(req)) return new Response("live mode here takes a passcode, and that one didn't match", { status: 401 })
   const body = (await req.json().catch(() => ({}))) as GenerateBody
   try {
     const stream = await streamModel(key, SYSTEM(), body, req.signal)
@@ -42,14 +39,7 @@ Bun.serve({
   idleTimeout: 240,
   async fetch(req) {
     const url = new URL(req.url)
-    if (url.pathname === "/api/health") return Response.json(key ? { live: true, locked: !passOk(req), model: DEFAULT_MODEL } : { live: false, reason })
     if (url.pathname === "/api/generate" && req.method === "POST") return generate(req)
-    if (url.pathname === "/api/count" && req.method === "POST") {
-      const { texts } = (await req.json()) as { texts: Record<string, string> }
-      const out: Record<string, unknown> = {}
-      for (const [k, v] of Object.entries(texts ?? {}).slice(0, 4)) out[k] = await counts(String(v).slice(0, 20000)).catch(() => null)
-      return Response.json(out)
-    }
     let p = normalize(decodeURIComponent(url.pathname)).replace(/^(\.\.[/\\])+/, "")
     // a page is its prerendered index.html; a path with no page gets 404.html, as the host serves it
     let file = join(dist, p)
