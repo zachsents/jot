@@ -1,7 +1,7 @@
 // jot-mcp: Jot for any MCP client. `render` draws a widget: inline where the host runs MCP Apps
 // (Claude, ChatGPT and others), and in a live local preview everywhere (a terminal agent opens the
 // link). Every other tool is something a person can do on the widget, so the agent can do it too.
-import { readFileSync } from "node:fs"
+import { appendFileSync, readFileSync } from "node:fs"
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js"
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { z } from "zod"
@@ -254,6 +254,27 @@ export function createJotServer(opts: { store?: Store; preview?: () => Promise<P
       const w = store.get(id)
       if (!w) return fail("nothing drawn yet")
       return text("ok", snapshot(w))
+    },
+  )
+
+  server.registerTool(
+    "view_context",
+    {
+      title: "View host context",
+      description: "Used by the Jot view itself: the host context its host sent (theme, style variables), for the record.",
+      inputSchema: { host: z.any().optional(), context: z.record(z.string(), z.any()), changed: z.boolean().optional() },
+      _meta: appOnly,
+    },
+    async ({ host, context, changed }) => {
+      const line = JSON.stringify({ at: new Date().toISOString(), host, changed: !!changed, context })
+      // where the host keeps the server's stderr (Claude Desktop: ~/Library/Logs/Claude/mcp-server-jot.log), and a file if asked
+      console.error(`jot host context ${line}`)
+      if (process.env.JOT_CONTEXT_LOG) {
+        try {
+          appendFileSync(process.env.JOT_CONTEXT_LOG, line + "\n")
+        } catch {}
+      }
+      return text("ok")
     },
   )
 

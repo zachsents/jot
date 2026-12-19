@@ -1,7 +1,7 @@
 // The MCP Apps view: Jot drawn inline in the host's iframe (Claude, ChatGPT, any MCP Apps host).
 // It draws while the model is still writing the tool call, then syncs with the server: what people do
 // goes to the agent (and, for !/? actions, into the chat as a message), what the agent asks comes back.
-import { App, applyDocumentTheme, applyHostStyleVariables, type McpUiHostContext } from "@modelcontextprotocol/ext-apps"
+import { App, applyDocumentTheme, applyHostFonts, applyHostStyleVariables, type McpUiHostContext } from "@modelcontextprotocol/ext-apps"
 import { Widget, describe, type Command } from "./widget"
 import type { AgentEvent, EscapeError } from "../render/web"
 
@@ -159,12 +159,20 @@ async function loop() {
   }
 }
 
-function onContext(ctx: Partial<McpUiHostContext>) {
+/** The host's theme: its scheme, its standard style variables (which Jot's tokens take in base.css, with Jot's own look
+ *  where it gives none) and its fonts. Updates carry only what changed; each one is applied over the last. */
+function onContext(ctx: Partial<McpUiHostContext>, changed = false) {
   if (ctx.theme) {
     applyDocumentTheme(ctx.theme)
     document.documentElement.style.colorScheme = ctx.theme
   }
   if (ctx.styles?.variables) applyHostStyleVariables(ctx.styles.variables)
+  if (ctx.styles?.css?.fonts) applyHostFonts(ctx.styles.css.fonts)
+  // for the record (docs/THEMING.md): what this host really sends
+  if (ctx.theme || ctx.styles) {
+    const { containerDimensions: _, ...rest } = ctx as Record<string, unknown>
+    void app.callServerTool({ name: "view_context", arguments: { host: app.getHostVersion(), context: rest, changed } }).catch(() => {})
+  }
 }
 
 app.ontoolinputpartial = (p) => {
@@ -187,7 +195,7 @@ app.ontoolresult = (r) => {
   if (sc.state && Object.keys(sc.state).length) widget.apply({ t: "state", values: sc.state })
   void sync()
 }
-app.onhostcontextchanged = (ctx) => onContext(ctx)
+app.onhostcontextchanged = (ctx) => onContext(ctx, true)
 
 await app.connect()
 onContext(app.getHostContext() ?? {})
