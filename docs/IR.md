@@ -63,4 +63,4 @@ Arithmetic is the catalog's one function: `{"@call": "math", "args": {"op": "*",
 
 ## Why A2UI
 
-Switch's widgets are A2UI today. Desktop draws them with gpui and the iPhone with A2UISwiftUI. A Jot widget arrives in the same shape, so the native renderers need new components and behaviors, not a new format. The compiler's report says, per subtree, what each platform draws natively, what degrades and what it can't draw yet (`jot compile --report`, or the report panel on the site).
+Switch's widgets are A2UI today. Desktop draws them with gpui and the iPhone with A2UISwiftUI. A Jot widget arrives in the same shape, so the native renderers need new components and behaviors, not a new format. The compiler's report says, per subtree, what each platform draws natively, what degrades and what it can't draw yet (`jot compile --report`).
