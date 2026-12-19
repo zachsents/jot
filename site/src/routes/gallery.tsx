@@ -3,11 +3,13 @@
 import { createFileRoute, useHydrated } from "@tanstack/react-router"
 import { InputGroup, Input } from "@ui-sdk/react/input"
 import { Radio, RadioGroup } from "@ui-sdk/react/radio"
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@ui-sdk/react/segmented-control"
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react"
 import type { EscapeError } from "../../../src/render/web"
 import { Tile } from "../components/tile"
 import { Icon } from "../components/ui"
 import { allBlocks, label, type Block } from "../lib/gallery"
+import { HOST_THEMES } from "../lib/host-themes"
 import { galleryState } from "../lib/hooks"
 import { inline } from "../lib/markdown"
 import { useReady } from "../lib/ready"
@@ -19,7 +21,10 @@ const counts = new Map<string, number>()
 for (const b of blocks) counts.set(b.family, (counts.get(b.family) ?? 0) + 1)
 
 export const Route = createFileRoute("/gallery")({
-  validateSearch: (s: Record<string, unknown>): { family?: string } => (typeof s.family === "string" && families.includes(s.family) ? { family: s.family } : {}),
+  validateSearch: (s: Record<string, unknown>): { family?: string; host?: string } => ({
+    ...(typeof s.family === "string" && families.includes(s.family) ? { family: s.family } : {}),
+    ...(typeof s.host === "string" && HOST_THEMES.some((t) => t.id === s.host && t.id !== "default") ? { host: s.host } : {}),
+  }),
   head: () => seo({ title: "Gallery · Jot", path: "/gallery", description: "Every Jot component and behavior, each one live: press, drag and type in them, and see what they send the agent." }),
   component: Gallery,
 })
@@ -53,6 +58,8 @@ function Gallery() {
   // the prerendered page is the whole gallery; the family in the URL applies once the page is live
   const hydrated = useHydrated()
   const family = hydrated ? (search.family ?? "all") : "all"
+  // the host theme the tiles are drawn under: its variables on the tiles' container, which Jot's tokens take there
+  const host = HOST_THEMES.find((t) => t.id === (hydrated ? search.host : undefined)) ?? HOST_THEMES[0]
   const [query, setQuery] = useState("")
 
   // every tile reports once, drawn or thrown; the page is ready when all have
@@ -84,7 +91,8 @@ function Gallery() {
   const famShown = new Map<string, number>()
   for (const b of shown) famShown.set(b.family, (famShown.get(b.family) ?? 0) + 1)
 
-  const pick = (f: string) => navigate({ search: f === "all" ? {} : { family: f }, replace: true, resetScroll: false })
+  const pick = (f: string) => navigate({ search: (s) => ({ ...s, family: f === "all" ? undefined : f }), replace: true, resetScroll: false })
+  const pickHost = (h: string) => navigate({ search: (s) => ({ ...s, host: h === "default" ? undefined : h }), replace: true, resetScroll: false })
 
   return (
     <div className="page page-gallery" data-rendered={done ? "1" : undefined}>
@@ -92,6 +100,19 @@ function Gallery() {
         <div>
           <h1>Gallery</h1>
           <p className="lede">Every component and behavior, each one live. Press, drag and type in them; what a tile would send the agent shows under it.</p>
+        </div>
+        <div className="host-pick">
+          <SegmentedControl className="seg host-seg" aria-label="Host theme" value={host.id} onValueChange={(v) => v && pickHost(v as string)}>
+            <SegmentedControlIndicator className="seg-indicator" />
+            {HOST_THEMES.map((t) => (
+              <SegmentedControlItem key={t.id} className="seg-item" value={t.id}>
+                {t.label}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
+          <p className="host-note">
+            Host theme: <span>{host.note}</span>
+          </p>
         </div>
       </header>
       <div className="toolbar">
@@ -111,7 +132,7 @@ function Gallery() {
           {blocks.length ? `${shown.size} of ${blocks.length}` : ""}
         </span>
       </div>
-      <div className="tiles" role="list">
+      <div className={host.vars["--color-background-primary"] ? "tiles jot-host" : "tiles"} role="list" data-host={host.id} style={host.vars as CSSProperties}>
         {blocks.map((b, i) => {
           const first = i === 0 || blocks[i - 1].family !== b.family
           const n = famShown.get(b.family) ?? 0

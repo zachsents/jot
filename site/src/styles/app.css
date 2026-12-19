@@ -247,8 +247,8 @@ ui-segmented-control.seg ui-segmented-control-item:focus-visible { outline: none
 
 .player { display: flex; gap: 4px; align-items: center; }
 .player .jot-btn-icon { width: 28px; height: 28px; border-radius: 7px; }
-/* the stream's speed: a UI SDK segmented control in the nav's inset style */
-.split .seg[data-slot="segmented-control"] {
+/* the stream's speed and the gallery's host theme: a UI SDK segmented control in the nav's inset style */
+.split .seg[data-slot="segmented-control"], .host-seg {
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -257,7 +257,7 @@ ui-segmented-control.seg ui-segmented-control-item:focus-visible { outline: none
   background: var(--surface-3);
   box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.07), inset 0 0 0 1px var(--line);
 }
-.split .seg-indicator {
+.split .seg-indicator, .host-seg .seg-indicator {
   position: absolute;
   z-index: -1;
   border-radius: 6px;
@@ -269,9 +269,9 @@ ui-segmented-control.seg ui-segmented-control-item:focus-visible { outline: none
   height: var(--segmented-control-indicator-height);
   transition: left 160ms, width 160ms;
 }
-.split .seg-indicator[data-activation-direction="none"] { transition: none; }
-.split .seg-indicator:not([data-visible]) { visibility: hidden; }
-.split .seg-item {
+.split .seg-indicator[data-activation-direction="none"], .host-seg .seg-indicator[data-activation-direction="none"] { transition: none; }
+.split .seg-indicator:not([data-visible]), .host-seg .seg-indicator:not([data-visible]) { visibility: hidden; }
+.split .seg-item, .host-seg .seg-item {
   appearance: none;
   border: 0;
   background: transparent;
@@ -286,13 +286,13 @@ ui-segmented-control.seg ui-segmented-control-item:focus-visible { outline: none
   user-select: none;
   font-variant-numeric: tabular-nums;
 }
-.split .seg-item:hover, .split .seg-item[data-checked] { color: var(--fg); }
+.split .seg-item:hover, .split .seg-item[data-checked], .host-seg .seg-item:hover, .host-seg .seg-item[data-checked] { color: var(--fg); }
 /* before the script measures, the checked item draws its own pill */
-.split .seg:not(:has(.seg-indicator[data-visible])) .seg-item[data-checked] {
+.split .seg:not(:has(.seg-indicator[data-visible])) .seg-item[data-checked], .host-seg:not(:has(.seg-indicator[data-visible])) .seg-item[data-checked] {
   background: linear-gradient(var(--btn-grad-a), var(--btn-grad-b));
   box-shadow: inset 0 1px 0 var(--btn-hi), 0 1px 2px rgb(0 0 0 / 0.14), 0 0 0 0.5px var(--line-strong);
 }
-.split .seg-item:focus-visible { outline: none; box-shadow: var(--focus); }
+.split .seg-item:focus-visible, .host-seg .seg-item:focus-visible { outline: none; box-shadow: var(--focus); }
 
 .progress { height: 2px; background: var(--surface-3); flex: none; overflow: hidden; }
 .progress-track { height: 100%; }
@@ -471,6 +471,11 @@ ui-segmented-control.seg ui-segmented-control-item:focus-visible { outline: none
 .outbox-compact .ev pre { max-height: 180px; }
 
 /* ------------------------------------------------------------- gallery */
+/* the gallery's host theme: the tiles drawn under a host's variables (lib/host-themes.ts) */
+.host-pick { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.host-note { margin: 0; font-size: 12px; color: var(--fg-3); text-align: right; max-width: 380px; min-height: 2lh; }
+.host-note span { color: var(--fg-2); }
+.tiles.jot-host { color: var(--fg); font-family: var(--sans); }
 .toolbar { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
 .chips-filter { position: relative; display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
 /* a UI SDK radio group: each chip is a [data-slot="radio"] button */
@@ -655,6 +660,8 @@ table.data tfoot th, table.data tfoot td { font-weight: 650; border-top: 1px sol
   .md h2, .md h3 { scroll-margin-top: 110px; }
 }
 @media (max-width: 760px) {
+  .host-pick { align-items: flex-start; }
+  .host-note { text-align: left; }
   :root { --page-x: 14px; }
   .page { padding-top: 18px; }
   .page-head h1, .why h1 { font-size: 23px; }
