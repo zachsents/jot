@@ -13,7 +13,6 @@ const roles = {
 }
 ```
 
-<html>
 <canvas id="bike" data-e={e} data-sys={sys} height="250" style="width:100%;background:#323232;border-radius:16px"></canvas>
 <script>
 const c = document.getElementById("bike"), g = c.getContext("2d")
@@ -50,7 +49,6 @@ function draw() {
 }
 draw()
 </script>
-</html>
 <slider min={0} max={1} step={0.01} value={e} onChange={setE}/>
 <radio value={sys} onChange={setSys}>
   {Object.keys(roles).map((k) => <option key={k}>{k}</option>)}

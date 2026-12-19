@@ -4,7 +4,7 @@
  "source": "their frame theirs/bike.png",
  "compile": {
   "warnings": [],
-  "lines": 52
+  "lines": 50
  },
  "shot": {
   "file": "jot/bike.png",
@@ -15,19 +15,19 @@
  "side": "side/bike.png",
  "tokens": {
   "iui": {
-   "claude": 2035,
-   "o200k": 1578,
-   "chars": 3625
+   "claude": 2027,
+   "o200k": 1573,
+   "chars": 3610
   },
   "jot": {
-   "claude": 1789,
-   "o200k": 1413,
-   "chars": 3200
+   "claude": 1781,
+   "o200k": 1407,
+   "chars": 3175
   },
   "jotWire": {
-   "claude": 2232,
-   "o200k": 1707,
-   "chars": 3924
+   "claude": 2224,
+   "o200k": 1700,
+   "chars": 3906
   },
   "data": {
    "claude": 0,
@@ -36,12 +36,12 @@
   }
  },
  "match": "close",
- "notes": "A canvas draws the same exploded line art; the slider assembles it and the chips dim every system but the chosen one and swap the heading and sentence. The frame only shows All, so the other systems' text is ours. [guess] Their chips are a `radio`, and the canvas reads the slider and chip through data attributes as in FORMAT.md.",
+ "notes": "A canvas draws the same exploded line art; the slider assembles it and the chips dim every system but the chosen one and swap the heading and sentence. The frame only shows All, so the other systems' text is ours. Their chips are a `radio` and the canvas is inline HTML reading the slider and chip through data attributes, as in FORMAT.md.",
  "gaps": [
   {
    "gap": "filter chips",
    "kind": "vocab",
-   "detail": "Their chips are separate pills with a filled selected one. Jot's toggles draw one joined bar; a `variant:chips` on toggles would match."
+   "detail": "Their chips are separate pills with a filled selected one. Jot's segmented control draws one joined bar; a `variant:chips` on segmented would match."
   },
   {
    "gap": "bare slider",

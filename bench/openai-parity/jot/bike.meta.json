@@ -6,12 +6,12 @@
  "crop": 262,
  "source": "their frame theirs/bike.png",
  "match": "close",
- "notes": "A canvas draws the same exploded line art; the slider assembles it and the chips dim every system but the chosen one and swap the heading and sentence. The frame only shows All, so the other systems' text is ours. [guess] Their chips are a `radio`, and the canvas reads the slider and chip through data attributes as in FORMAT.md.",
+ "notes": "A canvas draws the same exploded line art; the slider assembles it and the chips dim every system but the chosen one and swap the heading and sentence. The frame only shows All, so the other systems' text is ours. Their chips are a `radio` and the canvas is inline HTML reading the slider and chip through data attributes, as in FORMAT.md.",
  "gaps": [
   {
    "gap": "filter chips",
    "kind": "vocab",
-   "detail": "Their chips are separate pills with a filled selected one. Jot's toggles draw one joined bar; a `variant:chips` on toggles would match."
+   "detail": "Their chips are separate pills with a filled selected one. Jot's segmented control draws one joined bar; a `variant:chips` on segmented would match."
   },
   {
    "gap": "bare slider",
