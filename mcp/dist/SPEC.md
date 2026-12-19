@@ -16,23 +16,23 @@ Jot is a terse UI language an agent writes instead of HTML, JSX or MDX. It compi
 | `"Hello {#name}"` | content; `{expr}` interpolates. A second string is the subtitle. A text's string takes inline Markdown (`**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`; a leading `- ` or `1. ` makes it a list item), and `fmt:` formats the values it shows |
 | `#id` | a stateful value: a slider's number, a switch's boolean, a list's order, a multi-pick's list |
 | `=value` | its default (`=5`, `=on`, `="Lisbon"`, `=mon,wed` for a list) |
-| `@name` | binds a collection; the element's children repeat once per row, no loop syntax |
-| `^field` | a field of the current row |
-| `^price * #qty` | simple math: `+ - * /` with numbers, `^fields` and `#ids` |
+| `@name` | the host's data: on a container it binds rows (its children repeat once per row, no loop syntax; an object is one row); on a value element it is the value (`title @day`, `status @line.label`); in a prop, a string or math it reads that value (`asof:@asOf`, `"{@line.label}"`, `meter @load / @cores`). A dotted name walks into objects (`@line.cells`, `^current.type`), `.0` picks from a list, and a word after a list of words asks whether it holds it (`@alerting.cpu`) |
+| `^field` | a field of the current row; a container whose head is a `^field` holding a list repeats its children over it (`col ^accounts`) |
+| `^price * #qty` | simple math: `+ - * /` with numbers, `^fields`, `#ids` and `@names` |
 | `+trait` | a behavior, stackable: `+sortable +roving +typeahead +multiselect +dismissable` |
 | `!action` | after-hook: once it happens, the agent hears it (with the value, the row and the state) |
 | `?action` | before-hook: waits for the agent's approval, and doesn't happen if refused |
 | `:state` | the tokens after it apply in that state: `:checked tone:accent` |
 | `:above` `:below` `:left` `:right` | where a popup part goes |
-| `key:value` | a semantic token (`tone:danger size:sm gap:2 w:[372px]`) or a prop (`step:0.5 icon:plus sort:#by`); values can be `#id` or `^field` |
+| `key:value` | a semantic token (`tone:danger size:sm gap:2 w:[372px]`) or a prop (`step:0.5 icon:plus sort:#by`); values can be `#id`, `^field` or `@name` |
 | `[raw]` | an arbitrary value: `w:[372px]` `bg:[#0b1020]` |
 | `1..14` | a range |
 | `a \| b \| c` | options (words, numbers, labels like `7d` or `2026-07`, or "strings") |
 | `multiple` `required` | a bare flag word is a boolean prop |
 | `> part` | a part: `select #room > popup :above`; on its own line, `> item :selected tone:accent` styles the parent's part; `#room > popup ...` styles a part of an element declared elsewhere |
-| `grow` `mono` `wrap` `center` `strike` | style flags (`:checked strike` strikes a done item) |
+| `grow` `mono` `wrap` `center` `strike` `truncate` | style flags (`:checked strike` strikes a done item; `truncate` keeps a line to one, ending in …) |
 
-Tokens: `tone` (neutral accent positive warning danger info muted), `size` (xs sm md lg xl 2xl 3xl 4xl), `weight`, `variant` (solid soft outline ghost), `w h minw maxw` (× 4px, `full`, or `[raw]`), `gap pad padx pady`, `radius`, `align` (start center end between), `cols`, `bg fg border shadow aspect opacity`. Formats (`fmt:` on text, stat, slider and charts): `usd` (or any currency code) `pct` `int` `compact` `0`–`9` decimals `mmss` `date` `time`. States: `checked unchecked selected highlighted open pressed hover focus disabled dragging moving empty`.
+Tokens: `tone` (neutral accent positive warning danger info muted), `size` (xs sm md lg xl 2xl 3xl 4xl), `weight`, `variant` (solid soft outline ghost), `w h minw maxw` (× 4px, `full`, or `[raw]`), `gap pad padx pady`, `radius`, `align` (start center end between), `cols`, `bg fg border shadow aspect opacity`. Formats (`fmt:` on text, stat, slider and charts): `usd` (or any currency code) `pct` `int` `compact` `0`–`9` decimals `mmss` `date` `time`, `short` (one decimal under ten), `count` (a list's length), `plural:thread` (or `plural:child/children`). States: `checked unchecked selected highlighted open pressed hover focus disabled dragging moving empty`, and the ones data turns on (a prop of the same name, `alert:^alert`) or a tool call does: `running ringing paused alert needs conflict pending failed`.
 
 ## Components of your own
 
@@ -58,6 +58,7 @@ A fence indented under an element is that element's body; a fence on its own lin
 | ` ```js ` | `canvas h:[280px]` | a sandboxed draw script: `frame(t => ...)`, `pointer`, `on`, `clear rect circle line path text` |
 | ` ```js ` | alone (logic) | sandboxed: `state`, `set`, `push`, `on(action)`, `derive`, `every`, `after`; only its widget's state |
 | ` ```vega-lite ` | `chart @rows` | a Vega-Lite spec; the collection is its data |
+| ` ```md ` | `markdown` | Markdown: headings, lists, quotes, tables, code; raw HTML stays text |
 | ` ```css ` | alone | CSS scoped to the widget |
 | ` ```html ` | alone | sanitized HTML, no scripts; `{#id}` in it reads state, live |
 | ` ```json ` | alone, or `data @name` | a raw IR node, or a collection's rows |
@@ -87,7 +88,7 @@ card "Stays"
 
 <!-- generated by `bun scripts/spec.ts` from src/lang/vocab: edit the docs there -->
 
-107 components and 38 behaviors.
+119 components and 38 behaviors.
 
 ### Layout
 
@@ -95,7 +96,7 @@ card "Stays"
 - `section`: a titled group inside a card: `section "Network"`
 - `row`: horizontal stack: `row gap:2 align:between`
 - `col`: vertical stack: `col gap:1`
-- `grid`: a grid: `grid cols:3 gap:2`
+- `grid`: a grid: `cols:3`, or as many columns as fit at `min:` px each (a short last row's cells stretch); `divided` draws hairlines between cells: `grid cols:3 gap:2` / `grid min:220 divided`
 - `divider`: a hairline: `divider` (or `divider vertical`)
 - `spacer`: pushes siblings apart: `row` → `text "a"`, `spacer`, `text "b"`
 - `stack`: children layered on top of each other (the last on top): `stack h:[200px]`
@@ -103,27 +104,29 @@ card "Stays"
 
 ### Content
 
-- `text`: text, live: `text "{#n} left" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`): `text "**{#n}** raised" fmt:usd` / `"- **Warmer:** Portland by 3°F"`
+- `text`: text, live: `text "{#n} left" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`; `short` one decimal under ten, `count` a list's length, `plural:thread` "1 thread" / "3 threads"), `or:` stands in when the value is empty: `text "**{#n}** raised" fmt:usd` / `"- **Warmer:** Portland by 3°F"`
 - `title`: a heading: `title "Aurora"`
 - `badge`: a small label: `badge "New" tone:accent icon:sparkle`
-- `icon`: an icon from the uniform set: `icon bed` (or `icon ^kind`)
+- `icon`: an icon from the uniform set: `icon bed` (or `icon ^kind`; a name that comes empty draws nothing)
 - `avatar`: an image url, emoji or initials: `avatar ^photo` / `avatar "Zach Sents"`
 - `image`: an image: `image src:^url aspect:[16/9] alt:"Lisbon"`
 - `stat`: a label over a big value; `fmt:` `prefix:` `suffix:` format it: `stat "Revenue" "$12.4k" delta:4.2` / `stat "Raised" #total fmt:usd`
 - `kbd`: a key cap: `kbd "⌘K"`
-- `link`: a link; external links open in a new tab: `link "Docs" href:"https://ui-sdk.dev"`
+- `link`: a link; external links open in a new tab; with children, they are the link (a picture you press): `link "Docs" href:"https://ui-sdk.dev"` / `link href:@url` + child `image src:@image`
 - `item`: an item in a menu, list, accordion or tree: `item "Copy" icon:copy !copy`
 - `heading`: a section heading: `heading "Recent"`
 - `caption`: small secondary text, with inline Markdown and `fmt:` like `text`: `caption "Updated 2m ago"`
 - `code`: inline code: `code "npm i jot"`
+- `markdown`: Markdown: headings, paragraphs, **bold** *em* `code` [links](url), lists, quotes, tables, rules and code blocks; from its string, a value (`markdown ^body`, `markdown @notes`) or a ```md fence under it; links open in a new tab and raw HTML stays text: `markdown ^notes`
+- `diff`: a diff of rows `{k, t, p, s, a, b}` from `@rows` (or `rows:^rows`): `k` is `=` same, `-` gone, `+` new or `~` changed, `t` the text, `p` word runs `[[text, -1|0|1]]`, `s` a style (h1 h2 h3 li code), `a`/`b` the line numbers before and after; unchanged stretches fold (a press unfolds them), `prose` sets text in a reading measure, and a wide one shows before and after side by side: `diff @rows prose`
 
 ### Controls
 
-- `button`: a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`): `button "Save" tone:accent !save` / `button icon:trash label:"Delete" ?delete` / `button "Copy list" icon:copy copy:#list`
+- `button`: a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`), `confirm:"Confirm"` asks for a second press first (it relabels for 3 s), `open:` opens another widget (`open:reader/document args:doc`), `href:` opens a page as a link does (`href:^url`, an http one in a new tab); with children, they are its face: `button "Save" tone:accent !save` / `button icon:trash label:"Delete" ?delete` / `button "Copy list" icon:copy copy:#list` / `button "Delete" confirm:"Confirm" !forget`
 - `tabs`: tabs: `tabs #view` with `tab "Overview"` children whose children are the panel
 - `tab`: one tab and its panel: `tab "Activity" icon:bell badge:3`
-- `meter`: a meter, 0..1 or `max:`: `meter ^price / 400` / `meter #cpu max:100 "CPU"`
-- `progress`: progress, 0..1 (or a percentage); no value is indeterminate: `progress #pct / 100 tone:accent`
+- `meter`: a meter, 0..1 or `max:` (a number, `^field`, `@name` or `#id`); its label and figure sit in a head above the bar; `segments:20` draws it as cells (any value above zero lights one); options name its levels in order (`meter @pressure normal | warn | critical segments:3`); `figure:` is the number it shows when that isn't the value, `fmt:` `prefix:` `suffix:` show it (the suffix smaller), `alert:` lights it red with a triangle: `meter ^price / 400` / `meter #cpu max:100 "CPU"` / `meter @load max:@cores "Load" segments:20 fmt:short alert:@alerting.load`
+- `progress`: progress, 0..1 (or a percentage), or of `max:` (a number or from data); no value is indeterminate; live: `at:` ms of `of:` ms from `asof:` (ms since epoch; without it, from when it was first drawn), moving each second while `running:` is true: `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`
 - `popover`: a trigger and a popup of any content: `popover "Filters" icon:settings > popup :below`
 - `menu`: a menu button; children are `item`s (nested items are submenus), `divider`s, `checkbox` items: `menu icon:more label:"Actions"`
 - `panel`: a panel shown while its #id is true; pair with `+dismissable` and a `button toggles:#id`: `panel #help +dismissable > popup :below`
@@ -133,11 +136,11 @@ card "Stays"
 
 - `toggle`: a button that stays pressed; `icon:` for an icon-only one: `toggle #pin "Pin" icon:star`
 - `switch`: an on/off switch beside its label: `switch #wifi "Wi-Fi" =on`
-- `checkbox`: a checkbox with its label and an optional description; `^field` binds it to a row: `checkbox #terms "I agree to the terms" "Required to continue"`
-- `slider`: a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 "Nights"` / `slider #save 0..7000 =500 prefix:"$" fmt:int ticks:0,3500,7000`
-- `segmented`: a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`
-- `select`: a select from options, children `item`s or a bound `@collection`; `multiple` (its value a list: `="a,b"` picks two), `placeholder:`, `> popup :above`: `select #room "Room" single | double | suite`
-- `input`: a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events: `input #email kind:email placeholder:"you@example.com" required`
+- `checkbox`: a checkbox with its label and an optional description; `^field` binds it to a row; with `args:` it's the tool's: a press calls its action (dimmed while the call runs, the error under it if it fails) and only the data that comes back checks it: `checkbox #terms "I agree to the terms" "Required to continue"` / `checkbox ^done "{^label}" "{^detail}" args:id !todo_toggle`
+- `slider`: a slider over a range with its value shown; `min:` `max:` `step:` (or `steps:` a count) and `unit:` can come from a row (`min:^min`), `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 "Nights"` / `slider #save 0..7000 =500 prefix:"$" fmt:int ticks:0,3500,7000` / `slider ^value min:^min max:^max steps:^steps unit:^unit "{^label}"`
+- `segmented`: a segmented control; tone names as options draw swatches; `options:^choices` (or `options:@name`) takes them from data (strings, or `{label, value}`: it shows the label and writes the value), and a value that came as a list shows its first and stays a list: `segmented #sort price | rating | distance` / `segmented ^value options:^options "{^label}"`
+- `select`: a select from options, children `item`s or a bound `@collection` (`select #room @rooms`: with its own #id, the rows are its options, `^label`/`^name` shown, `^value`/`^id` held; alone, `select @room` is `#room`); `multiple` (its value a list: `="a,b"` picks two), `placeholder:`, `> popup :above`: `select #room "Room" single | double | suite`
+- `input`: a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events; with `args:` Enter calls its action with the text under `field:` (`value`), waits, and clears when the call succeeds: `input #email kind:email placeholder:"you@example.com" required` / `input placeholder:"Add a step" args:list=move-in field:label !todo_add`
 - `rating`: stars; `max:` (5), `readonly`, or a value expression to show one: `rating #stars =4`
 - `textarea`: multi-line text that grows as you type (auto-resize); `placeholder:`, `rows:`, `max:` adds a character count, `required`; Cmd/Ctrl+Enter fires its events: `textarea #bio "Bio" placeholder:"A line about you" max:280`
 - `password`: a password field with a show/hide toggle; `new` asks password managers for a new password, `required`, `min:` a minimum length; Enter fires its events: `password #pw "Password" new required`
@@ -145,7 +148,7 @@ card "Stays"
 - `otp`: a one-time code in boxes; `length:` (6), `letters` or `alphanumeric`; filling every box fires its events: `otp #code length:6 !verify`
 - `tokens`: tag entry: type and press Enter or a comma to add a tag, Backspace or × removes one; its value is a list; options are the starting tags: `tokens #tags "Tags" design | research`
 - `file`: files from a drop zone, a paste or the picker, listed with remove buttons; `accept:"image/*,.pdf"`, `multiple`, `max:` files, `size:` max bytes; its value is a list of { name size type }: `file #docs "Attachments" accept:".pdf,image/*" multiple`
-- `color`: a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex: `color #brand "Brand" ="#3a63f0"`
+- `color`: a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex; `swatches` draws only the presets, 8 to a row (`custom` adds the hex field): `color #brand "Brand" ="#3a63f0"` / `color #color swatches custom 000000 | FFFFFF | 1E5AC8`
 - `cropper`: crop an image: drag or arrow-key the selection, resize from its handles, zoom, rotate and flip; `src:`, `aspect:1`, `circle`, `frame` (pan the image under a fixed frame); its value is the crop { x y width height rotation flipX flipY }: `cropper #crop src:"https://…/photo.jpg" aspect:1 circle`
 - `field`: labels, describes and validates the control inside it: errors show after a submit attempt or when you leave a filled field, from the browser's checks (`required`, `kind:email`) or from `error:"…"` / `error:#id`; a `?submit`/`!submit` button waits until every field is valid: `field "Email" "We never share it"` with `input #email kind:email required` inside
 - `fieldset`: groups fields under a legend and an optional description; `disabled:` disables every control in it: `fieldset "Shipping" "Where we send your order"` with `field`s inside
@@ -175,7 +178,7 @@ card "Stays"
 
 ### Overlays and navigation
 
-- `dialog`: a modal dialog: title, description, children are its body; opened by `trigger:"…"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it. `dialog #edit "Edit profile" "Saved to your account" trigger:"Edit"`
+- `dialog`: a modal dialog: title, description, children are its body; opened by `trigger:"…"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it; `href:` makes its trigger open that page too, as it opens. `dialog #edit "Edit profile" "Saved to your account" trigger:"Edit"`
 - `alert`: a confirm/cancel alert dialog; confirming fires its events (`?x` waits for approval). `alert #del "Delete file?" "This can't be undone" confirm:"Delete" tone:danger ?delete`
 - `drawer`: a sheet from an edge (`side:bottom|right|left|top`), drag to dismiss, `snap:[0.5,1]` snap points; children are its body. `drawer #cart "Cart" side:right trigger:"Cart"`
 - `tooltip`: a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip "Copy link"` + child `button icon:copy !copy`; or `tip:"…"` on any element: `stat "Revenue" "$12.4k" tip:"Last 30 days"`
@@ -195,9 +198,9 @@ card "Stays"
 
 - `table`: a data grid over `@rows`; children `column "Name" ^field` (a column's own children are its cell template). Flags: `select` (checkbox column), props `sort:#s` `filter:#q` `limit:`, `h:` for a scrolling height; `!sort` `!select` `!activate` `!copy`. `table @people #picked select sort:#by filter:#q h:[360px]`
 - `column`: a table column: header text, then the cell's value; its own children are a cell template drawn per row. `align:end mono w:[120px]`. `column "Status" ^status` / `column "Done"` + child `checkbox ^done`
-- `bars`: a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` formats them. `bars @sales x:month y:revenue color:region stack h:[220px]`
-- `lines`: a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series; `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` formats the values (axis, labels, tooltip). `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss`
-- `area`: an area chart, like `lines` (`highlight:`, `labels`, `fmt:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`
+- `bars`: a bar chart: `x:` category, `y:` value, or wide data as `labels:` and `series:` (`[{name, values}]`); `color:field` groups (add `stack` to stack), `horizontal` turns it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` `prefix:` `suffix:` format them, `max:` the top, `limit:` a red rule: `bars @sales x:month y:revenue color:region stack h:[220px]` / `bars labels:@days series:@series suffix:" g"`
+- `lines`: a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series, or wide data as `labels:` and `series:` (`[{name, values}]`, a null breaks the line); `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` `prefix:` `suffix:` format the values (axis, labels, tooltip), `ticks:` the y values to mark, `max:` the y top, `limit:` a red rule: `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss` / `lines labels:@days series:@series max:100 limit:100 suffix:%`
+- `area`: an area chart, like `lines` (`highlight:`, `labels`, `fmt:`, `labels:` + `series:`, `ticks:` `max:` `limit:` `prefix:` `suffix:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`
 - `scatter`: a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size; `highlight:`, `labels`, `fmt:` as on `lines`. `scatter @cars x:hp y:mpg color:origin`
 - `donut`: a donut chart: `theta:` the value, `color:` the category (or `y:` / `x:`). `donut @share theta:value color:browser`
 - `histogram`: a histogram of one numeric field: `x:` the field, `bins:` how many. `histogram @orders x:total bins:20`
@@ -207,18 +210,43 @@ card "Stays"
 - `audio`: an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio "Episode 12" "The data issue" src:"/media/ep12.mp3"`
 - `empty`: an empty state: a title, a description, `icon:`; children are its actions. `empty "No results" "Try another search" icon:search`
 - `avatars`: an overlapping group of avatars from `@people` (each row's `avatar`/`photo`/`image` or its `name` initials), `max:4` then +N. `avatars @team max:4`
-- `kv`: a key/value list: children `item "Label" "value"` (or `item "Label" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it). `kv` + `item "Plan" "Pro"`
+- `kv`: a key/value list: children `item "Label" "value"` (or `item "Label" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it); over `@rows` its `item` repeats per row; `alert:` on an item inks its value and marks it: `kv` + `item "Plan" "Pro"` / `kv @fields` + `item ^label ^value alert:^alert`
+- `gallery`: pictures (or any parts) one after another, edge to edge: a strip that scrolls sideways (a picture 160 px tall at its own width, at most 420; anything else 280 wide), or `slider`: one at a time in one frame, with a track to scrub through them (a Z-stack, a timelapse, a before/after series; `#id` holds the one shown, from 1); a press on a picture opens the gallery's pictures full screen at that one (arrows step, Escape closes); children are its parts, or repeat per row of `@collection`: `gallery @photos` + `image src:^url alt:^caption` / `gallery @layers slider`
+
+### Live and from the host
+
+- `status`: a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage; with `max:` it's over that, so `max:100` reads 1 as 1%), `alert:` inks the detail, `href:` makes the whole line one link (a new tab), `note:` a hover note; flags draw marks as on `mark` (`running:^running needs:^needsYou`), and an object as its value gives every piece (`status @line`); children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`
+- `mark`: a status glyph: `running` (a runner that moves), `needs` (a hand: it needs you; or `needsYou`), `ringing`, `stop`, `warn` (or `alert`), `conflict`, `done`; named (`mark warn`), from data (`mark ^mark`, empty draws nothing), or one per flag, each drawn while true (`mark running:^running needs:^needsYou conflict:^conflict`); it has a tooltip and an accessible name: `mark ^mark` / `mark running:^running ringing:^ringing`
+- `timer`: a live time: `left:` ms counting down or `elapsed:` ms counting up from `asof:` (ms since epoch; without it, from when it was first drawn) while `running:` is true, as m:ss or h:mm:ss; `ends:` (ms since epoch, or ISO) counts down to a moment as h:mm; past zero it stays at 0:00: `timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running` / `timer ends:^endsAt`
+- `feed`: a live picture: frames polled from a tool (`tool:camera args:^args every:1000`, Switch's way: unchanged frames cost nothing, a frame older than 10 s is dropped), or a stream `src:` (MJPEG, a still refreshed every `every:` ms, HLS, or WebRTC with `kind:whep`); `aspect:` (16/9); `interactive` sends presses, wheel scrolls and keys to its `!action` as `{kind, x, y, dy, text, key}` in the picture's pixels, with what the tool's answer said besides its frame (a browser view's `session`); children overlay it, the first on a plate at the top left and the rest in a band along its foot; the tool's errors (nothing held, a camera offline) draw on the picture, and only the feed's own faults (no source, a stream that won't play) go to the agent: `feed tool:camera args:@camera every:1000` / `feed src:"https://cam.local/stream.mjpg"`
+- `model`: a 3D model to turn and zoom: `src:` a glTF, GLB or STL file (`name:` names it); drag, a finger, or the arrow keys turn it; Ctrl/⌘ with the wheel, a pinch, or + and − zoom (a plain wheel scrolls the page); 0 resets; `autorotate` spins it while nobody touches it; `up:z` for Z-up files (STL's default); `color:` (a hex) and `material:` (matte, silk, glossy, metal, resin, or Switch's names like pla_matte); a 4:3 box unless `h:` or `aspect:`; `live` re-runs its `!action` (80 ms after its `args:` change, one call at a time, always with the newest values) and takes `src:`, `name:` and `error:` back from the result; a file that fails to load says why, on the model and to the agent: `model src:^src up:z autorotate` / `model src:@src color:@color live !part_build args:script,params,sliders`
+- `pick`: a key cell that opens a popover of choice groups and calls its action with `args:` plus the picks: Set waits until every group has a pick, shows a spinner while the call runs, closes when it succeeds and shows the error when it fails; groups are its children (a `segmented #type PLA | PETG` for words, a `color #color swatches custom 000000 | FFFFFF` for swatches) or `groups:^groups` from data (`{key, choices, swatches, custom}`); `swatch:` `title:` and `current:` (the picks it opens on), `strong`; the picks stay in the pick (never in the data); with no groups the key is a reading that opens nothing; `press:` true draws it as an outlined key (an action), which calls at once when it has no groups: `pick ^label swatch:^swatch title:^title current:^current args:^args !set_filament`
+- `swatch`: a color square: hex with or without `#`, a CSS color or a tone; empty draws a hollow square; a tooltip names it: `swatch ^hex` / `swatch "#1E5AC8" label:"Cobalt"`
+- `meta`: what the host needs to know about the widget, drawn nowhere: `title:`, `aspect:` (wide square tall), `ratio:`, `empty:hide`, `refresh:` (the events that reload it, comma-separated, `*.x` for any app's), `size:` `min:` `max:` as cols×rows (`4x3`), `grows`; controls inside it are per-placement settings the host shows in its own settings and passes to the widget's tool: `meta title:"Web page" ratio:1.6 refresh:browser.preview` + `select #every "Refresh" 5m | 30m | 60m =30m`
+- `widget`: another widget, live, drawn by the host with its own data, refresh and actions: `src:app/name` and `input:` (an object from data, or JSON in brackets); without a host that can draw it, it says so: `widget src:printers/printer-p1p` / `widget src:browser/preview input:@page`
 
 ### Fenced blocks
 
 - `shader`: a WGSL fragment shader: `fn frag(uv: vec2f) -> vec4f`; uniforms u.time u.mouse u.res + every numeric #id
-- `canvas`: a sandboxed draw script with a tiny draw API
+- `canvas`: a sandboxed draw script in a `js` fence (ESCAPES.md): shapes filled and stroked, SVG paths, gradients, transforms, stretched and rotated text, a `still` layer under `frame(fn, { fps })`; `h:[280px]` tall, or `ratio:1` so its height follows its width (`ratio:16/9`); transparent where it doesn't paint: `canvas ratio:1`
 - `chart`: a Vega-Lite spec; `@collection` fills its data
 - `data`: `data @name` + a JSON fence: a collection
 - `html`: raw HTML; `{#id}` in it reads state, live (escaped)
 - `json`: a raw widget-IR node in JSON
 - `style`: CSS scoped to this widget
 - `logic`: sandboxed JS that may only read and write this widget's state
+
+### Props any element takes
+
+- `when:`: draws the element only while its value is true (a `^field`, `@name` or `#id`; an empty list or string is false): `mark needs when:^needsYou`
+- `unless:`: draws the element only while its value is false: `row unless:^playing`
+- `args:`: makes its action a tool call: the body is an object from data (`args:^args`, `args:@camera`) or a list of keys, each `key=value` or a key read from the row, else the data model (`args:id`, `args:list=move-in`, `args:script,params`); controls add their value (`field:`), `pick` its picks; while the call runs the element is `:pending`, and `:failed` with the error shown if it fails
+- `action:`: the action's name from data, for elements whose tool the data names: `pick ^label action:^action args:^args`
+- `open:`: a press opens another widget in its own window, with `args:` as its input: `row open:reader/document args:doc`
+- `or:`: the text shown when the value is missing or empty: `text ^added or:0`
+- `tip:`: a tooltip on any element: `stat "Revenue" "$12.4k" tip:"Last 30 days"`
+- `focus:`: takes focus when its value turns true, once someone has pressed or typed in the widget (so never as it appears or as its data arrives): `button "Edit" focus:#asked` moves focus to Edit once a request is up, `textarea #text focus:#editing` gives it back
+- `running:`: a state name as a prop turns that state on while its value is true, so `:running` styles apply: `running:^running` (also `ringing paused alert needs conflict pending failed disabled`)
 
 ### Behaviors on a container's items
 
