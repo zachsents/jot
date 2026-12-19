@@ -4,7 +4,7 @@
  "source": "the GPT-6 side of 'Planning a Sunday roast' (everyday questions tabs), whole response",
  "compile": {
   "warnings": [],
-  "lines": 131
+  "lines": 103
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 7391
   },
   "jot": {
-   "claude": 4236,
-   "o200k": 2866,
-   "chars": 8435
+   "claude": 3992,
+   "o200k": 2671,
+   "chars": 7733
   },
   "jotWire": {
-   "claude": 6811,
-   "o200k": 4436,
-   "chars": 13905
+   "claude": 6821,
+   "o200k": 4507,
+   "chars": 13691
   },
   "data": {
    "claude": 0,
@@ -36,17 +36,17 @@
  },
  "side": "side/roast.png",
  "match": "close",
- "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets and bold lead-ins are built from rows.",
+ "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets with bold lead-ins and the quantity rows are two small defs. [guess] Their checklist `checkbox` takes `label`, `description` and its time as children.",
  "gaps": [
   {
    "gap": "inline bold and bullet lists in text",
    "kind": "vocab",
-   "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so each is a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace them."
+   "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so a def draws each as a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace it."
   },
   {
    "gap": "computed lists",
    "kind": "vocab",
-   "detail": "A `derive` that returns rows doesn't update a bound `list`, so the six quantities are six derived scalars. A derived collection that re-binds would let one `list @shop` do it."
+   "detail": "A `derive` that returns rows doesn't update a bound `list`, so the quantities are a def over five derived values and #n. A derived collection that re-binds would let one `list @shop` do it."
   },
   {
    "gap": "rounding and number format in expressions",

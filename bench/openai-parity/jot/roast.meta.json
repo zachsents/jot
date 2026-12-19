@@ -6,17 +6,17 @@
  "crop": 190,
  "source": "the GPT-6 side of 'Planning a Sunday roast' (everyday questions tabs), whole response",
  "match": "close",
- "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets and bold lead-ins are built from rows.",
+ "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets with bold lead-ins and the quantity rows are two small defs. [guess] Their checklist `checkbox` takes `label`, `description` and its time as children.",
  "gaps": [
   {
    "gap": "inline bold and bullet lists in text",
    "kind": "vocab",
-   "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so each is a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace them."
+   "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so a def draws each as a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace it."
   },
   {
    "gap": "computed lists",
    "kind": "vocab",
-   "detail": "A `derive` that returns rows doesn't update a bound `list`, so the six quantities are six derived scalars. A derived collection that re-binds would let one `list @shop` do it."
+   "detail": "A `derive` that returns rows doesn't update a bound `list`, so the quantities are a def over five derived values and #n. A derived collection that re-binds would let one `list @shop` do it."
   },
   {
    "gap": "rounding and number format in expressions",

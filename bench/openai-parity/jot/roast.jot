@@ -1,3 +1,12 @@
+def pt
+  row
+    text "•"
+    text ^text weight:bold
+    text ^sub grow
+def qty v:0
+  row align:between
+    text ^text
+    text "{^v}" weight:bold
 title "Your Sunday lamb roast 🍷" size:xl
 row gap:1
   image src:"https://images.openai.com/static-rsc-4/PMfCnjAa4XNWJR8g6sBTC0gJhpIppQW2k2PM1l1rdLh7uoSktc_q2WqrhVQVaPO31l8SpVq4d0gnuQiFVKfkcirn5K1OGbWpEzQuRI6h9bgV5izwPVki9OadrbMmZKLNl7MB7fUZGLqWyYwlXVqgaH4GQ3ISPAW3n8fK3L5egho?purpose=inline" alt:"Roast lamb" w:[300px] h:[256px] radius:3
@@ -9,22 +18,10 @@ text "Since you haven't finalized your guest list, we'll build a flexible menu t
 card
   caption "YOUR DINNER PLAN"
   title "Sunday roast with friends"
-  row gap:2
-    text "•"
-    text "Style:" weight:bold
-    text "Cozy, generous, slightly elevated" grow
-  row gap:2
-    text "•"
-    text "Prep:" weight:bold
-    text "Most work happens before guests arrive" grow
-  row gap:2
-    text "•"
-    text "Cooking:" weight:bold
-    text "Approximately 2 to 3 hours, depending on the lamb" grow
-  row gap:2
-    text "•"
-    text "Serving:" weight:bold
-    text "Family-style, with everything in the middle of the table" grow
+  pt "Style:" "Cozy, generous, slightly elevated"
+  pt "Prep:" "Most work happens before guests arrive"
+  pt "Cooking:" "Approximately 2 to 3 hours, depending on the lamb"
+  pt "Serving:" "Family-style, with everything in the middle of the table"
 heading "1. The menu"
 data @menu
   ```json
@@ -42,8 +39,6 @@ list @menu
     col gap:2 grow
       text ^title weight:bold
       text ^text
-  > item
-    divider
 heading "2. How much should you buy?"
 text "Adjust the guest count below to calculate your shopping quantities. This assumes everyone eats lamb and includes you in the total."
 card
@@ -56,25 +51,12 @@ card
     button icon:plus label:"More" inc:#n radius:full
   divider
   title "Your shopping quantities" size:md
-  col
-    row align:between
-      text "Bone-in leg of lamb"
-      text "{#lamb}" weight:bold
-    row align:between
-      text "Potatoes"
-      text "{#potatoes}" weight:bold
-    row align:between
-      text "Carrots"
-      text "{#carrots}" weight:bold
-    row align:between
-      text "Parsnips"
-      text "{#parsnips}" weight:bold
-    row align:between
-      text "Tenderstem broccoli"
-      text "{#broccoli}" weight:bold
-    row align:between
-      text "Apples for crumble"
-      text "{#apples}" weight:bold
+  qty "Bone-in leg of lamb" v:#lamb
+  qty "Potatoes" v:#potatoes
+  qty "Carrots" v:#carrots
+  qty "Parsnips" v:#n
+  qty "Tenderstem broccoli" v:#broccoli
+  qty "Apples for crumble" v:#apples
   caption "Generous portions, with a little extra. Lamb weight includes the bone. Ask your butcher for help selecting the closest available size."
   button "Copy shopping list" variant:outline radius:full !copy
 text "Also pick up garlic, rosemary, thyme, lemons, honey, almonds, olive oil, gravy ingredients, mint sauce, crumble topping and vanilla ice cream."
@@ -88,13 +70,13 @@ card
     ```json
     [
     {"time": "Saturday", "title": "Prep ahead", "text": "Make the crumble, prepare the lamb marinade, check your serving dishes and set the table.", "done": true},
-    {"time": "12:30 PM", "title": "Prepare the lamb", "text": "Season with garlic, rosemary, lemon and olive oil. Refrigerate until closer to roasting.", "done": false},
-    {"time": "1:30 PM", "title": "Start roasting", "text": "Preheat the oven and roast the lamb. Use a meat thermometer rather than relying only on timing.", "done": false},
-    {"time": "2:30 PM", "title": "Prepare the sides", "text": "Peel and chop vegetables. Parboil potatoes, drain and rough up their edges.", "done": false},
-    {"time": "3:30 PM", "title": "Check the lamb", "text": "Monitor its internal temperature. Once cooked, rest it loosely covered. Roast the potatoes and vegetables while it rests.", "done": false},
-    {"time": "4:15 PM", "title": "Finish everything", "text": "Make the gravy, cook the greens and warm the serving dishes.", "done": false},
-    {"time": "4:45 PM", "title": "Carve and serve", "text": "Check the potatoes and vegetables, carve the lamb and bring everything to the table.", "done": false},
-    {"time": "5:00 PM", "title": "Dinner!", "text": "Enjoy. Reheat the apple crumble while everyone finishes their main course.", "done": false}
+    {"time": "12:30 PM", "title": "Prepare the lamb", "text": "Season with garlic, rosemary, lemon and olive oil. Refrigerate until closer to roasting."},
+    {"time": "1:30 PM", "title": "Start roasting", "text": "Preheat the oven and roast the lamb. Use a meat thermometer rather than relying only on timing."},
+    {"time": "2:30 PM", "title": "Prepare the sides", "text": "Peel and chop vegetables. Parboil potatoes, drain and rough up their edges."},
+    {"time": "3:30 PM", "title": "Check the lamb", "text": "Monitor its internal temperature. Once cooked, rest it loosely covered. Roast the potatoes and vegetables while it rests."},
+    {"time": "4:15 PM", "title": "Finish everything", "text": "Make the gravy, cook the greens and warm the serving dishes."},
+    {"time": "4:45 PM", "title": "Carve and serve", "text": "Check the potatoes and vegetables, carve the lamb and bring everything to the table."},
+    {"time": "5:00 PM", "title": "Dinner!", "text": "Enjoy. Reheat the apple crumble while everyone finishes their main course."}
     ]
     ```
   list @steps
@@ -107,24 +89,14 @@ card
     > item :checked tone:muted
 text "For food safety, the USDA recommends cooking whole cuts of lamb to an internal temperature of 145°F, followed by at least a three-minute rest. Your actual cooking time will vary by joint size and oven."
 heading "4. Three hosting tips"
-row gap:2
-  text "•"
-  text "Buy the lamb last:" weight:bold
-  text "Confirm your numbers before purchasing. Your butcher can help you choose the right size." grow
-row gap:2
-  text "•"
-  text "Make dessert ahead:" weight:bold
-  text "One less thing to think about on Sunday." grow
-row gap:2
-  text "•"
-  text "Protect your oven space:" weight:bold
-  text "The lamb and potatoes both need room. If you're cooking for eight or more, consider two smaller roasting trays and prepare the vegetables ahead." grow
+pt "Buy the lamb last:" "Confirm your numbers before purchasing. Your butcher can help you choose the right size."
+pt "Make dessert ahead:" "One less thing to think about on Sunday."
+pt "Protect your oven space:" "The lamb and potatoes both need room. If you're cooking for eight or more, consider two smaller roasting trays and prepare the vegetables ahead."
 text "My one addition would be a simple starter of olives, good bread and whipped feta. Guests can nibble while you finish cooking, without spoiling their appetites."
 ```js
 derive("lamb", (s) => (s.n * 0.4).toFixed(1) + " kg")
 derive("potatoes", (s) => s.n * 300 + " g")
 derive("carrots", (s) => Math.ceil(s.n * 1.6))
-derive("parsnips", (s) => s.n)
 derive("broccoli", (s) => s.n * 125 + " g")
 derive("apples", (s) => Math.ceil(s.n * 0.8))
 derive("left", (s) => s.steps.filter((t) => t.done).length)
