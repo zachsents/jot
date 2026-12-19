@@ -6,7 +6,7 @@
  "crop": 190,
  "source": "the GPT-6 side of 'Building a wardrobe' (everyday questions tabs), whole response",
  "match": "close",
- "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot.",
+ "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. The checklist is two `checks` groups. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot. Their format has no grid, so its four looks are one row of four, not two by two.",
  "gaps": [
   {
    "gap": "circle checks and radios in their style",
@@ -14,9 +14,9 @@
    "detail": "Round dark check circles with a white tick, and the filled pill button, are their house look."
   },
   {
-   "gap": "checkbox strike with a label",
+   "gap": "checked items struck through",
    "kind": "vocab",
-   "detail": "A checkbox bound to a row shows no label of its own, so each row is a checkbox plus a text. `checkbox ^done label:^item` would be one line."
+   "detail": "Their packed items are struck through and faded. `checks` draws no mark on a checked option's label; a `:checked` state on its `label` part (`> label :checked strike`) would match."
   },
   {
    "gap": "progress bar thickness",
@@ -24,9 +24,9 @@
    "detail": "Their bar is a thin green line; `progress` has no `size:` for track height."
   },
   {
-   "gap": "grouped checklists from one collection",
+   "gap": "row number",
    "kind": "vocab",
-   "detail": "Clothing and Shoes are two collections because a `list` can't group by a field; `list @pack group:^kind` would do it."
+   "detail": "Each day row carries its number, where their map uses its index. A `^index` field in a bound template would drop it."
   },
   {
    "gap": "house look",

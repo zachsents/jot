@@ -2,19 +2,19 @@
 
 ```js
 const looks = [
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-sunlit-urban-elegance-with-woven-tote.webp", "title": "Sightseeing chic", "text": "Linen trousers, a simple top, comfortable sandals."},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-sunlit-mediterranean-village-walk.webp", "title": "Long Italian lunches", "text": "A breezy sundress and woven accessories."},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-urban-chic-at-the-paneled-door.webp", "title": "Exploring the city", "text": "Tailored separates and understated accessories."},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-mediterranean-wedding-terrace-elegance.webp", "title": "Wedding day", "text": "A beautiful statement dress with elegant heels."}
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-sunlit-urban-elegance-with-woven-tote.webp", title: "Sightseeing chic", text: "Linen trousers, a simple top, comfortable sandals."},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-sunlit-mediterranean-village-walk.webp", title: "Long Italian lunches", text: "A breezy sundress and woven accessories."},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-urban-chic-at-the-paneled-door.webp", title: "Exploring the city", text: "Tailored separates and understated accessories."},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-mediterranean-wedding-terrace-elegance.webp", title: "Wedding day", text: "A beautiful statement dress with elegant heels."}
 ]
 const days = [
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-1.webp", "title": "Arrival and aperitivo", "text": "Linen trousers, fitted tank, leather sandals and gold jewelry"},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-2.webp", "title": "Sightseeing and shopping", "text": "Tailored shorts, white linen shirt, comfortable sneakers and crossbody bag"},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-3.webp", "title": "Long lunch and exploring", "text": "Breezy sundress, flat sandals and woven tote"},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-4.webp", "title": "Wedding welcome drinks", "text": "Silk slip dress, statement earrings and dressy sandals"},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-5.webp", "title": "The wedding", "text": "Formal or cocktail dress, elegant heels and small evening bag"},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-6.webp", "title": "Slow morning and countryside", "text": "Linen trousers, lightweight knit or tank and comfortable sandals"},
-  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-7.webp", "title": "Final Italian dinner", "text": "Rewear your slip dress with different accessories or style your tailored separates"}
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-1.webp", title: "Arrival and aperitivo", text: "Linen trousers, fitted tank, leather sandals and gold jewelry"},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-2.webp", title: "Sightseeing and shopping", text: "Tailored shorts, white linen shirt, comfortable sneakers and crossbody bag"},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-3.webp", title: "Long lunch and exploring", text: "Breezy sundress, flat sandals and woven tote"},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-4.webp", title: "Wedding welcome drinks", text: "Silk slip dress, statement earrings and dressy sandals"},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-5.webp", title: "The wedding", text: "Formal or cocktail dress, elegant heels and small evening bag"},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-6.webp", title: "Slow morning and countryside", text: "Linen trousers, lightweight knit or tank and comfortable sandals"},
+  {img: "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-7.webp", title: "Final Italian dinner", text: "Rewear your slip dress with different accessories or style your tailored separates"}
 ]
 const [packed, setPacked] = useState(["1 pair tailored shorts", "2 versatile tops", "Evening clutch"])
 const groups = [["Clothing", ["1 wedding guest dress", "1 silk slip dress", "1 casual sundress", "1 pair linen trousers", "1 pair tailored shorts", "2 versatile tops", "1 white linen shirt", "1 lightweight sweater or jacket"]], ["Shoes and accessories", ["Comfortable walking sneakers", "Flat leather sandals", "Dressy wedding heels", "Crossbody bag", "Evening clutch", "Sunglasses and gold jewelry"]]]
@@ -35,9 +35,8 @@ I’m assuming mild to warm weather for now. The season and wedding dress code w
 <box direction="row">
 {looks.map(l => <box key={l.title}>
   <image src={l.img} alt={l.title}/>
-  **{l.title}**
-
-  {l.text}
+  <b>{l.title}</b>
+  <text>{l.text}</text>
 </box>)}
 </box>
 
@@ -47,11 +46,9 @@ I’m assuming mild to warm weather for now. The season and wedding dress code w
 {days.map((d, i) => <box key={i} direction="row">
   <image src={d.img} alt={d.title}/>
   <box>
-    Day {i + 1}
-
-    ### {d.title}
-
-    {d.text}
+    <text>Day {i + 1}</text>
+    <h3>{d.title}</h3>
+    <text>{d.text}</text>
   </box>
 </box>)}
 </card>
@@ -59,12 +56,12 @@ I’m assuming mild to warm weather for now. The season and wedding dress code w
 ### 3. Your packing checklist
 
 <card>
-**Your suitcase** {packed.length}/14 packed
+<box direction="row" align="between"><b>Your suitcase</b><text>{packed.length}/14 packed</text></box>
 
 <progress value={packed.length / 14} tone="positive"/>
 
 {groups.map(([g, items]) => <box key={g}>
-  **{g}**
+  <b>{g}</b>
   {items.map(t => <checkbox key={t} label={t} value={packed.includes(t)} onChange={on => toggle(t, on)}/>)}
 </box>)}
 </card>

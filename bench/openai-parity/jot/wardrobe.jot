@@ -1,7 +1,7 @@
 title "Your 7-day Italy wedding wardrobe" size:xl
-text "The goal: effortlessly chic Italian summer style, with outfits that work for sightseeing, long lunches, aperitivo, and a wedding, without overpacking."
-text "I’d build your wardrobe around linen, breezy dresses, tailored separates, and a few beautiful accessories. Aim for 10 to 12 versatile pieces that you can mix and match."
-text "I’m assuming mild to warm weather for now. The season and wedding dress code will determine the final choices."
+"The goal: effortlessly chic Italian summer style, with outfits that work for sightseeing, long lunches, aperitivo, and a wedding, without overpacking."
+"I’d build your wardrobe around linen, breezy dresses, tailored separates, and a few beautiful accessories. Aim for 10 to 12 versatile pieces that you can mix and match."
+"I’m assuming mild to warm weather for now. The season and wedding dress code will determine the final choices."
 heading "1. Your Italy outfit inspiration"
 data @looks
   ```json
@@ -21,13 +21,13 @@ heading "2. Your week of outfits"
 data @days
   ```json
   [
-    {"day": "Day 1", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-1.webp", "title": "Arrival and aperitivo", "text": "Linen trousers, fitted tank, leather sandals and gold jewelry"},
-    {"day": "Day 2", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-2.webp", "title": "Sightseeing and shopping", "text": "Tailored shorts, white linen shirt, comfortable sneakers and crossbody bag"},
-    {"day": "Day 3", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-3.webp", "title": "Long lunch and exploring", "text": "Breezy sundress, flat sandals and woven tote"},
-    {"day": "Day 4", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-4.webp", "title": "Wedding welcome drinks", "text": "Silk slip dress, statement earrings and dressy sandals"},
-    {"day": "Day 5", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-5.webp", "title": "The wedding", "text": "Formal or cocktail dress, elegant heels and small evening bag"},
-    {"day": "Day 6", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-6.webp", "title": "Slow morning and countryside", "text": "Linen trousers, lightweight knit or tank and comfortable sandals"},
-    {"day": "Day 7", "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-7.webp", "title": "Final Italian dinner", "text": "Rewear your slip dress with different accessories or style your tailored separates"}
+    {"day": 1, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-1.webp", "title": "Arrival and aperitivo", "text": "Linen trousers, fitted tank, leather sandals and gold jewelry"},
+    {"day": 2, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-2.webp", "title": "Sightseeing and shopping", "text": "Tailored shorts, white linen shirt, comfortable sneakers and crossbody bag"},
+    {"day": 3, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-3.webp", "title": "Long lunch and exploring", "text": "Breezy sundress, flat sandals and woven tote"},
+    {"day": 4, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-4.webp", "title": "Wedding welcome drinks", "text": "Silk slip dress, statement earrings and dressy sandals"},
+    {"day": 5, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-5.webp", "title": "The wedding", "text": "Formal or cocktail dress, elegant heels and small evening bag"},
+    {"day": 6, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-6.webp", "title": "Slow morning and countryside", "text": "Linen trousers, lightweight knit or tank and comfortable sandals"},
+    {"day": 7, "img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/wardrobe-day-7.webp", "title": "Final Italian dinner", "text": "Rewear your slip dress with different accessories or style your tailored separates"}
   ]
   ```
 card
@@ -35,55 +35,19 @@ card
     row gap:3
       image src:^img alt:^title w:[112px] h:[149px] radius:3
       col gap:1 grow
-        text ^day
+        text "Day {^day}"
         title ^title size:lg
         text ^text size:sm tone:muted
-    > item
-      divider
 heading "3. Your packing checklist"
-data @clothes
-  ```json
-  [
-    {"item": "1 wedding guest dress", "done": false},
-    {"item": "1 silk slip dress", "done": false},
-    {"item": "1 casual sundress", "done": false},
-    {"item": "1 pair linen trousers", "done": false},
-    {"item": "1 pair tailored shorts", "done": true},
-    {"item": "2 versatile tops", "done": true},
-    {"item": "1 white linen shirt", "done": false},
-    {"item": "1 lightweight sweater or jacket", "done": false}
-  ]
-  ```
-data @shoes
-  ```json
-  [
-    {"item": "Comfortable walking sneakers", "done": false},
-    {"item": "Flat leather sandals", "done": false},
-    {"item": "Dressy wedding heels", "done": false},
-    {"item": "Crossbody bag", "done": false},
-    {"item": "Evening clutch", "done": true},
-    {"item": "Sunglasses and gold jewelry", "done": false}
-  ]
-  ```
 card
   row align:between
     title "Your suitcase" size:md
     caption "{#packed}/14 packed"
-  progress #pct tone:positive
-  heading "Clothing"
-  list @clothes
-    row gap:3
-      checkbox ^done
-      text ^item
-    > item :checked tone:muted
-  heading "Shoes and accessories"
-  list @shoes
-    row gap:3
-      checkbox ^done
-      text ^item
-    > item :checked tone:muted
+  progress #packed / 14 tone:positive
+  checks #clothes "Clothing" "1 wedding guest dress" | "1 silk slip dress" | "1 casual sundress" | "1 pair linen trousers" | "1 pair tailored shorts" | "2 versatile tops" | "1 white linen shirt" | "1 lightweight sweater or jacket" ="1 pair tailored shorts,2 versatile tops"
+  checks #shoes "Shoes and accessories" "Comfortable walking sneakers" | "Flat leather sandals" | "Dressy wedding heels" | "Crossbody bag" | "Evening clutch" | "Sunglasses and gold jewelry" ="Evening clutch"
 heading "4. Personalize your wardrobe"
-text "Three details will make a big difference, especially for the wedding."
+"Three details will make a big difference, especially for the wedding."
 card
   radio #when "When are you going?" "April to May" | "June to August" | "September to October" | "November to March" ="September to October"
   divider
@@ -92,6 +56,5 @@ card
   radio #code "What's the wedding dress code?" "Black tie / Formal" | "Cocktail" | "Garden / Semi-formal" | "Casual" | "Not sure yet" ="Cocktail"
   button "Personalize my wardrobe" icon:external radius:full !personalize
 ```js
-derive("packed", (s) => [...s.clothes, ...s.shoes].filter((t) => t.done).length)
-derive("pct", (s) => (s.packed ?? 0) / 14)
+derive("packed", (s) => [s.clothes, s.shoes].join().split(",").filter(Boolean).length)
 ```
