@@ -63,7 +63,7 @@ export class Driver {
   }
 
   /** Render a Jot document in the harness; resolves with the compiler report. */
-  async render(source: string, opts: { data?: Record<string, unknown[]>; keep?: boolean } = {}) {
+  async render(source: string, opts: { data?: Record<string, unknown[]>; keep?: boolean; final?: boolean } = {}) {
     const r = await this.eval(`(() => { const x = jot.render(${JSON.stringify(source)}, ${JSON.stringify(opts)}); return { report: x.report } })()`)
     await this.frames(2)
     return r as { report: any }

@@ -41,6 +41,8 @@ export function tokenDecls(key: string, v: unknown, type: string): { css: Record
       css["--tone-soft"] = `var(--c-${t}-soft)`
       css["--tone-ink"] = `var(--c-${t}-ink)`
       css["--tone-line"] = `var(--c-${t}-line)`
+      css["--tone-fill"] = `var(--c-${t}-fill)`
+      css["--tone-fill-ink"] = `var(--c-${t}-fill-ink)`
       attrs["data-tone"] = t
       break
     }

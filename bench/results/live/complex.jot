@@ -1,0 +1,106 @@
+card "Mission Control" "Artemis-7 · pad 39B" w:[720px] pad:0
+  data @telemetry
+    ```json
+    [{"t":0,"alt":0,"vel":0},{"t":1,"alt":0.4,"vel":3.2},{"t":2,"alt":1.6,"vel":7.1},{"t":3,"alt":3.9,"vel":11.8},{"t":4,"alt":7.5,"vel":16.9}]
+    ```
+  data @crew
+    ```json
+    [{"id":"c1","name":"Reid Wiseman","role":"Commander","go":true,"tone":"accent"},{"id":"c2","name":"Victor Glover","role":"Pilot","go":true,"tone":"info"},{"id":"c3","name":"Christina Koch","role":"Specialist","go":false,"tone":"positive"},{"id":"c4","name":"Jeremy Hansen","role":"Specialist","go":true,"tone":"warning"}]
+    ```
+  shader h:[240px]
+    ```wgsl
+    fn frag(uv: vec2f) -> vec4f {
+      let p = centered(uv);
+      var col = vec3f(0.02, 0.03, 0.07);
+      let g = floor(p * 40.0);
+      let h = fract(sin(dot(g, vec2f(12.9898, 78.233))) * 43758.5453);
+      col += vec3f(step(0.985, h)) * (0.5 + 0.5 * sin(u.time * 3.0 + h * 50.0));
+      let d = length(p - vec2f(0.9, -0.9));
+      col = mix(col, palette(d * 0.6 + 0.55) * 0.5, 1.0 - smoothstep(0.8, 0.82, d));
+      let q = p - vec2f(-0.6, 0.15);
+      let len = 0.2 + u.thrust * 0.3;
+      let t = clamp(-q.y / len, 0.0, 1.0);
+      let width = 0.06 * (1.0 - t) + 0.01;
+      let flick = 0.8 + 0.2 * sin(u.time * 30.0 + q.y * 40.0);
+      let flame = (1.0 - smoothstep(0.0, width, abs(q.x))) * step(q.y, 0.0) * (1.0 - t) * flick;
+      col += palette(t * 0.3 + 0.05) * flame * u.glow * 2.0;
+      let body = step(abs(q.x), 0.03) * step(0.0, q.y) * step(q.y, 0.25);
+      col = mix(col, vec3f(0.85), body);
+      let r = abs(length(q - vec2f(0.0, 0.12)) - 0.22);
+      col += vec3f(0.2, 0.6, 1.0) * u.shields * 0.006 / (r + 0.01) * (0.6 + 0.4 * sin(u.time * 4.0));
+      return vec4f(col, 1.0);
+    }
+    ```
+  row pad:4 gap:4 align:between
+    stat #tminus =60 "T-minus (s)"
+    stat "{#ready} / 4" "Crew GO" tone:positive
+    slider #thrust 0..3 =1 step:0.1 "Thrust" w:[120px]
+    slider #glow 0..2 =1 step:0.1 "Plume" w:[120px]
+    switch #shields =on "Shields"
+  divider
+  tabs #view =telemetry +roving pad:4
+    tab "Telemetry" icon:zap
+      chart @telemetry h:[160px]
+        ```vega-lite
+        {"transform":[{"fold":["alt","vel"],"as":["metric","value"]}],"mark":{"type":"line","interpolate":"monotone"},"encoding":{"x":{"field":"t","type":"quantitative","title":"T+ s"},"y":{"field":"value","type":"quantitative"},"color":{"field":"metric","type":"nominal"}}}
+        ```
+    tab "Crew" icon:user
+      list @crew +sortable +typeahead +roving
+        row gap:2
+          icon grip tone:muted
+          avatar ^name
+          text ^name grow
+          badge ^role tone:^tone
+          switch ^go
+        > item :dragging tone:accent
+      text "Space picks up · ↑↓ move · Space drops · type a name to jump" size:sm tone:muted
+    tab "Sketch" icon:pencil
+      canvas h:[220px]
+        ```js
+        let strokes = []
+        let cur = null
+        pointer(p => {
+          if (p.type === "down") { cur = [[p.x, p.y]]; strokes.push(cur) }
+          else if (p.type === "move" && cur) cur.push([p.x, p.y])
+          else cur = null
+        })
+        on("wipe", () => { strokes = [] })
+        frame(t => {
+          clear("surface")
+          grid(24, "line")
+          circle(w / 2, h / 2, 40, "accent-soft")
+          text("EARTH", w / 2, h / 2 + 4, "fg-2", 11)
+          const a = t * 0.8
+          circle(w / 2 + Math.cos(a) * 90, h / 2 + Math.sin(a) * 60, 5, "warning")
+          for (const s of strokes) if (s.length > 1) path(s, "accent", 3)
+          text("draw a trajectory", 12, 20, "fg-3", 12, "left")
+        })
+        ```
+      button "Clear sketch" icon:trash variant:ghost size:sm !wipe
+    > tab :selected tone:accent
+  row pad:4 gap:2 align:end
+    button "Abort" icon:x tone:danger variant:outline toggles:#abort
+    popover #abort +dismissable > popup :above
+      title "Abort mission?" size:md
+      text "Engines cut, crew escape system arms. This cannot be undone." size:sm tone:muted
+      row gap:2 align:end
+        button "Cancel" variant:ghost toggles:#abort
+        button "Confirm abort" tone:danger ?approve !abort
+    button "Launch" icon:play tone:accent variant:solid ?approve !launch
+  panel #toast +dismissable > popup :below
+    row gap:2
+      icon bell tone:info
+      text "{#toastMsg}" size:sm
+  ```js
+  derive("ready", s => s.crew.filter(c => c.go).length)
+  const toast = msg => { set("toastMsg", msg); set("toast", true); after(3000, () => set("toast", false)) }
+  on("launch", () => { set("launched", true); toast("Liftoff confirmed · T+0") })
+  on("abort", () => { set("launched", false); set("tminus", 60); set("abort", false); toast("Abort executed · crew safe") })
+  every(1000, () => {
+    if (!state.launched) { set("tminus", Math.max(0, state.tminus - 1)); return }
+    const rows = state.telemetry
+    const last = rows[rows.length - 1]
+    const next = { t: last.t + 1, alt: +(last.alt + last.vel * 0.9).toFixed(1), vel: +(last.vel + state.thrust * 0.8).toFixed(1) }
+    set("telemetry", rows.slice(-29).concat([next]))
+  })
+  ```

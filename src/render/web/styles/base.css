@@ -10,9 +10,11 @@
   --surface-3: #efefeb;
   --line: #e3e3de;
   --line-strong: #d2d2cb;
+  /* --fg-3 (and --c-muted-ink) is the quietest text: kept at WCAG AA (4.5:1) on every surface up to --surface-3
+     and --c-accent-soft, in both themes. Lighter greys are for lines and icons only, never for text. */
   --fg: #18181a;
   --fg-2: #55555c;
-  --fg-3: #8b8b93;
+  --fg-3: #6b6b73;
 
   --c-neutral: #3d3d44;
   --c-neutral-soft: #ececea;
@@ -40,8 +42,24 @@
   --c-info-line: #b5e1ee;
   --c-muted: #8b8b93;
   --c-muted-soft: #f0f0ee;
-  --c-muted-ink: #8b8b93;
+  --c-muted-ink: #6b6b73;
   --c-muted-line: #e1e1dc;
+  /* a solid fill that carries text (a solid button, a selected day, a swipe action) and that text: AA (4.5:1) from
+     the lit top of a button's gradient down. --c-<tone> stays the brighter mark for rings, meters and dots. */
+  --c-neutral-fill: #3d3d44;
+  --c-neutral-fill-ink: #ffffff;
+  --c-accent-fill: #3558e8;
+  --c-accent-fill-ink: #ffffff;
+  --c-positive-fill: #157a3a;
+  --c-positive-fill-ink: #ffffff;
+  --c-warning-fill: #d97706;
+  --c-warning-fill-ink: #1f1405;
+  --c-danger-fill: #cc2d33;
+  --c-danger-fill-ink: #ffffff;
+  --c-info-fill: #087596;
+  --c-info-fill-ink: #ffffff;
+  --c-muted-fill: #6b6b73;
+  --c-muted-fill-ink: #ffffff;
 
   --shadow-sm: 0 1px 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.04);
   --shadow-md: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px -2px rgb(0 0 0 / 0.07);
@@ -63,7 +81,7 @@
     --line-strong: #3a3a42;
     --fg: #f1f1f3;
     --fg-2: #b0b0b8;
-    --fg-3: #7c7c86;
+    --fg-3: #90909a;
     --c-neutral: #d9d9de;
     --c-neutral-soft: #26262b;
     --c-neutral-ink: #e4e4e8;
@@ -90,8 +108,12 @@
     --c-info-line: #1f4b57;
     --c-muted: #7c7c86;
     --c-muted-soft: #222226;
-    --c-muted-ink: #7c7c86;
+    --c-muted-ink: #90909a;
     --c-muted-line: #34343b;
+    --c-neutral-fill: #d9d9de;
+    --c-neutral-fill-ink: #18181b;
+    --c-warning-fill: #f0a23b;
+    --c-warning-fill-ink: #1a1206;
     --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 16px -4px rgb(0 0 0 / 0.6);
     --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 16px 40px -8px rgb(0 0 0 / 0.75);
@@ -110,7 +132,7 @@
   --line-strong: #3a3a42;
   --fg: #f1f1f3;
   --fg-2: #b0b0b8;
-  --fg-3: #7c7c86;
+  --fg-3: #90909a;
   --c-neutral: #d9d9de;
   --c-neutral-soft: #26262b;
   --c-neutral-ink: #e4e4e8;
@@ -137,8 +159,12 @@
   --c-info-line: #1f4b57;
   --c-muted: #7c7c86;
   --c-muted-soft: #222226;
-  --c-muted-ink: #7c7c86;
+  --c-muted-ink: #90909a;
   --c-muted-line: #34343b;
+  --c-neutral-fill: #d9d9de;
+  --c-neutral-fill-ink: #18181b;
+  --c-warning-fill: #f0a23b;
+  --c-warning-fill-ink: #1a1206;
   --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 16px -4px rgb(0 0 0 / 0.6);
   --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 16px 40px -8px rgb(0 0 0 / 0.75);
@@ -181,13 +207,31 @@
   display: flex;
   flex-direction: column;
 }
-.jot-card-title {
+/* the head carries the band; a subtitle sits under the title in it, and the title stays put with or without one */
+.jot-card-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   padding: 12px 16px 11px;
-  font-weight: 620;
-  font-size: 14px;
-  letter-spacing: -0.005em;
   border-bottom: 1px solid var(--line);
   background: linear-gradient(var(--surface), var(--surface-2));
+  min-width: 0;
+}
+.jot-card-title {
+  margin: 0;
+  font-weight: 620;
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+.jot-card-sub {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 17px;
+  font-weight: 400;
+  color: var(--fg-3);
+  overflow-wrap: anywhere;
 }
 .jot-body {
   display: flex;
@@ -285,6 +329,8 @@
 }
 .jot-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .jot-image { max-width: 100%; border-radius: 10px; display: block; }
+/* no src (its error goes to the agent): a quiet placeholder instead of a broken image */
+.jot-image[data-missing] { min-height: 80px; width: 100%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
 .jot-stat {
   display: flex;
   flex-direction: column;
@@ -333,14 +379,13 @@
 .jot-btn:focus-visible { outline: none; box-shadow: var(--focus); }
 .jot-btn[data-tone]:not([data-variant]),
 .jot-btn[data-variant="solid"] {
-  --b-bg-a: color-mix(in oklab, var(--tone, var(--c-neutral)) 88%, white);
-  --b-bg-b: var(--tone, var(--c-neutral));
-  --b-fg: white;
-  --b-line: color-mix(in oklab, var(--tone, var(--c-neutral)) 80%, black);
+  --b-bg-a: color-mix(in oklab, var(--tone-fill, var(--c-neutral-fill)) 93%, white);
+  --b-bg-b: var(--tone-fill, var(--c-neutral-fill));
+  --b-fg: var(--tone-fill-ink, var(--c-neutral-fill-ink));
+  --b-line: color-mix(in oklab, var(--tone-fill, var(--c-neutral-fill)) 80%, black);
   --btn-hi: rgb(255 255 255 / 0.28);
   text-shadow: 0 -1px 0 rgb(0 0 0 / 0.15);
 }
-.jot-btn[data-tone="neutral"]:not([data-variant]) { --b-fg: var(--surface); }
 .jot-btn[data-variant="soft"] {
   --b-bg-a: var(--tone-soft, var(--surface-3));
   --b-bg-b: color-mix(in oklab, var(--tone-soft, var(--surface-3)) 85%, var(--tone, var(--fg)));
@@ -367,6 +412,8 @@
   opacity: 0.55;
 }
 .jot-tooltip-root { display: inline-flex; }
+/* `tip:` wraps any element without changing its layout (the UI SDK tooltip root and trigger are display: contents) */
+.jot-tip-wrap { display: contents; }
 .jot-tooltip, ui-tooltip-content {
   font: 500 12px var(--sans);
   padding: 5px 8px;
@@ -552,6 +599,14 @@ ui-menu-item[data-tone="danger"] { color: var(--c-danger-ink); }
 }
 .jot-input:focus-visible { box-shadow: var(--focus); }
 .jot-input::placeholder { color: var(--fg-3); }
+/* `input icon:search`: the icon sits inside the field, at its start */
+.jot-input-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+.jot-input-wrap > .jot-input { flex: 1 1 auto; width: 100%; padding-left: 32px; }
+.jot-input-wrap > .jot-icon { position: absolute; left: 10px; color: var(--fg-3); pointer-events: none; }
+.jot-input-wrap:focus-within > .jot-icon { color: var(--fg-2); }
+/* keys a +shortcut shows sit inside the field, at its end */
+.jot-input-wrap > .jot-shortcut-hint { position: absolute; right: 8px; pointer-events: none; }
+.jot-input-wrap:has(> .jot-shortcut-hint) > .jot-input { padding-right: 52px; }
 
 ui-rating.jot-rating { display: inline-flex; gap: 2px; color: var(--c-warning); }
 ui-rating.jot-rating ui-rating-item { opacity: 0.3; cursor: pointer; }
@@ -702,3 +757,56 @@ jot-group[aria-roledescription] > jot-item { cursor: grab; }
 jot-list-item .jot-row, .jot-row:has(> .jot-select-field) { flex-wrap: nowrap; }
 .jot-row > .jot-col[style*="flex"] { min-width: min(150px, 100%) !important; }
 .jot-row > .jot-slider-field[style*="flex"] { min-width: 110px !important; }
+
+/* tabs: a line of text tabs over a hairline, the selected one inked and underlined (same weight in every
+   state, so nothing reflows); the indicator slides between them */
+ui-tabs.jot-tabs { display: flex; flex-direction: column; min-width: 0; }
+ui-tabs.jot-tabs > ui-tabs-list.jot-tabs-list {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-tab { display: flex; }
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-tab > button {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 10px;
+  margin-bottom: -1px;
+  border-radius: 6px 6px 0 0;
+  font: 550 13px var(--sans);
+  color: var(--fg-2);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-tab > button:hover { color: var(--fg); }
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-tab > button[aria-selected="true"] { color: var(--tone-ink, var(--fg)); }
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-tab > button:focus-visible { box-shadow: var(--focus); }
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-tab > button[disabled] { opacity: 0.5; cursor: default; }
+ui-tabs.jot-tabs > ui-tabs-list > ui-tabs-indicator {
+  position: absolute;
+  bottom: -1px;
+  left: var(--active-tab-left, 0);
+  width: var(--active-tab-width, 0);
+  height: 2px;
+  border-radius: 2px;
+  background: var(--c-accent);
+  transition: left 180ms cubic-bezier(0.3, 0.7, 0.4, 1), width 180ms cubic-bezier(0.3, 0.7, 0.4, 1);
+}
+ui-tabs.jot-tabs > ui-tabs-panel.jot-body { padding: 12px 0 0; }
+ui-tabs.jot-tabs[style*="--pad"] > ui-tabs-panel.jot-body { padding: var(--pady, var(--pad)) var(--padx, var(--pad)); }
+ui-tabs.jot-tabs > ui-tabs-panel[hidden] { display: none; }
+ui-tabs.jot-tabs > ui-tabs-panel:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+.jot-badge.jot-badge-sm { height: 16px; padding: 0 5px; font-size: 10.5px; }
+
+/* a stat's change: green up, red down, muted flat */
+.jot-stat-delta { font: 550 12px var(--sans); font-variant-numeric: tabular-nums; color: var(--fg-3); }
+.jot-stat-delta[data-tone="positive"] { color: var(--c-positive-ink, var(--c-positive)); }
+.jot-stat-delta[data-tone="danger"] { color: var(--c-danger-ink, var(--c-danger)); }

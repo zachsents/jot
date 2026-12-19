@@ -52,3 +52,17 @@ test("shader uniforms cover every u.name the WGSL reads, even before its sliders
   expect(uniformLayout(["speed", "glow"])).toEqual({ offsets: { res: 0, mouse: 8, time: 16, speed: 20, glow: 24 }, size: 32 })
   expect(uniformFields({}, "let a = u.time + u.mouse.x + menu.x; // u.ignored")).toEqual([])
 })
+
+test("a last line with no newline is partial while streaming, whole once final", () => {
+  const src = 'card "x"\n  bar @rows x:month y:sales'
+  const streaming = compile(src)
+  expect(streaming.ir.nodes[0].children[0].partial).toBe(true)
+  const done = compile(src, { final: true })
+  expect(done.ir.nodes[0].children[0].partial).toBeUndefined()
+  expect(done.ir.nodes[0].partial).toBeUndefined()
+  // a document that ends inside a fence: final runs the fence to the end
+  const fenced = compile("chart @rows\n  ```vega-lite\n  {}\n", { final: true })
+  expect(fenced.ir.nodes[0].escape?.complete).toBe(true)
+  expect(fenced.ir.nodes[0].partial).toBeUndefined()
+  expect(compile("chart @rows\n  ```vega-lite\n  {}\n").ir.nodes[0].escape?.complete).toBe(false)
+})

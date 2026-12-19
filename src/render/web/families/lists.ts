@@ -1158,7 +1158,7 @@ registerComponent("pagination", {
     el.setAttribute("siblings", String(Number(r.prop(n, ctx, "siblings") ?? 1)))
     el.setAttribute("boundaries", "1")
     // the page starts at 1 when nothing says otherwise
-    if (n.id && !(Number(r.store.get(n.id)) >= 1)) r.store.values[n.id] = Number(n.default) >= 1 ? Number(n.default) : 1
+    if (n.id && !(Number(r.store.get(n.id)) >= 1)) r.seedDefault(n, ctx, Number(n.default) >= 1 ? Number(n.default) : 1)
     const cur = Number(r.valueOf(n, ctx))
     el.setAttribute("default-page", String(cur >= 1 ? cur : 1))
     const list = h("ui-pagination-list", "jot-page-list")

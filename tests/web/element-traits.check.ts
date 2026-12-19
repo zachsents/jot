@@ -122,7 +122,7 @@ await section("prefixes", async () => {
       const out = []
       for (const p of ${JSON.stringify(prefixes)}) {
         try {
-          jot.render(p)
+          jot.render(p, { final: false })
           const broken = jot.root().querySelectorAll(".jot-broken").length
           const failed = jot.statuses.filter((s) => s.ok === false && String(s.kind).startsWith("+"))
           if (broken || failed.length) out.push({ at: p.slice(-50), broken, failed })

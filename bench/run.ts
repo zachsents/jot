@@ -2,7 +2,7 @@
 // tokenizers, and writes bench/results/latest.json + latest.md.
 //
 //   bun bench/run.ts                     everything (needs the site built and served: JOT_URL, default :4796)
-//   ONLY=scenarios|stress|live|tokens    one part (the rest is kept from the last results)
+//   ONLY=scenarios|stress|a11y|live|tokens  one part (the rest is kept from the last results)
 //   SCENARIO=todo                        one scenario
 //
 // Tokens: Claude's tokenizer (Messages API usage.input_tokens via the AI Gateway, minus the same request
@@ -69,7 +69,10 @@ async function measureTokens(list: Scenario[]) {
   for (const s of list) {
     const jot = readFileSync(join(s.dir, "widget.jot"), "utf8")
     const jsx = readFileSync(join(s.dir, "widget.jsx"), "utf8")
-    const forms = { jot, jsx, a2ui: a2uiText(jot, s.data), tree: treeText(jot, s.data) }
+    const iuiFile = join(s.dir, "widget.iui.mdx")
+    const forms: Record<string, string> = { jot, jsx, a2ui: a2uiText(jot, s.data), tree: treeText(jot, s.data) }
+    // OpenAI's Intelligent UI format, reconstructed (bench/iui/FORMAT.md marks what's stated and what's guessed)
+    if (existsSync(iuiFile)) forms.iui = readFileSync(iuiFile, "utf8")
     const claude: Record<string, number> = {}
     const o200k: Record<string, number> = {}
     const chars: Record<string, number> = {}
@@ -84,8 +87,8 @@ async function measureTokens(list: Scenario[]) {
   }
   const agg = (tk: "claude" | "o200k") => {
     const sum = (k: string) => rows.reduce((a, r) => a + (r.tokens[tk][k] ?? 0), 0)
-    const jot = sum("jot"), jsx = sum("jsx"), a2ui = sum("a2ui"), tree = sum("tree")
-    return { jot, jsx, a2ui, tree, vsJsx: ratio(jot, jsx), vsA2ui: ratio(jot, a2ui), vsTree: ratio(jot, tree) }
+    const jot = sum("jot"), jsx = sum("jsx"), a2ui = sum("a2ui"), tree = sum("tree"), iui = sum("iui")
+    return { jot, jsx, a2ui, tree, iui, vsJsx: ratio(jot, jsx), vsA2ui: ratio(jot, a2ui), vsTree: ratio(jot, tree), vsIui: ratio(jot, iui) }
   }
   return { rows, aggregate: { claude: agg("claude"), o200k: agg("o200k") } }
 }
@@ -193,6 +196,17 @@ if (want("stress")) {
   for (const r of st) byId.set(r.id, r)
   results.stress = [...byId.values()]
 }
+if (want("a11y")) {
+  // axe-core (WCAG 2.1 A/AA) on every scenario and gallery block, light and dark, plus a keyboard sweep per scenario
+  const { runA11y } = await import("./a11y")
+  const a = await runA11y()
+  // a filtered run (A11Y=… or SCENARIO=…) updates its targets; a full run replaces the list
+  const filtered = !!(process.env.A11Y || process.env.SCENARIO)
+  const byId = new Map(filtered ? (results.a11y ?? []).filter((x: any) => x.kind).map((x: any) => [x.component, x]) : [])
+  for (const e of a.entries) byId.set(e.component, e)
+  results.a11y = [...byId.values()]
+  results.a11yMeta = a.meta
+}
 if (want("live")) {
   const { runLive } = await import("./live")
   results.live = await runLive()
@@ -200,7 +214,11 @@ if (want("live")) {
 // DRY=1: a trial run (while writing a scenario) prints its checks and writes nothing
 if (process.env.DRY) console.log("dry run: nothing written")
 else {
-  writeFileSync(prevPath, JSON.stringify(results, null, 1))
-  writeFileSync(join(out, "latest.md"), (await import("./report")).markdown(results))
+  // another part may have finished while this one ran: write over only the keys this run produced
+  const now: any = existsSync(prevPath) ? JSON.parse(readFileSync(prevPath, "utf8")) : {}
+  const merged: any = { ...now }
+  for (const k of Object.keys(results)) if (results[k] !== prev[k]) merged[k] = results[k]
+  writeFileSync(prevPath, JSON.stringify(merged, null, 1))
+  writeFileSync(join(out, "latest.md"), (await import("./report")).markdown(merged))
   console.log(`wrote ${prevPath}`)
 }

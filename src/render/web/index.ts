@@ -8,4 +8,4 @@ import "./traits/base"
 import "./families"
 
 export { WebRenderer, type AgentEvent, type EscapeError, type EscapeState, type RendererHooks } from "./core/renderer"
-export { registeredComponents, registeredTraits } from "./core/registry"
+export { registeredComponents, registeredPropWrappers, registeredTraits } from "./core/registry"

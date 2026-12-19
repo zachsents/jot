@@ -12,6 +12,8 @@ let id: string | undefined
 let cursor = 0
 let version: number | undefined
 let shown = ""
+/** whether `shown` was drawn as the complete source (a streamed prefix that turns out whole is drawn again) */
+let shownFinal = false
 let pendingEvents: (Omit<AgentEvent, never> & { kind: "after" | "before" })[] = []
 let pendingState: Record<string, unknown> | undefined
 let pendingErrors: EscapeError[] | undefined
@@ -76,8 +78,9 @@ function flushChat() {
 }
 
 function show(source: string, data?: Record<string, unknown[]>, final = true) {
-  if (!source || (source === shown && final)) return
+  if (!source || (source === shown && final && shownFinal)) return
   shown = source
+  shownFinal = final
   widget.show(source, data, final)
 }
 
@@ -140,6 +143,7 @@ function run(seq: number, cmd: Command) {
   if (cmd.t === "source") {
     version = (version ?? 0) + 1
     shown = cmd.source
+    shownFinal = true
   }
   const r = widget.apply(cmd)
   acks.push({ seq, ...r })

@@ -549,7 +549,7 @@ ui-stepper-indicator.jot-step-ind {
 }
 .jot-step-ind > svg { display: none; }
 .jot-step-num { display: inline-flex; }
-ui-stepper-indicator[data-current] { color: white; background: var(--c-accent); border-color: var(--c-accent); box-shadow: 0 0 0 3px var(--c-accent-soft); }
+ui-stepper-indicator[data-current] { color: var(--c-accent-fill-ink); background: var(--c-accent-fill); border-color: var(--c-accent-fill); box-shadow: 0 0 0 3px var(--c-accent-soft); }
 ui-stepper-indicator[data-complete] { color: var(--c-accent-ink); background: var(--c-accent-soft); border-color: var(--c-accent-line); }
 ui-stepper-indicator[data-complete] > .jot-step-num { display: none; }
 ui-stepper-indicator[data-complete] > svg { display: block; }

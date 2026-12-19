@@ -487,7 +487,7 @@ ${Array.from({ length: 24 }, (_, i) => `  text "Line ${i}"`).join("\n")}`)
   const broken = await ev<string[]>(`(async () => {
     const bad = []
     for (const p of ${JSON.stringify(prefixes)}) {
-      try { jot.render(p) } catch (e) { bad.push(p.split("\\n").at(-1) + " :: " + e.message); continue }
+      try { jot.render(p, { final: false }) } catch (e) { bad.push(p.split("\\n").at(-1) + " :: " + e.message); continue }
       await new Promise(r => requestAnimationFrame(r))
       const b = document.querySelector(".jot-broken")
       if (b) bad.push(p.split("\\n").at(-1) + " :: " + b.textContent)
@@ -500,7 +500,7 @@ ${Array.from({ length: 24 }, (_, i) => `  text "Line ${i}"`).join("\n")}`)
     for (const s of ${JSON.stringify(streams)}) {
       jot.render("")
       for (const p of s) {
-        try { jot.render(p, { keep: true }) } catch (e) { bad.push(p.split("\\n").at(-1) + " :: " + e.message); continue }
+        try { jot.render(p, { keep: true, final: false }) } catch (e) { bad.push(p.split("\\n").at(-1) + " :: " + e.message); continue }
         await new Promise(r => requestAnimationFrame(r))
         const b = document.querySelector(".jot-broken")
         if (b) bad.push(p.split("\\n").at(-1) + " :: " + b.textContent)

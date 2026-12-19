@@ -34,7 +34,7 @@ defineComponents("overlays", {
   tooltip: {
     sdk: "tooltip",
     parts: ["popup"],
-    doc: 'a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip "Copy link"` + child `button icon:copy !copy`',
+    doc: 'a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip "Copy link"` + child `button icon:copy !copy`; or `tip:"…"` on any element: `stat "Revenue" "$12.4k" tip:"Last 30 days"`',
     platforms: {
       swiftui: ["degraded", ".help() on macOS; iOS has no hover tooltip, it shows on long press via .contextMenu preview"],
     },

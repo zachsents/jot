@@ -1,9 +1,10 @@
 // Layout and content: card section row col grid stack wrap divider spacer, text title kbd badge icon
 // avatar image stat link item, and the box an unknown component draws as.
 
-import { evalValue, fmt } from "../../../lang/eval"
+import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent } from "../core/registry"
 import { h, icon } from "./dom"
+import { componentReporter } from "../escapes/components"
 
 registerComponent("card", {
   build({ n, ctx, r }) {
@@ -143,13 +144,17 @@ registerComponent("avatar", {
 })
 
 registerComponent("image", {
-  build({ n, ctx, r }) {
+  build({ n, ctx, r, cleanups }) {
     const el = h("img", "jot-image")
     el.alt = String(evalValue(n.props.alt, r.scope(ctx)) ?? r.label(n, ctx, ""))
     el.loading = "lazy"
     if (n.props.fit) el.style.objectFit = String(n.props.fit)
+    // a finished line with no src is the image's error (the agent hears it like a failed block)
+    const noSrc = n.partial ? null : componentReporter(r, n, ctx, cleanups, (m) => el.toggleAttribute("data-missing", !!m))
     r.watch(el, () => {
       const v = String(evalValue(n.props.src ?? n.props.url ?? n.value, r.scope(ctx)) ?? "")
+      if (!v) noSrc?.fail(`the image has no src: give it src:"https://.../photo.jpg"${isExpr(n.props.src ?? n.props.url ?? n.value) ? " (its value is empty)" : ""}`)
+      else noSrc?.clear()
       if (v && el.getAttribute("src") !== v) el.src = v
     })
     return { el }
@@ -162,7 +167,9 @@ registerComponent("stat", {
     const l = h("div", "jot-stat-label")
     const v = h("div", "jot-stat-value")
     r.text(l, { ...n, value: undefined }, ctx)
-    const sub = n.props.sub ?? n.value
+    // `stat #tminus =60 "T-minus"`: with no value of its own it shows its entity's state
+    const own = n.bind ?? n.id
+    const sub = n.props.sub ?? n.value ?? (own ? ({ k: "state", id: own } as const) : undefined)
     if (sub) r.watch(v, () => (v.textContent = fmt(evalValue(sub, r.scope(ctx)))))
     el.append(l, v)
     if (n.props.delta !== undefined) {

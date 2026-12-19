@@ -1,0 +1,6 @@
+card
+  text "Launch tasks" size:lg
+  checkbox #qa "QA pass"
+  checkbox #notes "Draft notes"
+  divider
+  text "{#qa + #notes}/2 done" tone:muted

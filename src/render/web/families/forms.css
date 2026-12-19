@@ -3,7 +3,7 @@
 /* ---------------------------------------------------------------- field: label, description, error */
 .jot-ffield { display: flex; flex-direction: column; gap: 6px; min-width: 0; width: 100%; }
 .jot-ffield-control { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.jot-ffield-control > .jot-input { width: 100%; }
+.jot-ffield-control > :is(.jot-input, .jot-input-wrap) { width: 100%; }
 .jot-row > .jot-ffield { flex: 1 1 0; width: auto; min-width: min(140px, 100%); }
 .jot-flabel, ui-label.jot-label {
   display: inline-flex;
@@ -543,14 +543,14 @@ ui-calendar-grid.jot-cal-grid { display: table; border-collapse: separate; borde
 }
 .jot-cal-day:hover { background: var(--surface-3); }
 .jot-cal-day[data-today] { color: var(--c-accent-ink); box-shadow: inset 0 0 0 1px var(--c-accent-line); }
-.jot-cal-day[data-outside] { color: var(--fg-3); opacity: 0.55; }
+.jot-cal-day[data-outside] { color: var(--fg-3); }
 .jot-cal-day[data-unavailable] { color: var(--fg-3); text-decoration: line-through; }
 .jot-cal-day[data-disabled] { opacity: 0.35; cursor: default; background: transparent; }
-.jot-cal-day[data-selected] { background: var(--tone, var(--c-accent)); color: white; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); }
+.jot-cal-day[data-selected] { background: var(--tone-fill, var(--c-accent-fill)); color: var(--tone-fill-ink, var(--c-accent-fill-ink)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18); }
 .jot-cal-day[data-range-middle], .jot-cal-day[data-preview]:not([data-range-start], [data-range-end]) { background: var(--c-accent-soft); color: var(--c-accent-ink); border-radius: 0; box-shadow: none; }
 .jot-cal-day[data-range-start]:not([data-range-end]) { border-radius: 8px 0 0 8px; }
 .jot-cal-day[data-range-end]:not([data-range-start]) { border-radius: 0 8px 8px 0; }
-.jot-cal-day[data-range-start], .jot-cal-day[data-range-end] { background: var(--tone, var(--c-accent)); color: white; }
+.jot-cal-day[data-range-start], .jot-cal-day[data-range-end] { background: var(--tone-fill, var(--c-accent-fill)); color: var(--tone-fill-ink, var(--c-accent-fill-ink)); }
 .jot-cal-day:focus-visible { box-shadow: inset 0 0 0 2px var(--c-accent); }
 .jot-cal-day[data-selected]:focus-visible, .jot-cal-day[data-range-start]:focus-visible, .jot-cal-day[data-range-end]:focus-visible { box-shadow: inset 0 0 0 2px var(--surface), 0 0 0 2px var(--c-accent); }
 .jot-date-popup ui-calendar-previous, .jot-date-popup ui-calendar-next { display: inline-flex; }

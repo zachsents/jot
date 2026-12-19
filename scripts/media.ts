@@ -6,6 +6,7 @@ import { join } from "node:path"
 import { Driver } from "./drive"
 import { Recorder } from "./record"
 import { DATA } from "../src/examples/data"
+import { BROKEN, RUNS } from "../bench/live"
 
 const root = new URL("..", import.meta.url).pathname
 const out = join(root, "docs/media")
@@ -79,6 +80,25 @@ async function reorder() {
   }
 }
 
+/** Live self-repair on the site: a deliberately broken widget streams in, its four failing blocks go back
+ *  to the real model, and the fixes land while the blocks show "fixing". */
+async function repair() {
+  const d = await Driver.open({ path: "/", width: 1280, height: 860 })
+  try {
+    await d.eval(`location.hash = "#/live"`)
+    await Bun.sleep(1500)
+    const rec = await Recorder.start(d.cdp, 1280, 860)
+    await Bun.sleep(500)
+    const run = RUNS.find((r) => r.id === "broken")!
+    const res = await d.eval<any>(`__shorthand.live(${JSON.stringify(run.prompt)}, ${JSON.stringify(run.model)}, ${JSON.stringify(BROKEN)}).then(r => ({ outcome: r?.outcome, attempts: r?.attempts?.length, errors: r?.attempts?.map(a => a.errors?.length ?? 0) }))`)
+    await Bun.sleep(2500)
+    console.log(`repair.mp4 ${JSON.stringify(res)}: ${await rec.save(join(out, "repair.mp4"))} frames`)
+  } finally {
+    await d.close()
+  }
+}
+
 if (what === "shots" || what === "all") await shots()
+if (what === "repair" || what === "all") await repair()
 if (what === "stream" || what === "all") await stream()
 if (what === "reorder" || what === "all") await reorder()

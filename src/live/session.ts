@@ -22,8 +22,8 @@ export type Generator = (req: GenerateRequest, signal?: AbortSignal) => AsyncIte
 
 /** What a session needs from whatever draws the widget. */
 export interface LiveTarget {
-  /** draw this (possibly partial) source now */
-  update(source: string): void
+  /** draw this source now: a prefix while it streams, or the whole of it (`final`) once the stream ends */
+  update(source: string, final?: boolean): void
   /** wait for every escaped block to compile or run, then list the failures (with their fence source) */
   check(): Promise<RepairError[]>
   /** hide block errors while repairing (true), or show them (false) */
@@ -173,7 +173,8 @@ export class LiveSession {
       this.set({ kind: "error", message: "the model sent nothing" })
       return this.status
     }
-    this.target.update(this.source)
+    // the stream ended: the source is complete (a last line with no newline isn't half written)
+    this.target.update(this.source, true)
     return this.repair(prompt, model, t0, text)
   }
 
@@ -209,7 +210,7 @@ export class LiveSession {
         // splice bottom-up so earlier line numbers stay right
         for (const f of [...fixesIn].sort((a, b) => b.line - a.line)) this.source = spliceFence(this.source, f.line, f.source, f.lang || undefined)
       } else if (unwrap(text).trim()) this.source = unwrap(text) // the model re-sent the whole widget
-      this.target.update(this.source)
+      this.target.update(this.source, true)
     }
   }
 }

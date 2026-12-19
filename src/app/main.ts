@@ -5,7 +5,7 @@ import "./app.css"
 import "@ui-sdk/web/tooltip"
 
 import { compile, toWire } from "../lang/compile"
-import type { Generator } from "../live/session"
+import { serverGenerator, type Generator } from "../live/session"
 import * as landing from "./pages/landing"
 import * as why from "./pages/why"
 import { setResults, type Results } from "./results"
@@ -172,7 +172,24 @@ const site = {
   async setGenerator(fn: Generator | null) {
     ;(await liveMod()).liveState.generator = fn
   },
-  async live(prompt: string, model?: string) {
+  /** A live run on the site's live page. `first` replaces the model's first answer (a deliberately broken
+   *  widget), so the repairs that follow are the model's own. */
+  async live(prompt: string, model?: string, first?: string) {
+    if (first) {
+      const real = serverGenerator()
+      let turn = 0
+      const gen: Generator = async function* (req, signal) {
+        if (turn++ === 0) {
+          for (let i = 0; i < first.length; i += 12) {
+            yield first.slice(i, i + 12)
+            await new Promise((r) => setTimeout(r, 25))
+          }
+          return
+        }
+        yield* real(req, signal)
+      }
+      ;(await liveMod()).liveState.generator = gen
+    }
     if (current.route !== "live") {
       location.hash = "#/live"
       await route()

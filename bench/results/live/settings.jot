@@ -1,0 +1,40 @@
+card "Settings" w:[460px]
+  data @apps
+    ```json
+    [
+      {"name": "Mail", "on": true},
+      {"name": "Calendar", "on": true},
+      {"name": "Messages", "on": true},
+      {"name": "Photos", "on": false},
+      {"name": "App Store", "on": false}
+    ]
+    ```
+  section "Connectivity"
+    row gap:3 align:between
+      icon wifi
+      text "Wi-Fi" grow
+      select #network ="Home" Home | Office | Guest
+      switch #wifi =on
+    row gap:3 align:between
+      icon zap
+      text "Bluetooth" grow
+      switch #bt =off
+  divider
+  section "Appearance"
+    segmented #theme Light | Dark | Auto ="Auto"
+    row gap:3
+      text "Text size" grow
+      slider #textsize 12..24 =16 step:1 w:[180px]
+      badge "{#textsize} pt" tone:muted
+  divider
+  section "Notifications"
+    list @apps +roving +typeahead
+      row gap:3
+        icon bell
+        text ^name grow
+        switch ^on
+  divider
+  card "Danger zone" tone:danger variant:outline
+    row gap:3 align:between
+      text "Erase all content and settings" size:sm grow
+      button "Erase everything" tone:danger icon:trash ?erase !erased

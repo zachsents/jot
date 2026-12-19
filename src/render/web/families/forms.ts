@@ -28,45 +28,23 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { h, icon, partClass, withTooltip } from "../components/dom"
+import { h, icon, isPlainEnter, partClass, withTooltip } from "../components/dom"
 import { ICON_NAMES } from "../icons"
 
-// ------------------------------------------------------------------ icons the shared set lacks (same grid and stroke)
+// ------------------------------------------------------------------ icons
 
-const EXTRA_ICONS: Record<string, string> = {
-  "eye-off": "M9.9 4.2A10.4 10.4 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-3.2 4.2M6.6 6.6C3.6 8.6 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M2 2l20 20",
-  bold: "M6 12h8a4 4 0 0 1 0 8H6zM6 4h7a4 4 0 0 1 0 8H6z",
-  italic: "M19 4h-9M14 20H5M15 4 9 20",
-  underline: "M6 4v6a6 6 0 0 0 12 0V4M4 20h16",
-  strike: "M16 4H9a3 3 0 0 0-2.8 4M14 12a4 4 0 0 1 0 8H6M4 12h16",
-  strikethrough: "M16 4H9a3 3 0 0 0-2.8 4M14 12a4 4 0 0 1 0 8H6M4 12h16",
-  left: "M21 6H3M15 12H3M17 18H3",
-  center: "M21 6H3M17 12H7M19 18H5",
-  right: "M21 6H3M21 12H9M21 18H7",
-  justify: "M21 6H3M21 12H3M21 18H3",
-  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
-  grid: "M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z",
-  upload: "M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12",
-  file: "M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6",
-  rotate: "M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5",
-  flip: "M8 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3M16 3h3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-3M12 2v2M12 8v2M12 14v2M12 20v2",
-  "move-h": "M18 8l4 4-4 4M6 8l-4 4 4 4M2 12h20",
-  "zoom-in": "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M11 8v6M8 11h6",
-  "zoom-out": "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3M8 11h6",
-  image: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21",
-  "chevron-left": "m15 18-6-6 6-6",
-  pipette: "m2 22 1-1h3l9-9M3 21v-3l9-9M15 6l3.4-3.4a2.1 2.1 0 1 1 3 3L18 9l.4.4a2.1 2.1 0 1 1-3 3l-3.8-3.8a2.1 2.1 0 1 1 3-3z",
-  link: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+/** Option words that name an icon by another name (`toggles #align left | center | right`). */
+const OPTION_ICONS: Record<string, string> = {
+  left: "align-left",
+  center: "align-center",
+  right: "align-right",
+  justify: "align-justify",
+  strike: "strikethrough",
 }
 
-/** An icon from the shared set, or one of this family's extras. */
-function ficon(name: string, size = 16) {
-  const svg = icon(name, size)
-  const d = EXTRA_ICONS[name]
-  if (d) svg.querySelector("path")!.setAttribute("d", d)
-  return svg
-}
-const isIcon = (name: string) => ICON_NAMES.includes(name) || name in EXTRA_ICONS
+/** An icon from the shared set, by its name or an option word's. */
+const ficon = (name: string, size = 16) => icon(OPTION_ICONS[name] ?? name, size)
+const isIcon = (name: string) => ICON_NAMES.includes(OPTION_ICONS[name] ?? name)
 
 // ------------------------------------------------------------------ small helpers
 
@@ -164,17 +142,12 @@ function textButton(name: string, label: string) {
  * The compiler gives a string #id its first option as the default, so `password #pw new required` would
  * start as "new". On a control whose options are flags, that default is dropped (the value starts empty).
  */
-function dropFlagDefault(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement, native?: HTMLInputElement | HTMLTextAreaElement) {
+function dropFlagDefault(r: WebRenderer, n: IRNode, ctx: Ctx, native?: HTMLInputElement | HTMLTextAreaElement) {
   const id = n.id
   const first = n.options?.[0]
-  if (!id || ctx.item || n.default !== undefined || first === undefined) return
-  const fix = () => {
-    if (r.touched.has(id) || r.store.values[id] !== first) return
-    r.store.values[id] = ""
-    if (native && native.value === first) native.value = ""
-  }
-  fix()
-  r.watch(el, fix)
+  if (!id || n.default !== undefined || first === undefined || r.store.get(id) !== first) return
+  r.seedDefault(n, ctx, "")
+  if (native && native.value === first) native.value = ""
 }
 
 // ------------------------------------------------------------------ choices
@@ -287,9 +260,9 @@ registerComponent("checks", {
 
 /** A list-valued control's #id starts as a list (the compiler leaves list state null). */
 function seedList(r: WebRenderer, n: IRNode, ctx: Ctx, list: unknown[]) {
-  if (!n.id || ctx.item || r.touched.has(n.id)) return
-  const v = r.store.values[n.id]
-  if (v === undefined || v === null) r.store.values[n.id] = list
+  if (!n.id) return
+  const v = r.store.get(n.id)
+  if (v === undefined || v === null) r.seedDefault(n, ctx, list)
 }
 
 registerComponent("toggles", {
@@ -365,7 +338,7 @@ registerComponent("textarea", {
     if (flag(n, "required")) area.required = true
     if (flag(n, "disabled")) area.disabled = true
     if (flag(n, "readonly")) area.readOnly = true
-    dropFlagDefault(r, n, ctx, ta, area)
+    dropFlagDefault(r, n, ctx, area)
     const cur = r.valueOf(n, ctx)
     if (cur !== undefined && cur !== null) ta.setAttribute("default-value", String(cur))
     ta.append(area)
@@ -412,7 +385,7 @@ registerComponent("password", {
     const min = num(r, n, ctx, "min")
     if (min) input.minLength = min
     wireStates(r, n, ctx, root)
-    dropFlagDefault(r, n, ctx, root, input)
+    dropFlagDefault(r, n, ctx, input)
     const cur = r.valueOf(n, ctx)
     if (cur) root.setAttribute("default-value", String(cur))
     const tog = h("ui-password-input-toggle", `jot-password-toggle ${partClass(n, "toggle")}`)
@@ -429,7 +402,8 @@ registerComponent("password", {
     root.append(input, withTooltip(tog, "Show password"))
     root.addEventListener("valuechange", (e) => r.putValue(n, ctx, (e as CustomEvent).detail?.value ?? ""))
     input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing && n.events.length) {
+      // a plain Enter only: Cmd/Ctrl+Enter bubbles on (a form, a page shortcut)
+      if (isPlainEnter(e) && n.events.length) {
         e.preventDefault()
         void r.fire(n, ctx, input.value)
       }
@@ -507,7 +481,7 @@ registerComponent("otp", {
     if (flag(n, "alphanumeric")) root.setAttribute("pattern", "alphanumeric")
     root.setAttribute("text-align", "center")
     wireStates(r, n, ctx, root)
-    dropFlagDefault(r, n, ctx, root)
+    dropFlagDefault(r, n, ctx)
     const cur = r.valueOf(n, ctx)
     if (cur) root.setAttribute("default-value", String(cur))
     // 6 and 8 read better in two halves
@@ -979,7 +953,7 @@ function adoptControls(r: WebRenderer, n: IRNode, host: HTMLElement) {
       if (native) {
         if (!native.dataset.jotAdopted) {
           native.dataset.jotAdopted = ""
-          dropFlagDefault(r, c, { prefix: "" }, native, native)
+          dropFlagDefault(r, c, { prefix: "" }, native)
         }
         native.required = required || flag(c, "required")
         if (c.props.pattern !== undefined) native.pattern = String(c.props.pattern)
@@ -1197,7 +1171,7 @@ registerComponent("date", {
     el.setAttribute("mode", mode)
     setDateBounds(r, n, ctx, el)
     wireStates(r, n, ctx, el, ["required", "disabled", "readonly"])
-    dropFlagDefault(r, n, ctx, el)
+    dropFlagDefault(r, n, ctx)
     const cur = dateValue(r.valueOf(n, ctx), mode)
     if (cur) el.setAttribute("default-value", Array.isArray(cur) ? cur.join(",") : String(cur))
     if (range) seedList(r, n, ctx, Array.isArray(cur) ? cur : [])
@@ -1268,7 +1242,7 @@ registerComponent(["dateinput", "time"], {
     if (cycle === 12 || cycle === 24) el.setAttribute("hour-cycle", String(cycle))
     setDateBounds(r, n, ctx, el)
     wireStates(r, n, ctx, el)
-    dropFlagDefault(r, n, ctx, el)
+    dropFlagDefault(r, n, ctx)
     const cur = r.valueOf(n, ctx)
     if (typeof cur === "string" && cur) el.setAttribute("default-value", cur)
     bind(r, n, ctx, el, "valuechange", () => (el as any).value, (v) => ((el as any).value = v || null), (v) => (v === null || v === undefined ? "" : String(v)))

@@ -29,33 +29,13 @@ import { arbitrary, cssKey } from "../core/style"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { mountChart } from "../escapes/chart"
+import { componentReporter } from "../escapes/components"
 import { btn, h, icon, partClass, withTooltip } from "../components/dom"
 
 // ================================================================== helpers
 
 type Row = Record<string, unknown>
 type Cell = { row: number; col: number }
-
-const SVGNS = "http://www.w3.org/2000/svg"
-/** An icon this family needs that the uniform set lacks, drawn on the same 24px grid and stroke. */
-function glyph(d: string, size = 16) {
-  const svg = document.createElementNS(SVGNS, "svg")
-  for (const [k, v] of Object.entries({ viewBox: "0 0 24 24", width: size, height: size, fill: "none", stroke: "currentColor", "stroke-width": 1.75, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" }))
-    svg.setAttribute(k, String(v))
-  svg.classList.add("jot-icon")
-  const p = document.createElementNS(SVGNS, "path")
-  p.setAttribute("d", d)
-  svg.append(p)
-  return svg
-}
-const GLYPH = {
-  volume: "M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14",
-  muted: "M11 5 6 9H2v6h4l5 4zM22 9l-6 6M16 9l6 6",
-  sort: "m7 15 5 5 5-5M7 9l5-5 5 5",
-  up: "m18 15-6-6-6 6",
-  film: "M3 5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4",
-  inbox: "M22 12h-6l-2 3h-4l-2-3H2M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.7 1.1z",
-}
 
 /** The style token `h:` as pixels, or a fallback. */
 function heightOf(n: IRNode, fallback: number) {
@@ -395,7 +375,7 @@ registerComponent("table", {
     const sortIcon = (dir: "asc" | "desc" | "") => {
       const s = h("span", "jot-th-sort")
       s.dataset.dir = dir || "none"
-      s.append(glyph(dir ? GLYPH.up : GLYPH.sort, 13))
+      s.append(icon(dir ? "chevron-up" : "sort", 13))
       return s
     }
     let headCheck: HTMLElement | null = null
@@ -468,7 +448,7 @@ registerComponent("table", {
       const b = h("span", "jot-table-check")
       b.setAttribute("role", "checkbox")
       b.setAttribute("aria-checked", "false")
-      b.append(icon("check", 12), glyph("M6 12h12", 12))
+      b.append(icon("check", 12), icon("minus", 12))
       return b
     }
     type RowRec = { el: HTMLElement; cells: HTMLElement[]; index: number; key: string; check?: HTMLElement; ctx: Ctx; label: string }
@@ -1010,6 +990,9 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
   }
 }
 
+/** How long a chart's collection may be missing before that's its error (logic may still be starting). */
+const ABSENT_GRACE = 2500
+
 registerComponent(CHARTS, {
   // a chart reads colors when it draws: it redraws when the theme flips
   reconcile({ entry }) {
@@ -1043,6 +1026,19 @@ registerComponent(CHARTS, {
       el.append(m)
     }
     const rep = n.partial ? null : r.trackEscape(n, "chart", cleanups)
+    // a collection nothing fills (no data fence, no logic, no rows from the host) is the chart's error
+    const absent = n.partial || !n.bind ? null : componentReporter(r, n, ctx, cleanups, (m) => (m ? say(m) : undefined))
+    let absentTimer: ReturnType<typeof setTimeout> | undefined
+    cleanups.push(() => clearTimeout(absentTimer))
+    const checkAbsent = () => {
+      if (!absent) return
+      clearTimeout(absentTimer)
+      if (r.store.get(n.bind!) !== undefined) return absent.clear()
+      // logic may still be starting up to fill it
+      absentTimer = setTimeout(() => {
+        if (r.store.get(n.bind!) === undefined) absent.fail(`@${n.bind} doesn't exist: fill it with a \`data @${n.bind}\` fence, or set it from logic`)
+      }, ABSENT_GRACE)
+    }
     let handle: { destroy(): void } | null = null
     cleanups.push(() => handle?.destroy())
     let last: unknown[] = []
@@ -1095,6 +1091,7 @@ registerComponent(CHARTS, {
       const deps = [n.bind ? r.store.get(n.bind) : null, evalValue(n.props.filter, { state: r.store.values }), evalValue(n.props.limit, { state: r.store.values })]
       if (deps.every((d, i) => d === last[i]) && last.length) return
       last = deps
+      checkAbsent()
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(draw)
     })
@@ -1137,12 +1134,20 @@ registerComponent("video", {
     v.setAttribute("aria-label", r.ariaName({ ...n, id: undefined }, ctx) === "video" ? "Video" : r.ariaName({ ...n, id: undefined }, ctx))
     const fail = h("div", "jot-media-fail")
     fail.hidden = true
-    fail.append(glyph(GLYPH.film, 20), h("span", undefined, "This video can't be played"))
+    const failText = h("span", undefined, "This video can't be played")
+    fail.append(icon("film", 20), failText)
     el.append(v, fail)
+    // a finished line with no src is the video's error (the agent hears it like a failed block)
+    const noSrc = n.partial ? null : componentReporter(r, n, ctx, cleanups, (m) => {
+      failText.textContent = m ? "No video source" : "This video can't be played"
+      fail.hidden = !m
+    })
     r.watch(v, () => {
       const src = safeUrl(String(evalValue(n.props.src ?? n.value, r.scope(ctx)) ?? ""))
       const poster = safeUrl(String(evalValue(n.props.poster, r.scope(ctx)) ?? ""))
       if (poster && v.getAttribute("poster") !== poster) settle(n, cleanups, () => (v.poster = poster))
+      if (!src) noSrc?.fail(`the video has no src: give it src:"https://.../clip.mp4"${isExpr(n.props.src ?? n.value) ? " (its value is empty)" : ""}`)
+      else noSrc?.clear()
       if (src && v.getAttribute("src") !== src)
         settle(n, cleanups, () => {
           fail.hidden = true
@@ -1191,7 +1196,7 @@ registerComponent("audio", {
     const mute = btn(undefined, { cls: "jot-audio-mute jot-btn-icon", aria: "Mute" })
     mute.setAttribute("aria-label", "Mute")
     mute.setAttribute("aria-pressed", "false")
-    mute.append(glyph(GLYPH.volume, 16))
+    mute.append(icon("volume", 16))
     const main = h("div", "jot-audio-main")
     const head = h("div", "jot-audio-head")
     const t = h("span", "jot-audio-title")
@@ -1246,7 +1251,7 @@ registerComponent("audio", {
       a.muted = !a.muted
       mute.setAttribute("aria-pressed", String(a.muted))
       mute.setAttribute("aria-label", a.muted ? "Unmute" : "Mute")
-      mute.replaceChildren(glyph(a.muted ? GLYPH.muted : GLYPH.volume, 16))
+      mute.replaceChildren(icon(a.muted ? "muted" : "volume", 16))
       const tip = mute.closest("ui-tooltip")?.querySelector("ui-tooltip-content")
       if (tip) tip.textContent = a.muted ? "Unmute" : "Mute"
     })
@@ -1295,7 +1300,7 @@ registerComponent("empty", {
     el.setAttribute("role", "status")
     const ic = h("div", "jot-empty-icon")
     const name = n.props.icon !== undefined ? String(evalValue(n.props.icon, r.scope(ctx)) ?? "") : ""
-    ic.append(name ? icon(name, 22) : glyph(GLYPH.inbox, 22))
+    ic.append(name ? icon(name, 22) : icon("inbox", 22))
     const t = h("div", "jot-empty-title")
     r.text(t, { ...n, value: undefined }, ctx, "Nothing here yet")
     el.append(ic, t)
@@ -1412,12 +1417,7 @@ registerComponent("kv", {
       r.reconcile(rec.host, c.children, ctx)
       els.push(rec.el)
     }
-    let i = 0
-    for (const x of els) {
-      if (entry.el.children[i] !== x) entry.el.insertBefore(x, entry.el.children[i] ?? null)
-      i++
-    }
-    while (entry.el.children.length > els.length) entry.el.lastElementChild!.remove()
+    r.place(entry.el, els)
     for (const k of [...cache.keys()]) if (!items.some((c) => c.key === k)) cache.delete(k)
   },
 })

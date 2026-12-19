@@ -17,6 +17,8 @@ export interface Ctx {
 export interface Entry {
   sig: string
   el: HTMLElement
+  /** the element placed in the parent when a prop wrapper wrapped `el` (`tip:`); else `el` is */
+  outer?: HTMLElement
   host?: HTMLElement
   cleanups: (() => void)[]
   node: IRNode
@@ -49,6 +51,11 @@ export interface WebComponent {
   reconcile?(a: { entry: Entry; n: IRNode; ctx: Ctx; r: WebRenderer }): void
   /** Extra signature: anything not in the node that should rebuild it when it changes. */
   sig?(n: IRNode, r: WebRenderer): unknown
+  /**
+   * What kind of popup it is when its #id opens it (`aria-haspopup` on a `button toggles:#id`): a dialog, a
+   * menu, a listbox. Omitted for anything else (a panel, a card): the button is a plain disclosure.
+   */
+  popup?: "dialog" | "menu" | "listbox" | "tree" | "grid"
 }
 
 const components = new Map<string, WebComponent>()
@@ -63,24 +70,75 @@ export function registeredComponents(): string[] {
   return [...components.keys()].sort()
 }
 
+// ------------------------------------------------------------------ prop wrappers
+
+export interface PropWrapArgs {
+  /** the element built so far (the component's, or an earlier wrapper's) */
+  el: HTMLElement
+  n: IRNode
+  ctx: Ctx
+  r: WebRenderer
+  /** run when the node is rebuilt or leaves the tree */
+  cleanups: (() => void)[]
+}
+
+/**
+ * A prop any element can carry that wraps the element it's on (`tip:"..."` wraps it in a tooltip). The core
+ * calls `wrap` after the build, whatever the component; it returns the element to place in the parent
+ * (a new wrapper, or `el` itself when it decorated it in place). The node's own element stays `entry.el`.
+ */
+export interface PropWrapper {
+  wrap(a: PropWrapArgs): HTMLElement
+}
+
+const propWrappers = new Map<string, PropWrapper>()
+
+export function registerPropWrapper(prop: string, impl: PropWrapper) {
+  propWrappers.set(prop, impl)
+}
+export function propWrappersFor(n: IRNode): [string, PropWrapper][] {
+  if (!propWrappers.size) return []
+  return [...propWrappers].filter(([prop]) => n.props[prop] !== undefined)
+}
+export function registeredPropWrappers(): string[] {
+  return [...propWrappers.keys()].sort()
+}
+
 // ------------------------------------------------------------------ element traits
 
 export interface TraitArgs {
-  /** the element the node rendered (its outer element) */
+  /** the node's own element (inside any prop wrapper) */
   el: HTMLElement
   n: IRNode
   ctx: Ctx
   r: WebRenderer
   entry: Entry
+  /**
+   * Run `fn` once the element is in the document (traits attach before the core inserts it). Its cleanup
+   * runs when the node is rebuilt or leaves.
+   */
+  whenConnected(fn: () => (() => void) | void): void
+  /**
+   * Append an element of the trait's own (a handle, a label, an overlay) to `host` (default: `el`). The core's
+   * reconcile leaves it in place. Returns a function that removes it.
+   */
+  own(child: Element, host?: HTMLElement): () => void
+  /**
+   * The trait owns these CSS properties on `el` from now on (`width`, `height`): the node's style tokens
+   * stop writing them. Returns a function that hands them back.
+   */
+  claimStyle(...props: string[]): () => void
 }
 
 /**
  * A behavior stacked on one element (`+dismissable`, `+movable`, `+hold`). Attached after the element is
- * built and attached again when it's rebuilt. Returns its cleanup.
+ * built and attached again when it's rebuilt. Returns its cleanup. `connected` runs once the element is in
+ * the document (returns its own cleanup).
  */
 export interface ElementTrait {
   kind: "element"
   attach(a: TraitArgs): (() => void) | void
+  connected?(a: TraitArgs): (() => void) | void
 }
 
 /**

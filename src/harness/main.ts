@@ -35,10 +35,13 @@ function fresh() {
 }
 
 const api = {
-  /** Render a whole document (a fresh widget each time unless keep is set). */
-  render(source: string, opts: { data?: Record<string, unknown[]>; keep?: boolean } = {}) {
+  /**
+   * Render a whole document (a fresh widget each time unless keep is set). It's complete unless `final`
+   * is false (a prefix of a stream, whose last line may be half written).
+   */
+  render(source: string, opts: { data?: Record<string, unknown[]>; keep?: boolean; final?: boolean } = {}) {
     const r = opts.keep && renderer ? renderer : fresh()
-    const c = compile(source, { data: opts.data })
+    const c = compile(source, { data: opts.data, final: opts.final ?? true })
     r.render(c.ir)
     return { ir: c.ir, report: c.report }
   },
@@ -88,7 +91,7 @@ const api = {
     const session = new LiveSession(
       gen,
       {
-        update: (src) => r.render(compile(src).ir),
+        update: (src, final) => r.render(compile(src, { final }).ir),
         check: async () => {
           await r.settled(10000, 1500)
           const states = r.escapeStates()
@@ -117,7 +120,7 @@ const api = {
     const session = new LiveSession(
       gen,
       {
-        update: (src) => r.render(compile(src).ir),
+        update: (src, final) => r.render(compile(src, { final }).ir),
         check: async () => {
           await r.settled(10000, 1500)
           const states = r.escapeStates()

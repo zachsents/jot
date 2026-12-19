@@ -7,7 +7,7 @@ import { evalExpr, evalValue, fmt, isExpr, type Scope } from "../../../lang/eval
 import { TONES } from "../../../lang/vocab"
 import { Store } from "./store"
 import { cssKey, styleSheetFor, tokenDecls } from "./style"
-import { componentImpl, elementTrait, isGroupTrait, type Built, type Ctx, type Entry } from "./registry"
+import { componentImpl, elementTrait, isGroupTrait, propWrappersFor, type Built, type Ctx, type Entry, type TraitArgs } from "./registry"
 import { cssProblems, jsonProblem } from "../escapes/validate"
 import { logicWorker, watchdogLimit } from "../escapes/sandbox"
 import { watchdog } from "../escapes/watchdog"
@@ -28,16 +28,18 @@ export interface AgentEvent {
 
 /**
  * An escaped block that failed in the real render: a WGSL compile, pipeline or draw error, a canvas or
- * logic script that threw, a Vega-Lite spec that didn't parse, compile or find its fields. It goes to the
- * agent on the same channel as a user's actions (`ui.escape_error`), so it can fix the block.
+ * logic script that threw, a Vega-Lite spec that didn't parse, compile or find its fields. A component can
+ * report its own problem the same way (a chart bound to a collection that doesn't exist, a video with no
+ * src): then `block` is the component's type. It goes to the agent on the same channel as a user's actions
+ * (`ui.escape_error`), so it can fix the block or the line.
  */
 export interface EscapeError {
-  block: "shader" | "canvas" | "logic" | "chart" | "html" | "json" | "style" | "data"
+  block: "shader" | "canvas" | "logic" | "chart" | "html" | "json" | "style" | "data" | (string & {})
   /** the IR node's key */
   nodeId: string
   /** the line inside the fence, when the error says */
   line?: number
-  /** the Jot line of the element that owns the fence */
+  /** the Jot line of the element that owns the fence (or of the component) */
   nodeLine: number
   message: string
   at: number
@@ -55,8 +57,11 @@ export interface RendererHooks {
   notify?(n: { kind: string; text: string; tone?: string }): void
 }
 
-type Updater = { el: Element; fn: () => void }
-type EscapeRec = { block: EscapeError["block"]; nodeLine: number; source: string; state: EscapeState; error?: EscapeError }
+/** `owned`: tied to a node's lifecycle (dropped by its cleanups); else dropped once its element has left the page. */
+type Updater = { el: Element; fn: () => void; owned: boolean; seen: boolean }
+type Pending = { el: Element; fn: () => (() => void) | void; stop?: (() => void) | void; tries: number; dead: boolean }
+/** `nodeId`: the IR key it reports as, when the record's own key differs (a component's, per collection item) */
+type EscapeRec = { block: EscapeError["block"]; nodeLine: number; source: string; state: EscapeState; error?: EscapeError; nodeId?: string }
 
 /** Layout types whose children are items when they carry group traits or a collection. */
 const CONTAINERS = new Set(["row", "col", "grid", "stack", "list", "wrap"])
@@ -82,6 +87,18 @@ export class WebRenderer {
   private dataSeeded = new Set<string>()
   private escapes = new Map<string, EscapeRec>()
   private logicBlocks: { key: string; line: number; start: number; lines: number; source: string }[] = []
+  /** the cleanups of the node being built or reconciled now (a watch registered meanwhile is tied to it) */
+  private building: (() => void)[][] = []
+  /** run-once-connected callbacks waiting for their element to reach the document */
+  private pendingConnect: Pending[] = []
+  private connectFrame = 0
+  /** children a behavior added to a node's element: reconcile leaves them in place */
+  private ownedEls = new WeakSet<Element>()
+  /** CSS properties a behavior took over on an element: style tokens stop writing them */
+  private styleClaims = new WeakMap<Element, Map<string, number>>()
+  private styleRestore = new WeakMap<Element, (() => void)[]>()
+  /** defaults components seeded at mount, kept while the compiled default stays what it was */
+  private seeds = new Map<string, { from: string; value: unknown }>()
 
   constructor(
     host: HTMLElement,
@@ -135,6 +152,9 @@ export class WebRenderer {
   destroy() {
     for (const e of this.cache.values()) e.cleanups.forEach((c) => c())
     this.cache.clear()
+    this.updaters.clear()
+    this.pendingConnect = []
+    cancelAnimationFrame(this.connectFrame)
     this.logic?.worker.terminate()
     this.el.remove()
     this.styleEl.remove()
@@ -147,10 +167,16 @@ export class WebRenderer {
     // defaults follow the stream (a half-written `=5` was `=`) until someone changes the value
     const seeded: Record<string, unknown> = {}
     for (const [id, ent] of Object.entries(ir.state)) {
-      if (ent.default === null || ent.default === undefined || this.touched.has(id)) continue
-      if (!Object.is(this.store.values[id], ent.default)) {
-        if (id in this.store.values) this.store.set(id, ent.default)
-        else this.store.values[id] = seeded[id] = ent.default
+      if (this.touched.has(id)) continue
+      let d = ent.default
+      // a default a component seeded (seedDefault) stands while the compiled one is still what it replaced
+      const seed = this.seeds.get(id)
+      if (seed && seed.from === JSON.stringify(d ?? null)) d = seed.value as typeof d
+      else if (seed) this.seeds.delete(id)
+      if (d === null || d === undefined) continue
+      if (!Object.is(this.store.values[id], d)) {
+        if (id in this.store.values) this.store.set(id, d)
+        else this.store.values[id] = seeded[id] = d
       }
     }
     for (const [name, rows] of Object.entries(ir.data)) {
@@ -176,6 +202,7 @@ export class WebRenderer {
     }
     this.runFences(ir)
     this.runUpdaters()
+    this.flushConnected()
   }
 
   /** Style fences are scoped to the widget; logic fences run together in one sandboxed worker. */
@@ -300,8 +327,39 @@ export class WebRenderer {
     if (!st) return
     if (st.state === "error" && st.error?.message === message) return
     st.state = "error"
-    st.error = { block: st.block, nodeId: key, line, nodeLine: st.nodeLine, message, at: Date.now() }
+    st.error = { block: st.block, nodeId: st.nodeId ?? key, line, nodeLine: st.nodeLine, message, at: Date.now() }
     this.hooks.escapeError?.(st.error)
+  }
+
+  /**
+   * A component's own error channel (not a fenced block): a chart bound to a collection that doesn't exist,
+   * a video or image with no src. `fail` reports the problem to the agent on the same path as a failed block
+   * (`{ block, nodeId, line, nodeLine, message }`, `block` being the component's type); `clear` takes it back
+   * once the problem is gone. It ends with the node (its cleanups).
+   */
+  reportFor(n: IRNode, ctx: Ctx, cleanups: (() => void)[]) {
+    const key = `component:${ctx.prefix}${n.key}`
+    const rec: EscapeRec = { block: n.type, nodeLine: n.line, source: "", state: "ok", nodeId: n.key }
+    let live = true
+    cleanups.push(() => {
+      live = false
+      if (this.escapes.get(key) === rec) this.escapes.delete(key)
+    })
+    return {
+      fail: (message: string, line?: number) => {
+        if (!live) return
+        if (this.escapes.get(key) !== rec) this.escapes.set(key, rec)
+        this.hooks.status?.({ node: n.key, kind: n.type, ok: false, message })
+        this.escapeFailed(key, message, line)
+      },
+      clear: () => {
+        if (this.escapes.get(key) !== rec) return
+        this.escapes.delete(key)
+        rec.state = "ok"
+        rec.error = undefined
+        this.hooks.status?.({ node: n.key, kind: n.type, ok: true })
+      },
+    }
   }
 
   private escapeOk(key: string) {
@@ -312,15 +370,23 @@ export class WebRenderer {
 
   /** The escaped blocks that failed in this render, in source order. */
   escapeErrors(): EscapeError[] {
+    // one per node and message (a component in every row of a collection reports once)
+    const seen = new Set<string>()
     return [...this.escapes.values()]
       .filter((e) => e.state === "error" && e.error)
       .map((e) => e.error!)
+      .filter((e) => {
+        const k = `${e.nodeId}\n${e.message}`
+        if (seen.has(k)) return false
+        seen.add(k)
+        return true
+      })
       .sort((a, b) => a.nodeLine - b.nodeLine)
   }
 
   /** Each complete escaped block, its state and its source (the agent's repair prompt quotes the failing ones). */
   escapeStates() {
-    return [...this.escapes.entries()].map(([nodeId, e]) => ({ nodeId, block: e.block, nodeLine: e.nodeLine, state: e.state, source: e.source }))
+    return [...this.escapes.entries()].map(([key, e]) => ({ nodeId: e.nodeId ?? key, block: e.block, nodeLine: e.nodeLine, state: e.state, source: e.source }))
   }
 
   /**
@@ -364,23 +430,125 @@ export class WebRenderer {
   private runUpdaters() {
     for (const u of this.updaters) {
       if (!u.el.isConnected) {
-        // elements built but not yet attached stay; detached and uncached ones go
-        if (!(u.el as any).__jotLive) this.updaters.delete(u)
+        // an owned updater waits (its element may be built but not attached yet, or hidden away by its
+        // component) until its node's cleanup drops it; an unowned one goes once its element has left the page
+        if (!u.owned && u.seen) this.updaters.delete(u)
         continue
       }
+      u.seen = true
       try {
         u.fn()
       } catch {}
     }
   }
 
-  /** Run `fn` now and again whenever state changes, while `el` is part of the widget. */
-  watch(el: Element, fn: () => void) {
-    ;(el as any).__jotLive = true
-    this.updaters.add({ el, fn })
+  /**
+   * Run `fn` now and again whenever state changes, while `el` is part of the widget. The updater lives as
+   * long as the node being built (or reconciled) when it's registered, or as long as `owner` (cleanups) says;
+   * one registered outside any node goes once its element has been on the page and left it.
+   */
+  watch(el: Element, fn: () => void, owner?: (() => void)[]) {
+    const list = owner ?? this.building[this.building.length - 1]
+    const u: Updater = { el, fn, owned: !!list, seen: false }
+    this.updaters.add(u)
+    list?.push(() => this.updaters.delete(u))
     try {
       fn()
     } catch {}
+  }
+
+  /** How many updaters are live (a check that re-renders don't leak them). */
+  updaterCount() {
+    return this.updaters.size
+  }
+
+  /** Run `body` with `cleanups` as the owner of anything it registers (watches, connected callbacks). */
+  private within<T>(cleanups: (() => void)[], body: () => T): T {
+    this.building.push(cleanups)
+    try {
+      return body()
+    } finally {
+      this.building.pop()
+    }
+  }
+
+  // ------------------------------------------------------------------ element lifecycle (for behaviors)
+
+  /** Run `fn` once `el` is in the document (now, if it is); its cleanup joins `cleanups`. */
+  whenConnected(el: Element, fn: () => (() => void) | void, cleanups: (() => void)[]) {
+    const p: Pending = { el, fn, tries: 0, dead: false }
+    cleanups.push(() => {
+      p.dead = true
+      if (typeof p.stop === "function") p.stop()
+    })
+    if (el.isConnected) p.stop = fn()
+    else {
+      this.pendingConnect.push(p)
+      // the render that builds it connects it; anything still out (a popup's content) is retried per frame
+      cancelAnimationFrame(this.connectFrame)
+      this.connectFrame = requestAnimationFrame(() => this.flushConnected())
+    }
+  }
+
+  private flushConnected() {
+    if (!this.pendingConnect.length) return
+    const later: Pending[] = []
+    for (const p of this.pendingConnect) {
+      if (p.dead) continue
+      if (p.el.isConnected) {
+        try {
+          p.stop = p.fn()
+        } catch {}
+      } else if (++p.tries < 600) later.push(p)
+    }
+    this.pendingConnect = later
+    cancelAnimationFrame(this.connectFrame)
+    if (later.length) this.connectFrame = requestAnimationFrame(() => this.flushConnected())
+  }
+
+  /** Put a behavior's own element in `host` and keep it there: reconcile never removes it. */
+  own(host: HTMLElement, child: Element) {
+    this.ownedEls.add(child)
+    if (child.parentNode !== host) host.append(child)
+    return () => {
+      this.ownedEls.delete(child)
+      child.remove()
+    }
+  }
+
+  isOwned(el: Element) {
+    return this.ownedEls.has(el)
+  }
+
+  /** A behavior takes CSS properties of `el` over: style tokens stop writing them until it hands them back. */
+  claimStyle(el: Element, props: string[]) {
+    let m = this.styleClaims.get(el)
+    if (!m) this.styleClaims.set(el, (m = new Map()))
+    for (const p of props) m.set(p, (m.get(p) ?? 0) + 1)
+    let held = true
+    return () => {
+      if (!held) return
+      held = false
+      for (const p of props) {
+        const c = (m!.get(p) ?? 1) - 1
+        if (c > 0) m!.set(p, c)
+        else m!.delete(p)
+      }
+      // what the tokens say comes back
+      this.styleRestore.get(el)?.forEach((f) => f())
+    }
+  }
+
+  /**
+   * A component seeds its #id's default at mount (a page starts at 1, a list-valued control starts as a
+   * list, a flag word isn't a value). It's written now unless someone changed the value or the node is a
+   * collection item's, and later renders keep it while the compiled default is still the one it replaced.
+   */
+  seedDefault(n: IRNode, ctx: Ctx, value: unknown) {
+    const id = n.id
+    if (!id || ctx.item || this.touched.has(id)) return
+    this.seeds.set(id, { from: JSON.stringify(this.ir?.state[id]?.default ?? null), value })
+    if (!Object.is(this.store.values[id], value)) this.store.set(id, value)
   }
 
   // ------------------------------------------------------------------ reconcile
@@ -392,13 +560,20 @@ export class WebRenderer {
       const el = this.ensure(n, ctx)
       if (el) els.push(el)
     }
-    let i = 0
+    this.place(container, els)
+  }
+
+  /** Put `els` in order in `container` and drop any other child, except those a behavior owns. */
+  place(container: HTMLElement, els: HTMLElement[]) {
+    let cur = container.firstElementChild
     for (const el of els) {
-      const at = container.children[i]
-      if (at !== el) container.insertBefore(el, at ?? null)
-      i++
+      while (cur && cur !== el && this.ownedEls.has(cur)) cur = cur.nextElementSibling
+      if (cur === el) cur = el.nextElementSibling
+      else container.insertBefore(el, cur)
     }
-    while (container.children.length > els.length) container.lastElementChild!.remove()
+    if (container.children.length <= els.length) return
+    const want = new Set<Element>(els)
+    for (const c of Array.from(container.children)) if (!want.has(c) && !this.ownedEls.has(c)) c.remove()
   }
 
   /** A node draws its children as items: it repeats them per `@collection` row, or stacks group behaviors on them. */
@@ -443,25 +618,61 @@ export class WebRenderer {
       built.el.dataset.type = n.type
       built.el.classList.add(`k-${cssKey(n.key)}`)
       if (n.partial) built.el.classList.add("jot-partial")
-      this.applyBaseStyle(built.el, n, ctx)
-      this.attachTraits(entry, n, ctx)
+      const ent = entry
+      this.within(cleanups, () => {
+        this.applyBaseStyle(built.el, n, ctx)
+        this.wrapProps(ent, n, ctx)
+        this.attachTraits(ent, n, ctx)
+      })
     }
     entry.node = n
     this.seen.add(fullKey)
     const impl = componentImpl(n.type)
-    if (this.isItemHost(n)) this.reconcileItems(entry, n, ctx)
-    else if (impl?.reconcile) impl.reconcile({ entry, n, ctx, r: this })
-    else if (entry.host && !impl?.ownsChildren) this.reconcile(entry.host, n.children, ctx)
-    return entry.el
+    const ent = entry
+    this.within(entry.cleanups, () => {
+      if (this.isItemHost(n)) this.reconcileItems(ent, n, ctx)
+      else if (impl?.reconcile) impl.reconcile({ entry: ent, n, ctx, r: this })
+      else if (ent.host && !impl?.ownsChildren) this.reconcile(ent.host, n.children, ctx)
+    })
+    return entry.outer ?? entry.el
   }
 
   private build(n: IRNode, ctx: Ctx, cleanups: (() => void)[]): Built {
-    if (this.isItemHost(n) && n.traits.some(isGroupTrait)) {
-      const group = componentImpl("__group")!
-      return group.build({ n, ctx, r: this, cleanups })
+    return this.within(cleanups, () => {
+      if (this.isItemHost(n) && n.traits.some(isGroupTrait)) {
+        const group = componentImpl("__group")!
+        return group.build({ n, ctx, r: this, cleanups })
+      }
+      const impl = componentImpl(n.type) ?? componentImpl("__unknown")!
+      return impl.build({ n, ctx, r: this, cleanups })
+    })
+  }
+
+  /** Props any element can carry that wrap it (`tip:`): each registered wrapper gets the element so far. */
+  private wrapProps(entry: Entry, n: IRNode, ctx: Ctx) {
+    let outer = entry.el
+    for (const [prop, w] of propWrappersFor(n)) {
+      try {
+        outer = w.wrap({ el: outer, n, ctx, r: this, cleanups: entry.cleanups }) ?? outer
+      } catch (e) {
+        this.hooks.status?.({ node: n.key, kind: `${prop}:`, ok: false, message: (e as Error).message })
+      }
     }
-    const impl = componentImpl(n.type) ?? componentImpl("__unknown")!
-    return impl.build({ n, ctx, r: this, cleanups })
+    if (outer !== entry.el) entry.outer = outer
+  }
+
+  private traitArgs(entry: Entry, n: IRNode, ctx: Ctx): TraitArgs {
+    const el = entry.el
+    return {
+      el,
+      n,
+      ctx,
+      r: this,
+      entry,
+      whenConnected: (fn) => this.whenConnected(el, fn, entry.cleanups),
+      own: (child, host = el) => this.own(host, child),
+      claimStyle: (...props) => this.claimStyle(el, props),
+    }
   }
 
   private attachTraits(entry: Entry, n: IRNode, ctx: Ctx) {
@@ -469,8 +680,11 @@ export class WebRenderer {
       const impl = elementTrait(t)
       if (!impl) continue
       try {
-        const stop = impl.attach({ el: entry.el, n, ctx, r: this, entry })
+        const args = this.traitArgs(entry, n, ctx)
+        const stop = impl.attach(args)
         if (stop) entry.cleanups.push(stop)
+        const connected = impl.connected
+        if (connected) this.whenConnected(entry.el, () => connected(args), entry.cleanups)
       } catch (e) {
         this.hooks.status?.({ node: n.key, kind: `+${t}`, ok: false, message: (e as Error).message })
       }
@@ -560,7 +774,7 @@ export class WebRenderer {
           const cb = findBoundToggle(n.children)
           if (cb && it.ctx.item) {
             const itemOf = it.ctx.item
-            this.watch(li, () => li.toggleAttribute("data-checked", !!itemOf()?.[cb]))
+            this.watch(li, () => li.toggleAttribute("data-checked", !!itemOf()?.[cb]), ent.cleanups)
           }
         }
         this.seen.add(k)
@@ -568,13 +782,7 @@ export class WebRenderer {
         els.push(ent.el)
       }
       ;(el as any).value = items.map((i) => i.key)
-      let i = 0
-      for (const li of els) {
-        const at = el.children[i]
-        if (at !== li) el.insertBefore(li, at ?? null)
-        i++
-      }
-      while (el.children.length > els.length) el.lastElementChild!.remove()
+      this.place(el, els)
       // forget items that left the collection
       const prefix = `${ctx.prefix}${n.key}#`
       const live = new Set(items.map((x) => x.key))
@@ -608,31 +816,65 @@ export class WebRenderer {
 
   // ------------------------------------------------------------------ helpers for components
 
+  /**
+   * The node's style tokens on its element. Each declaration is written when its value changes (static
+   * tokens once), never over a property a behavior claimed (claimStyle), so a state change doesn't undo
+   * what a behavior set (a resize's width).
+   */
   applyBaseStyle(el: HTMLElement, n: IRNode, ctx: Ctx, base = n.style.base) {
-    if (!Object.keys(base).length) return
-    this.watch(el, () => {
+    const keys = Object.keys(base)
+    if (!keys.length) return
+    const written = new Map<string, string>()
+    const apply = (force = false) => {
       const scope = this.scope(ctx)
+      const claimed = this.styleClaims.get(el)
       for (const [k, raw] of Object.entries(base)) {
         const v = evalValue(raw, scope)
         if (v === undefined) continue
         const { css, attrs } = tokenDecls(k, v, n.type)
-        for (const [p, val] of Object.entries(css)) el.style.setProperty(p, val)
-        for (const [a, val] of Object.entries(attrs)) el.setAttribute(a, val)
+        for (const [p, val] of Object.entries(css)) {
+          if (claimed?.has(p) || (!force && written.get(p) === val)) continue
+          written.set(p, val)
+          el.style.setProperty(p, val)
+        }
+        for (const [a, val] of Object.entries(attrs)) {
+          if (!force && written.get(`@${a}`) === val) continue
+          written.set(`@${a}`, val)
+          el.setAttribute(a, val)
+        }
       }
-    })
+    }
+    // a behavior that hands a property back gets the token's value again
+    const restores = this.styleRestore.get(el) ?? []
+    restores.push(() => apply(true))
+    this.styleRestore.set(el, restores)
+    if (keys.some((k) => isExpr(base[k]))) this.watch(el, () => apply())
+    else apply()
+  }
+
+  /** Set an element's text, leaving any children a behavior owns in place. */
+  private setText(el: HTMLElement, s: string) {
+    const kept = Array.from(el.children).filter((c) => this.ownedEls.has(c))
+    if (!kept.length) {
+      if (el.textContent !== s) el.textContent = s
+      return
+    }
+    let t = el.firstChild
+    if (!(t instanceof Text)) el.prepend((t = document.createTextNode("")))
+    if ((t as Text).data !== s) (t as Text).data = s
+    for (const c of Array.from(el.childNodes)) if (c !== t && !(c instanceof Element && this.ownedEls.has(c))) c.remove()
   }
 
   /** Keep an element's text equal to the node's text (or value), live. */
   text(el: HTMLElement, n: IRNode, ctx: Ctx, fallback = "") {
     const e = n.text ?? n.value
     if (!e) {
-      el.textContent = fallback
+      this.setText(el, fallback)
       return
     }
     this.watch(el, () => {
       const v = evalExpr(e, this.scope(ctx))
-      const s = typeof v === "string" ? v : fmt(v)
-      if (el.textContent !== s) el.textContent = s
+      this.setText(el, typeof v === "string" ? v : fmt(v))
     })
   }
 
@@ -640,8 +882,7 @@ export class WebRenderer {
   bindText(el: HTMLElement, v: unknown, ctx: Ctx) {
     this.watch(el, () => {
       const x = isExpr(v) ? evalExpr(v, this.scope(ctx)) : v
-      const s = typeof x === "string" ? x : fmt(x)
-      if (el.textContent !== s) el.textContent = s
+      this.setText(el, typeof x === "string" ? x : fmt(x))
     })
   }
 
@@ -756,6 +997,26 @@ export class WebRenderer {
       const v = this.valueOf(n, ctx)
       if (v !== undefined && !Object.is(read(), v)) write(v)
     })
+  }
+
+  private idIndex?: { ir: IR; byId: Map<string, IRNode> }
+
+  /** The node that declares `#id` in the current IR (a `toggles:` target, say). */
+  nodeById(id: string): IRNode | undefined {
+    const ir = this.ir
+    if (!ir) return undefined
+    if (this.idIndex?.ir !== ir) {
+      const byId = new Map<string, IRNode>()
+      const walk = (ns: IRNode[]) => {
+        for (const n of ns) {
+          if (n.id && !byId.has(n.id)) byId.set(n.id, n)
+          walk(n.children)
+        }
+      }
+      walk(ir.nodes)
+      this.idIndex = { ir, byId }
+    }
+    return this.idIndex.byId.get(id)
   }
 
   /** Elements already rendered for a node key (an anchor to place a popup beside, a part to address). */

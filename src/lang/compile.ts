@@ -44,8 +44,17 @@ function parseValue(v: string): Value {
   return parseScalar(v)
 }
 
-export function compile(source: string, opts: { data?: Record<string, unknown[]> } = {}): Compiled {
-  const ast = parse(source)
+export interface CompileOptions {
+  data?: Record<string, unknown[]>
+  /**
+   * The source is complete (not a prefix of a stream): its last line is whole even with no trailing
+   * newline, so nothing is left partial (a chart reports, a video loads at once).
+   */
+  final?: boolean
+}
+
+export function compile(source: string, opts: CompileOptions = {}): Compiled {
+  const ast = parse(source, { final: opts.final })
   const diagnostics: Diagnostic[] = [...ast.diagnostics]
   const defTable = collectDefs(ast.nodes, diagnostics)
   ast.nodes = expandDefs(ast.nodes, defTable, diagnostics)

@@ -26,6 +26,7 @@ export function triggerButton(r: WebRenderer, n: IRNode, ctx: Ctx, fallbackName:
 }
 
 registerComponent("popover", {
+  popup: "dialog",
   build({ n, ctx, r }) {
     const el = h("ui-popover")
     const trig = h("ui-popover-trigger")
@@ -83,6 +84,7 @@ function menuItems(r: WebRenderer, n: IRNode, ctx: Ctx, into: HTMLElement, byVal
 }
 
 registerComponent("menu", {
+  popup: "menu",
   ownsChildren: true,
   build({ n, ctx, r }) {
     const el = h("ui-menu")

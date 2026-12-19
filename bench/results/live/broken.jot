@@ -1,0 +1,27 @@
+card "Broken on purpose" w:[460px]
+  shader h:[180px]
+    ```wgsl
+    fn frag(uv: vec2f) -> vec4f {
+      let alphaV = 1.0;
+      let p = centered(uv);
+      return vec4f(palette(length(p)), alphaV);
+    }
+    ```
+  canvas h:[140px]
+    ```js
+    frame(t => {
+      clear()
+      circle(w / 2, h / 2, 40, "accent")
+    })
+    ```
+  data @rows
+    ```json
+    [{"m": "Jan", "v": 3}, {"m": "Feb", "v": 5}, {"m": "Mar", "v": 4}]
+    ```
+  chart @rows h:[140px]
+    ```vega-lite
+    {"mark": "bar", "encoding": {"x": {"field": "m", "type": "nominal"}, "y": {"field": "v", "type": "quantitative"}}}
+    ```
+  ```js
+  every(500, () => set("n", (state.n || 0) + 1))
+  ```

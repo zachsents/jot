@@ -1,0 +1,65 @@
+data @todo
+  ```json
+  [
+    {"title": "Design onboarding", "tag": "design", "tone": "info"},
+    {"title": "Write release notes", "tag": "docs", "tone": "muted"},
+    {"title": "Fix login redirect", "tag": "bug", "tone": "danger"}
+  ]
+  ```
+data @doing
+  ```json
+  [
+    {"title": "Build search page", "tag": "feature", "tone": "accent"},
+    {"title": "Upgrade dependencies", "tag": "chore", "tone": "warning"}
+  ]
+  ```
+data @done
+  ```json
+  [
+    {"title": "Set up CI", "tag": "chore", "tone": "warning"},
+    {"title": "Pick a color palette", "tag": "design", "tone": "info"}
+  ]
+  ```
+card "Project board" w:[760px]
+  row gap:2
+    input #draft "New card title…" grow !add
+    button "Add card" icon:plus tone:accent !add
+  row gap:3 align:start
+    col grow gap:2
+      row align:between
+        title "To do" size:sm
+        badge "{#nTodo}" tone:muted
+      list @todo +sortable +roving group:board minh:[120px]
+        row gap:2 pad:2
+          text ^title grow
+          badge ^tag tone:^tone
+        > item :dragging tone:accent
+    col grow gap:2
+      row align:between
+        title "Doing" size:sm
+        badge "{#nDoing}" tone:accent
+      list @doing +sortable +roving group:board minh:[120px]
+        row gap:2 pad:2
+          text ^title grow
+          badge ^tag tone:^tone
+        > item :dragging tone:accent
+    col grow gap:2
+      row align:between
+        title "Done" size:sm
+        badge "{#nDone}" tone:positive
+      list @done +sortable +roving group:board minh:[120px]
+        row gap:2 pad:2
+          text ^title grow
+          badge ^tag tone:^tone
+        > item :dragging tone:accent
+  text "Drag cards between columns, or Space then arrows · Esc cancels" size:sm tone:muted
+  ```js
+  derive("nTodo", s => s.todo.length)
+  derive("nDoing", s => s.doing.length)
+  derive("nDone", s => s.done.length)
+  on("add", () => {
+    if (!state.draft) return
+    push("todo", { title: state.draft, tag: "new", tone: "accent" })
+    set("draft", "")
+  })
+  ```

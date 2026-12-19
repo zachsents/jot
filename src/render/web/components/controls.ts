@@ -16,19 +16,30 @@ import "@ui-sdk/web/rating"
 import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
 import { TONES } from "../../../lang/vocab"
-import { registerComponent, type Ctx } from "../core/registry"
+import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { btn, field, h, icon, partClass, withTooltip } from "./dom"
+import { btn, field, h, icon, isPlainEnter, partClass, withTooltip } from "./dom"
 
-/** `toggles:#id` flips a boolean; the button is remembered as that id's anchor (a panel places itself beside it). */
+/**
+ * `toggles:#id` flips a boolean; the button is remembered as that id's anchor (a panel places itself beside
+ * it). It says what it opens (`aria-haspopup`) when the target is a popup (its component declares a dialog, a
+ * menu, a listbox); a plain disclosure (a panel, a card) has none.
+ */
 export function wireToggles(r: WebRenderer, n: IRNode, b: HTMLElement) {
   const toggles = n.props.toggles ?? n.props.opens
   if (!(isExpr(toggles) && toggles.k === "state")) return
   b.dataset.toggles = toggles.id
   b.setAttribute("aria-controls", `${r.scopeId}-${toggles.id}`)
-  b.setAttribute("aria-haspopup", "true")
   r.shared.set(`anchor:${toggles.id}`, b)
-  r.watch(b, () => b.setAttribute("aria-expanded", String(!!r.store.get(toggles.id))))
+  r.watch(b, () => {
+    b.setAttribute("aria-expanded", String(!!r.store.get(toggles.id)))
+    // the target may stream in after the button: this runs again on each render
+    const target = r.nodeById(toggles.id)
+    const popup = target ? componentImpl(target.type)?.popup : undefined
+    if (popup) {
+      if (b.getAttribute("aria-haspopup") !== popup) b.setAttribute("aria-haspopup", popup)
+    } else b.removeAttribute("aria-haspopup")
+  })
   b.addEventListener("click", () => r.setState(toggles.id, !r.store.get(toggles.id)))
 }
 
@@ -263,7 +274,9 @@ registerComponent("tabs", {
     const el = h("ui-tabs", "jot-tabs")
     const tabs = n.children.filter((c) => c.type === "tab" || !!c.text)
     const valueOf = (c: IRNode) => (c.id ?? (c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.key))
-    const cur = r.valueOf(n, ctx)
+    const raw = r.valueOf(n, ctx)
+    // `tabs #view =telemetry` over `tab "Telemetry"`: a default matches its tab whatever the case
+    const cur = raw == null ? raw : (tabs.map(valueOf).find((v) => v.toLowerCase() === String(raw).toLowerCase()) ?? raw)
     el.setAttribute("default-value", String(cur ?? (tabs[0] ? valueOf(tabs[0]) : "")))
     if (n.options?.includes("vertical")) el.setAttribute("orientation", "vertical")
     const list = h("ui-tabs-list", `jot-tabs-list ${partClass(n, "list")}`)
@@ -271,9 +284,10 @@ registerComponent("tabs", {
     list.append(h("ui-tabs-indicator"))
     el.append(list)
     for (const c of tabs) {
-      const t = h("ui-tabs-tab", partClass(n, "tab"))
+      const t = h("ui-tabs-tab")
       t.setAttribute("value", valueOf(c))
-      const b = h("button")
+      // the part class sits on the button, which carries aria-selected (`> tab :selected tone:accent`)
+      const b = h("button", partClass(n, "tab"))
       b.type = "button"
       if (c.props.icon) b.append(icon(String(c.props.icon), 14))
       b.append(h("span", undefined, c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.type))
@@ -308,7 +322,9 @@ registerComponent("input", {
     if (n.props.required) el.required = true
     el.addEventListener("input", () => r.putValue(n, ctx, el.value))
     el.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" && !e.isComposing) {
+      // only a plain Enter is the input's own action: Cmd/Ctrl+Enter (and other chords) bubble on, to a
+      // form or a page shortcut
+      if (isPlainEnter(e)) {
         e.preventDefault()
         void r.fire(n, ctx, el.value)
       }

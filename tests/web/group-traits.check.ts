@@ -648,10 +648,10 @@ try {
         for (let i = 1; i <= lines.length; i++) {
           const src = lines.slice(0, i).join("\n")
           try {
-            await d.eval(`jot.render(${JSON.stringify(src)}, { keep: ${keep} }), 1`)
+            await d.eval(`jot.render(${JSON.stringify(src)}, { keep: ${keep}, final: false }), 1`)
             // half-written last line, too
             const half = src.slice(0, src.length - Math.floor(lines[i - 1].length / 2))
-            await d.eval(`jot.render(${JSON.stringify(half)}, { keep: ${keep} }), 1`)
+            await d.eval(`jot.render(${JSON.stringify(half)}, { keep: ${keep}, final: false }), 1`)
           } catch (e) {
             threw = `line ${i}: ${(e as Error).message}`
             break

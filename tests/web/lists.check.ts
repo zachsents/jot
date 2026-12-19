@@ -424,7 +424,7 @@ try {
       const out = { lines: 0, chars: 0, broken: [], threw: [] }
       const lines = src.split("\\n")
       const run = (p, keep) => {
-        try { jot.render(p, { keep }) } catch (e) { out.threw.push(p.length + ": " + e.message) }
+        try { jot.render(p, { keep, final: false }) } catch (e) { out.threw.push(p.length + ": " + e.message) }
         const bad = jot.root()?.querySelectorAll(".jot-broken") ?? []
         for (const x of bad) out.broken.push(p.length + ": " + x.textContent)
       }

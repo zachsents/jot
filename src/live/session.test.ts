@@ -39,3 +39,16 @@ test("the session loops until clean, and stops at the cap", async () => {
   const st2 = await capped.run("a glow")
   expect(st2.kind).toBe("failed")
 })
+
+test("the end of the stream draws the source as final; prefixes are not", async () => {
+  const gen: Generator = async function* () {
+    yield 'card "x"\n  text "a'
+    yield '"'
+  }
+  const calls: [string, boolean | undefined][] = []
+  const target = { update: (s: string, final?: boolean) => void calls.push([s, final]), check: async () => [], quiet: () => {} }
+  const s = new LiveSession(gen, target)
+  await s.run("p")
+  expect(calls.slice(0, -1).every(([, f]) => !f)).toBe(true)
+  expect(calls.at(-1)).toEqual(['card "x"\n  text "a"', true])
+})

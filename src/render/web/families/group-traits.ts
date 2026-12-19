@@ -1046,13 +1046,23 @@ registerGroupTrait({
 
 registerGroupTrait({
   name: "stick",
-  priority: 62,
+  // before the focus models: their keys call preventDefault, which hides them from the log's own key intent
+  priority: 8,
   setup(g) {
+    let stb: any
     return {
+      // ArrowUp, PageUp and Home move focus up the list and scroll it: that's the reader scrolling up, so the log
+      // lets go before the rows change (createStickToBottom's own keydown intent skips keys a widget inside handled,
+      // and a +virtual list redraws its window before the scroll event, which would read as growth to follow)
+      keydown(event: KeyboardEvent) {
+        if (!g.has("stick") || !stb || event.altKey || mods(event)) return false
+        if (["ArrowUp", "PageUp", "Home"].includes(event.key) && !carrying(g, g.focus.current() ?? "")) stb.release()
+        return false
+      },
       rootBind(el: HTMLElement) {
         if (!g.has("stick")) return
         el.dataset.stick = ""
-        const stb = createStickToBottom({ threshold: 24 }) as any
+        stb = createStickToBottom({ threshold: 24 }) as any
         const jump = h("button", "jot-btn jot-stick-jump")
         jump.type = "button"
         jump.append(icon("chevron", 14), h("span", "jot-btn-label", "Jump to latest"))
@@ -1099,6 +1109,7 @@ registerGroupTrait({
           offRows()
           disconnect?.()
           stopKeep()
+          stb = undefined
         }
       },
     }

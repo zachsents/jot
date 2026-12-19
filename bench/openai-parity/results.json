@@ -1,0 +1,72 @@
+{
+ "widgets": {
+  "bake-sale": {
+   "compile": {
+    "warnings": [],
+    "lines": 4
+   },
+   "shot": {
+    "file": "jot/bake-sale.png",
+    "width": 172,
+    "escapeErrors": [],
+    "warnings": 0
+   },
+   "side": "side/bake-sale.png"
+  },
+  "launch-tasks": {
+   "compile": {
+    "warnings": [],
+    "lines": 6
+   },
+   "shot": {
+    "file": "jot/launch-tasks.png",
+    "width": 104,
+    "escapeErrors": [],
+    "warnings": 0
+   },
+   "side": "side/launch-tasks.png"
+  },
+  "bagels": {
+   "compile": {
+    "warnings": [],
+    "lines": 18
+   },
+   "shot": {
+    "file": "jot/bagels.png",
+    "width": 268,
+    "escapeErrors": [],
+    "warnings": 0
+   },
+   "side": "side/bagels.png"
+  },
+  "draft-diff": {
+   "compile": {
+    "warnings": [],
+    "lines": 13
+   },
+   "shot": {
+    "file": "jot/draft-diff.png",
+    "width": 268,
+    "escapeErrors": [],
+    "warnings": 0
+   },
+   "side": "side/draft-diff.png"
+  },
+  "time-zones": {
+   "shot": {
+    "file": "jot/time-zones.png",
+    "width": 268,
+    "escapeErrors": [],
+    "warnings": 0
+   }
+  },
+  "star-trails": {
+   "shot": {
+    "file": "jot/star-trails.png",
+    "width": 268,
+    "escapeErrors": [],
+    "warnings": 0
+   }
+  }
+ }
+}

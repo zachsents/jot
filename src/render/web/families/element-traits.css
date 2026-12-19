@@ -47,7 +47,7 @@
 
 /* +resizable: a corner grip and two edges */
 .jot-resizable { min-width: 0; }
-.jot-resizable[data-sized] { width: var(--jot-rs-w) !important; height: var(--jot-rs-h) !important; max-width: none !important; flex: none !important; }
+.jot-resizable[data-sized] { max-width: none !important; flex: none !important; }
 .jot-resize-handles { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
 .jot-resize-handle {
   position: absolute;

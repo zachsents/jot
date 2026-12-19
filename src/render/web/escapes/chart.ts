@@ -91,7 +91,8 @@ export function mountChart(
     if (destroyed) return
     const fg = cssVar("--fg-2") || "#666"
     const line = cssVar("--line") || "#ddd"
-    const font = getComputedStyle(document.body).fontFamily
+    // the widget's own type (the page around it may be anything, even a serif default)
+    const font = cssVar("--sans") || getComputedStyle(host).fontFamily
     const palette = ["--c-accent", "--c-warning", "--c-positive", "--c-info", "--c-danger"].map(cssVar)
     const full = {
       $schema: "https://vega.github.io/schema/vega-lite/v6.json",

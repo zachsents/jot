@@ -8,7 +8,7 @@ A family adds four things, in its own files (never edit the core or another fami
 | What | Where | How |
 |---|---|---|
 | Vocabulary | `src/lang/vocab/<family>.ts` | `defineComponents("<family>", { name: { doc, sdk?, state?, parts?, platforms?, basic?, a2ui? } })`, `defineTraits({ name: { doc, sdk, kind, impl, platforms } })`. Import it from `src/lang/vocab/families.ts` (one line, append only). |
-| Web renderer | `src/render/web/families/<family>.ts` (+ `<family>.css` imported by it) | `registerComponent(name, { build, ownsChildren?, reconcile?, sig? })`, `registerElementTrait(name, { attach })`, `registerGroupTrait({ name, priority, state?, setup })`. Import it from `src/render/web/families.ts` (one line, append only). |
+| Web renderer | `src/render/web/families/<family>.ts` (+ `<family>.css` imported by it) | `registerComponent(name, { build, ownsChildren?, reconcile?, sig?, popup? })`, `registerElementTrait(name, { attach, connected? })`, `registerGroupTrait({ name, priority, state?, setup })`, `registerPropWrapper(prop, { wrap })` (a prop any element can carry that wraps it, like `tip:`). Import it from `src/render/web/families.ts` (one line, append only). |
 | Gallery | `src/gallery/<family>.jot` | One example per component/behavior, separated by `// --- name: one-line caption` header lines. Data a block needs goes in a `data @name` fence inside that block. |
 | Checks | `tests/web/<family>.check.ts` | Headless Chrome via `scripts/drive.ts` (`Driver`): render, operate with real keys and pointer, assert state, events, roles, focus. Run: `bun tests/web/<family>.check.ts` (dev server on :5179 must be up). |
 
@@ -24,7 +24,11 @@ expression like `^price / 400` or `^done`), `id` (`#id`), `default` (`=x`), `bin
 ## The renderer API (`src/render/web/core/renderer.ts`, passed as `r`)
 
 - `r.text(el, n, ctx)` keeps an element's text equal to the node's text, live. `r.bindText(el, expr, ctx)` for any value.
-- `r.watch(el, fn)` runs `fn` now and on every state change while `el` is in the widget.
+- `r.watch(el, fn)` runs `fn` now and on every state change while `el` is in the widget. A watch registered while a node builds (or reconciles) ends with that node; pass `owner` (a cleanups list) to tie it to something else.
+- `r.seedDefault(n, ctx, value)`: a component's own default for its `#id`, written at mount (a page starts at 1, a list-valued control starts as a list). Never write `r.store.values` directly.
+- `r.reportFor(n, ctx, cleanups)` (or `componentReporter` in `escapes/components.ts`, which also draws it): a component's own error (a chart bound to a collection that doesn't exist, a video with no src) goes to the agent like a failed block, `{ block: <type>, nodeId, line, nodeLine, message }`; `clear()` once it's fixed.
+- `popup: "dialog" | "menu" | "listbox"` on a component says what a `button toggles:#id` opens (its `aria-haspopup`); leave it out for a plain disclosure.
+- An element trait gets `whenConnected(fn)` (or declares `connected`) for work that needs the element in the document, `own(child, host?)` for elements of its own (reconcile leaves them in place), and `claimStyle(...props)` for CSS properties it takes over from the node's tokens (a resize's width and height).
 - `r.valueOf(n, ctx)` / `r.putValue(n, ctx, v)`: a control's value (its `#id` in the store, or its `^field` on the current item).
 - `r.bindValue(n, ctx, el, "valuechange", read, write)`: two-way binding to a UI SDK element's change event, with `?before` approval (the change waits for the agent) and `!after` events. Use it for every stateful control.
 - `r.fire(n, ctx, value?, onlyAction?)`: send the node's `!after` events, wait for `?before` approval (resolves false when vetoed).

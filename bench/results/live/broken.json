@@ -1,0 +1,94 @@
+{
+ "id": "broken",
+ "title": "Deliberately broken widget (4 failing blocks), repaired by the model",
+ "prompt": "A small widget with a shader, a canvas drawing, a bar chart of monthly values and a ticking counter.",
+ "model": "anthropic/claude-sonnet-5.5",
+ "outcome": "repaired",
+ "retries": 1,
+ "attempts": [
+  {
+   "errors": [
+    {
+     "block": "shader",
+     "line": 2,
+     "nodeLine": 2,
+     "message": "line 2: 'auto' is a reserved keyword"
+    },
+    {
+     "block": "canvas",
+     "line": 3,
+     "nodeLine": 10,
+     "message": "ReferenceError: 'ellipse' is not defined"
+    },
+    {
+     "block": "chart",
+     "line": 1,
+     "nodeLine": 21,
+     "message": "not valid JSON: Expected double-quoted property name in JSON at position 117 (line 1 column 118)"
+    },
+    {
+     "block": "logic",
+     "line": 1,
+     "nodeLine": 25,
+     "message": "TypeError: cannot read property 'toFixed' of undefined"
+    }
+   ],
+   "ms": 1644
+  },
+  {
+   "errors": [],
+   "ms": 9352
+  }
+ ],
+ "errorsShown": 0,
+ "ms": 10996,
+ "turns": [
+  {
+   "text": "card \"Broken on purpose\" w:[460px]\n  shader h:[180px]\n    ```wgsl\n    fn frag(uv: vec2f) -> vec4f {\n      let auto = 0.5;\n      let p = centered(uv);\n      return vec4f(palette(p), auto);\n    }\n    ```\n  canvas h:[140px]\n    ```js\n    frame(t => {\n      clear()\n      ellipse(w / 2, h / 2, 40, 20, \"accent\")\n    })\n    ```\n  data @rows\n    ```json\n    [{\"m\": \"Jan\", \"v\": 3}, {\"m\": \"Feb\", \"v\": 5}, {\"m\": \"Mar\", \"v\": 4}]\n    ```\n  chart @rows h:[140px]\n    ```vega-lite\n    {\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"month\", \"type\": \"nominal\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"},}}\n    ```\n  ```js\n  every(500, () => set(\"n\", state.n.toFixed(1) + 1))\n  ```\n",
+   "errors": [
+    {
+     "block": "shader",
+     "nodeId": "n2",
+     "line": 2,
+     "nodeLine": 2,
+     "message": "line 2: 'auto' is a reserved keyword",
+     "at": 1797649550881,
+     "source": "fn frag(uv: vec2f) -> vec4f {\n  let auto = 0.5;\n  let p = centered(uv);\n  return vec4f(palette(p), auto);\n}"
+    },
+    {
+     "block": "canvas",
+     "nodeId": "n10",
+     "line": 3,
+     "nodeLine": 10,
+     "message": "ReferenceError: 'ellipse' is not defined",
+     "at": 1797649550912,
+     "source": "frame(t => {\n  clear()\n  ellipse(w / 2, h / 2, 40, 20, \"accent\")\n})"
+    },
+    {
+     "block": "chart",
+     "nodeId": "n21",
+     "line": 1,
+     "nodeLine": 21,
+     "message": "not valid JSON: Expected double-quoted property name in JSON at position 117 (line 1 column 118)",
+     "at": 1797649550824,
+     "source": "{\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"month\", \"type\": \"nominal\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"},}}"
+    },
+    {
+     "block": "logic",
+     "nodeId": "n25",
+     "line": 1,
+     "nodeLine": 25,
+     "message": "TypeError: cannot read property 'toFixed' of undefined",
+     "at": 1797649551418,
+     "source": "every(500, () => set(\"n\", state.n.toFixed(1) + 1))"
+    }
+   ],
+   "ms": 1644
+  },
+  {
+   "text": "card \"Broken on purpose\" w:[460px]\n  shader h:[180px]\n    ```wgsl\n    fn frag(uv: vec2f) -> vec4f {\n      let alphaV = 1.0;\n      let p = centered(uv);\n      return vec4f(palette(length(p)), alphaV);\n    }\n    ```\n  canvas h:[140px]\n    ```js\n    frame(t => {\n      clear()\n      circle(w / 2, h / 2, 40, \"accent\")\n    })\n    ```\n  data @rows\n    ```json\n    [{\"m\": \"Jan\", \"v\": 3}, {\"m\": \"Feb\", \"v\": 5}, {\"m\": \"Mar\", \"v\": 4}]\n    ```\n  chart @rows h:[140px]\n    ```vega-lite\n    {\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"m\", \"type\": \"nominal\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"}}}\n    ```\n  ```js\n  every(500, () => set(\"n\", (state.n || 0) + 1))\n  ```",
+   "errors": [],
+   "ms": 9352
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "id": "settings",
+ "title": "Settings panel",
+ "prompt": "A settings panel for a laptop: Wi-Fi, Bluetooth, appearance, text size, notifications per app, and a danger zone to erase everything that needs approval.",
+ "model": "anthropic/claude-sonnet-5.5",
+ "outcome": "clean",
+ "retries": 0,
+ "attempts": [
+  {
+   "errors": [],
+   "ms": 10964
+  }
+ ],
+ "errorsShown": 0,
+ "ms": 10964,
+ "turns": [
+  {
+   "text": "card \"Settings\" w:[460px]\n  data @apps\n    ```json\n    [\n      {\"name\": \"Mail\", \"on\": true},\n      {\"name\": \"Calendar\", \"on\": true},\n      {\"name\": \"Messages\", \"on\": true},\n      {\"name\": \"Photos\", \"on\": false},\n      {\"name\": \"App Store\", \"on\": false}\n    ]\n    ```\n  section \"Connectivity\"\n    row gap:3 align:between\n      icon wifi\n      text \"Wi-Fi\" grow\n      select #network =\"Home\" Home | Office | Guest\n      switch #wifi =on\n    row gap:3 align:between\n      icon zap\n      text \"Bluetooth\" grow\n      switch #bt =off\n  divider\n  section \"Appearance\"\n    segmented #theme Light | Dark | Auto =\"Auto\"\n    row gap:3\n      text \"Text size\" grow\n      slider #textsize 12..24 =16 step:1 w:[180px]\n      badge \"{#textsize} pt\" tone:muted\n  divider\n  section \"Notifications\"\n    list @apps +roving +typeahead\n      row gap:3\n        icon bell\n        text ^name grow\n        switch ^on\n  divider\n  card \"Danger zone\" tone:danger variant:outline\n    row gap:3 align:between\n      text \"Erase all content and settings\" size:sm grow\n      button \"Erase everything\" tone:danger icon:trash ?erase !erased",
+   "errors": [],
+   "ms": 10964
+  }
+ ]
+}

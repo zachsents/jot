@@ -364,7 +364,7 @@ try {
       // the whole line, and the line cut halfway (a token still streaming)
       for (const cut of [line, line.slice(0, Math.ceil(line.length / 2))]) {
         const prefix = head ? `${head}\n${cut}` : cut
-        const r = await d.eval(`(() => { try { jot.render(${JSON.stringify(prefix)}, { keep: true }); return document.querySelectorAll(".jot-broken").length } catch (e) { return "throw: " + e.message } })()`)
+        const r = await d.eval(`(() => { try { jot.render(${JSON.stringify(prefix)}, { keep: true, final: false }); return document.querySelectorAll(".jot-broken").length } catch (e) { return "throw: " + e.message } })()`)
         if (r !== 0) {
           thrown++
           brokenAt ||= `line ${k}: ${String(r)}`

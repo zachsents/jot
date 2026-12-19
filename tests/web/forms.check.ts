@@ -472,7 +472,7 @@ switch #off "Off"
   const broken = await ev<string[]>(`(async () => {
     const bad = []
     for (const p of ${JSON.stringify(prefixes)}) {
-      try { jot.render(p) } catch (e) { bad.push(p.split("\\n").at(-1) + " :: " + e.message); continue }
+      try { jot.render(p, { final: false }) } catch (e) { bad.push(p.split("\\n").at(-1) + " :: " + e.message); continue }
       await new Promise(r => requestAnimationFrame(r))
       const b = document.querySelector(".jot-broken")
       if (b) bad.push(p.split("\\n").at(-1) + " :: " + b.textContent)

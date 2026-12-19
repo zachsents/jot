@@ -1,0 +1,13 @@
+text "Launch moves to Thursday, and Support now signs off."
+tabs #view
+  tab "Diff"
+    html
+      ```html
+      <p style="font-size:1.25em;line-height:1.8">The beta opens <del>Tuesday</del> <ins>Thursday</ins>. Get approval from Design <ins>and Support</ins> before launch. Invite 50 teams.</p>
+      <p style="opacity:.6"><del>Removed</del> &nbsp; <ins>■</ins> Added</p>
+      <style>ins{background:#2d3f2c;text-decoration:none;border-radius:4px}</style>
+      ```
+  tab "Original"
+    text "The beta opens Tuesday. Get approval from Design before launch. Invite 50 teams." size:lg
+  tab "Revised"
+    text "The beta opens Thursday. Get approval from Design and Support before launch. Invite 50 teams." size:lg

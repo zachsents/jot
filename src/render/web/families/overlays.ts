@@ -21,7 +21,7 @@ import "./overlays.css"
 
 import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
-import { registerComponent, type Ctx } from "../core/registry"
+import { registerComponent, registerPropWrapper, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { btn, h, icon, partClass, sideOf, withTooltip } from "../components/dom"
 import { triggerButton } from "../components/overlays-base"
@@ -123,21 +123,40 @@ function wireCloses(r: WebRenderer, n: IRNode, ctx: Ctx, content: HTMLElement, c
   })
 }
 
-/** `#id` ↔ the popup's `open`, with ?before approval and !after events on each change. */
+/**
+ * `#id` ↔ the popup's `open`, with ?before approval and !after events on each change: a change of its own (a
+ * dismissal, its trigger) and one from the store (a `button toggles:#id`, logic, the agent) alike.
+ */
 function bindOpen(r: WebRenderer, n: IRNode, ctx: Ctx, el: AnyEl) {
   if (!n.id) {
     if (n.default === true) el.setAttribute("default-open", "")
     return
   }
   if (r.store.get(n.id)) el.setAttribute("default-open", "")
+  let mounted = false
+  let asking: boolean | null = null
   r.bindValue(n, ctx, el, "openchange", () => !!el.open, (v) => {
-    if (!!el.open !== !!v) el.open = !!v
+    const open = !!v
+    if (!!el.open === open || asking === open) return
+    if (!mounted) {
+      el.open = open
+      return
+    }
+    // opened or closed from the store: the UI SDK element doesn't announce a programmatic change, so its
+    // events fire here (a ?before hook decides first; refused, the store goes back)
+    if (!r.hasBefore(n)) {
+      el.open = open
+      void r.fire(n, ctx, open)
+      return
+    }
+    asking = open
+    void r.fire(n, ctx, open).then((ok) => {
+      asking = null
+      if (ok) el.open = open
+      else r.putValue(n, ctx, !open)
+    })
   })
-  // the button that toggles it announces a dialog, not a menu
-  r.watch(el, () => {
-    const a = r.shared.get(`anchor:${n.id}`) as HTMLElement | undefined
-    if (a && a.getAttribute("aria-haspopup") !== "dialog") a.setAttribute("aria-haspopup", "dialog")
-  })
+  mounted = true
 }
 
 function closer(r: WebRenderer, n: IRNode, el: AnyEl) {
@@ -173,13 +192,7 @@ function placeChildren(
     els.push(el)
   }
   for (const k of [...cache.keys()]) if (!live.has(k)) cache.delete(k)
-  let i = 0
-  for (const el of els) {
-    const at = container.children[i]
-    if (at !== el) container.insertBefore(el, at ?? null)
-    i++
-  }
-  while (container.children.length > els.length) container.lastElementChild!.remove()
+  r.place(container, els)
 }
 
 function safeHref(v: string) {
@@ -196,6 +209,7 @@ function setHref(a: HTMLAnchorElement, href: string) {
 // ------------------------------------------------------------------ dialog
 
 registerComponent("dialog", {
+  popup: "dialog",
   build({ n, ctx, r }) {
     const el = h("ui-dialog", "jot-dialog") as AnyEl
     if (n.props.trigger !== undefined || !n.id) {
@@ -225,6 +239,7 @@ registerComponent("dialog", {
 // ------------------------------------------------------------------ alert
 
 registerComponent("alert", {
+  popup: "dialog",
   build({ n, ctx, r }) {
     const el = h("ui-alert-dialog", "jot-dialog") as AnyEl
     if (n.props.trigger !== undefined || !n.id) {
@@ -273,8 +288,6 @@ registerComponent("alert", {
       r.watch(el, () => {
         const v = !!r.valueOf(n, ctx)
         if (!!el.open !== v) el.open = v
-        const a = r.shared.get(`anchor:${n.id}`) as HTMLElement | undefined
-        if (a && a.getAttribute("aria-haspopup") !== "dialog") a.setAttribute("aria-haspopup", "dialog")
       })
     }
     return { el, host: body }
@@ -294,6 +307,7 @@ function snapPoints(v: unknown): string[] {
 }
 
 registerComponent("drawer", {
+  popup: "dialog",
   build({ n, ctx, r }) {
     const el = h("ui-drawer", "jot-dialog") as AnyEl
     const side = str(r, n.props.side, ctx, "bottom")
@@ -376,15 +390,48 @@ registerComponent("tooltip", {
       return
     }
     r.reconcile(trig, [first], ctx)
-    // the hint has to be reachable from the keyboard: a child that can't take focus gets a tab stop
     const target = trig.firstElementChild as HTMLElement | null
-    if (target && !target.matches("button, a[href], input, select, textarea, [tabindex]") && !target.querySelector("button, a[href], input, select, textarea")) {
-      target.tabIndex = 0
-      target.classList.add("jot-tip-target")
-      // a focusable thing needs a name: a group named by what it shows (the tip then describes it)
-      if (!target.getAttribute("role")) target.setAttribute("role", "group")
-      if (!target.hasAttribute("aria-label")) target.setAttribute("aria-label", (target.textContent ?? "").trim() || r.label(n, ctx, "hint"))
+    if (target) reachable(target, () => r.label(n, ctx, "hint"))
+  },
+})
+
+/** A tip's target has to be reachable from the keyboard: one that can't take focus gets a tab stop and a name. */
+function reachable(target: HTMLElement, fallbackName: () => string) {
+  if (target.matches("button, a[href], input, select, textarea, [tabindex]") || target.querySelector("button, a[href], input, select, textarea")) return
+  target.tabIndex = 0
+  target.classList.add("jot-tip-target")
+  // a focusable thing needs a name: a group named by what it shows (the tip then describes it)
+  if (!target.getAttribute("role")) target.setAttribute("role", "group")
+  if (!target.hasAttribute("aria-label")) target.setAttribute("aria-label", (target.textContent ?? "").trim() || fallbackName())
+}
+
+/**
+ * `tip:"..."` on any element: a tooltip around it, shown on hover and keyboard focus (the `tooltip`
+ * component's behavior, through the core's prop-wrapper registry). An icon-only button already wears a
+ * tooltip: the tip becomes its text, and its name unless it has a `label:`.
+ */
+registerPropWrapper("tip", {
+  wrap({ el, n, ctx, r }) {
+    const tip = n.props.tip
+    if (el.matches("ui-tooltip")) {
+      const content = el.querySelector<HTMLElement>(":scope > ui-tooltip-content")
+      if (content) r.bindText(content, tip, ctx)
+      const b = el.querySelector("button")
+      if (b && n.props.label === undefined) r.watch(b, () => b.setAttribute("aria-label", str(r, tip, ctx)))
+      return el
     }
+    const root = h("ui-tooltip", "jot-tip-wrap")
+    if (n.props.delay !== undefined) root.setAttribute("delay", str(r, n.props.delay, ctx))
+    const trig = h("ui-tooltip-trigger")
+    const content = h("ui-tooltip-content", `jot-tooltip ${partClass(n, "tip")}`)
+    content.setAttribute("side", n.parts.tip?.placement ?? "top")
+    content.setAttribute("side-offset", "6")
+    content.setAttribute("collision-padding", "8")
+    r.bindText(content, tip, ctx)
+    trig.append(el)
+    root.append(trig, content)
+    reachable(el, () => str(r, tip, ctx, "hint"))
+    return root
   },
 })
 
@@ -675,12 +722,7 @@ registerComponent("carousel", {
       }
       const live = new Set(items.map((i) => i.key))
       for (const k of [...slides.keys()]) if (!live.has(k)) slides.delete(k)
-      let i = 0
-      for (const s of els) {
-        if (content.children[i] !== s) content.insertBefore(s, content.children[i] ?? null)
-        i++
-      }
-      while (content.children.length > els.length) content.lastElementChild!.remove()
+      r.place(content, els)
       // one indicator per page
       const per = Math.max(1, Number(evalValue(node.props.per, r.scope(ctx))) || 1)
       const pages = Math.ceil(els.length / per)

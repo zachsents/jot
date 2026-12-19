@@ -6,7 +6,7 @@
 import type { IRNode } from "../../../lang/ir"
 import { evalValue } from "../../../lang/eval"
 import { arbitrary, sanitizeHTML } from "../core/style"
-import { registerComponent, componentImpl } from "../core/registry"
+import { registerComponent, componentImpl, type Ctx } from "../core/registry"
 import { htmlProblems, jsonProblem } from "./validate"
 import type { WebRenderer } from "../core/renderer"
 import { mountChart } from "./chart"
@@ -44,8 +44,8 @@ function badge(n: IRNode) {
 export function setQuietErrors(r: WebRenderer, on: boolean) {
   r.shared.set("quietErrors", on)
   if (on) return
-  const pending = (r.shared.get("heldErrors") as Map<HTMLElement, () => void> | undefined) ?? new Map()
-  for (const [el, show] of pending) if (el.isConnected) show()
+  const pending = (r.shared.get("heldErrors") as Map<object, () => void> | undefined) ?? new Map()
+  for (const [el, show] of pending) if (!(el instanceof Element) || el.isConnected) show()
   pending.clear()
 }
 
@@ -85,6 +85,38 @@ function reporter(r: WebRenderer, n: IRNode, el: HTMLElement, cleanups: (() => v
     unsupported(message: string) {
       t.unsupported(message)
       showError(el, message, undefined, true)
+    },
+  }
+}
+
+/**
+ * A component's own error channel (not a fenced block): a chart bound to a collection that doesn't exist,
+ * a video or image with no src. `fail` reports through the core (`r.reportFor`), so the agent hears it on
+ * the same path as a block that failed; `show` draws it in the component (held as "fixing" while live mode
+ * repairs, like a block's error). `clear` takes it back once the problem is gone.
+ */
+export function componentReporter(r: WebRenderer, n: IRNode, ctx: Ctx, cleanups: (() => void)[], show: (message: string | undefined) => void = () => {}) {
+  const ch = r.reportFor(n, ctx, cleanups)
+  let shown: string | undefined
+  const draw = (message: string | undefined) => {
+    shown = message
+    show(message)
+  }
+  return {
+    fail(message: string, line?: number) {
+      ch.fail(message, line)
+      if (r.shared.get("quietErrors")) {
+        const held = (r.shared.get("heldErrors") as Map<object, () => void> | undefined) ?? new Map()
+        r.shared.set("heldErrors", held)
+        held.set(ch, () => draw(message))
+        return
+      }
+      if (shown !== message) draw(message)
+    },
+    clear() {
+      ch.clear()
+      ;(r.shared.get("heldErrors") as Map<object, () => void> | undefined)?.delete(ch)
+      if (shown !== undefined) draw(undefined)
     },
   }
 }

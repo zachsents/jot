@@ -59,6 +59,9 @@ export function withTooltip(target: HTMLElement, text: string) {
   return tip
 }
 
+/** Enter with no modifier and no IME composition in progress (Cmd/Ctrl+Enter is someone else's). */
+export const isPlainEnter = (e: KeyboardEvent) => e.key === "Enter" && !e.isComposing && !e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey
+
 /** A prop as a string now (or a fallback). */
 export function propStr(r: WebRenderer, n: IRNode, ctx: Ctx, key: string, fallback = ""): string {
   const v = evalValue(n.props[key], r.scope(ctx))

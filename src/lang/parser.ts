@@ -182,11 +182,15 @@ export function lexLine(src: string, line: number, diags: Diagnostic[]): Tok[] {
   return toks
 }
 
-/** Parse a whole (possibly partial) document. */
-export function parse(text: string): Ast {
+/**
+ * Parse a whole (possibly partial) document. While a document streams, its last line (with no newline
+ * yet) is partial and an unclosed fence is still being written. `final` says the source is complete: the
+ * last line is whole and a fence left open runs to the end.
+ */
+export function parse(text: string, opts: { final?: boolean } = {}): Ast {
   const diagnostics: Diagnostic[] = []
   const lines = text.split("\n")
-  const endsWithNewline = text.endsWith("\n")
+  const endsWithNewline = text.endsWith("\n") || !!opts.final
   const roots: AstNode[] = []
   const stack: AstNode[] = []
   const placeAt = (node: AstNode) => {
@@ -219,6 +223,11 @@ export function parse(text: string): Ast {
           break
         }
         content.push(l.slice(Math.min(indent, l.length - l.trimStart().length)))
+      }
+      // a complete document that ends inside a fence: the fence runs to the end (less the blank lines it ended on)
+      if (!complete && opts.final) {
+        complete = true
+        while (content.length && !content[content.length - 1].trim()) content.pop()
       }
       // a fence attaches to the element above it when indented under it
       const fence = { lang, source: content.join("\n"), complete }

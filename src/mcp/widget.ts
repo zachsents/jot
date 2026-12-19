@@ -55,10 +55,13 @@ export class Widget {
     this.stateTimer = window.setTimeout(() => this.host.state(this.r.plainState()), 250)
   }
 
-  /** Draw (or redraw) a whole document. While it streams, call it with each prefix. */
+  /**
+   * Draw (or redraw) a whole document. While it streams, call it with each prefix and `final` false; the
+   * complete source (`final`, the default) leaves nothing partial and reports the blocks that failed.
+   */
   show(source: string, data?: Record<string, unknown[]>, final = true) {
     this.source = source
-    const c = compile(source, { data })
+    const c = compile(source, { data, final })
     this.r.render(c.ir)
     if (final) void this.settle()
     return c

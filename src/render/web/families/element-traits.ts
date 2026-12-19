@@ -77,42 +77,6 @@ function instance<A>(label: string, init: Record<string, unknown>, setup: (conte
   return { api, store: ctxRef!.store as { get(): any; set(p: any): void; subscribe(l: () => void): () => void }, context: ctxRef!, destroy: () => inst.destroy() }
 }
 
-/** Run `fn` once the element is on the page (traits attach before the core inserts it). */
-function whenConnected(el: HTMLElement, fn: () => void | (() => void)) {
-  let stop: void | (() => void)
-  let frame = 0
-  let tries = 0
-  let dead = false
-  const go = () => {
-    if (dead) return
-    if (el.isConnected) {
-      stop = fn()
-      return
-    }
-    if (++tries < 600) frame = requestAnimationFrame(go)
-  }
-  if (el.isConnected) stop = fn()
-  else frame = requestAnimationFrame(go)
-  return () => {
-    dead = true
-    cancelAnimationFrame(frame)
-    if (typeof stop === "function") stop()
-  }
-}
-
-/** Append a trait's own element and keep it there (the core reconciles a host's children and would drop it). */
-function keep(host: HTMLElement, child: HTMLElement) {
-  host.append(child)
-  const mo = new MutationObserver(() => {
-    if (child.parentNode !== host) host.append(child)
-  })
-  mo.observe(host, { childList: true })
-  return () => {
-    mo.disconnect()
-    child.remove()
-  }
-}
-
 const listen = <K extends keyof HTMLElementEventMap>(el: EventTarget, type: K, fn: (e: HTMLElementEventMap[K]) => void, opts?: AddEventListenerOptions | boolean) => {
   el.addEventListener(type, fn as EventListener, opts)
   return () => el.removeEventListener(type, fn as EventListener, opts)
@@ -204,7 +168,7 @@ function ownClicks(target: HTMLElement, onClick: (e: MouseEvent) => void) {
 // ------------------------------------------------------------------ +dismissable (bindLayer)
 
 registerElementTrait("dismissable", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, whenConnected }) {
     if (n.type === "panel") return // the panel binds its own layer
     hideWhileFalse(el, n, r)
     let stop: (() => void) | null = null
@@ -231,11 +195,8 @@ registerElementTrait("dismissable", {
       } else if (!open) off()
     }
     r.watch(el, sync)
-    const stopConn = whenConnected(el, () => sync())
-    return () => {
-      stopConn()
-      off()
-    }
+    whenConnected(() => sync())
+    return () => off()
   },
 })
 
@@ -249,7 +210,7 @@ function tabbablesIn(root: HTMLElement): HTMLElement[] {
 }
 
 registerElementTrait("trap", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, whenConnected }) {
     hideWhileFalse(el, n, r)
     const undo: (() => void)[] = []
     if (!el.getAttribute("role")) undo.push(setAttr(el, "role", "dialog"))
@@ -282,7 +243,7 @@ registerElementTrait("trap", {
       else if (!on && active) deactivate()
     }
     r.watch(el, sync)
-    undo.push(whenConnected(el, () => sync()))
+    whenConnected(() => sync())
     undo.push(
       listen(el, "keydown", (e) => {
         if (!active || e.key !== "Tab" || e.defaultPrevented) return
@@ -319,7 +280,7 @@ registerElementTrait("trap", {
 // ------------------------------------------------------------------ +float (position)
 
 registerElementTrait("float", {
-  attach({ el, n, r }) {
+  attach({ el, n, r, whenConnected }) {
     if (n.type === "panel") return // the panel places itself beside its toggle (`> popup :below`)
     hideWhileFalse(el, n, r)
     el.classList.add("jot-float")
@@ -340,9 +301,8 @@ registerElementTrait("float", {
       } else if (!open && stop) off()
     }
     r.watch(el, sync)
-    const stopConn = whenConnected(el, () => sync())
+    whenConnected(() => sync())
     return () => {
-      stopConn()
       off()
       el.classList.remove("jot-float")
     }
@@ -448,7 +408,7 @@ const HANDLES: [string, string][] = [
 ]
 
 registerElementTrait("resizable", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, own, whenConnected, claimStyle }) {
     const label = r.ariaName(n, ctx)
     const read = (): { width: number; height: number } | null => {
       const v = n.id ? (r.store.get(n.id) as any) : undefined
@@ -483,13 +443,15 @@ registerElementTrait("resizable", {
     el.classList.add("jot-resizable")
     const prevPos = el.style.position
     if (!el.style.position) el.style.position = "relative"
+    // once measured, the size is the trait's: the node's `w:`/`h:` tokens stop writing width and height
+    let release: (() => void) | null = null
     const apply = () => {
       const s = inst.store.get()
       const b = s.draft?.box ?? s.box
       if (b.width > 0) {
-        // variables + an !important rule, so `w:`/`h:` tokens (re-applied on every state change) don't undo a resize
-        el.style.setProperty("--jot-rs-w", `${Math.round(b.width)}px`)
-        el.style.setProperty("--jot-rs-h", `${Math.round(b.height)}px`)
+        release ??= claimStyle("width", "height")
+        el.style.width = `${Math.round(b.width)}px`
+        el.style.height = `${Math.round(b.height)}px`
         el.setAttribute("data-sized", "")
       }
       el.toggleAttribute("data-resizing", !!s.draft)
@@ -510,8 +472,8 @@ registerElementTrait("resizable", {
       b.addEventListener("keydown", (e) => rz.keydown(e, "el", hd))
       handles.append(b)
     }
-    const stopKeep = keep(el, handles)
-    const measure = whenConnected(el, () => {
+    const stopOwn = own(handles)
+    whenConnected(() => {
       const v = read()
       const box = v ? { x: 0, y: 0, ...v } : { x: 0, y: 0, width: Math.round(el.offsetWidth), height: Math.round(el.offsetHeight) }
       inst.store.set({ box })
@@ -527,15 +489,15 @@ registerElementTrait("resizable", {
         }
       })
     return () => {
-      measure()
       unsub()
       inst.destroy()
-      stopKeep()
+      stopOwn()
       el.classList.remove("jot-resizable")
       el.style.position = prevPos
-      el.style.removeProperty("--jot-rs-w")
-      el.style.removeProperty("--jot-rs-h")
+      el.style.removeProperty("width")
+      el.style.removeProperty("height")
       el.removeAttribute("data-sized")
+      release?.()
     }
   },
 })
@@ -626,7 +588,7 @@ registerElementTrait("repeat", {
 // ------------------------------------------------------------------ +pad (createArea)
 
 registerElementTrait("pad", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, own }) {
     const label = r.ariaName(n, ctx)
     const read = () => {
       const v = n.id ? (r.store.get(n.id) as any) : undefined
@@ -675,8 +637,8 @@ registerElementTrait("pad", {
       })
     thumb.addEventListener("keydown", (e) => area.keydown(e))
     const undo = [
-      keep(el, cross),
-      keep(el, thumb),
+      own(cross),
+      own(thumb),
       listen(el, "pointerdown", (e) => {
         if (pressedInside(e, el) && e.target !== thumb) return
         area.pointerdown(e, el)
@@ -694,7 +656,7 @@ registerElementTrait("pad", {
 // ------------------------------------------------------------------ +pan (createViewport)
 
 registerElementTrait("pan", {
-  attach({ el, n, ctx, r, entry }) {
+  attach({ el, n, ctx, r, entry, own, whenConnected }) {
     const world = entry.host ?? el
     const read = () => {
       const v = n.id ? (r.store.get(n.id) as any) : undefined
@@ -749,7 +711,7 @@ registerElementTrait("pan", {
       setAttr(el, "aria-roledescription", "pannable area"),
       setAttr(el, "aria-keyshortcuts", "+ - 0 ArrowUp ArrowDown ArrowLeft ArrowRight"),
       el.getAttribute("aria-label") ? () => {} : setAttr(el, "aria-label", r.ariaName(n, ctx)),
-      keep(el, zoomLabel),
+      own(zoomLabel),
       listen(el, "wheel", (e) => vp.wheel(e), { passive: false }),
       listen(el, "pointerdown", (e) => {
         if (pressedInside(e, el)) return
@@ -767,11 +729,8 @@ registerElementTrait("pan", {
       }),
       vp.bindPan(el),
     ]
-    const conn = whenConnected(el, () => {
-      apply()
-    })
+    whenConnected(() => apply())
     return () => {
-      conn()
       clearTimeout(fireTimer)
       unsub()
       unsubZoom()
@@ -799,7 +758,7 @@ function portNodes(n: IRNode, out: IRNode[] = []) {
 }
 
 registerElementTrait("connect", {
-  attach({ el, n, ctx, r, entry }) {
+  attach({ el, n, ctx, r, entry, own, whenConnected }) {
     const ports = () => {
       const node = entry.node
       return portNodes(node)
@@ -902,13 +861,13 @@ registerElementTrait("connect", {
     }
     r.watch(el, () => requestAnimationFrame(decorate))
     const ro = new ResizeObserver(() => draw())
+    whenConnected(() => {
+      decorate()
+      ro.observe(el)
+      return () => ro.disconnect()
+    })
     const undo = [
-      keep(el, svg),
-      whenConnected(el, () => {
-        decorate()
-        ro.observe(el)
-        return () => ro.disconnect()
-      }),
+      own(svg),
       listen(el, "pointerdown", (e) => {
         const p = portAt(e.target)
         if (!p || pressedInside(e, p.el)) return
@@ -947,7 +906,7 @@ registerElementTrait("connect", {
 type SpanRow = { id: string; track: string; start: number; end: number; title?: string }
 
 registerElementTrait("spans", {
-  attach({ el, n, ctx, r, entry }) {
+  attach({ el, n, ctx, r, entry, own }) {
     const tracks = () => (n.options?.length ? n.options : ["Track"])
     const min = () => num(r, n, ctx, "min", 0)
     const max = () => num(r, n, ctx, "max", 10)
@@ -1078,7 +1037,7 @@ registerElementTrait("spans", {
       const cur = inst.store.get().spans as SpanRow[]
       if (!inst.store.get().draft && JSON.stringify(src) !== JSON.stringify(cur)) inst.store.set({ spans: src })
     })
-    const stopKeep = keep(entry.host ?? el, wrap)
+    const stopKeep = own(wrap, entry.host ?? el)
     return () => {
       unsub()
       for (const rec of spanEls.values()) rec.unbind()
@@ -1092,7 +1051,7 @@ registerElementTrait("spans", {
 // ------------------------------------------------------------------ +preview (createPreview)
 
 registerElementTrait("preview", {
-  attach({ el, n, ctx, r, entry }) {
+  attach({ el, n, ctx, r, entry, own }) {
     const opts = n.options ?? []
     if (!opts.length) return
     const id = n.id
@@ -1173,7 +1132,7 @@ registerElementTrait("preview", {
         // a change from elsewhere (the agent, logic) becomes the choice
         if (s.preview === null && v !== undefined && v !== s.value) inst.store.set({ value: v })
       })
-    const stopKeep = keep(entry.host ?? el, group)
+    const stopKeep = own(group, entry.host ?? el)
     return () => {
       if (inst.store.get().preview !== null && id) r.store.set(id, inst.store.get().value ?? undefined)
       unsub()
@@ -1374,7 +1333,7 @@ registerElementTrait("fling", {
 // ------------------------------------------------------------------ +shortcut (registerShortcut)
 
 registerElementTrait("shortcut", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, own }) {
     const keys = String(evalValue(n.props.key ?? n.props.keys, r.scope(ctx)) ?? "").trim()
     if (!keys || /\+$/.test(keys)) return // still streaming
     const target = controlOf(el)
@@ -1413,12 +1372,12 @@ registerElementTrait("shortcut", {
         target.append(kbd)
         return () => kbd.remove()
       }
-      if (el !== target) return keep(el, kbd)
+      if (el !== target) return own(kbd)
       if (target.matches("input, textarea")) {
         const ph = target.getAttribute("placeholder") ?? ""
         return setAttr(target, "placeholder", ph ? `${ph}  ${formatShortcut(keys)}` : formatShortcut(keys))
       }
-      return keep(el, kbd)
+      return own(kbd)
     }
     const undo = [setAttr(target, "aria-keyshortcuts", ariaKeyshortcuts(keys)), showKeys(), inField]
     return () => {
@@ -1578,7 +1537,7 @@ registerElementTrait("persist", {
 // ------------------------------------------------------------------ +announce (announce)
 
 registerElementTrait("announce", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, whenConnected }) {
     let last: string | null = null
     let timer = 0
     const urgent = () => evalValue(n.props.urgent, r.scope(ctx)) === true || String(evalValue(n.style.base.tone, r.scope(ctx)) ?? "") === "danger"
@@ -1598,13 +1557,12 @@ registerElementTrait("announce", {
       timer = window.setTimeout(check, 150)
     })
     mo.observe(el, { subtree: true, childList: true, characterData: true })
-    const conn = whenConnected(el, () => {
+    whenConnected(() => {
       last = (el.textContent ?? "").replace(/\s+/g, " ").trim()
     })
     return () => {
       clearTimeout(timer)
       mo.disconnect()
-      conn()
     }
   },
 })
@@ -1645,7 +1603,7 @@ registerElementTrait("findable", {
 // ------------------------------------------------------------------ +collapse (bindPanel)
 
 registerElementTrait("collapse", {
-  attach({ el, n, ctx, r }) {
+  attach({ el, n, ctx, r, whenConnected }) {
     if (n.type === "panel" || !n.id) return
     const id = n.id
     const findable = n.traits.includes("findable")
@@ -1667,7 +1625,7 @@ registerElementTrait("collapse", {
       st.set(open ? { open, exiting: false, opening: s.opening === "instant" ? "instant" : "animate" } : { open, exiting: !reduced(), opening: s.opening })
     })
     let stop: (() => void) | null = null
-    const conn = whenConnected(el, () => {
+    whenConnected(() => {
       stop = bindPanel(el, {
         size: (e: HTMLElement, height: string) => e.style.setProperty("--jot-collapse-h", height),
         isOpen: () => st.get().open,
@@ -1690,7 +1648,6 @@ registerElementTrait("collapse", {
       return () => stop?.()
     })
     return () => {
-      conn()
       unsubHidden()
       inst.destroy()
       el.classList.remove("jot-collapse")
@@ -1705,11 +1662,9 @@ registerElementTrait("collapse", {
 registerElementTrait("avoidkeyboard", {
   attach({ el }) {
     el.classList.add("jot-avoid-keyboard")
-    const conn = whenConnected(el, () => bindAvoidKeyboard(el) as unknown as () => void)
-    return () => {
-      conn()
-      el.classList.remove("jot-avoid-keyboard")
-    }
+    return () => el.classList.remove("jot-avoid-keyboard")
   },
+  // it measures the element against the visual viewport, so it binds once the element is on the page
+  connected: ({ el }) => bindAvoidKeyboard(el) as unknown as () => void,
 })
 
