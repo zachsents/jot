@@ -5,11 +5,13 @@ export interface Tok {
   jot?: number
   jsx?: number
   a2ui?: number
+  iui?: number
   tree?: number
 }
 export interface Agg extends Tok {
   vsJsx?: number
   vsA2ui?: number
+  vsIui?: number
 }
 export interface Scenario {
   id: string

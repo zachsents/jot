@@ -29,23 +29,24 @@ function headline(r: Results | null) {
     typeof v === "number"
       ? `<div class="bar-row big"><span class="bar-label">${label}</span><div class="bar-track"><div class="bar ${cls}" style="width:${Math.max(1, (v / max) * 100)}%"></div></div><span class="bar-num">${num(v)}</span></div>`
       : ""
-  const max = Math.max(c.jot ?? 0, c.jsx ?? 0, c.a2ui ?? 0, c.tree ?? 0)
+  const max = Math.max(c.jot ?? 0, c.jsx ?? 0, c.iui ?? 0, c.a2ui ?? 0, c.tree ?? 0)
   const stat = (v: number | undefined, label: string) =>
     typeof v === "number" ? `<div class="stat"><span class="stat-v">${pct(v)}</span><span class="stat-l">${label}</span></div>` : ""
   const cross = (a?: Agg) =>
     a && typeof a.jot === "number"
-      ? `<p class="fine">Cross-check with ${esc(r?.tokenizers?.o200k?.label ?? "o200k_base (tiktoken)")}: Jot ${num(a.jot)}, JSX ${num(a.jsx)}, A2UI ${num(a.a2ui)}${typeof a.vsJsx === "number" ? ` (${pct(a.vsJsx)} fewer than JSX` : ""}${typeof a.vsA2ui === "number" ? `, ${pct(a.vsA2ui)} fewer than A2UI)` : typeof a.vsJsx === "number" ? ")" : ""}.</p>`
+      ? `<p class="fine">Cross-check with ${esc(r?.tokenizers?.o200k?.label ?? "o200k_base (tiktoken)")}: Jot ${num(a.jot)}, JSX ${num(a.jsx)}${a.iui ? `, Intelligent UI ${num(a.iui)}` : ""}, A2UI ${num(a.a2ui)}${typeof a.vsJsx === "number" ? ` (${pct(a.vsJsx)} fewer than JSX${a.iui ? `, ${pct(a.vsIui ?? 0)} fewer than Intelligent UI` : ""}` : ""}${typeof a.vsA2ui === "number" ? `, ${pct(a.vsA2ui)} fewer than A2UI)` : typeof a.vsJsx === "number" ? ")" : ""}.</p>`
       : ""
   return `<div class="headline-grid">
-      <div class="stats">${stat(c.vsJsx, "fewer tokens than hand-written JSX")}${stat(c.vsA2ui, "fewer tokens than A2UI JSON")}</div>
+      <div class="stats">${stat(c.vsJsx, "fewer tokens than hand-written JSX")}${c.iui ? stat(c.vsIui, "fewer tokens than OpenAI's Intelligent UI format") : ""}${stat(c.vsA2ui, "fewer tokens than A2UI JSON")}</div>
       <div class="bars">
         ${row("Jot", c.jot, "b-jot", max)}
         ${row("JSX", c.jsx, "b-jsx", max)}
+        ${row("Intelligent UI", c.iui || undefined, "b-iui", max)}
         ${row("A2UI JSON", c.a2ui, "b-a2ui", max)}
         ${row("Tree JSON", c.tree, "b-tree", max)}
       </div>
     </div>
-    <p class="fine">Total tokens across every scenario, counted by the <b>${esc(r?.tokenizers?.claude?.label ?? "Claude tokenizer")}</b>. The JSX baselines are hand-written: the same widget, as tight as a person would write it against a component library. A2UI JSON is this compiler's wire output for the same widget.</p>
+    <p class="fine">Total tokens across every scenario, counted by the <b>${esc(r?.tokenizers?.claude?.label ?? "Claude tokenizer")}</b>. The JSX baselines are hand-written: the same widget, as tight as a person would write it against a component library. A2UI JSON is this compiler's wire output for the same widget. Intelligent UI is OpenAI's ChatGPT format, reconstructed from <a href="https://openai.com/index/how-we-built-intelligent-ui/" target="_blank" rel="noopener noreferrer">their article</a>: they haven't published its grammar, so <a href="https://github.com/zachsents/jot/blob/main/bench/iui/FORMAT.md" target="_blank" rel="noopener noreferrer">FORMAT.md</a> marks every rule stated or guessed, and the guesses lean toward fewer tokens.</p>
     ${cross(o)}`
 }
 
@@ -57,14 +58,14 @@ function scenarios(r: Results | null) {
       const t = s.tokens?.claude ?? {}
       const rd = s.render
       const beh = rd?.behaviors
-      return `<tr><th scope="row">${esc(s.title ?? s.id)}</th><td class="n">${num(t.jot)}</td><td class="n">${num(t.jsx)}</td><td class="n">${num(t.a2ui)}</td>${savedCell(t.jot, t.jsx)}${savedCell(t.jot, t.a2ui)}<td>${yes(rd?.ok, "renders", "broken")}</td><td class="n">${rd ? (rd.escapeErrors ? `<span class="warn-n">${rd.escapeErrors}</span>` : "0") : "–"}</td><td class="n">${beh ? `<span class="${beh.passed === beh.total ? "" : "warn-n"}">${beh.passed}/${beh.total}</span>` : "–"}</td><td class="n">${typeof rd?.ms === "number" ? ms(rd.ms) : "–"}</td></tr>`
+      return `<tr><th scope="row">${esc(s.title ?? s.id)}</th><td class="n">${num(t.jot)}</td><td class="n">${num(t.jsx)}</td><td class="n">${num(t.iui)}</td><td class="n">${num(t.a2ui)}</td>${savedCell(t.jot, t.jsx)}${savedCell(t.jot, t.iui)}${savedCell(t.jot, t.a2ui)}<td>${yes(rd?.ok, "renders", "broken")}</td><td class="n">${rd ? (rd.escapeErrors ? `<span class="warn-n">${rd.escapeErrors}</span>` : "0") : "–"}</td><td class="n">${beh ? `<span class="${beh.passed === beh.total ? "" : "warn-n"}">${beh.passed}/${beh.total}</span>` : "–"}</td><td class="n">${typeof rd?.ms === "number" ? ms(rd.ms) : "–"}</td></tr>`
     })
     .join("")
-  const sum = (k: "jot" | "jsx" | "a2ui") => list.reduce((a, s) => a + (s.tokens?.claude?.[k] ?? 0), 0)
+  const sum = (k: "jot" | "jsx" | "iui" | "a2ui") => list.reduce((a, s) => a + (s.tokens?.claude?.[k] ?? 0), 0)
   return `<div class="table-box"><table class="data">
-    <thead><tr><th scope="col">Scenario</th><th scope="col" class="n">Jot</th><th scope="col" class="n">JSX</th><th scope="col" class="n">A2UI</th><th scope="col" class="n">vs JSX</th><th scope="col" class="n">vs A2UI</th><th scope="col">Render</th><th scope="col" class="n">Escape errors</th><th scope="col" class="n">Behaviors</th><th scope="col" class="n">Time</th></tr></thead>
+    <thead><tr><th scope="col">Scenario</th><th scope="col" class="n">Jot</th><th scope="col" class="n">JSX</th><th scope="col" class="n">Intelligent UI</th><th scope="col" class="n">A2UI</th><th scope="col" class="n">vs JSX</th><th scope="col" class="n">vs IUI</th><th scope="col" class="n">vs A2UI</th><th scope="col">Render</th><th scope="col" class="n">Escape errors</th><th scope="col" class="n">Behaviors</th><th scope="col" class="n">Time</th></tr></thead>
     <tbody>${rows}</tbody>
-    <tfoot><tr><th scope="row">All ${list.length}</th><td class="n">${num(sum("jot"))}</td><td class="n">${num(sum("jsx"))}</td><td class="n">${num(sum("a2ui"))}</td>${savedCell(sum("jot"), sum("jsx"))}${savedCell(sum("jot"), sum("a2ui"))}<td colspan="4"></td></tr></tfoot>
+    <tfoot><tr><th scope="row">All ${list.length}</th><td class="n">${num(sum("jot"))}</td><td class="n">${num(sum("jsx"))}</td><td class="n">${num(sum("iui"))}</td><td class="n">${num(sum("a2ui"))}</td>${savedCell(sum("jot"), sum("jsx"))}${savedCell(sum("jot"), sum("iui"))}${savedCell(sum("jot"), sum("a2ui"))}<td colspan="4"></td></tr></tfoot>
   </table></div>
   <p class="fine">Tokens by the Claude tokenizer. Correctness: the scenario rendered in headless Chrome, how many escaped blocks failed, and how many of its behaviors passed when driven with real keys and pointer.</p>`
 }
