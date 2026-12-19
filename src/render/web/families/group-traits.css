@@ -1,0 +1,285 @@
+/* Group behaviors (+select +multiselect +grid +spatial +transfer +lasso +virtual +stick +wheel +swipe +editable).
+   House tokens only, so light and dark both follow the variables. */
+
+/* ---------------------------------------------------------------- selection */
+jot-group[data-selects] > jot-item { cursor: default; }
+.jot-list[data-selects] > .jot-item[data-selected] {
+  background: var(--tone-soft, var(--c-accent-soft));
+  box-shadow: inset 3px 0 0 var(--tone, var(--c-accent));
+}
+.jot-list[data-selects] > .jot-item[data-selected]:focus-visible {
+  box-shadow: inset 3px 0 0 var(--tone, var(--c-accent)), inset 0 0 0 2px var(--c-accent);
+}
+/* tiles (grid, wrap, row, horizontal lists): a ring instead of a bar */
+jot-group[data-selects]:not(.jot-group-vertical) > jot-item,
+jot-group[data-selects]:not(.jot-list) > jot-item { border-radius: 10px; outline: none; }
+jot-group[data-selects]:not(.jot-group-vertical) > jot-item[data-selected],
+jot-group[data-selects]:not(.jot-list) > jot-item[data-selected] {
+  background: var(--tone-soft, var(--c-accent-soft));
+  box-shadow: 0 0 0 2px var(--tone, var(--c-accent));
+}
+jot-group:not(.jot-list) > jot-item:focus-visible,
+jot-group.jot-group-grid > jot-item:focus-visible,
+jot-group.jot-group-horizontal > jot-item:focus-visible { box-shadow: var(--focus); }
+jot-group:not(.jot-list) > jot-item[data-selected]:focus-visible,
+jot-group.jot-group-grid > jot-item[data-selected]:focus-visible { box-shadow: 0 0 0 2px var(--tone, var(--c-accent)), var(--focus); }
+jot-group:not(.jot-list) > jot-item { outline: none; }
+
+/* ---------------------------------------------------------------- grid */
+.jot-list.jot-group-grid > .jot-item {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.jot-list.jot-group-grid > .jot-item:first-child { border-top-color: var(--line); }
+
+/* ---------------------------------------------------------------- lasso */
+jot-group:has(> .jot-lasso),
+jot-group[data-selects]:not([data-virtual]) { position: relative; }
+.jot-lasso {
+  position: absolute;
+  z-index: 6;
+  pointer-events: none;
+  border: 1px solid var(--c-accent);
+  border-radius: 3px;
+  background: color-mix(in oklab, var(--c-accent) 14%, transparent);
+}
+jot-group > jot-item[data-lassoed] { box-shadow: 0 0 0 2px color-mix(in oklab, var(--c-accent) 55%, transparent); }
+
+/* ---------------------------------------------------------------- transfer (a board of lists) */
+jot-group[data-transfer] { min-height: 56px; }
+jot-group[data-transfer] > jot-item { cursor: grab; }
+jot-group[data-transfer] > jot-item[data-moving] {
+  z-index: 2;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 2px var(--c-accent), var(--shadow-md);
+}
+jot-group[data-transfer] > jot-item[data-dragging] {
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--line-strong);
+  outline: 1.5px dashed var(--c-accent);
+  outline-offset: -4px;
+}
+jot-group[data-transfer] > jot-item[data-dragging] > * { opacity: 0.45; }
+[data-drag-preview] {
+  pointer-events: none;
+  box-shadow: var(--shadow-lg);
+  border-radius: 8px;
+  background: var(--surface);
+  rotate: 1.5deg;
+}
+
+/* ---------------------------------------------------------------- virtual */
+jot-group[data-virtual] {
+  position: relative;
+  /* its rows are out of flow: it can't size to them */
+  align-self: stretch;
+  min-width: min(100%, 280px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 400px;
+}
+jot-group[data-virtual][style*="height"] { max-height: none; }
+jot-group[data-virtual]::before { content: ""; display: block; flex: none; height: var(--virtual-size, 0px); }
+jot-group[data-virtual] > jot-item.jot-item {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  translate: 0 var(--virtual-y, 0px);
+  border-top: 1px solid var(--line);
+}
+jot-group[data-virtual] > jot-item.jot-item { border-top-color: var(--line); }
+jot-group[data-virtual] > jot-item.jot-item[aria-posinset="1"] { border-top-color: transparent; }
+
+/* a lasso starts on empty space: a list that lassos keeps some around its rows (and honors pad:) */
+jot-group.jot-list[data-lassos] { padding: var(--pady, var(--pad, 10px)) var(--padx, var(--pad, 10px)); }
+/* …but a virtual list places its rows from the top edge itself */
+jot-group.jot-list[data-lassos][data-virtual] { padding: 0; }
+
+/* ---------------------------------------------------------------- scrollers: a list with a height scrolls */
+jot-group:is([data-autoscroll], [data-transfer], [data-selects])[style*="height"] { overflow-y: auto; overscroll-behavior: contain; }
+
+/* ---------------------------------------------------------------- stick (a log) */
+jot-group[data-stick] {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  max-height: 360px;
+}
+jot-group[data-stick][style*="height"] { max-height: none; }
+.jot-stick-jump {
+  position: sticky;
+  bottom: 10px;
+  align-self: center;
+  margin: -40px auto 10px;
+  z-index: 4;
+  height: 30px;
+  padding: 0 12px 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  box-shadow: var(--shadow-md), inset 0 0 0 1px var(--line-strong);
+}
+.jot-stick-jump[hidden] { display: none; }
+.jot-stick-jump[data-unseen] { background: var(--c-accent); color: white; box-shadow: var(--shadow-md); }
+
+/* ---------------------------------------------------------------- wheel */
+jot-group[data-wheel] {
+  --wheel-row: 36px;
+  --wheel-h: 180px;
+  box-sizing: border-box;
+  height: var(--wheel-h) !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  padding-block: calc(var(--wheel-h) / 2 - var(--wheel-row) / 2 - 1px);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  /* the band at the center stays put while the options scroll past */
+  background:
+    linear-gradient(var(--surface), var(--surface)) no-repeat,
+    var(--surface);
+  background-image: linear-gradient(
+    transparent calc(50% - var(--wheel-row) / 2),
+    var(--surface-3) calc(50% - var(--wheel-row) / 2),
+    var(--surface-3) calc(50% + var(--wheel-row) / 2),
+    transparent calc(50% + var(--wheel-row) / 2)
+  );
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+}
+jot-group[data-wheel]::-webkit-scrollbar { display: none; }
+.jot-list[data-wheel] > .jot-item,
+jot-group[data-wheel] > jot-item {
+  flex: none;
+  height: var(--wheel-row);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  scroll-snap-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 17px;
+  color: var(--fg-3);
+  transform: perspective(400px) rotateX(calc(var(--picker-offset, 0) * -22deg));
+  opacity: calc(1 - min(abs(var(--picker-offset, 0)), 3) * 0.22);
+  cursor: pointer;
+}
+.jot-list[data-wheel] > .jot-item[data-selected],
+jot-group[data-wheel] > jot-item[aria-selected="true"] { color: var(--fg); background: transparent; box-shadow: none; }
+.jot-list[data-wheel] > .jot-item:focus-visible { box-shadow: none; }
+jot-group[data-wheel]:has(> jot-item:focus-visible) { box-shadow: var(--focus); }
+jot-group[data-wheel] > jot-item .jot-item-body { display: contents; }
+jot-group[data-wheel].jot-group-horizontal {
+  height: auto;
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  padding-block: 0;
+  padding-inline: calc(50% - 22px);
+}
+jot-group[data-wheel].jot-group-horizontal > jot-item { width: 44px; transform: none; }
+
+/* ---------------------------------------------------------------- swipe */
+jot-group[data-swipe-list] > jot-item.jot-item {
+  padding: 0;
+  overflow: hidden;
+  touch-action: pan-y;
+  isolation: isolate;
+}
+jot-group[data-swipe-list] > jot-item > .jot-item-body {
+  display: block;
+  position: relative;
+  z-index: 1;
+  padding: 8px 12px;
+  background: var(--surface);
+  translate: var(--swipe-x, 0px) 0;
+  transition: translate 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+jot-group[data-swipe-list] > jot-item[data-selected] > .jot-item-body { background: var(--tone-soft, var(--c-accent-soft)); }
+jot-group[data-swipe-list] > jot-item > .jot-item-body[data-swiping] { transition: none; }
+jot-group[data-swipe-list] [data-swipe-src] { display: none !important; }
+.jot-swipe-tray {
+  position: absolute;
+  inset-block: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 0;
+  z-index: 0;
+}
+.jot-swipe-tray[hidden] { display: none; }
+.jot-swipe-tray[data-side="end"] { inset-inline-end: 0; }
+.jot-swipe-tray[data-side="start"] { inset-inline-start: 0; }
+/* the far side hides while a row swipes the other way */
+jot-item[data-swipe="start"] > .jot-swipe-tray[data-side="end"],
+jot-item[data-swipe="end"] > .jot-swipe-tray[data-side="start"],
+jot-item:not([data-swipe]) > .jot-swipe-tray { visibility: hidden; }
+.jot-swipe-tray > .jot-swipe-action {
+  height: auto;
+  min-width: 76px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  justify-content: center;
+  color: white;
+  background: var(--c-neutral);
+  box-shadow: none;
+  font-size: 12.5px;
+}
+@media (prefers-color-scheme: dark) {
+  .jot-swipe-tray > .jot-swipe-action:not([data-tone]) { color: var(--bg); }
+}
+.jot-swipe-tray > .jot-swipe-action[data-tone] { background: var(--c-accent); color: white; }
+.jot-swipe-tray > .jot-swipe-action[data-tone="danger"] { background: var(--c-danger); }
+.jot-swipe-tray > .jot-swipe-action[data-tone="positive"] { background: var(--c-positive); }
+.jot-swipe-tray > .jot-swipe-action[data-tone="warning"] { background: var(--c-warning); }
+.jot-swipe-tray > .jot-swipe-action[data-tone="info"] { background: var(--c-info); }
+.jot-swipe-tray > .jot-swipe-action[data-tone="muted"],
+.jot-swipe-tray > .jot-swipe-action[data-tone="neutral"] { background: var(--c-neutral); }
+.jot-swipe-tray > .jot-swipe-action:focus-visible { box-shadow: inset 0 0 0 2px white, inset 0 0 0 4px rgb(0 0 0 / 0.25); outline: none; }
+.jot-swipe-tray > .jot-swipe-action .jot-icon { color: inherit; }
+/* a full swipe: the first action grows to fill */
+jot-item[data-full] > .jot-swipe-tray > .jot-swipe-action:first-child { flex: 1; }
+jot-item[data-full] > .jot-swipe-tray { inset-inline: 0; }
+jot-item[data-full] > .jot-swipe-tray > .jot-swipe-action:not(:first-child) { display: none; }
+
+/* ---------------------------------------------------------------- inline edit */
+jot-group > jot-item { position: relative; }
+.jot-inline-input {
+  position: absolute;
+  z-index: 3;
+  translate: 0 -50%;
+  height: 28px;
+  padding: 0 4px;
+  border: 1px solid var(--c-accent);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--c-accent) 22%, transparent);
+  outline: none;
+  max-width: calc(100% - 8px);
+}
+
+/* ---------------------------------------------------------------- tiles: wrap and grid containers with behaviors */
+jot-group.jot-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--gap, 8px);
+  padding: var(--pady, var(--pad, 0)) var(--padx, var(--pad, 0));
+}
+jot-group:is(.jot-wrap, .jot-grid) > jot-item.jot-item {
+  display: block;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+jot-group:is(.jot-wrap, .jot-grid) > jot-item > .jot-item-body { display: contents; }
