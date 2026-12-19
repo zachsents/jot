@@ -8,6 +8,7 @@ import { TONES } from "../../../lang/vocab"
 import { Store } from "./store"
 import { cssKey, styleSheetFor, tokenDecls } from "./style"
 import { componentImpl, elementTrait, isGroupTrait, type Built, type Ctx, type Entry } from "./registry"
+import { cssProblems, jsonProblem } from "../escapes/validate"
 import LogicWorker from "../escapes/workers/logic.worker.ts?worker"
 import { watchdog } from "../escapes/watchdog"
 
@@ -31,7 +32,7 @@ export interface AgentEvent {
  * agent on the same channel as a user's actions (`ui.escape_error`), so it can fix the block.
  */
 export interface EscapeError {
-  block: "shader" | "canvas" | "logic" | "chart" | "html" | "json" | "style"
+  block: "shader" | "canvas" | "logic" | "chart" | "html" | "json" | "style" | "data"
   /** the IR node's key */
   nodeId: string
   /** the line inside the fence, when the error says */
@@ -181,13 +182,38 @@ export class WebRenderer {
   private runFences(ir: IR) {
     const css: string[] = []
     const logicNodes: IRNode[] = []
+    const styleNodes: IRNode[] = []
+    const dataNodes: IRNode[] = []
     const walk = (n: IRNode) => {
-      if (n.type === "style" && n.escape?.complete) css.push(n.escape.source)
+      if (n.type === "data" && n.escape?.complete) dataNodes.push(n)
+      if (n.type === "style" && n.escape?.complete) {
+        css.push(n.escape.source)
+        styleNodes.push(n)
+      }
       if (n.type === "logic" && n.escape?.complete) logicNodes.push(n)
       n.children.forEach(walk)
     }
     ir.nodes.forEach(walk)
     this.userStyle.textContent = css.length ? `@scope (.${this.scopeId}) {\n${css.join("\n")}\n}` : ""
+    // CSS the browser would drop silently is this block's error
+    for (const [k, rec] of this.escapes) if ((rec.block === "style" && !styleNodes.some((n) => n.key === k)) || (rec.block === "data" && !dataNodes.some((n) => n.key === k))) this.escapes.delete(k)
+    // a data fence that doesn't parse leaves its collection empty: that's the block's error
+    for (const n of dataNodes) {
+      const prev = this.escapes.get(n.key)
+      if (prev && prev.source === n.escape!.source) continue
+      this.escapes.set(n.key, { block: "data", nodeLine: n.line, source: n.escape!.source, state: "pending" })
+      const bad = jsonProblem(n.escape!.source)
+      if (bad) this.escapeFailed(n.key, `@${n.bind}: ${bad.message}`, bad.line)
+      else this.escapeOk(n.key)
+    }
+    for (const n of styleNodes) {
+      const prev = this.escapes.get(n.key)
+      if (prev && prev.source === n.escape!.source) continue
+      this.escapes.set(n.key, { block: "style", nodeLine: n.line, source: n.escape!.source, state: "pending" })
+      const problems = cssProblems(n.escape!.source)
+      if (problems.length) this.escapeFailed(n.key, problems.map((p) => (p.line ? `line ${p.line}: ${p.message}` : p.message)).join("; "), problems[0].line)
+      else this.escapeOk(n.key)
+    }
     const source = logicNodes.map((n) => n.escape!.source).join("\n;\n")
     if (source && this.logic?.source !== source) {
       // the blocks run as one script: remember where each starts, so an error maps back to its fence

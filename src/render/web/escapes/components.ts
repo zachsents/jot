@@ -6,7 +6,8 @@
 import type { IRNode } from "../../../lang/ir"
 import { evalValue } from "../../../lang/eval"
 import { arbitrary, sanitizeHTML } from "../core/style"
-import { registerComponent } from "../core/registry"
+import { registerComponent, componentImpl } from "../core/registry"
+import { htmlProblems, jsonProblem } from "./validate"
 import type { WebRenderer } from "../core/renderer"
 import { mountChart } from "./chart"
 import { mountShader, uniformFields } from "./shader"
@@ -189,7 +190,6 @@ registerComponent("canvas", {
 })
 
 registerComponent("chart", {
-  sig: (n, r) => (n.bind ? JSON.stringify(r.store.get(n.bind) ?? null).length : null),
   build({ n, r, cleanups }) {
     const { el, height } = frame(n, 180)
     if (!n.escape?.complete) {
@@ -203,6 +203,17 @@ registerComponent("chart", {
     const values = n.bind ? (r.store.get(n.bind) as unknown[] | undefined) : undefined
     const handle = mountChart(host, n.escape.source, values, height, (s) => (s.ok ? rep.ok() : rep.fail(s.message ?? "chart failed", s.line)))
     cleanups.push(() => handle.destroy())
+    // rows added later (logic, a person, the agent) redraw the chart in place
+    if (n.bind) {
+      let last = values
+      r.watch(el, () => {
+        const v = r.store.get(n.bind!) as unknown[] | undefined
+        if (v !== last) {
+          last = v
+          handle.update(v ? r.plain(v) : v)
+        }
+      })
+    }
     el.append(badge(n))
     return { el }
   },
@@ -216,24 +227,42 @@ registerComponent("html", {
       el.append(streamingCode(n))
       return { el }
     }
-    const t = r.trackEscape(n, "html", cleanups)
+    const rep = reporter(r, n, el, cleanups)
     try {
       el.append(sanitizeHTML(n.escape.source))
-      t.ok()
+      const problems = htmlProblems(n.escape.source)
+      if (problems.length) rep.fail(problems.map((p) => (p.line ? `line ${p.line}: ${p.message}` : p.message)).join("; "), problems[0].line)
+      else rep.ok()
     } catch (e) {
-      t.fail((e as Error).message)
+      rep.fail((e as Error).message)
     }
     return { el }
   },
 })
 
 registerComponent("json", {
-  build() {
+  build({ n, r, cleanups }) {
     const el = document.createElement("div")
     el.className = "jot-col"
+    if (n.escape?.complete) {
+      const rep = reporter(r, n, el, cleanups)
+      const bad = jsonProblem(n.escape.source)
+      const unknown = bad ? [] : unknownTypes(n.children)
+      if (bad) rep.fail(bad.message, bad.line)
+      else if (unknown.length) rep.fail(`unknown component${unknown.length > 1 ? "s" : ""} ${unknown.map((t) => `"${t}"`).join(", ")} (each node's "type" must be a Jot component)`)
+      else rep.ok()
+    }
     return { el, host: el }
   },
 })
+
+function unknownTypes(ns: IRNode[], out = new Set<string>()): string[] {
+  for (const c of ns) {
+    if (!componentImpl(c.type)) out.add(c.type)
+    unknownTypes(c.children, out)
+  }
+  return [...out]
+}
 
 registerComponent(["style", "logic"], {
   build() {

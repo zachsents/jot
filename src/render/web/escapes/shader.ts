@@ -205,8 +205,58 @@ export function mountShader(
             destroyed = true
             cancelAnimationFrame(raf)
             onStatus({ ok: false, backend: "webgpu", message: `draw: ${e.message}` })
-          } else onStatus({ ok: true, backend: "webgpu" })
+          } else void probe()
         })
+      }
+    }
+    // A shader that compiles but paints one flat color (often black: a NaN, a zero alpha, a constant) is
+    // broken too. Draw it small off screen twice, a second apart, and look at the pixels.
+    const probe = async () => {
+      const S = 64
+      const tex = device.createTexture({ size: [S, S], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC })
+      const buf = device.createBuffer({ size: S * S * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ })
+      const sample = async () => {
+        const enc = device.createCommandEncoder()
+        const pass = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }] })
+        pass.setPipeline(pipeline)
+        pass.setBindGroup(0, bind)
+        pass.draw(3)
+        pass.end()
+        enc.copyTextureToBuffer({ texture: tex }, { buffer: buf, bytesPerRow: S * 4 }, [S, S])
+        device.queue.submit([enc.finish()])
+        await buf.mapAsync(GPUMapMode.READ)
+        const px = new Uint8Array(buf.getMappedRange().slice(0))
+        buf.unmap()
+        let lo = [255, 255, 255, 255]
+        let hi = [0, 0, 0, 0]
+        for (let i = 0; i < px.length; i += 4)
+          for (let c = 0; c < 4; c++) {
+            if (px[i + c] < lo[c]) lo[c] = px[i + c]
+            if (px[i + c] > hi[c]) hi[c] = px[i + c]
+          }
+        const spread = Math.max(...hi.map((h, c) => h - lo[c]))
+        const bgra = format.startsWith("bgra")
+        const [r, g, b] = bgra ? [px[2], px[1], px[0]] : [px[0], px[1], px[2]]
+        return { flat: spread <= 3, r, g, b, a: px[3] }
+      }
+      try {
+        await new Promise((res) => setTimeout(res, 350))
+        if (destroyed) return
+        const a = await sample()
+        if (!a.flat) return onStatus({ ok: true, backend: "webgpu" })
+        await new Promise((res) => setTimeout(res, 1000))
+        if (destroyed) return
+        const b = await sample()
+        if (!b.flat) return onStatus({ ok: true, backend: "webgpu" })
+        const what = b.a === 0 ? "nothing (alpha 0 on every pixel)" : b.r + b.g + b.b === 0 ? "solid black on every pixel" : `one flat color, rgb(${b.r}, ${b.g}, ${b.b}), on every pixel`
+        destroyed = true
+        cancelAnimationFrame(raf)
+        onStatus({ ok: false, backend: "webgpu", message: `the shader runs but draws ${what}, a second apart: frag's result doesn't depend on uv or u.time (check for NaN from a divide by zero or sqrt/pow of a negative, and that alpha is 1.0)` })
+      } catch {
+        onStatus({ ok: true, backend: "webgpu" })
+      } finally {
+        tex.destroy()
+        buf.destroy()
       }
     }
     frame()

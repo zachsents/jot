@@ -52,15 +52,21 @@ export async function streamModel(key: string, system: string, body: GenerateBod
   const dec = new TextDecoder()
   const enc = new TextEncoder()
   let buf = ""
+  let raw = ""
+  let sent = false
   return new ReadableStream({
     async pull(ctrl) {
       for (;;) {
         const { value, done } = await reader.read()
         if (done) {
+          // an empty answer is worth a log line: the client retries it once, but why it happened shows here
+          if (!sent) console.error(`[generate] ${model}: the stream ended with no text: ${raw.slice(0, 400)}`)
           ctrl.close()
           return
         }
-        buf += dec.decode(value, { stream: true })
+        const piece = dec.decode(value, { stream: true })
+        if (raw.length < 400) raw += piece
+        buf += piece
         let out = ""
         let i: number
         while ((i = buf.indexOf("\n")) >= 0) {
@@ -76,6 +82,7 @@ export async function streamModel(key: string, system: string, body: GenerateBod
           }
         }
         if (out) {
+          sent = true
           ctrl.enqueue(enc.encode(out))
           return
         }

@@ -89,7 +89,12 @@ export class LiveSession {
   source = ""
   attempts: Attempt[] = []
   status: LiveStatus = { kind: "writing" }
+  /** repairs spent so far (the cap counts the whole session, late errors included) */
+  used = 0
   private abort = new AbortController()
+  private prompt = ""
+  private model?: string
+  private lateTimer: ReturnType<typeof setTimeout> | undefined
 
   constructor(
     private generate: Generator,
@@ -107,7 +112,7 @@ export class LiveSession {
     this.abort.abort()
   }
 
-  private async stream(req: GenerateRequest, into: (text: string) => void): Promise<string> {
+  private async streamOnce(req: GenerateRequest, into: (text: string) => void): Promise<string> {
     let text = ""
     for await (const chunk of this.generate(req, this.abort.signal)) {
       text += chunk
@@ -116,9 +121,39 @@ export class LiveSession {
     return text
   }
 
+  /** A model call that fails or comes back empty gets one more go before it counts. */
+  private async stream(req: GenerateRequest, into: (text: string) => void): Promise<string> {
+    let text = ""
+    try {
+      text = await this.streamOnce(req, into)
+    } catch (e) {
+      if (this.abort.signal.aborted) throw e
+    }
+    if (text.trim()) return text
+    return this.streamOnce(req, into)
+  }
+
+  /**
+   * A block that fails after the loop ended (a click handler that throws, a timer, data that arrives
+   * later) starts another repair, from what's left of the cap.
+   */
+  lateError() {
+    if (!["clean", "repaired"].includes(this.status.kind) || this.used >= this.maxRepairs) return
+    clearTimeout(this.lateTimer)
+    // let a burst of errors land together
+    this.lateTimer = setTimeout(() => {
+      if (!["clean", "repaired"].includes(this.status.kind)) return
+      this.target.quiet(true)
+      void this.repair(this.prompt, this.model)
+    }, 400)
+  }
+
   /** Write a widget from a prompt, then repair its escaped blocks until they all run (or the cap). */
   async run(prompt: string, model?: string): Promise<LiveStatus> {
     this.attempts = []
+    this.used = 0
+    this.prompt = prompt
+    this.model = model
     this.set({ kind: "writing" })
     this.target.quiet(true)
     const t0 = performance.now()
@@ -144,7 +179,6 @@ export class LiveSession {
 
   /** Check the current widget and repair until clean or capped. */
   async repair(prompt: string, model?: string, t0 = performance.now(), firstText = this.source): Promise<LiveStatus> {
-    let fixes = 0
     let text = firstText
     for (;;) {
       this.set({ kind: "checking", attempt: this.attempts.length })
@@ -152,16 +186,16 @@ export class LiveSession {
       this.attempts.push({ attempt: this.attempts.length, errors, ms: Math.round(performance.now() - t0), text })
       if (!errors.length) {
         this.target.quiet(false)
-        this.set(fixes ? { kind: "repaired", retries: fixes } : { kind: "clean" })
+        this.set(this.used ? { kind: "repaired", retries: this.used } : { kind: "clean" })
         return this.status
       }
-      if (fixes >= this.maxRepairs) {
+      if (this.used >= this.maxRepairs) {
         this.target.quiet(false)
-        this.set({ kind: "failed", retries: fixes, errors })
+        this.set({ kind: "failed", retries: this.used, errors })
         return this.status
       }
-      fixes++
-      this.set({ kind: "fixing", attempt: fixes, of: this.maxRepairs, errors })
+      this.used++
+      this.set({ kind: "fixing", attempt: this.used, of: this.maxRepairs, errors })
       t0 = performance.now()
       try {
         text = await this.stream({ prompt, model, previous: this.source, errors }, () => {})

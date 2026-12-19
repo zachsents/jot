@@ -42,6 +42,10 @@ export class Driver {
     await cdp.send("Runtime.enable")
     await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: opts.dark ? "dark" : "light" }] })
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: opts.width ?? 1200, height: opts.height ?? 900, deviceScaleFactor: 2, mobile: (opts.width ?? 1200) < 600 })
+    // on the dev server, edits elsewhere would hot-reload the page mid-check: hand Vite's HMR a dead socket
+    await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: `(() => { const W = window.WebSocket; window.WebSocket = function (url, proto) { if (String(proto).includes("vite-hmr")) return { readyState: 0, addEventListener() {}, removeEventListener() {}, send() {}, close() {} }; return new W(url, proto) }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }) })()`,
+    })
     await cdp.send("Page.navigate", { url: `${BASE}${opts.path ?? "/harness.html"}` })
     if (!(await cdp.waitFor("!!window.jot || document.documentElement.dataset.ready === '1'", 30000))) throw new Error("the page didn't load")
     return d
@@ -49,6 +53,11 @@ export class Driver {
 
   eval<T = any>(expr: string): Promise<T> {
     return this.cdp.eval<T>(expr)
+  }
+
+  /** Resolve once an expression in the page is truthy (false after `ms`). */
+  waitFor(expr: string, ms = 15000) {
+    return this.cdp.waitFor(expr, ms)
   }
 
   /** Render a Jot document in the harness; resolves with the compiler report. */

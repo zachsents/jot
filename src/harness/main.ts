@@ -26,7 +26,10 @@ function fresh() {
       return approveAnswer
     },
     status: (s) => statuses.push(s),
-    escapeError: (e) => escapeErrors.push(e),
+    escapeError: (e) => {
+      escapeErrors.push(e)
+      ;(api as any).session?.lateError()
+    },
   })
   return renderer
 }
@@ -99,6 +102,36 @@ const api = {
     ;(api as any).session = session
     const status = await session.run(prompt, opts.model)
     return { status, statuses, attempts: session.attempts, source: session.source, ms: Math.round(performance.now() - t0), errorsShown: r.el.querySelectorAll(".jot-escape-error").length }
+  },
+  /** Live mode with a scripted model: each turn answers the next string (for deterministic repair checks). */
+  async liveScripted(turns: string[], opts: { maxRepairs?: number } = {}) {
+    const r = fresh()
+    const asked: unknown[] = []
+    let i = 0
+    const gen: Generator = async function* (req) {
+      asked.push(JSON.parse(JSON.stringify(req)))
+      const t = turns[i++] ?? ""
+      for (let k = 0; k < t.length; k += 16) yield t.slice(k, k + 16)
+    }
+    const statuses: LiveStatus[] = []
+    const session = new LiveSession(
+      gen,
+      {
+        update: (src) => r.render(compile(src).ir),
+        check: async () => {
+          await r.settled(10000, 1500)
+          const states = r.escapeStates()
+          return r.escapeErrors().map((e) => ({ ...e, source: states.find((s) => s.nodeId === e.nodeId)?.source }))
+        },
+        quiet: (on) => setQuietErrors(r, on),
+      },
+      (s) => statuses.push(JSON.parse(JSON.stringify(s))),
+      opts.maxRepairs,
+    )
+    ;(api as any).session = session
+    ;(api as any).scripted = { asked, statuses }
+    const status = await session.run("scripted")
+    return { status, statuses, asked, source: session.source }
   },
 }
 ;(window as any).jot = api
