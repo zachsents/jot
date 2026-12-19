@@ -16,7 +16,7 @@
   {
    "gap": "round, tilted buttons",
    "kind": "vocab",
-   "detail": "Their A/B are circles and the A/B pair and SELECT/START pills are tilted. Jot has no rotate token, so they sit level; a `rotate:` token would close it."
+   "detail": "Their A/B are circles and the A/B pair and SELECT/START pills are tilted. A button ignores `radius:` (its CSS doesn't read --radius), so A/B stay rounded squares, and Jot has no rotate token; honoring `radius:full` on button and a `rotate:` token would close it."
   },
   {
    "gap": "shortcut hints",
