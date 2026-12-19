@@ -32,7 +32,7 @@ canvas h:[250px]
     path([[cx, cy - 9 * k], [rx, ry - 15 * k], [rx + 18 * k, ry], [rx, ry + 15 * k], [cx, cy + 9 * k], [cx - 11 * k, cy], [cx, cy - 9 * k]], col("Drivetrain"), 1.5 * k)
   })
   ```
-slider #e 0..1 =1 step:0.01 tone:neutral
+slider #e 0..1 =1 step:0.01 tone:neutral w:full
 segmented #sys All | Frame | Wheels | Drivetrain | Brakes | Cockpit
 title "{#head}" size:lg
 text "{#blurb}"

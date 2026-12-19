@@ -16,7 +16,7 @@
   {
    "gap": "bare slider",
    "kind": "vocab",
-   "detail": "Their slider is a thick pill track with no value. Jot's shows the value above a thin track; a `bare` flag on slider would drop it."
+   "detail": "Their slider is a thick pill track with no value. A slider with `w:` and no label drops Jot's value too, but keeps the thin track; a `bare` flag on slider would say it plainly."
   },
   {
    "gap": "line art",

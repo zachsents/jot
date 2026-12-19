@@ -20,14 +20,14 @@
    "chars": 3610
   },
   "jot": {
-   "claude": 1781,
-   "o200k": 1407,
-   "chars": 3175
+   "claude": 1784,
+   "o200k": 1410,
+   "chars": 3182
   },
   "jotWire": {
-   "claude": 2224,
-   "o200k": 1700,
-   "chars": 3906
+   "claude": 2229,
+   "o200k": 1704,
+   "chars": 3917
   },
   "data": {
    "claude": 0,
@@ -46,7 +46,7 @@
   {
    "gap": "bare slider",
    "kind": "vocab",
-   "detail": "Their slider is a thick pill track with no value. Jot's shows the value above a thin track; a `bare` flag on slider would drop it."
+   "detail": "Their slider is a thick pill track with no value. A slider with `w:` and no label drops Jot's value too, but keeps the thin track; a `bare` flag on slider would say it plainly."
   },
   {
    "gap": "line art",
