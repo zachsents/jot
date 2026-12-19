@@ -1,0 +1,47 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/monty.png",
+ "source": "frame at 0:16 of the 'Monty Hall problem' learning video (vimeo 1233623228), light mode",
+ "compile": {
+  "warnings": [],
+  "lines": 27
+ },
+ "tokens": {
+  "iui": {
+   "claude": 359,
+   "o200k": 278,
+   "chars": 877
+  },
+  "jot": {
+   "claude": 541,
+   "o200k": 410,
+   "chars": 1194
+  },
+  "jotWire": {
+   "claude": 1300,
+   "o200k": 867,
+   "chars": 2760
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/monty.png",
+  "width": 600,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/monty.png",
+ "match": "close",
+ "notes": "Title, hint, radio, three tinted door tiles and the verdict all draw, and the radio drives the verdict and which door the host opens. The goat and door are emoji in both. Jot's card has a header rule and a blue radio, theirs is plain with a black one.",
+ "gaps": [
+  {
+   "gap": "card without a header band, black radio dot",
+   "kind": "limit",
+   "detail": "House look: the card title sits in a ruled header and the accent is blue."
+  }
+ ]
+}

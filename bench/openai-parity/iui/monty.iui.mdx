@@ -1,0 +1,40 @@
+### Try all three possibilities
+
+Suppose you always choose Door 1. Select where the car actually is to see what happens.
+
+```js
+const [car, setCar] = useState("1")
+const swap = car === "3"
+```
+
+<radio value={car} onChange={setCar}>
+  <option value="1">The car is behind Door 1</option>
+  <option value="2">The car is behind Door 2</option>
+  <option value="3">The car is behind Door 3</option>
+</radio>
+<box direction="row">
+  <card>
+    🚪
+
+    **Door 1**
+
+    Your pick
+  </card>
+  <card>
+    🚪
+
+    **Door {swap ? 3 : 2}**
+
+    Stays closed
+  </card>
+  <card>
+    🐐
+
+    **Door {swap ? 2 : 3}**
+
+    Host opens
+  </card>
+</box>
+**{car === "1" ? "Staying wins this time." : "Switching wins this time."}**
+
+{car === "1" ? "You picked the car on your first try, so switching loses." : `The car was behind Door ${car}. The host opened the other goat door, so switching wins.`}
