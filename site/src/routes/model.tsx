@@ -125,7 +125,7 @@ function SideBySides() {
       {SIDE_BY_SIDE.map((s) => (
         <figure key={s.id} className="md-sbs-fig" data-verdict={s.verdict}>
           <div className="md-sbs-img">
-            <img src={`/model/${s.id}.jpg`} width={s.w} height={s.h} loading="lazy" alt={`${s.brief}: Claude Sonnet 5.5's widget on the left, jot-2b's on the right`} />
+            <img src={`/model/${s.id}.jpg`} width={s.w} height={s.h} decoding="async" alt={`${s.brief}: Claude Sonnet 5.5's widget on the left, jot-2b's on the right`} />
           </div>
           <figcaption>
             <span className={`sup ${s.verdict === "student" ? "sup-native" : "sup-unsupported"}`}>{s.verdict === "student" ? "jot-2b better" : "Sonnet better"}</span>

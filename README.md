@@ -7,6 +7,7 @@
 - [How to use it](https://jotui.sents.dev/integrate): in Claude and other MCP Apps hosts, or in a system of your own ([docs/INTEGRATE.md](docs/INTEGRATE.md)).
 - [Jot in Switch](docs/SWITCH.md): the integration plan and what's decided.
 - [The spec](docs/SPEC.md) is one page with a frozen grammar. It's followed by the vocabulary, generated from the source.
+- [Small models that write Jot](https://jotui.sents.dev/model): [jot-2b](https://huggingface.co/zachsents/jot-2b) and [jot-0.8b](https://huggingface.co/zachsents/jot-0.8b), Qwen3.5 fine-tunes you can run locally or in a browser tab, with their eval against Claude Sonnet 5.5.
 - Recordings: [a widget streaming in](docs/media/stream.mp4), [drag and keyboard reorder](docs/media/reorder.mp4), and [a broken widget repaired by Claude](docs/media/repair.mp4).
 
 ```jot

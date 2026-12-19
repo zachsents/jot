@@ -27,6 +27,7 @@ const ALL = [
   { path: "/why", name: "why", title: "Why Jot" },
   { path: "/gallery", name: "gallery", title: "Gallery · Jot" },
   { path: "/bench", name: "bench", title: "Bench · Jot" },
+  { path: "/model", name: "model", title: "Model · Jot" },
   { path: "/integrate", name: "integrate", title: "Integrate · Jot" },
   { path: "/spec", name: "spec", title: "Spec · Jot" },
 
@@ -104,7 +105,7 @@ for (const p of PAGES) {
   check(`a path with no page is the not-found page${dev ? "" : " with a 404"}`, (dev || res.status === 404) && html.includes("Nothing here") && html.includes("noindex"), res.status)
   const sitemap = await fetch(`${SITE}/sitemap.xml`)
   const map = await sitemap.text()
-  if (!dev) check("sitemap.xml lists the pages, not the 404", sitemap.ok && ["/gallery", "/bench", "/integrate", "/spec"].every((p) => map.includes(`jotui.sents.dev${p}<`)) && !map.includes("/404"), sitemap.status)
+  if (!dev) check("sitemap.xml lists the pages, not the 404", sitemap.ok && ["/gallery", "/bench", "/model", "/integrate", "/spec"].every((p) => map.includes(`jotui.sents.dev${p}<`)) && !map.includes("/404"), sitemap.status)
 }
 
 const { cdp, close } = await launchChrome({ width: 1440, height: 900 })
