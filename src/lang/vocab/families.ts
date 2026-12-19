@@ -1,2 +1,2 @@
-// One import per vocabulary family module.
+// One import per vocabulary family module (append only).
 export {}

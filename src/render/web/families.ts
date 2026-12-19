@@ -1,3 +1,2 @@
-// Family modules: components and behaviors beyond the base set. Each file registers itself.
-// (One import per family; added as families land.)
+// One import per web family module (append only). Each registers its components and behaviors.
 export {}

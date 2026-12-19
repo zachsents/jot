@@ -2,6 +2,7 @@ import { defineConfig } from "vite"
 
 export default defineConfig({
   build: {
+    rollupOptions: { input: { main: "index.html", harness: "harness.html" } },
     target: "es2022",
     chunkSizeWarningLimit: 2000,
   },
