@@ -1,19 +1,20 @@
 // OpenAI parity: every widget OpenAI shows in "GPT-6 for everyone" and "How we built Intelligent UI", rebuilt
 // in Jot (jot/<id>.jot) and written in their Intelligent UI format (iui/<id>.iui.mdx, reconstructed per
-// bench/iui/FORMAT.md). Their frames are in theirs/. Writes results.json (merged per stage).
+// bench/iui/FORMAT.md). Their frames are in theirs/. Each widget's numbers go in results/<id>.json; `totals` gathers them in results.json.
 //
 //   bun bench/openai-parity/run.ts compile [ids…]   compile the Jot, list warnings
 //   bun bench/openai-parity/run.ts tokens  [ids…]   Claude + o200k: their format vs Jot (and Jot's A2UI wire)
 //   bun bench/openai-parity/run.ts shots   [ids…]   headless Chrome, dark, at their column width → jot/<id>.png
 //   bun bench/openai-parity/run.ts side    [ids…]   theirs left, Jot right, same height → side/<id>.png
-//   bun bench/openai-parity/run.ts all     [ids…]
+//   bun bench/openai-parity/run.ts all     [ids…]   the four above
+//   bun bench/openai-parity/run.ts totals            results/*.json → results.json, with the token totals
 //
 // Host data: jot/<id>.data.json, passed the way bench scenarios pass it. The .iui.mdx reads the same values as
 // JS variables already in scope. Neither side's token count includes it.
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { compile } from "../../src/lang/compile"
+import { compile, init } from "../../src/lang/compile"
 import { toA2UI } from "../../src/lang/a2ui"
 import { counts, CLAUDE_MODEL } from "../../scripts/measure"
 import { findKey } from "../../server/generate"
@@ -25,33 +26,33 @@ const { Driver } = await import("../../scripts/drive")
 type D = Awaited<ReturnType<typeof Driver.open>>
 
 /**
- * Per widget: where it was shown, their frame, the column width in CSS px (their frame is 2x, so about half its
- * width less the chat gutter), the page color behind it, how much of their frame's top to crop in the side-by-side
- * (the user's prompt bubble, which isn't part of the answer), and steps that bring the Jot to the state of the frame.
+ * Per widget, jot/<id>.meta.json: where it was shown (page), their frame (theirs), the column width in CSS px (their
+ * frame is 2x, so about half its width less the chat gutter), the page color behind it (bg), light for a light-mode
+ * frame, how much of their frame's top to crop in the side-by-side (crop, frame px: the user's prompt bubble), and
+ * prep: clicks that bring the Jot to the state of the frame ([{ click: selector, times?: n }]). The rest of the meta
+ * (match, gaps, notes, source) is the rating, copied into results/<id>.json.
  */
-const WIDGETS: Record<string, { page: "gpt-6" | "iui"; theirs: string; width: number; bg: string; crop?: number; prep?: (d: D) => Promise<void> }> = {
-  "bake-sale": { page: "iui", theirs: "bake-sale.png", width: 172, bg: "#000000", prep: async (d) => { for (let i = 0; i < 6; i++) await d.click(".jot-root button") } },
-  "launch-tasks": { page: "iui", theirs: "launch-tasks.png", width: 127, bg: "#000000", prep: (d) => d.click(".jot-root [role=checkbox]") },
-  weather: { page: "iui", theirs: "weather.png", width: 410, bg: "#212121" },
-  "weather-before": { page: "iui", theirs: "weather-before.png", width: 410, bg: "#212121" },
-  bagels: { page: "gpt-6", theirs: "bagels.png", width: 268, bg: "#1f2525", crop: 125 },
-  "5k": { page: "gpt-6", theirs: "5k.png", width: 268, bg: "#1d2323", crop: 112 },
-  "time-zones": { page: "gpt-6", theirs: "time-zones.png", width: 268, bg: "#222222", crop: 115 },
-  "star-trails": { page: "gpt-6", theirs: "star-trails.png", width: 268, bg: "#1f242a", crop: 128 },
-  clapping: { page: "gpt-6", theirs: "clapping.png", width: 268, bg: "#242227", crop: 98 },
-  "draft-diff": { page: "gpt-6", theirs: "draft-diff.png", width: 268, bg: "#292621", crop: 98 },
-  bike: { page: "iui", theirs: "bike.png", width: 485, bg: "#000000", crop: 262 },
-  sunset: { page: "iui", theirs: "sunset.png", width: 370, bg: "#000000", crop: 265 },
-  "watch-sizes": { page: "iui", theirs: "watch-sizes.png", width: 370, bg: "#000000", crop: 185 },
-}
+type Meta = { page: "gpt-6" | "iui"; theirs: string; width: number; bg: string; light?: boolean; crop?: number; prep?: { click: string; times?: number }[]; [k: string]: unknown }
+const metaOf = (id: string): Meta => JSON.parse(readFileSync(join(here, "jot", `${id}.meta.json`), "utf8"))
+const allIds = () => readdirSync(join(here, "jot")).filter((f) => f.endsWith(".meta.json")).map((f) => f.slice(0, -10)).sort()
 
 const [stage = "compile", ...only] = process.argv.slice(2)
-const ids = only.length ? only : Object.keys(WIDGETS)
-const resultsPath = join(here, "results.json")
-const results: Record<string, any> = existsSync(resultsPath) ? JSON.parse(readFileSync(resultsPath, "utf8")) : {}
-results.widgets ??= {}
-const save = () => writeFileSync(resultsPath, JSON.stringify(results, null, 1) + "\n")
-const W = (id: string) => (results.widgets[id] ??= {})
+const ids = only.length ? only : allIds()
+// one file per widget, so widgets land one commit at a time without touching each other; `totals` sums them
+mkdirSync(join(here, "results"), { recursive: true })
+const cache: Record<string, any> = {}
+function W(id: string) {
+  if (!cache[id]) {
+    const p = join(here, "results", `${id}.json`)
+    cache[id] = existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : {}
+  }
+  const { page, theirs, width, bg, light, crop, prep, ...rating } = metaOf(id)
+  Object.assign(cache[id], { page, theirs: `theirs/${theirs}`, ...rating })
+  return cache[id]
+}
+const save = () => {
+  for (const [id, r] of Object.entries(cache)) writeFileSync(join(here, "results", `${id}.json`), JSON.stringify(r, null, 1) + "\n")
+}
 
 export function load(id: string) {
   const source = readFileSync(join(here, "jot", `${id}.jot`), "utf8")
@@ -84,7 +85,6 @@ async function stageTokens() {
   const { key } = await findKey()
   if (key) process.env.AI_GATEWAY_API_KEY = key
   if (!process.env.AI_GATEWAY_API_KEY) throw new Error("no AI Gateway key: the Claude column needs one")
-  results.tokenizers = { claude: `${CLAUDE_MODEL} (Messages API usage.input_tokens, via the AI Gateway)`, o200k: "o200k_base (js-tiktoken)" }
   for (const id of ids) {
     const { source, data, iui } = load(id)
     const forms: Record<string, string> = { iui: iui.trimEnd(), jot: source.trimEnd(), jotWire: JSON.stringify(wire(source, data)), data: Object.keys(data).length ? JSON.stringify(data) : "" }
@@ -95,33 +95,49 @@ async function stageTokens() {
     console.log(id.padEnd(15), `o200k ${t.iui.o200k} → ${t.jot.o200k} (${d(t.jot.o200k, t.iui.o200k)})`, `claude ${t.iui.claude} → ${t.jot.claude} (${d(t.jot.claude, t.iui.claude)})`)
     save()
   }
-  const sum = (f: string, k: string) => Object.values(results.widgets as Record<string, any>).reduce((s, w) => s + (w.tokens?.[f]?.[k] ?? 0), 0)
-  results.totals = Object.fromEntries(["claude", "o200k"].map((k) => [k, { iui: sum("iui", k), jot: sum("jot", k), jotWire: sum("jotWire", k), saved: +(1 - sum("jot", k) / sum("iui", k)).toFixed(3) }]))
-  console.log("totals", JSON.stringify(results.totals))
-  save()
+}
+
+/** results.json: every widget's results and the token totals over the widgets that have both forms. */
+async function stageTotals() {
+  const widgets: Record<string, any> = {}
+  for (const f of readdirSync(join(here, "results")).filter((f) => f.endsWith(".json")).sort()) widgets[f.slice(0, -5)] = JSON.parse(readFileSync(join(here, "results", f), "utf8"))
+  const counted = Object.values(widgets).filter((w) => w.tokens)
+  const sum = (f: string, k: string) => counted.reduce((s, w) => s + (w.tokens?.[f]?.[k] ?? 0), 0)
+  const totals = Object.fromEntries(["claude", "o200k"].map((k) => [k, { iui: sum("iui", k), jot: sum("jot", k), jotWire: sum("jotWire", k), saved: +(1 - sum("jot", k) / sum("iui", k)).toFixed(3) }]))
+  const match = Object.values(widgets).reduce((m: Record<string, number>, w) => ((m[w.match ?? "unrated"] = (m[w.match ?? "unrated"] ?? 0) + 1), m), {})
+  const tokenizers = { claude: `${CLAUDE_MODEL} (Messages API usage.input_tokens, via the AI Gateway)`, o200k: "o200k_base (js-tiktoken)" }
+  writeFileSync(join(here, "results.json"), JSON.stringify({ tokenizers, widgets: Object.keys(widgets).length, counted: counted.length, match, totals, results: widgets }, null, 1) + "\n")
+  console.log("totals", JSON.stringify(totals), "match", JSON.stringify(match))
 }
 
 async function stageShots() {
-  const d = await Driver.open({ width: 900, height: 3200, dark: true })
+  let d: D | undefined
+  let dark: boolean | undefined
   try {
     for (const id of ids) {
-      const cfg = WIDGETS[id]
+      const cfg = metaOf(id)
+      // one browser per color scheme: most of their frames are dark, the screen-recorded ones light
+      if (dark !== !cfg.light) {
+        await d?.close()
+        dark = !cfg.light
+        d = await Driver.open({ width: 1400, height: 3200, dark })
+      }
       const { source, data } = load(id)
       // the host's frame: their page color behind the widget and their column width
-      await d.eval(`(() => { let s = document.getElementById("oai"); if (!s) { s = document.createElement("style"); s.id = "oai"; document.head.append(s) } s.textContent = "html,body{background:${cfg.bg}!important}#stage{width:${cfg.width}px;margin:0;padding:0;display:block}#stage>.jot-root{width:100%;max-width:none;align-items:stretch}" })()`)
-      const r = await d.render(source, { data })
-      await d.settledErrors(8000, 600)
-      if (cfg.prep) await cfg.prep(d)
+      await d!.eval(`(() => { let s = document.getElementById("oai"); if (!s) { s = document.createElement("style"); s.id = "oai"; document.head.append(s) } s.textContent = "html,body{background:${cfg.bg}!important}#stage{width:${cfg.width}px;margin:0;padding:0;display:block}#stage>.jot-root{width:100%;max-width:none;align-items:stretch}" })()`)
+      const r = await d!.render(source, { data })
+      await d!.settledErrors(8000, 600)
+      for (const p of cfg.prep ?? []) for (let i = 0; i < (p.times ?? 1); i++) await d!.click(p.click)
       await Bun.sleep(900)
       const file = join(here, "jot", `${id}.png`)
-      await d.shot(file, ".jot-root")
-      const errs = await d.errors()
+      await d!.shot(file, ".jot-root")
+      const errs = await d!.errors()
       W(id).shot = { file: `jot/${id}.png`, width: cfg.width, escapeErrors: errs, warnings: (r.report?.diagnostics ?? []).filter((x: any) => x.level === "warn").length }
       console.log(id, errs.length ? `escape errors ${JSON.stringify(errs)}` : "ok")
       save()
     }
   } finally {
-    await d.close()
+    await d?.close()
   }
 }
 
@@ -129,7 +145,7 @@ async function stageSide() {
   const d = await Driver.open({ width: 1600, height: 1200 })
   try {
     for (const id of ids) {
-      const cfg = WIDGETS[id]
+      const cfg = metaOf(id)
       const b64 = (f: string) => `data:image/png;base64,${readFileSync(f).toString("base64")}`
       const theirs = join(here, "theirs", cfg.theirs)
       const jot = join(here, "jot", `${id}.png`)
@@ -152,6 +168,7 @@ async function stageSide() {
       writeFileSync(join(here, "side", `${id}.png`), Buffer.from(shot.data, "base64"))
       W(id).side = `side/${id}.png`
       console.log(id, "side", `${Math.round(box.width)}x${Math.round(box.height)}`)
+      save()
     }
   } finally {
     await d.close()
@@ -160,7 +177,8 @@ async function stageSide() {
 }
 
 if (import.meta.main) {
-  const stages: Record<string, () => Promise<void>> = { compile: stageCompile, tokens: stageTokens, shots: stageShots, side: stageSide }
+  await init()
+  const stages: Record<string, () => Promise<void>> = { compile: stageCompile, tokens: stageTokens, shots: stageShots, side: stageSide, totals: stageTotals }
   if (stage === "all") for (const s of ["compile", "tokens", "shots", "side"]) await stages[s]()
   else if (stages[stage]) await stages[stage]()
   else console.error(`unknown stage ${stage}`)

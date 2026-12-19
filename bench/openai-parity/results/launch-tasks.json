@@ -1,0 +1,57 @@
+{
+ "page": "iui",
+ "theirs": "theirs/launch-tasks.png",
+ "source": "their frame theirs/launch-tasks.png",
+ "compile": {
+  "warnings": [],
+  "lines": 6
+ },
+ "tokens": {
+  "iui": {
+   "claude": 123,
+   "o200k": 80,
+   "chars": 269
+  },
+  "jot": {
+   "claude": 75,
+   "o200k": 47,
+   "chars": 143
+  },
+  "jotWire": {
+   "claude": 369,
+   "o200k": 230,
+   "chars": 754
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/launch-tasks.png",
+  "width": 127,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/launch-tasks.png",
+ "match": "partial",
+ "notes": "Checkboxes, count and divider match. At their 127 px column Jot's card padding wraps the labels.",
+ "gaps": [
+  {
+   "gap": "strike-through when checked",
+   "kind": "vocab",
+   "detail": "Their checked label is struck through. Jot has no text decoration token; a `strike` flag usable after `:checked` would do it."
+  },
+  {
+   "gap": "round check",
+   "kind": "vocab",
+   "detail": "Their check is a circle. A `variant:round` on checkbox would match."
+  },
+  {
+   "gap": "card padding at tiny widths",
+   "kind": "limit",
+   "detail": "The house card padding is fixed; at 127 px it leaves little room for the label."
+  }
+ ]
+}

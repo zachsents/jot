@@ -1,0 +1,12 @@
+## Launch tasks
+
+```js
+const [qa, setQa] = useState(false)
+const [notes, setNotes] = useState(false)
+const done = qa + notes
+```
+
+<checkbox label="QA pass" value={qa} onChange={setQa}/>
+<checkbox label="Draft notes" value={notes} onChange={setNotes}/>
+---
+{done}/2 done

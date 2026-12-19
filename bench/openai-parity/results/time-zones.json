@@ -1,0 +1,57 @@
+{
+ "page": "iui",
+ "theirs": "theirs/time-zones.png",
+ "source": "their frame theirs/time-zones.png",
+ "compile": {
+  "warnings": [],
+  "lines": 38
+ },
+ "tokens": {
+  "iui": {
+   "claude": 739,
+   "o200k": 551,
+   "chars": 1472
+  },
+  "jot": {
+   "claude": 960,
+   "o200k": 713,
+   "chars": 1679
+  },
+  "jotWire": {
+   "claude": 1534,
+   "o200k": 1063,
+   "chars": 2768
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/time-zones.png",
+  "width": 268,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/time-zones.png",
+ "match": "partial",
+ "notes": "Clocks, states, the three tracks and the scrubber work. At 268 px Jot stacks the two city columns, and the timeline is a canvas.",
+ "gaps": [
+  {
+   "gap": "read-only range bars",
+   "kind": "vocab",
+   "detail": "The day tracks are spans on a 24 h axis. Jot's `+spans` is an editor; a read-only `spans` view (tracks of {start,end}) would replace the canvas."
+  },
+  {
+   "gap": "row keeps columns at narrow widths",
+   "kind": "limit",
+   "detail": "Jot's row wraps its grow columns at this width; theirs keeps two columns."
+  },
+  {
+   "gap": "time formatting",
+   "kind": "vocab",
+   "detail": "12-hour clock text needs a logic block with derive; a `fmt:time` on text would drop it."
+  }
+ ]
+}

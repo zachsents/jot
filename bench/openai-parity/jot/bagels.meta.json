@@ -1,0 +1,17 @@
+{
+ "page": "iui",
+ "theirs": "bagels.png",
+ "width": 268,
+ "bg": "#1f2525",
+ "crop": 125,
+ "source": "their frame theirs/bagels.png",
+ "match": "close",
+ "notes": "Stepper, emoji title and three scaled rows match. Jot's buttons are squarer and its type a step smaller.",
+ "gaps": [
+  {
+   "gap": "circle icon buttons",
+   "kind": "vocab",
+   "detail": "Their \u2212/+ are outlined circles. `radius:full` on button would match."
+  }
+ ]
+}

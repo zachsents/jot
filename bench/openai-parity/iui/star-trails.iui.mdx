@@ -1,0 +1,26 @@
+Star trails curve because Earth rotates.
+
+```js
+const [hours, setHours] = useState(3.2)
+```
+
+<html>
+<canvas id="sky" data-hours={hours} height="160"></canvas>
+<script>
+const c = document.getElementById("sky"), g = c.getContext("2d")
+const stars = Array.from({ length: 260 }, (_, i) => ({ r: 8 + ((i * 97) % 211) * 1.1, a: (i * 2.399) % 6.283 }))
+function draw() {
+  c.width = c.clientWidth
+  const w = c.width, h = c.height, cx = w * 0.52, cy = h * 0.48, sweep = (+c.dataset.hours / 24) * 6.283
+  g.fillStyle = "#06101c"; g.fillRect(0, 0, w, h)
+  g.strokeStyle = "rgb(190 210 235 / .75)"
+  for (const s of stars) { g.beginPath(); g.arc(cx, cy, s.r, s.a, s.a + sweep); g.stroke() }
+  g.fillStyle = "#f5d76e"; g.beginPath(); g.arc(cx, cy, 3, 0, 6.283); g.fill()
+  g.font = "12px sans-serif"; g.fillStyle = "#dde"; g.fillText("Celestial pole", cx + 8, cy - 12)
+  g.fillStyle = "#8fb2d8"; g.fillText("Same sky · fixed camera", 12, h - 12)
+  requestAnimationFrame(draw)
+}
+draw()
+</script>
+</html>
+<slider label="Exposure time" min={0.25} max={6} step={0.05} unit=" h" value={hours} onChange={setHours}/>

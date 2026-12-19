@@ -1,0 +1,8 @@
+{
+ "page": "gpt-6",
+ "theirs": "bill-splitter.png",
+ "width": 560,
+ "bg": "#000000",
+ "crop": 380,
+ "source": "cdn.openai.com/ctf-cdn/intelligent-ui/bill-splitter-v5.html, the 'Bill splitter' tab, first screen"
+}

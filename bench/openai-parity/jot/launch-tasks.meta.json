@@ -1,0 +1,31 @@
+{
+ "page": "iui",
+ "theirs": "launch-tasks.png",
+ "width": 127,
+ "bg": "#000000",
+ "prep": [
+  {
+   "click": ".jot-root [role=checkbox]"
+  }
+ ],
+ "source": "their frame theirs/launch-tasks.png",
+ "match": "partial",
+ "notes": "Checkboxes, count and divider match. At their 127 px column Jot's card padding wraps the labels.",
+ "gaps": [
+  {
+   "gap": "strike-through when checked",
+   "kind": "vocab",
+   "detail": "Their checked label is struck through. Jot has no text decoration token; a `strike` flag usable after `:checked` would do it."
+  },
+  {
+   "gap": "round check",
+   "kind": "vocab",
+   "detail": "Their check is a circle. A `variant:round` on checkbox would match."
+  },
+  {
+   "gap": "card padding at tiny widths",
+   "kind": "limit",
+   "detail": "The house card padding is fixed; at 127 px it leaves little room for the label."
+  }
+ ]
+}

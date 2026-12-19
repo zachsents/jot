@@ -1,0 +1,8 @@
+{
+ "page": "gpt-6",
+ "theirs": "roth-ira.png",
+ "width": 560,
+ "bg": "#000000",
+ "crop": 150,
+ "source": "cdn.openai.com/ctf-cdn/intelligent-ui/roth-calculator-v5-55435c8f.html, the 'Retirement savings calculator' tab"
+}

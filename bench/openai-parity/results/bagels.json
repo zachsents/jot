@@ -1,0 +1,47 @@
+{
+ "page": "iui",
+ "theirs": "theirs/bagels.png",
+ "source": "their frame theirs/bagels.png",
+ "compile": {
+  "warnings": [],
+  "lines": 18
+ },
+ "tokens": {
+  "iui": {
+   "claude": 259,
+   "o200k": 192,
+   "chars": 519
+  },
+  "jot": {
+   "claude": 241,
+   "o200k": 182,
+   "chars": 502
+  },
+  "jotWire": {
+   "claude": 922,
+   "o200k": 607,
+   "chars": 1894
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/bagels.png",
+  "width": 268,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/bagels.png",
+ "match": "close",
+ "notes": "Stepper, emoji title and three scaled rows match. Jot's buttons are squarer and its type a step smaller.",
+ "gaps": [
+  {
+   "gap": "circle icon buttons",
+   "kind": "vocab",
+   "detail": "Their −/+ are outlined circles. `radius:full` on button would match."
+  }
+ ]
+}

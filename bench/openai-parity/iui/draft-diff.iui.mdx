@@ -1,0 +1,19 @@
+Launch moves to Thursday, and Support now signs off.
+
+```js
+const [view, setView] = useState("Diff")
+```
+
+<tabs value={view} onChange={setView}>
+  <tab label="Diff">
+    The beta opens ~~Tuesday~~ <mark>Thursday</mark>. Get approval from Design <mark>and Support</mark> before launch. Invite 50 teams.
+
+    ~~Removed~~ <mark>Added</mark>
+  </tab>
+  <tab label="Original">
+    The beta opens Tuesday. Get approval from Design before launch. Invite 50 teams.
+  </tab>
+  <tab label="Revised">
+    The beta opens Thursday. Get approval from Design and Support before launch. Invite 50 teams.
+  </tab>
+</tabs>

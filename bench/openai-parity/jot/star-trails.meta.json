@@ -1,0 +1,22 @@
+{
+ "page": "iui",
+ "theirs": "star-trails.png",
+ "width": 268,
+ "bg": "#1f242a",
+ "crop": 128,
+ "source": "their frame theirs/star-trails.png",
+ "match": "close",
+ "notes": "The canvas draws the same arcs, pole and captions, and the slider drives it.",
+ "gaps": [
+  {
+   "gap": "JS badge on code blocks",
+   "kind": "limit",
+   "detail": "Jot marks every code-block surface with a small JS badge; their frame has none."
+  },
+  {
+   "gap": "slider value in mono",
+   "kind": "limit",
+   "detail": "Jot's slider shows its value in a mono face; theirs uses the body face."
+  }
+ ]
+}

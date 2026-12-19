@@ -1,0 +1,47 @@
+{
+ "page": "iui",
+ "theirs": "theirs/bake-sale.png",
+ "source": "their frame theirs/bake-sale.png",
+ "compile": {
+  "warnings": [],
+  "lines": 4
+ },
+ "tokens": {
+  "iui": {
+   "claude": 67,
+   "o200k": 50,
+   "chars": 134
+  },
+  "jot": {
+   "claude": 76,
+   "o200k": 55,
+   "chars": 133
+  },
+  "jotWire": {
+   "claude": 357,
+   "o200k": 228,
+   "chars": 718
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/bake-sale.png",
+  "width": 172,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/bake-sale.png",
+ "match": "close",
+ "notes": "Same parts, state and math. The look differs only in house defaults.",
+ "gaps": [
+  {
+   "gap": "pill button",
+   "kind": "vocab",
+   "detail": "Their button is a full pill; Jot's house button is a rounded rectangle. A `radius:full` value on button would match."
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "page": "iui",
+ "theirs": "draft-diff.png",
+ "width": 268,
+ "bg": "#292621",
+ "crop": 98,
+ "source": "their frame theirs/draft-diff.png",
+ "match": "partial",
+ "notes": "Tabs and the three views match. The inline diff needs an html fence because Jot text has no inline marks.",
+ "gaps": [
+  {
+   "gap": "inline strike/highlight in text",
+   "kind": "vocab",
+   "detail": "Their diff strikes and highlights words inside a sentence. Jot text is one run; inline `del`/`ins` marks (or Markdown inside text) would replace the html fence."
+  },
+  {
+   "gap": "pill tabs",
+   "kind": "vocab",
+   "detail": "Their tabs are a pill segmented style; Jot's tabs underline. A `variant:pill` on tabs would match."
+  }
+ ]
+}

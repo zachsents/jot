@@ -1,0 +1,52 @@
+{
+ "page": "iui",
+ "theirs": "theirs/star-trails.png",
+ "source": "their frame theirs/star-trails.png",
+ "compile": {
+  "warnings": [],
+  "lines": 18
+ },
+ "tokens": {
+  "iui": {
+   "claude": 589,
+   "o200k": 406,
+   "chars": 1098
+  },
+  "jot": {
+   "claude": 443,
+   "o200k": 326,
+   "chars": 812
+  },
+  "jotWire": {
+   "claude": 640,
+   "o200k": 454,
+   "chars": 1176
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/star-trails.png",
+  "width": 268,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/star-trails.png",
+ "match": "close",
+ "notes": "The canvas draws the same arcs, pole and captions, and the slider drives it.",
+ "gaps": [
+  {
+   "gap": "JS badge on code blocks",
+   "kind": "limit",
+   "detail": "Jot marks every code-block surface with a small JS badge; their frame has none."
+  },
+  {
+   "gap": "slider value in mono",
+   "kind": "limit",
+   "detail": "Jot's slider shows its value in a mono face; theirs uses the body face."
+  }
+ ]
+}

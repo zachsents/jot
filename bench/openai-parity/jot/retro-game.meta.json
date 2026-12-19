@@ -1,0 +1,8 @@
+{
+ "page": "gpt-6",
+ "theirs": "retro-game.png",
+ "width": 390,
+ "bg": "#000000",
+ "crop": 150,
+ "source": "cdn.openai.com/ctf-cdn/intelligent-ui/retro-game-player-v4-260d6798.html, the 'Retro game' tab"
+}
