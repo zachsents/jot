@@ -354,9 +354,11 @@ pub fn lex_line(src: &str, line: usize, diags: &mut Vec<Diagnostic>) -> Vec<Tok>
         if c.is_ascii_digit() || (c == '-' && matches!(next, Some(x) if x.is_ascii_digit())) {
             let end = number_end(b, i);
             // an option that starts with a digit (`7d | 30d`, `1000+`, `2026-07 | 2026-08`) is one label: the
-            // run up to the next space, `|` or `=`, when it's more than a number and a `|` is next to it
+            // run up to the next space, `|` or `=`, when it's more than a number and a `|` is next to it; so is a
+            // number written with a leading zero (`000000 | 1E5AC8`, a hex color), kept as written
             let run = run_end(src, i);
-            if end < run && next_to_pipe(src, i, run) {
+            let leading_zero = b[i] == b'0' && end > i + 1 && b[i + 1].is_ascii_digit();
+            if (end < run || leading_zero) && next_to_pipe(src, i, run) {
                 toks.push(Tok::Word(String::from(&src[i..run])));
                 i = run;
                 continue;

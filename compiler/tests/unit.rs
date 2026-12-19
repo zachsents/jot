@@ -247,3 +247,11 @@ fn new_states_and_component_flags() {
     assert_eq!(node(&c, &[2]).at("props").at("interactive"), &Value::Bool(true));
     assert!(c.report.at("diagnostics").as_arr().unwrap().iter().all(|d| d.at("level").as_str() == Some("info")));
 }
+
+#[test]
+fn an_option_with_a_leading_zero_keeps_its_digits() {
+    let c = done("color #c swatches 000000 | FFFFFF | 1E5AC8 | 0077CC\nslider #n 0..10 =05\n");
+    let opts: Vec<String> = node(&c, &[0]).at("options").as_arr().unwrap().iter().map(|o| o.as_str().unwrap().to_string()).collect();
+    assert_eq!(opts, ["000000", "FFFFFF", "1E5AC8", "0077CC"]);
+    assert_eq!(node(&c, &[1]).at("range").to_json(), "[0,10]");
+}

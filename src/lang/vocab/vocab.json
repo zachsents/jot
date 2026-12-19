@@ -1299,6 +1299,21 @@
         "gpui": ["native", "the host's own widget view, nested (depth 4 at most)"],
         "swiftui": ["native", "the host's own widget view, nested (depth 4 at most)"]
       }
+    },
+    "gallery": {
+      "family": "data",
+      "collection": true,
+      "state": "number",
+      "parts": ["item", "track", "viewer"],
+      "flags": ["slider"],
+      "doc": "pictures (or any parts) one after another, edge to edge: a strip that scrolls sideways (a picture 160 px tall at its own width, at most 420; anything else 280 wide), or `slider`: one at a time in one frame, with a track to scrub through them (a Z-stack, a timelapse, a before/after series; `#id` holds the one shown, from 1); a press on a picture opens the gallery's pictures full screen at that one (arrows step, Escape closes); children are its parts, or repeat per row of `@collection`: `gallery @photos` + `image src:^url alt:^caption` / `gallery @layers slider`",
+      "a2ui": "Gallery",
+      "impl": "self",
+      "platforms": {
+        "web": ["native", "a sideways scroller or one framed slide with a range track; the viewer is a modal dialog"],
+        "gpui": ["native", "Switch's own gallery (a strip or a slider) and its full-screen viewer"],
+        "swiftui": ["native", "a horizontal ScrollView or a TabView(.page) with a Slider; the viewer is a fullScreenCover"]
+      }
     }
   },
   "traits": {
