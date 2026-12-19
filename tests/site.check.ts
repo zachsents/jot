@@ -165,8 +165,10 @@ async function flows() {
   await cdp.eval(`[...document.querySelectorAll("[data-slot=menu-radio-item]")].find(i => /dark/i.test(i.textContent)).click()`)
   await Bun.sleep(250)
   const dark = await cdp.eval<any>(`({ theme: document.documentElement.dataset.theme, bg: getComputedStyle(document.body).backgroundColor })`)
+  // the old document is ready too: wait for the new one
+  await cdp.eval(`window.__old = 1`)
   await cdp.send("Page.reload", {})
-  await cdp.waitFor(`document.documentElement.dataset.ready === "1"`, 30000)
+  await cdp.waitFor(`!window.__old && document.documentElement.dataset.ready === "1"`, 30000)
   const kept = await cdp.eval<string>(`document.documentElement.dataset.theme`)
   check("the theme menu picks dark, and a reload keeps it", dark.theme === "dark" && kept === "dark", JSON.stringify({ ...dark, kept }))
   await cdp.eval(`localStorage.clear()`)
@@ -202,8 +204,9 @@ async function one(size: (typeof SIZES)[number], scheme: (typeof SCHEMES)[number
   await shot(cdp, `${tag}-full.png`, true, p.name === "gallery" ? 3600 : 7000)
   await setup(cdp, size.w, size.h, scheme)
   // a refresh lands on the same page
+  await cdp.eval(`window.__old = 1`)
   await cdp.send("Page.reload", { ignoreCache: true })
-  check(`${tag}: a refresh lands on the same page`, await cdp.waitFor(ready(p), 60000), await cdp.eval(`location.href`))
+  check(`${tag}: a refresh lands on the same page`, await cdp.waitFor(`!window.__old && ${ready(p)}`, 60000), await cdp.eval(`location.href`))
   const errs = consoleErrors(cdp.logs)
   check(`${tag}: no console errors`, errs.length === 0, errs.slice(0, 4).join(" | "))
 }
