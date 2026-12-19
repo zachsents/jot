@@ -1,0 +1,7 @@
+col
+  col @rows
+    row gap:2
+      text ^label
+      text ^detail size:sm tone:muted grow
+  col @top
+    caption ^empty

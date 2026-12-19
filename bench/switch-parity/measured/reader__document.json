@@ -1,0 +1,51 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 4,
+  "origComponents": 1
+ },
+ "shot": {
+  "file": "shots/reader__document.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/reader__document.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "pressing the opener fires !open with the document (doc id, title)",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 2164,
+   "o200k": 1431,
+   "chars": 5214
+  },
+  "origUi": {
+   "claude": 389,
+   "o200k": 229,
+   "chars": 859
+  },
+  "jot": {
+   "claude": 35,
+   "o200k": 29,
+   "chars": 79
+  },
+  "jotWire": {
+   "claude": 223,
+   "o200k": 144,
+   "chars": 470
+  },
+  "data": {
+   "claude": 1752,
+   "o200k": 1192,
+   "chars": 4295
+  }
+ }
+}

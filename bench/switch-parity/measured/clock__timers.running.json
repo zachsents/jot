@@ -1,0 +1,59 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 7,
+  "origComponents": 2
+ },
+ "shot": {
+  "file": "shots/clock__timers.running.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/clock__timers.running.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "Pasta (running timer) counts down",
+   "ok": true
+  },
+  {
+   "name": "Stopwatch (running) counts up",
+   "ok": true
+  },
+  {
+   "name": "Laundry (paused) holds",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 514,
+   "o200k": 317,
+   "chars": 1041
+  },
+  "origUi": {
+   "claude": 268,
+   "o200k": 158,
+   "chars": 558
+  },
+  "jot": {
+   "claude": 346,
+   "o200k": 249,
+   "chars": 660
+  },
+  "jotWire": {
+   "claude": 635,
+   "o200k": 428,
+   "chars": 1233
+  },
+  "data": {
+   "claude": 221,
+   "o200k": 146,
+   "chars": 425
+  }
+ }
+}

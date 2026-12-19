@@ -1,0 +1,63 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 38,
+  "origComponents": 7
+ },
+ "shot": {
+  "file": "shots/printers__printer-h2c.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/printers__printer-h2c.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "A1 cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
+   "ok": true
+  },
+  {
+   "name": "Left cell: pick 220, Set fires !heat with {printer} and left=220",
+   "ok": true
+  },
+  {
+   "name": "Bed cell: pick 60, Set fires !heat with bed=60",
+   "ok": true
+  },
+  {
+   "name": "Filament key: pick B3, Load fires !load with {printer} and slot",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 2180,
+   "o200k": 1384,
+   "chars": 4443
+  },
+  "origUi": {
+   "claude": 828,
+   "o200k": 538,
+   "chars": 1734
+  },
+  "jot": {
+   "claude": 658,
+   "o200k": 511,
+   "chars": 1325
+  },
+  "jotWire": {
+   "claude": 1884,
+   "o200k": 1261,
+   "chars": 4090
+  },
+  "data": {
+   "claude": 1208,
+   "o200k": 757,
+   "chars": 2297
+  }
+ }
+}

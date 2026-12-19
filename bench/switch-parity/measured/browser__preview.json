@@ -1,0 +1,56 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 4,
+  "origComponents": 2
+ },
+ "shot": {
+  "file": "shots/browser__preview.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/browser__preview.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "the title links to /url in a new tab",
+   "ok": true
+  },
+  {
+   "name": "the picture itself is the press target (Switch: Button with an Image child)",
+   "ok": false,
+   "detail": "image and link are siblings: Jot's link/button take no children"
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 342,
+   "o200k": 219,
+   "chars": 714
+  },
+  "origUi": {
+   "claude": 216,
+   "o200k": 128,
+   "chars": 476
+  },
+  "jot": {
+   "claude": 47,
+   "o200k": 34,
+   "chars": 96
+  },
+  "jotWire": {
+   "claude": 255,
+   "o200k": 163,
+   "chars": 543
+  },
+  "data": {
+   "claude": 102,
+   "o200k": 79,
+   "chars": 179
+  }
+ }
+}

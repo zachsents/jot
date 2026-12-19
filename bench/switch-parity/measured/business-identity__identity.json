@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 15,
+  "origComponents": 9
+ },
+ "shot": {
+  "file": "shots/business-identity__identity.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/business-identity__identity.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 1027,
+   "o200k": 623,
+   "chars": 2415
+  },
+  "origUi": {
+   "claude": 602,
+   "o200k": 358,
+   "chars": 1361
+  },
+  "jot": {
+   "claude": 117,
+   "o200k": 97,
+   "chars": 285
+  },
+  "jotWire": {
+   "claude": 595,
+   "o200k": 392,
+   "chars": 1304
+  },
+  "data": {
+   "claude": 401,
+   "o200k": 253,
+   "chars": 994
+  }
+ }
+}

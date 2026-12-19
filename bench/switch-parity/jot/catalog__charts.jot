@@ -1,0 +1,40 @@
+col gap:4
+  bars @revenue x:month y:usd color:stream stack h:[180px]
+  data @kg
+    ```json
+    [{"type":"PLA","kg":12.5},{"type":"PETG","kg":6},{"type":"ASA","kg":2.2},{"type":"TPU","kg":0.8}]
+    ```
+  bars @kg x:type y:kg horizontal
+  data @load
+    ```json
+    [{"hour":0,"chip":"CPU","pct":12},{"hour":3,"chip":"CPU","pct":18},{"hour":6,"chip":"CPU","pct":40},{"hour":9,"chip":"CPU","pct":85},{"hour":15,"chip":"CPU","pct":30},{"hour":18,"chip":"CPU","pct":22},{"hour":21,"chip":"CPU","pct":15},{"hour":0,"chip":"GPU","pct":5},{"hour":3,"chip":"GPU","pct":6},{"hour":6,"chip":"GPU","pct":30},{"hour":9,"chip":"GPU","pct":70},{"hour":12,"chip":"GPU","pct":64},{"hour":15,"chip":"GPU","pct":20},{"hour":18,"chip":"GPU","pct":8},{"hour":21,"chip":"GPU","pct":4}]
+    ```
+  lines @load x:hour y:pct color:chip
+  data @claude
+    ```json
+    [{"hour":0,"pct":5},{"hour":3,"pct":10},{"hour":6,"pct":22},{"hour":9,"pct":30},{"hour":12,"pct":41},{"hour":15,"pct":48},{"hour":18,"pct":52},{"hour":21,"pct":60}]
+    ```
+  area @claude x:hour y:pct h:[64px]
+  data @spark
+    ```json
+    [{"v":3},{"v":5},{"v":4},{"v":8},{"v":6},{"v":9},{"v":12},{"v":10}]
+    ```
+  sparkline @spark y:v
+  data @spend
+    ```json
+    [{"label":"Rent","usd":1800},{"label":"Food","usd":620},{"label":"Travel","usd":340},{"label":"Other","usd":210}]
+    ```
+  donut @spend theta:usd color:label
+  data @strength
+    ```json
+    [{"filament":"PLA","c":200,"mpa":12.1},{"filament":"PLA","c":210,"mpa":14.0},{"filament":"PLA","c":220,"mpa":15.2},{"filament":"PETG","c":230,"mpa":9.8},{"filament":"PETG","c":240,"mpa":11.5},{"filament":"PETG","c":250,"mpa":12.9}]
+    ```
+  scatter @strength x:c y:mpa color:filament
+  data @hours
+    ```json
+    [{"h":1.2},{"h":1.4},{"h":1.5},{"h":1.9},{"h":2.0},{"h":2.1},{"h":2.2},{"h":2.6},{"h":3.1},{"h":3.3},{"h":4.8}]
+    ```
+  histogram @hours x:h bins:6
+  heatmap @days x:date y:value
+  meter 89.8 max:100 "Disk"
+  meter 1240 max:2000 "Budget"

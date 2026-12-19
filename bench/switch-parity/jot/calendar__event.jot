@@ -1,0 +1,9 @@
+col gap:1
+  col @top
+    title ^title size:sm
+  col @fields
+    kv
+      item "{^label}" "{^value}"
+  col @people
+    kv
+      item "{^label}" "{^value}"

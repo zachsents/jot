@@ -1,0 +1,29 @@
+col gap:3
+  title "Trip to Lisbon"
+  text "Two nights, Dec 28-30."
+  link "Itinerary" href:"https://example.com/trip"
+  caption "Booked through the travel desk"
+  row align:between
+    icon calendar
+    text "Sun, Dec 28" grow
+    avatar "https://example.com/a.jpg"
+  col
+    image src:"https://example.com/hotel.jpg" alt:"Hotel" fit:cover h:[200px] w:full
+    text "{#nights} nights at Casa Azul"
+  divider
+  row gap:2
+    video src:"https://example.com/tour.mp4" poster:"https://example.com/tour.jpg" grow
+    audio "Audio briefing" src:"https://example.com/brief.m4a" grow
+  field "Name on booking"
+    input #name placeholder:"Full name" required
+  textarea #notes "Notes"
+  password #pin "Loyalty PIN"
+  number #guests "Guests" =2
+  radio #room "Room" queen | king | suite =king
+  combobox #extras "Extras" breakfast | late | parking multiple =breakfast
+  dateinput #arrival "Arrival" time ="2026-12-28T15:00" min:"2026-12-28" max:"2026-12-30"
+  checkbox #flexible "Free cancellation only" =on
+  slider #nights 1..7 =2 "Nights"
+  button "Book" tone:positive variant:solid type:submit !book
+  dialog #policy "Cancellation policy" trigger:"Cancellation policy"
+    text "Free cancellation until 48 hours before arrival."

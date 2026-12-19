@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 7,
+  "origComponents": 2
+ },
+ "shot": {
+  "file": "shots/clock__timers.ringing.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/clock__timers.ringing.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 429,
+   "o200k": 256,
+   "chars": 872
+  },
+  "origUi": {
+   "claude": 268,
+   "o200k": 158,
+   "chars": 558
+  },
+  "jot": {
+   "claude": 346,
+   "o200k": 249,
+   "chars": 660
+  },
+  "jotWire": {
+   "claude": 635,
+   "o200k": 428,
+   "chars": 1233
+  },
+  "data": {
+   "claude": 136,
+   "o200k": 85,
+   "chars": 256
+  }
+ }
+}

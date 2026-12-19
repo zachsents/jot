@@ -1,0 +1,4 @@
+col @conversations gap:1
+  row gap:2
+    text ^time size:sm tone:muted w:[68px]
+    text ^line

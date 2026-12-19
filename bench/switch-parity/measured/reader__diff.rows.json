@@ -1,0 +1,55 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 12,
+  "origComponents": 1
+ },
+ "shot": {
+  "file": "shots/reader__diff.rows.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/reader__diff.rows.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "pressing the title fires !open with the diff row (diff id)",
+   "ok": true
+  },
+  {
+   "name": "Changes opens in place and shows the 7 rows",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 560,
+   "o200k": 372,
+   "chars": 1111
+  },
+  "origUi": {
+   "claude": 226,
+   "o200k": 137,
+   "chars": 453
+  },
+  "jot": {
+   "claude": 128,
+   "o200k": 100,
+   "chars": 285
+  },
+  "jotWire": {
+   "claude": 587,
+   "o200k": 380,
+   "chars": 1268
+  },
+  "data": {
+   "claude": 309,
+   "o200k": 223,
+   "chars": 602
+  }
+ }
+}

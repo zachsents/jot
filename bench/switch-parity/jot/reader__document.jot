@@ -1,0 +1,4 @@
+col @top
+  row gap:2
+    link ^title !open
+    text ^detail size:sm tone:muted

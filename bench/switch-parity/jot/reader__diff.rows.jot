@@ -1,0 +1,11 @@
+col @top gap:1
+  row gap:2
+    link ^title !open
+    text "{^before} → {^after}" size:sm tone:muted
+    text "+{^added}" size:sm tone:positive
+    text "−{^removed}" size:sm tone:danger
+  collapsible #more "Changes"
+    col @rows gap:1
+      row gap:2
+        badge ^k
+        text ^t

@@ -1,0 +1,73 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 25,
+  "origComponents": 18
+ },
+ "behaviors": [
+  {
+   "name": "the Check ring fires !todo_toggle with its row (Switch: todo_toggle {id})",
+   "ok": true
+  },
+  {
+   "name": "like Switch's Check, the row stays undone until the tool answers (authoritative; expected to fail: Jot flips locally)",
+   "ok": false,
+   "detail": {
+    "id": "t2",
+    "label": "Transfer internet",
+    "detail": "",
+    "done": true
+   }
+  },
+  {
+   "name": "Enter in the entry fires !todo_add with the text (Switch: todo_add {list, label})",
+   "ok": true
+  },
+  {
+   "name": "the entry clears after Enter",
+   "ok": true
+  },
+  {
+   "name": "the Photos tab shows the strip and the carousel",
+   "ok": true
+  }
+ ],
+ "shot": {
+  "file": "shots/catalog__house.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/catalog__house.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 1656,
+   "o200k": 956,
+   "chars": 3598
+  },
+  "origUi": {
+   "claude": 1196,
+   "o200k": 695,
+   "chars": 2653
+  },
+  "jot": {
+   "claude": 294,
+   "o200k": 202,
+   "chars": 671
+  },
+  "jotWire": {
+   "claude": 1039,
+   "o200k": 670,
+   "chars": 2229
+  },
+  "data": {
+   "claude": 425,
+   "o200k": 240,
+   "chars": 868
+  }
+ }
+}

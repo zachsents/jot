@@ -1,0 +1,12 @@
+col gap:3
+  col @top
+    title ^name size:sm
+    caption ^error tone:danger
+  col @sliders
+    row gap:3
+      text ^label w:[80px]
+      slider ^value grow !part_build
+  col @toggles
+    checkbox ^value "{^label}" !part_build
+  col @choices
+    segmented ^value matte | silk !part_build

@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 11,
+  "origComponents": 2
+ },
+ "shot": {
+  "file": "shots/spotify__playing.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/spotify__playing.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 324,
+   "o200k": 191,
+   "chars": 684
+  },
+  "origUi": {
+   "claude": 285,
+   "o200k": 171,
+   "chars": 605
+  },
+  "jot": {
+   "claude": 156,
+   "o200k": 110,
+   "chars": 357
+  },
+  "jotWire": {
+   "claude": 613,
+   "o200k": 379,
+   "chars": 1278
+  },
+  "data": {
+   "claude": 8,
+   "o200k": 4,
+   "chars": 10
+  }
+ }
+}

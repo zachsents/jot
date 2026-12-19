@@ -1,0 +1,21 @@
+col gap:2
+  row gap:2
+    select #source placeholder:"Source"
+      item "Wispr Flow" value:Flow
+      item "Selection" value:Selection
+    button "Open draft" !wispr_restore
+    button "Delete" ?wispr_forget
+    button "Clear" !clear
+  textarea #text placeholder:"Dictate or paste" rows:6 max:32000
+  text "{#notice}" size:sm tone:muted +announce
+  row gap:2
+    select #to placeholder:"To" Draft | Notes | Switch
+    button "{#step}" toggles:#review
+    panel #review
+      button "{#go}" tone:accent !wispr_route
+  ```js
+  derive("step", (s) => (s.review ? "Edit" : "Preview"))
+  derive("go", (s) => ({ Notes: "New note", Switch: "Ask Switch", Draft: "Save draft" })[s.to] ?? "Send")
+  derive("notice", (s) => (s.review ? `${s.source} → ${s.to}` : ""))
+  on("clear", () => { set("text", ""); set("source", ""); set("to", ""); set("review", false) })
+  ```

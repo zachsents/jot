@@ -1,0 +1,1 @@
+{"alerts": [], "alerting": [], "top": [{"machine": "box-a", "cores": 4, "load": 0.1, "load5": 0.4, "cpu": 6.7, "cpuHot": false, "memoryPct": 26, "pressure": "normal", "swapGb": 1, "swapGrowthGbPerHour": 0, "diskFreeGb": 16.4, "diskUsedPct": 92.9, "uptimeS": 1789992, "tempC": 38, "critC": 100}]}

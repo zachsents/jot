@@ -1,0 +1,25 @@
+tabs
+  tab "Today"
+    title "Move-in checklist"
+    col @todo
+      checkbox ^done "{^label}" "{^detail}" !todo_toggle
+    input #step placeholder:"Add a step" +history !todo_add
+    row gap:2
+      text "2:00 PM" size:sm tone:muted w:[68px]
+      text "Keys handover"
+    kv
+      item "Deposit" "$1,800" tone:danger
+    row align:between
+      text "Movers ETA"
+      text "25:00" mono
+  tab "Photos"
+    scroll
+      row @photos gap:2
+        image src:^url alt:^caption h:[160px]
+    carousel @layers
+      image src:^url alt:^caption
+  tab "Board"
+    grid cols:3
+      caption "printers/printer-p1p"
+      caption "spotify/playing"
+      caption "browser/preview"

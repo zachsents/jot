@@ -1,0 +1,71 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 21,
+  "origComponents": 1
+ },
+ "shot": {
+  "file": "shots/wispr__compose.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/wispr__compose.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "source, destination and text are the widget's state",
+   "ok": true
+  },
+  {
+   "name": "Preview shows the review line and a 'New note' submit key (Switch: preview step, label by destination)",
+   "ok": true
+  },
+  {
+   "name": "submit fires !wispr_route with source, text and destination (Switch: wispr_route {id, source, text, destination, previous})",
+   "ok": true
+  },
+  {
+   "name": "Open draft fires !wispr_restore",
+   "ok": true
+  },
+  {
+   "name": "Delete asks first: ?wispr_forget is a before-hook (Switch: Delete, then Confirm)",
+   "ok": true
+  },
+  {
+   "name": "Clear empties the text, source and destination",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 4228,
+   "o200k": 2776,
+   "chars": 9680
+  },
+  "origUi": {
+   "claude": 4175,
+   "o200k": 2748,
+   "chars": 9568
+  },
+  "jot": {
+   "claude": 393,
+   "o200k": 275,
+   "chars": 859
+  },
+  "jotWire": {
+   "claude": 1154,
+   "o200k": 727,
+   "chars": 2447
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ }
+}

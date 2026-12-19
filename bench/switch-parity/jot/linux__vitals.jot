@@ -1,0 +1,25 @@
+def gauge "Name" "0"
+  col gap:1
+    row align:between
+      caption ^text
+      text ^sub weight:semibold mono
+    slot
+col @top gap:3
+  row
+    badge ^machine
+  grid cols:2 gap:4
+    col gap:3
+      gauge "CPU" "{^cpu}%"
+        meter ^cpu max:100
+      gauge "Load" "{^load}"
+        meter ^load / ^cores
+      gauge "Disk free" "{^diskFreeGb} GB"
+        meter 100 - ^diskUsedPct max:100
+    col gap:3
+      gauge "Memory" "{^memoryPct}%"
+        meter ^memoryPct max:100
+      gauge "Pressure" "{^pressure}"
+      gauge "Swap" "{^swapGb} GB"
+        meter ^swapGb max:6
+      gauge "Temp" "{^tempC} °C"
+        meter ^tempC / ^critC

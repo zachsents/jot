@@ -1,0 +1,11 @@
+col gap:2
+  col @rows gap:3
+    col gap:1
+      row gap:2
+        link "{^label}" href:^url weight:medium
+        text ^detail tone:muted grow
+        text ^v0 mono
+        text ^v1 tone:muted
+      progress ^progress
+  col @top
+    text ^empty tone:muted

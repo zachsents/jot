@@ -1,0 +1,73 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 13,
+  "origComponents": 8
+ },
+ "shot": {
+  "file": "shots/analysis__part.built.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/analysis__part.built.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "the slider's range follows the row's min/max (20..80)",
+   "ok": false,
+   "detail": "0..100"
+  },
+  {
+   "name": "a slider step writes the row's value back (Width 40 -> 41)",
+   "ok": true
+  },
+  {
+   "name": "and fires !part_build with the row (key width_mm) and the value",
+   "ok": true
+  },
+  {
+   "name": "the Fillet checkbox writes false back and fires !part_build",
+   "ok": true
+  },
+  {
+   "name": "choosing silk writes it back and fires !part_build",
+   "ok": true
+  },
+  {
+   "name": "the value stays ChoicePicker's string array shape ([\"silk\"])",
+   "ok": false,
+   "detail": "silk"
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 1345,
+   "o200k": 836,
+   "chars": 2854
+  },
+  "origUi": {
+   "claude": 893,
+   "o200k": 534,
+   "chars": 1945
+  },
+  "jot": {
+   "claude": 121,
+   "o200k": 90,
+   "chars": 288
+  },
+  "jotWire": {
+   "claude": 609,
+   "o200k": 400,
+   "chars": 1332
+  },
+  "data": {
+   "claude": 429,
+   "o200k": 290,
+   "chars": 853
+  }
+ }
+}

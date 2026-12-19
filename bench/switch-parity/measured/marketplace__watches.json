@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 8,
+  "origComponents": 4
+ },
+ "shot": {
+  "file": "shots/marketplace__watches.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/marketplace__watches.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 424,
+   "o200k": 247,
+   "chars": 918
+  },
+  "origUi": {
+   "claude": 375,
+   "o200k": 221,
+   "chars": 817
+  },
+  "jot": {
+   "claude": 67,
+   "o200k": 53,
+   "chars": 159
+  },
+  "jotWire": {
+   "claude": 350,
+   "o200k": 229,
+   "chars": 751
+  },
+  "data": {
+   "claude": 25,
+   "o200k": 13,
+   "chars": 42
+  }
+ }
+}

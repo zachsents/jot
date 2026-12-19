@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 6,
+  "origComponents": 4
+ },
+ "shot": {
+  "file": "shots/resin__saturn.idle.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/resin__saturn.idle.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 354,
+   "o200k": 210,
+   "chars": 771
+  },
+  "origUi": {
+   "claude": 292,
+   "o200k": 175,
+   "chars": 652
+  },
+  "jot": {
+   "claude": 56,
+   "o200k": 43,
+   "chars": 122
+  },
+  "jotWire": {
+   "claude": 279,
+   "o200k": 181,
+   "chars": 603
+  },
+  "data": {
+   "claude": 38,
+   "o200k": 21,
+   "chars": 61
+  }
+ }
+}

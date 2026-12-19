@@ -1,0 +1,39 @@
+canvas h:[400px]
+  ```js
+  const P = (r, deg) => { const a = ((deg - 90) * Math.PI) / 180; return [w / 2 + r * Math.cos(a), h / 2 + r * Math.sin(a)] }
+  const DAYS = ["日", "月", "火", "水", "木", "金", "土"]
+  frame(() => {
+    const k = Math.min(w, h) / 400, cx = w / 2, cy = h / 2
+    clear("bg")
+    circle(cx, cy, 200 * k, "#b9bab8")
+    circle(cx, cy, 186 * k, "#161719")
+    circle(cx, cy, 174 * k, "#18191d")
+    circle(cx, cy, 145 * k, "#4a4d55")
+    circle(cx, cy, 97 * k, "#383a40")
+    for (let n = 0; n < 60; n++) {
+      const [x1, y1] = P((n % 5 ? 161 : 148) * k, n * 6), [x2, y2] = P((n % 5 ? 170 : 157) * k, n * 6)
+      if (n % 5) line(x1, y1, x2, y2, "#e2e4e7", 1.2 * k)
+      else { const [tx, ty] = P(166 * k, n * 6); text(n ? String(n).padStart(2, "0") : "60", tx, ty + 4 * k, "#dcdee1", 10 * k) }
+    }
+    for (let i = 1; i < 12; i++) {
+      if (i === 3 || i === 9) continue
+      const [x1, y1] = P(106 * k, i * 30), [x2, y2] = P(140 * k, i * 30)
+      line(x1, y1, x2, y2, "#f4f5f2", 10 * k)
+    }
+    text("CASIO", cx, cy - 62 * k, "#eceef1", 14 * k)
+    text("wave ceptor", cx, cy - 48 * k, "#eceef1", 11 * k)
+    text("MULTI BAND 6", cx, cy + 40 * k, "#eceef1", 8 * k)
+    text("TOUGH SOLAR", cx, cy + 50 * k, "#eceef1", 7 * k)
+    rect(cx - 82 * k, cy + 62 * k, 165 * k, 52 * k, "#bcc5cc", 6 * k)
+    const now = new Date()
+    text(DAYS[now.getDay()], cx - 50 * k, cy + 98 * k, "#1d2a42", 26 * k)
+    text(String(now.getDate()), cx + 40 * k, cy + 100 * k, "#1d2a42", 30 * k, "center")
+    const s = now.getSeconds(), m = now.getMinutes() + s / 60, hr = (now.getHours() % 12) + m / 60
+    const hand = (len, deg, wd, c) => { const [x, y] = P(len * k, deg); line(cx, cy, x, y, c, wd * k) }
+    hand(92, hr * 30, 9, "#d8d9d6")
+    hand(131, m * 6, 7, "#e4e5e2")
+    hand(136, s * 6, 1.5, "#eceeed")
+    circle(cx, cy, 7.5 * k, "#222428")
+    circle(cx, cy, 3.8 * k, "#c4c6c5")
+  })
+  ```

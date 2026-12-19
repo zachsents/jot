@@ -1,0 +1,10 @@
+col @now gap:1
+  row gap:3
+    image src:^art w:[48px] aspect:1 radius:sm
+    col gap:0 grow
+      text ^title weight:medium
+      text ^by size:sm tone:muted
+    button icon:restart label:"Back" variant:ghost !previous
+    button icon:pause label:"Pause" variant:ghost !toggle
+    button icon:skip label:"Next" variant:ghost !next
+  progress ^at / ^length

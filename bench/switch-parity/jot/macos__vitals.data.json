@@ -1,0 +1,1 @@
+{"alerts": [], "alerting": [], "top": [{"machine": "mac-a", "cores": 10, "load": 3.4, "load5": 3.5, "cpu": 20.5, "cpuHot": false, "memoryPct": 28, "pressure": "normal", "swapGb": 4.2, "swapGrowthGbPerHour": -0.4, "diskFreeGb": 24.9, "diskUsedPct": 89.8}]}

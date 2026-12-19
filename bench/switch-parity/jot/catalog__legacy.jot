@@ -1,0 +1,10 @@
+col gap:1
+  col @top
+    title ^title
+  image src:"https://example.com/plate.jpg" w:full
+  col @rows
+    row align:between
+      text ^label
+      text "{^values}" tone:muted
+  col @top
+    caption ^empty

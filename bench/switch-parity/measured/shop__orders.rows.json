@@ -1,0 +1,51 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 11,
+  "origComponents": 4
+ },
+ "shot": {
+  "file": "shots/shop__orders.rows.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/shop__orders.rows.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "every order line links to its url, opening a new tab",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 627,
+   "o200k": 376,
+   "chars": 1285
+  },
+  "origUi": {
+   "claude": 286,
+   "o200k": 167,
+   "chars": 617
+  },
+  "jot": {
+   "claude": 110,
+   "o200k": 84,
+   "chars": 256
+  },
+  "jotWire": {
+   "claude": 513,
+   "o200k": 335,
+   "chars": 1089
+  },
+  "data": {
+   "claude": 353,
+   "o200k": 227,
+   "chars": 652
+  }
+ }
+}

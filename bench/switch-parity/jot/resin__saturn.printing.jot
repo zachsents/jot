@@ -1,0 +1,6 @@
+col gap:2
+  col @frames
+    col aspect:[16/9] bg:[#000] radius:md center
+      caption "Camera"
+  col @top
+    text ^line

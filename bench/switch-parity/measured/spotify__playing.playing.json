@@ -1,0 +1,63 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 11,
+  "origComponents": 2
+ },
+ "shot": {
+  "file": "shots/spotify__playing.playing.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/spotify__playing.playing.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "Back fires !previous with the playing row",
+   "ok": true
+  },
+  {
+   "name": "Pause fires !toggle with the playing row",
+   "ok": true
+  },
+  {
+   "name": "Next fires !next with the playing row",
+   "ok": true
+  },
+  {
+   "name": "the progress rule sits at at/length (95000/330000), not ticking",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 399,
+   "o200k": 247,
+   "chars": 845
+  },
+  "origUi": {
+   "claude": 285,
+   "o200k": 171,
+   "chars": 605
+  },
+  "jot": {
+   "claude": 156,
+   "o200k": 110,
+   "chars": 357
+  },
+  "jotWire": {
+   "claude": 613,
+   "o200k": 379,
+   "chars": 1278
+  },
+  "data": {
+   "claude": 83,
+   "o200k": 60,
+   "chars": 171
+  }
+ }
+}

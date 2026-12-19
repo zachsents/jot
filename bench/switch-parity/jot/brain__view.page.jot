@@ -1,0 +1,3 @@
+```html
+<!-- agent-written self-contained HTML (<=512000 chars), prepared by packages/gateway/src/page.ts: bootstrap script + <style id=theme> with Switch's --color-* vars + <meta name="switch-height" content="320"> (height clamped 80..2000) -->
+```

@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 9,
+  "origComponents": 5
+ },
+ "shot": {
+  "file": "shots/calendar__agenda.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/calendar__agenda.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 657,
+   "o200k": 393,
+   "chars": 1420
+  },
+  "origUi": {
+   "claude": 500,
+   "o200k": 294,
+   "chars": 1081
+  },
+  "jot": {
+   "claude": 74,
+   "o200k": 60,
+   "chars": 163
+  },
+  "jotWire": {
+   "claude": 390,
+   "o200k": 256,
+   "chars": 830
+  },
+  "data": {
+   "claude": 132,
+   "o200k": 87,
+   "chars": 281
+  }
+ }
+}

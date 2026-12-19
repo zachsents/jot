@@ -1,0 +1,55 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 4,
+  "origComponents": 2
+ },
+ "shot": {
+  "file": "shots/reader__documents.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/reader__documents.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "one opener line per document (22)",
+   "ok": true
+  },
+  {
+   "name": "pressing a document fires !open once with that row (its doc id)",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 2704,
+   "o200k": 1878,
+   "chars": 5843
+  },
+  "origUi": {
+   "claude": 325,
+   "o200k": 182,
+   "chars": 743
+  },
+  "jot": {
+   "claude": 59,
+   "o200k": 46,
+   "chars": 134
+  },
+  "jotWire": {
+   "claude": 264,
+   "o200k": 169,
+   "chars": 567
+  },
+  "data": {
+   "claude": 2348,
+   "o200k": 1680,
+   "chars": 5029
+  }
+ }
+}

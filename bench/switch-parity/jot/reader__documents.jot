@@ -1,0 +1,4 @@
+col @docs gap:1
+  row gap:2
+    link ^title !open
+    text "{^threads} threads · {^comments} comments · {^detail}" size:sm tone:muted

@@ -1,0 +1,45 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 41,
+  "origComponents": 1
+ },
+ "shot": {
+  "file": "shots/macos__vitals.laptop.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/macos__vitals.laptop.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 15100,
+   "o200k": 10913,
+   "chars": 24732
+  },
+  "origUi": {
+   "claude": 14910,
+   "o200k": 10800,
+   "chars": 24387
+  },
+  "jot": {
+   "claude": 323,
+   "o200k": 206,
+   "chars": 648
+  },
+  "jotWire": {
+   "claude": 1789,
+   "o200k": 1197,
+   "chars": 3772
+  },
+  "data": {
+   "claude": 154,
+   "o200k": 93,
+   "chars": 264
+  }
+ }
+}

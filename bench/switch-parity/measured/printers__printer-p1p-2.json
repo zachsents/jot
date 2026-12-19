@@ -1,0 +1,59 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 38,
+  "origComponents": 7
+ },
+ "behaviors": [
+  {
+   "name": "Ext cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
+   "ok": true
+  },
+  {
+   "name": "Nozzle cell: pick 220, Set fires !heat with {printer} and nozzle=220",
+   "ok": true
+  },
+  {
+   "name": "Bed cell: pick 60, Set fires !heat with bed=60",
+   "ok": true
+  }
+ ],
+ "shot": {
+  "file": "shots/printers__printer-p1p-2.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/printers__printer-p1p-2.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "tokens": {
+  "origFull": {
+   "claude": 1269,
+   "o200k": 830,
+   "chars": 2634
+  },
+  "origUi": {
+   "claude": 828,
+   "o200k": 538,
+   "chars": 1734
+  },
+  "jot": {
+   "claude": 658,
+   "o200k": 511,
+   "chars": 1325
+  },
+  "jotWire": {
+   "claude": 1884,
+   "o200k": 1261,
+   "chars": 4090
+  },
+  "data": {
+   "claude": 318,
+   "o200k": 209,
+   "chars": 609
+  }
+ }
+}

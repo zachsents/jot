@@ -1,0 +1,32 @@
+col gap:2
+  col aspect:[16/9] bg:[#000] radius:md center
+    caption "Camera"
+  col @line gap:1
+    row gap:2
+      text ^label weight:medium
+      text ^detail tone:muted grow
+    progress ^progress / 100
+  row @cells gap:2
+    popover "{^title} {^label}"
+      segmented ^type PLA | PETG | ASA | TPU | PVA | PA-CF | ABS | PA | PC | PLA-CF | PETG-CF
+      color ^color "000000" | "FFFFFF" | "8E8E8E" | "289646" | "F0E6D2" | "C0C0C0" | "C81E23" | "F0781E" | "F0D228" | "009696" | "1E5AC8" | "14235A" | "783CAA" | "F08CB4" | "6E4628" | "E1CDA5" | "C8A03C"
+      button "Set" tone:positive !set_filament
+  row gap:2
+    row @nozzle gap:2
+      popover "{^title} {^label}"
+        segmented ^set Off | 190 | 200 | 210 | 220 | 230 | 240 | 250 | 260 | 270 | 280 | 300
+        button "Set" tone:positive !heat
+    row @bed gap:2
+      popover "{^title} {^label}"
+        segmented ^set Off | 35 | 45 | 55 | 60 | 65 | 70 | 80 | 90 | 100 | 110
+        button "Set" tone:positive !heat
+    row @chamber gap:2
+      popover "{^title} {^label}"
+        segmented ^set Off | 40 | 45 | 50 | 55 | 60 | 65
+        button "Set" tone:positive !heat
+    row @readout gap:2
+      text "{^title} {^label}" size:sm
+    row @load gap:2
+      popover "{^label}" variant:outline
+        listbox ^set @slots
+        button "Load" tone:positive !load

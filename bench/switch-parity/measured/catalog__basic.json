@@ -1,0 +1,63 @@
+{
+ "compile": {
+  "warnings": [],
+  "info": [],
+  "jotComponents": 30,
+  "origComponents": 31
+ },
+ "shot": {
+  "file": "shots/catalog__basic.jot.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "shotDark": {
+  "file": "shots/catalog__basic.jot.dark.png",
+  "escapeErrors": 0,
+  "warnings": 0
+ },
+ "behaviors": [
+  {
+   "name": "Book with no name sends nothing (Switch: disabled while the required check fails)",
+   "ok": true
+  },
+  {
+   "name": "the name field writes its state",
+   "ok": true
+  },
+  {
+   "name": "the slider drives the card text (Switch: ${/nights} in formatString)",
+   "ok": true
+  },
+  {
+   "name": "Book fires !book with the form state (name, nights, room, extras, arrival, flexible)",
+   "ok": true
+  }
+ ],
+ "tokens": {
+  "origFull": {
+   "claude": 1839,
+   "o200k": 1111,
+   "chars": 4209
+  },
+  "origUi": {
+   "claude": 1705,
+   "o200k": 1028,
+   "chars": 3943
+  },
+  "jot": {
+   "claude": 547,
+   "o200k": 364,
+   "chars": 1224
+  },
+  "jotWire": {
+   "claude": 1498,
+   "o200k": 963,
+   "chars": 3314
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ }
+}
