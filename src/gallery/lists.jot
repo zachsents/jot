@@ -1,0 +1,110 @@
+// --- combobox: type to filter a list, then choose; a section groups options
+card "Ship to" w:[380px]
+  combobox #city "City" placeholder:"Search cities…" !city
+    section "Europe"
+      item "Lisbon" sub:"Portugal"
+      item "Paris" sub:"France"
+      item "Berlin" sub:"Germany"
+    section "Americas"
+      item "New York" sub:"United States"
+      item "São Paulo" sub:"Brazil"
+
+// --- combobox multiple: chips for several values; creatable offers what you typed
+card "Labels" w:[380px]
+  combobox #labels "Labels" bug | feature | docs | design | performance =bug multiple creatable !labels
+
+// --- autocomplete: free text with suggestions from a collection
+card "Search" w:[380px]
+  autocomplete #q "Destination" icon:search placeholder:"Where to?" @places !search
+  data @places
+    ```json
+    [{"name": "Lisbon"}, {"name": "Lyon"}, {"name": "Ljubljana"}, {"name": "London"}, {"name": "Los Angeles"}, {"name": "Porto"}]
+    ```
+
+// --- listbox: an inline list, type to jump; sections group it
+card "Toppings" w:[300px]
+  listbox #toppings multiple =basil !toppings
+    section "Herbs"
+      item "Basil" value:basil
+      item "Oregano" value:oregano
+    section "Cheese"
+      item "Mozzarella" value:mozzarella
+      item "Parmesan" value:parmesan
+
+// --- command: a palette; running an item fires its !action
+command "Type a command or search…"
+  section "Suggestions"
+    item "New document" icon:plus shortcut:"mod+shift+n" !new_doc
+    item "Search files" icon:search shortcut:"mod+p" !search_files
+    item "Share" icon:send !share
+  section "Settings"
+    item "Profile" icon:user !profile
+    item "Notifications" icon:bell !notifications
+    item "Preferences" icon:settings shortcut:"mod+," !preferences
+
+// --- tree: nested items; arrows expand and collapse, checks tick whole branches
+card "Project" w:[340px]
+  tree #files checks !files
+    item "src" icon:code open
+      item "app.ts" icon:pencil
+      item "lib" icon:code
+        item "parse.ts" icon:pencil
+        item "render.ts" icon:pencil
+    item "docs" icon:map
+      item "SPEC.md" icon:pencil
+    item "package.json" icon:braces
+
+// --- tree +sortable: drag a row up, down and sideways to nest it, or Space, arrows, Space
+card "Outline" w:[340px]
+  tree #section @outline +sortable open !outline
+  data @outline
+    ```json
+    [{"label": "Welcome", "children": [{"label": "Who we are"}, {"label": "How to read this"}]}, {"label": "How we work", "children": [{"label": "Working hours"}, {"label": "Meetings"}]}, {"label": "Time off"}]
+    ```
+
+// --- mention: typing @ opens people, / opens commands
+card "Message" w:[420px]
+  mention #msg "Reply" trigger:@ @people !mention
+    section "/"
+      item "remind"
+      item "status"
+      item "away"
+  data @people
+    ```json
+    [{"id": "hollis", "name": "Hollis Grant"}, {"id": "ines", "name": "Inès Moreau"}, {"id": "kofi", "name": "Kofi Mensah"}, {"id": "wren", "name": "Wren Takahashi"}]
+    ```
+
+// --- waterfall: request timings; nested spans collapse, Enter selects one
+card "Page load" w:[560px]
+  waterfall #span @spans name:"Request" mark:820 !inspect
+  data @spans
+    ```json
+    [{"id": "doc", "label": "GET /", "start": 0, "end": 182},
+     {"id": "css", "label": "app.css", "start": 190, "end": 320, "tone": "info"},
+     {"id": "js", "label": "app.js", "start": 192, "end": 610},
+     {"id": "chunk", "label": "chunk-42.js", "start": 420, "end": 590, "parent": "js"},
+     {"id": "api", "label": "GET /api/me", "start": 640, "end": 905, "tone": "positive"},
+     {"id": "img", "label": "hero.avif", "start": 330, "end": 1240, "tone": "warning"}]
+    ```
+
+// --- pagination: page links with previous and next
+pagination #page pages:12 =4 !page
+
+// --- timeline: events on a line, with status
+card "Order #4821" w:[380px]
+  timeline "Order progress"
+    event "Order placed" "Paid with Visa •• 4242" time:"9:41" status:complete
+    event "Packed" "2 items, 1.4 kg" time:"11:02" status:complete
+    event "Out for delivery" "With Marta, arriving 2–4 PM" time:"13:15" status:current
+    event "Delivered" status:upcoming
+
+// --- stepper: step children are panels, with Back and Next
+card "Checkout" w:[520px]
+  stepper #step finish:"Place order" !checkout
+    step "Address" "Where it ships"
+      input #street "Street"
+      input #zip "Postal code"
+    step "Payment" "Card or wallet"
+      segmented #pay card | wallet =card
+    step "Review" "Check and confirm"
+      text "Ships to {#street}, paid by {#pay}." tone:muted
