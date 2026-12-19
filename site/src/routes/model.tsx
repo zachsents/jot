@@ -155,6 +155,7 @@ const VIEW = `npx -y -p github:zachsents/jot jot serve widget.jot`
 const TOC = [
   ["m-try", "Try it"],
   ["m-results", "Results"],
+  ["m-race", "Race"],
   ["m-sbs", "Side by side"],
   ["m-run", "Run it"],
   ["m-made", "How it was made"],
@@ -206,6 +207,21 @@ function ModelPage() {
           One request at a time, the way an app calls it; medians over 30 test requests. On a GPU, jot-2b writes a whole widget about 5× faster than the API. On a Mac, it starts drawing sooner but finishes later, so jot-0.8b is
           the one to use there. The Mac numbers were measured while the machine ran other work.
         </p>
+      </Section>
+
+      <Section id="m-race" title="Race" lede="The same request sent to both at the same instant, each streaming into Jot's renderer in real time. A timer stops when its widget is fully drawn.">
+        <figure className="md-video">
+          <video src="/model/race.mp4" poster="/model/race-poster.jpg" width={1920} height={1080} controls muted playsInline preload="metadata" />
+          <figcaption>
+            <span>
+              Three prompts with jot-2b on an A100 (vLLM): 2.9 s vs 9.8 s, 1.1 s vs 3.6 s, 2.2 s vs 8.2 s against Claude Sonnet 5.5. Then jot-0.8b on an M4 Mac mini (llama.cpp): 10.1 s vs 9.7 s, and Sonnet's table is the
+              better one. One take each, prompts fixed before any run.
+            </span>
+            <span className="dim">
+              These three A100 prompts went jot-2b's way: two of Sonnet's widgets draw empty because it indented its sample data wrong. Across the 300 test requests Sonnet's widget is still preferred 63% of the time.
+            </span>
+          </figcaption>
+        </figure>
       </Section>
 
       <Section id="m-sbs" title="Side by side" lede="Eight test requests picked at random, in the same mix of verdicts as the whole test set: Sonnet's widget on the left, jot-2b's on the right.">

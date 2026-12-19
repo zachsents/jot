@@ -694,6 +694,9 @@ table.data.parity-table tbody th { white-space: nowrap; }
 .md-sbs-img { background: #f4f4f1; }
 .md-sbs-fig img { display: block; width: 100%; height: auto; }
 .md-sbs-fig figcaption { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--fg-2); }
+.md-video { margin: 0; max-width: 1100px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface); box-shadow: var(--shadow-sm); }
+.md-video video { display: block; width: 100%; height: auto; background: #000; }
+.md-video figcaption { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border-top: 1px solid var(--line); font-size: 13px; line-height: 1.55; color: var(--fg-2); }
 .md-run-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .md-run-grid .md-code .code-block { white-space: pre-wrap; word-break: break-word; }
 @media (max-width: 960px) {
