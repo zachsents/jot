@@ -176,6 +176,21 @@ fn checks_hold_a_list() {
 }
 
 #[test]
+fn multiple_select_and_toggles_hold_a_list() {
+    let c = done("select #s multiple a | b | c =\"a,b\"\nselect #m multiple a | b\ntoggles #t bold | italic multiple =bold\nselect #one a | b\ntoggles #k x | y\n");
+    let st = |id: &str| c.ir.at("state").at(id);
+    assert_eq!(st("s").at("default").to_json(), r#"["a","b"]"#);
+    assert_eq!(st("m").at("default").to_json(), "[]");
+    assert_eq!(st("t").at("default").to_json(), r#"["bold"]"#);
+    assert_eq!(st("s").at("kind"), &Value::str("list"));
+    assert_eq!(st("t").at("kind"), &Value::str("list"));
+    // one value without `multiple`, as before
+    assert_eq!(st("one").at("default"), &Value::str("a"));
+    assert_eq!(st("one").at("kind"), &Value::str("string"));
+    assert_eq!(st("k").at("kind"), &Value::str("order"));
+}
+
+#[test]
 fn tabs_with_no_default_start_on_none() {
     let c = done("tabs #view\n  tab \"One\"\n  tab \"Two\"\ntabs #t =two\n  tab \"Two\"\ninput #name\nsegmented #s a | b\n");
     let d = |id: &str| c.ir.at("state").at(id).at("default").clone();

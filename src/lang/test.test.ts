@@ -88,6 +88,12 @@ test("checks hold a list", () => {
   expect(ir.state.c.kind).toBe("list")
 })
 
+test("multiple select and toggles hold a list", () => {
+  const { ir } = compile('select #s multiple a | b | c ="a,b"\nselect #m multiple a | b\ntoggles #t bold | italic multiple =bold\nselect #one a | b\n', { final: true })
+  expect([ir.state.s.default, ir.state.m.default, ir.state.t.default, ir.state.one.default]).toEqual([["a", "b"], [], ["bold"], "a"])
+  expect([ir.state.s.kind, ir.state.t.kind, ir.state.one.kind]).toEqual(["list", "list", "string"])
+})
+
 test("tabs with no default start on none", () => {
   const { ir } = compile('tabs #view\n  tab "One"\n  tab "Two"\ntabs #t =two\n  tab "Two"\ninput #name\n', { final: true })
   expect([ir.state.view.default, ir.state.t.default, ir.state.name.default]).toEqual([null, "two", ""])

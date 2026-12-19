@@ -443,6 +443,9 @@ impl Builder<'_> {
         if let Some(id) = node.id().map(String::from) {
             match comp.and_then(|c| c.state) {
                 Some(kind) => {
+                    // `multiple` makes a select or a toggle group hold several values: a list, as checks do
+                    let multiple = matches!(node.props.at("multiple"), Value::Bool(true));
+                    let kind = if multiple && matches!(ty.as_str(), "select" | "toggles") { "list" } else { kind };
                     let mut d = node.opt.get("default").cloned().unwrap_or(Value::Undefined);
                     if d.is_undefined() {
                         d = match kind {

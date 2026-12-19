@@ -232,7 +232,7 @@
     "select": {
       "family": "forms",
       "state": "string",
-      "doc": "a select from options, children `item`s or a bound `@collection`; `multiple`, `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
+      "doc": "a select from options, children `item`s or a bound `@collection`; `multiple` (its value a list: `=\"a,b\"` picks two), `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
       "a2ui": "Select",
       "parts": ["trigger", "popup", "item"],
       "sdk": "select",

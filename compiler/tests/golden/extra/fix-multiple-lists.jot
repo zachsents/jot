@@ -1,0 +1,6 @@
+select #s "Seats" multiple a | b | c ="a,b"
+select #m multiple a | b
+toggles #t bold | italic | underline multiple =bold
+toggles #u bold | italic multiple ="bold,italic"
+select #one a | b
+toggles #k x | y

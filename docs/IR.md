@@ -6,7 +6,7 @@ One compiler writes both, in Rust (`compiler/`): the web, node and bun run it as
 
 ## State
 
-`ir.state` holds an entry per `#id`: `{ id, kind, default, node }`. The kind comes from the component: `number`, `boolean`, `string`, `order` (a list's row order, a split's sizes, a toggle group), `list` (several picked values: `checks`) or `any` (an id only the logic sets). With no `=default`, a number starts at its range's low end (else 0), a boolean at false, a list at `[]`, and a string at the first of a real `a | b` list (else `""`; `tabs` at `null`, which draws the first tab). `="a,b"` on a list is `["a", "b"]`.
+`ir.state` holds an entry per `#id`: `{ id, kind, default, node }`. The kind comes from the component: `number`, `boolean`, `string`, `order` (a list's row order, a split's sizes, a toggle group), `list` (several picked values: `checks`, and a `select` or `toggles` with `multiple`) or `any` (an id only the logic sets). With no `=default`, a number starts at its range's low end (else 0), a boolean at false, a list at `[]`, and a string at the first of a real `a | b` list (else `""`; `tabs` at `null`, which draws the first tab). `="a,b"` on a list is `["a", "b"]`.
 
 ## On the wire
 
