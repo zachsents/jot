@@ -14,10 +14,12 @@ export default async function (d: Driver, t: T) {
   await d.eval(`(() => { const b = [...jot.root().querySelectorAll("button")]; b.find(x => x.getAttribute("aria-label") === "Add todo").id = "add"; b.find(x => x.textContent.trim() === "Clear done").id = "clear" })()`)
 
   const roles = await d.roles()
+  // rows that hold controls of their own (a checkbox) aren't options: the group is a list of listitems
+  // (src/render/web/traits/group.ts)
   t(
-    "roles: a sortable listbox of options, each with a named checkbox; a radiogroup filter",
-    (await d.eval<string>(`jot.root().querySelector("[role=listbox]")?.getAttribute("aria-roledescription")`)) === "sortable list" &&
-      roles.filter((r) => r.role === "option").length === 4 &&
+    "roles: a sortable list of rows, each with a named checkbox; a radiogroup filter",
+    (await d.eval<string>(`jot.root().querySelector("[role=list]")?.getAttribute("aria-roledescription")`)) === "sortable list" &&
+      roles.filter((r) => r.role === "listitem").length === 4 &&
       roles.some((r) => r.role === "checkbox" && r.name === "done: Book the venue") &&
       roles.filter((r) => r.role === "radio").length === 3,
   )
