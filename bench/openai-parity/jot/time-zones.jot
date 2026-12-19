@@ -1,19 +1,15 @@
 text "With 7 am–11 pm days, you overlap for 8 hours."
-row gap:4
-  col gap:1 grow
-    text "San Francisco · PDT" tone:muted
-    text "{#sf}" size:xl weight:bold
-    text "{#sfIcon} {#sfState}"
-  col gap:1 grow
-    text "London · BST" tone:muted
-    text "{#ldn}" size:xl weight:bold
-    text "{#ldnIcon} {#ldnState}"
+grid @cities cols:2
+  col gap:1
+    text ^name tone:muted
+    text ^t size:xl weight:bold
+    text ^now
 canvas h:[150px]
   ```js
   const rows = [["San Francisco", [[7, 23]], "#4a7fc1"], ["London", [[0, 15], [23, 24]], "#4a7fc1"], ["Both awake", [[7, 15]], "#6cc57e"]]
   frame(() => {
     clear("transparent")
-    const x0 = w * 0.4, tw = w - x0, X = (hr) => x0 + (hr / 24) * tw
+    const x0 = w * 0.4, tw = w - x0 - 16, X = (hr) => x0 + (hr / 24) * tw
     rows.forEach(([name, spans, color], i) => {
       const y = 12 + i * 38
       text(name, 0, y + 10, "fg", 14, "left")
@@ -22,17 +18,12 @@ canvas h:[150px]
     })
     const cx = X(state.hour)
     for (let i = 0; i < 3; i++) rect(cx - 1.5, 8 + i * 38, 3, 28, "#f5c84c")
-    ;["12 am", "6 am", "12 pm", "6 pm", "12 am"].forEach((l, i) => text(l, x0 + (i / 4) * tw, 136, "fg-3", 13))
+    ;["12 am", "6 am", "12 pm", "6 pm", "12 am"].forEach((l, i) => text(l, x0 + (i / 4) * tw, 136, "fg-3", 11))
   })
   ```
 slider #hour 0..24 =10 step:0.5
 ```js
-const fmt = (h) => { h = ((h % 24) + 24) % 24; const m = Math.round((h % 1) * 60), hh = Math.floor(h); return `${hh % 12 || 12}:${String(m).padStart(2, "0")} ${hh < 12 ? "am" : "pm"}` }
-const awake = (h) => { h = ((h % 24) + 24) % 24; return h >= 7 && h < 23 }
-derive("sf", (s) => fmt(s.hour))
-derive("ldn", (s) => fmt(s.hour + 8))
-derive("sfState", (s) => (awake(s.hour) ? "Awake" : "Asleep"))
-derive("ldnState", (s) => (awake(s.hour + 8) ? "Awake" : "Asleep"))
-derive("sfIcon", (s) => (awake(s.hour) ? "☀️" : "🌙"))
-derive("ldnIcon", (s) => (awake(s.hour + 8) ? "☀️" : "🌙"))
+const fmt = (h) => { h %= 24; const m = Math.round((h % 1) * 60), hh = Math.floor(h); return `${hh % 12 || 12}:${String(m).padStart(2, "0")} ${hh < 12 ? "am" : "pm"}` }
+const awake = (h) => h % 24 >= 7 && h % 24 < 23
+derive("cities", (s) => [["San Francisco · PDT", 0], ["London · BST", 8]].map(([name, o]) => ({ name, t: fmt(s.hour + o), now: awake(s.hour + o) ? "☀️ Awake" : "🌙 Asleep" })))
 ```

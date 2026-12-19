@@ -6,17 +6,12 @@
  "crop": 115,
  "source": "their frame theirs/time-zones.png",
  "match": "partial",
- "notes": "Clocks, states, the three tracks and the scrubber work. At 268 px Jot stacks the two city columns, and the timeline is a canvas.",
+ "notes": "Clocks, states, the three tracks and the scrubber work. The timeline is a canvas, and the slider shows its value where theirs doesn't.",
  "gaps": [
   {
    "gap": "read-only range bars",
    "kind": "vocab",
    "detail": "The day tracks are spans on a 24 h axis. Jot's `+spans` is an editor; a read-only `spans` view (tracks of {start,end}) would replace the canvas."
-  },
-  {
-   "gap": "row keeps columns at narrow widths",
-   "kind": "limit",
-   "detail": "Jot's row wraps its grow columns at this width; theirs keeps two columns."
   },
   {
    "gap": "time formatting",
