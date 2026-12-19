@@ -13,7 +13,7 @@ Jot is a terse UI language an agent writes instead of HTML, JSX or MDX. It compi
 
 | Token | Meaning |
 |---|---|
-| `"Hello {#name}"` | content; `{expr}` interpolates. A second string is the subtitle |
+| `"Hello {#name}"` | content; `{expr}` interpolates. A second string is the subtitle. A text's string takes inline Markdown (`**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`; a leading `- ` or `1. ` makes it a list item), and `fmt:` formats the values it shows |
 | `#id` | a stateful value: a slider's number, a switch's boolean, a list's order, a multi-pick's list |
 | `=value` | its default (`=5`, `=on`, `="Lisbon"`, `=mon,wed` for a list) |
 | `@name` | binds a collection; the element's children repeat once per row, no loop syntax |
@@ -30,9 +30,9 @@ Jot is a terse UI language an agent writes instead of HTML, JSX or MDX. It compi
 | `a \| b \| c` | options (words, numbers, labels like `7d` or `2026-07`, or "strings") |
 | `multiple` `required` | a bare flag word is a boolean prop |
 | `> part` | a part: `select #room > popup :above`; on its own line, `> item :selected tone:accent` styles the parent's part; `#room > popup ...` styles a part of an element declared elsewhere |
-| `grow` `mono` `wrap` `center` | style flags |
+| `grow` `mono` `wrap` `center` `strike` | style flags (`:checked strike` strikes a done item) |
 
-Tokens: `tone` (neutral accent positive warning danger info muted), `size` (xs sm md lg xl 2xl), `weight`, `variant` (solid soft outline ghost), `w h minw maxw` (× 4px, `full`, or `[raw]`), `gap pad padx pady`, `radius`, `align` (start center end between), `cols`, `bg fg border shadow aspect opacity`. States: `checked unchecked selected highlighted open pressed hover focus disabled dragging moving empty`.
+Tokens: `tone` (neutral accent positive warning danger info muted), `size` (xs sm md lg xl 2xl 3xl 4xl), `weight`, `variant` (solid soft outline ghost), `w h minw maxw` (× 4px, `full`, or `[raw]`), `gap pad padx pady`, `radius`, `align` (start center end between), `cols`, `bg fg border shadow aspect opacity`. Formats (`fmt:` on text, stat, slider and charts): `usd` (or any currency code) `pct` `int` `compact` `0`–`9` decimals `mmss` `date` `time`. States: `checked unchecked selected highlighted open pressed hover focus disabled dragging moving empty`.
 
 ## Components of your own
 
@@ -59,7 +59,7 @@ A fence indented under an element is that element's body; a fence on its own lin
 | ` ```js ` | alone (logic) | sandboxed: `state`, `set`, `push`, `on(action)`, `derive`, `every`, `after`; only its widget's state |
 | ` ```vega-lite ` | `chart @rows` | a Vega-Lite spec; the collection is its data |
 | ` ```css ` | alone | CSS scoped to the widget |
-| ` ```html ` | alone | sanitized HTML, no scripts |
+| ` ```html ` | alone | sanitized HTML, no scripts; `{#id}` in it reads state, live |
 | ` ```json ` | alone, or `data @name` | a raw IR node, or a collection's rows |
 
 Code blocks run sandboxed with only the capabilities the widget hands them: read and write its own state, draw, fire and handle its actions. No network, no files, no DOM. The design is one WebAssembly runtime everywhere (the browser's wasm on the web, wasmtime in gpui, wasm3 on the iPhone, which has no JIT), with JavaScript running in QuickJS compiled to wasm so the agent can write and fix blocks fast; compiled languages (Rust, Zig, C to wasm) are for heavy blocks. Canvas code emits draw commands the host paints. On the web this ships today: `logic` and `canvas` run in QuickJS-in-wasm inside a worker, with four host functions (set, log, error, timer), values crossing as JSON, a 3s deadline per call and a 64 MB cap. Unknown names throw, and there is no `Intl`, `setTimeout` or `fetch`. gpui and SwiftUI don't run code blocks yet.
@@ -103,23 +103,23 @@ card "Stays"
 
 ### Content
 
-- `text`: text, live: `text "{#n} left" size:sm tone:muted`
+- `text`: text, live: `text "{#n} left" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`): `text "**{#n}** raised" fmt:usd` / `"- **Warmer:** Portland by 3°F"`
 - `title`: a heading: `title "Aurora"`
 - `badge`: a small label: `badge "New" tone:accent icon:sparkle`
 - `icon`: an icon from the uniform set: `icon bed` (or `icon ^kind`)
 - `avatar`: an image url, emoji or initials: `avatar ^photo` / `avatar "Zach Sents"`
 - `image`: an image: `image src:^url aspect:[16/9] alt:"Lisbon"`
-- `stat`: a label over a big value: `stat "Revenue" "$12.4k" delta:4.2`
+- `stat`: a label over a big value; `fmt:` `prefix:` `suffix:` format it: `stat "Revenue" "$12.4k" delta:4.2` / `stat "Raised" #total fmt:usd`
 - `kbd`: a key cap: `kbd "⌘K"`
 - `link`: a link; external links open in a new tab: `link "Docs" href:"https://ui-sdk.dev"`
 - `item`: an item in a menu, list, accordion or tree: `item "Copy" icon:copy !copy`
 - `heading`: a section heading: `heading "Recent"`
-- `caption`: small secondary text: `caption "Updated 2m ago"`
+- `caption`: small secondary text, with inline Markdown and `fmt:` like `text`: `caption "Updated 2m ago"`
 - `code`: inline code: `code "npm i jot"`
 
 ### Controls
 
-- `button`: a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number: `button "Save" tone:accent !save` / `button icon:trash label:"Delete" ?delete`
+- `button`: a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`): `button "Save" tone:accent !save` / `button icon:trash label:"Delete" ?delete` / `button "Copy list" icon:copy copy:#list`
 - `tabs`: tabs: `tabs #view` with `tab "Overview"` children whose children are the panel
 - `tab`: one tab and its panel: `tab "Activity" icon:bell badge:3`
 - `meter`: a meter, 0..1 or `max:`: `meter ^price / 400` / `meter #cpu max:100 "CPU"`
@@ -134,7 +134,7 @@ card "Stays"
 - `toggle`: a button that stays pressed; `icon:` for an icon-only one: `toggle #pin "Pin" icon:star`
 - `switch`: an on/off switch beside its label: `switch #wifi "Wi-Fi" =on`
 - `checkbox`: a checkbox with its label and an optional description; `^field` binds it to a row: `checkbox #terms "I agree to the terms" "Required to continue"`
-- `slider`: a slider over a range with its value shown; `step:` `unit:`: `slider #nights 1..14 =5 "Nights"`
+- `slider`: a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 "Nights"` / `slider #save 0..7000 =500 prefix:"$" fmt:int ticks:0,3500,7000`
 - `segmented`: a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`
 - `select`: a select from options, children `item`s or a bound `@collection`; `multiple` (its value a list: `="a,b"` picks two), `placeholder:`, `> popup :above`: `select #room "Room" single | double | suite`
 - `input`: a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events: `input #email kind:email placeholder:"you@example.com" required`
@@ -195,10 +195,10 @@ card "Stays"
 
 - `table`: a data grid over `@rows`; children `column "Name" ^field` (a column's own children are its cell template). Flags: `select` (checkbox column), props `sort:#s` `filter:#q` `limit:`, `h:` for a scrolling height; `!sort` `!select` `!activate` `!copy`. `table @people #picked select sort:#by filter:#q h:[360px]`
 - `column`: a table column: header text, then the cell's value; its own children are a cell template drawn per row. `align:end mono w:[120px]`. `column "Status" ^status` / `column "Done"` + child `checkbox ^done`
-- `bars`: a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height. `bars @sales x:month y:revenue color:region stack h:[220px]`
-- `lines`: a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series. `lines @visits x:day y:count color:source`
-- `area`: an area chart, like `lines`; `stack` stacks the series. `area @usage x:day y:gb color:plan stack`
-- `scatter`: a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size. `scatter @cars x:hp y:mpg color:origin`
+- `bars`: a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` formats them. `bars @sales x:month y:revenue color:region stack h:[220px]`
+- `lines`: a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series; `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` formats the values (axis, labels, tooltip). `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss`
+- `area`: an area chart, like `lines` (`highlight:`, `labels`, `fmt:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`
+- `scatter`: a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size; `highlight:`, `labels`, `fmt:` as on `lines`. `scatter @cars x:hp y:mpg color:origin`
 - `donut`: a donut chart: `theta:` the value, `color:` the category (or `y:` / `x:`). `donut @share theta:value color:browser`
 - `histogram`: a histogram of one numeric field: `x:` the field, `bins:` how many. `histogram @orders x:total bins:20`
 - `sparkline`: a tiny line with no axes for a trend inline: `y:` the value (`x:` optional, else the row order); `area` fills under it. `sparkline @trend y:v tone:positive`
@@ -207,7 +207,7 @@ card "Stays"
 - `audio`: an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio "Episode 12" "The data issue" src:"/media/ep12.mp3"`
 - `empty`: an empty state: a title, a description, `icon:`; children are its actions. `empty "No results" "Try another search" icon:search`
 - `avatars`: an overlapping group of avatars from `@people` (each row's `avatar`/`photo`/`image` or its `name` initials), `max:4` then +N. `avatars @team max:4`
-- `kv`: a key/value list: children `item "Label" "value"` (or `item "Label" ^field`, or the item's own children as the value). `kv` + `item "Plan" "Pro"`
+- `kv`: a key/value list: children `item "Label" "value"` (or `item "Label" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it). `kv` + `item "Plan" "Pro"`
 
 ### Fenced blocks
 
@@ -215,7 +215,7 @@ card "Stays"
 - `canvas`: a sandboxed draw script with a tiny draw API
 - `chart`: a Vega-Lite spec; `@collection` fills its data
 - `data`: `data @name` + a JSON fence: a collection
-- `html`: raw HTML
+- `html`: raw HTML; `{#id}` in it reads state, live (escaped)
 - `json`: a raw widget-IR node in JSON
 - `style`: CSS scoped to this widget
 - `logic`: sandboxed JS that may only read and write this widget's state
@@ -251,7 +251,7 @@ card "Stays"
 - `+pad`: a 2D pad: press or drag to pick a point, or focus its thumb and use the arrows (Shift, PageUp/PageDown, Home/End); `#id` holds `{x,y}` from 0 to 1 (y grows upward); its `!action` fires when a gesture settles: `col #mix +pad label:"Mix" h:[180px] !mixed` (`createArea`)
 - `+pan`: pans and zooms its content: drag empty space, scroll, pinch or Ctrl/Cmd+scroll; focus it and press + − 0 (and arrows); Space+drag pans from anywhere; `#id` holds `{x,y,zoom}`: `card "Floor plan" #view +pan h:[260px]` (`createViewport`)
 - `+connect`: children marked `port` can be wired: drag from one port to another, or focus a port, press Enter, pick a port with the arrows and press Enter (Escape cancels, Delete unplugs); `#id` holds `[{from,to}]`: `row #wires +connect` with `card "Prompt" port` children (`createConnect`)
-- `+spans`: ranges on tracks, like a schedule: drag empty track to draw, drag a span to move it, pull its ends to resize; focused span: arrows move, Shift+arrows resize, Up/Down change track, Delete removes; tracks are its options, spans its `@collection` (or `#id`) of `{id,track,start,end,title}`: `card "Rooms" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h` (`createSpans`)
+- `+spans`: ranges on tracks, like a schedule: drag empty track to draw, drag a span to move it, pull its ends to resize; focused span: arrows move, Shift+arrows resize, Up/Down change track, Delete removes; tracks are its options, spans its `@collection` (or `#id`) of `{id,track,start,end,title,tone}`; `readonly` only shows them, `mark:#v` draws a line across the tracks at v: `card "Rooms" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h` (`createSpans`)
 - `+preview`: its options preview before they're chosen: hover or arrow to an option and `#id` shows it, click/Enter/Space keeps it (firing `!action`), Escape or leaving puts it back; a press can slide across options: `row #font +preview Inter | Georgia | Menlo !font` (`createPreview`)
 - `+drag`: a drag of the element (3px threshold, pointer captured, Escape cancels) fires its `!action` with `{dx,dy}` when it ends, and writes that to `#id`; focused, the arrows send 10px steps (Shift 50): `card "Drag me" #delta +drag !dragged` (`bindDrag`)
 - `+fling`: a card you throw sideways: momentum (velocity × projection) decides whether it flies off left or right or springs back, it rubber-bands past `limit:`, and a fling fires `!action` with the side and sets `#id`; Left/Right arrows fling, Escape springs back; it returns when `#id` is cleared: `card "Swipe me" #swiped +fling !swiped` (`createVelocityTracker + projectDistance + solveSpring + rubberBand (@ui-sdk/core/gesture)`)

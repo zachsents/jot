@@ -43,14 +43,14 @@ The full results, per scenario, with render, behavior, stress and accessibility 
 
 ### OpenAI's own demos
 
-We also rebuilt the 23 widgets OpenAI shows in its [GPT-6](https://openai.com/index/gpt-6-for-everyone/) and [Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/) posts, each in Jot and in their format. 13 match closely and 10 partly. Here Jot doesn't save tokens:
+We also rebuilt the 23 widgets OpenAI shows in its [GPT-6](https://openai.com/index/gpt-6-for-everyone/) and [Intelligent UI](https://openai.com/index/how-we-built-intelligent-ui/) posts, each in Jot and in their format. 14 match closely and 9 partly. Here Jot comes out even:
 
 | | Their format | Jot | |
 |---|---:|---:|---:|
-| Claude tokens | 31,664 | 33,185 | Jot 5% larger |
-| o200k tokens | 22,255 | 23,464 | Jot 5% larger |
+| Claude tokens | 31,696 | 31,791 | Jot 0.3% larger |
+| o200k tokens | 22,268 | 22,405 | Jot 0.6% larger |
 
-Their demos are mostly prose answers with a widget inside, and Markdown is already the cheapest way to write prose. Jot text has no inline bold or lists yet, and formatting a value takes a logic block. [bench/openai-parity/RESULTS.md](bench/openai-parity/RESULTS.md) has the side-by-sides, the per-widget table and every gap, ranked.
+Their demos are mostly prose answers with a widget inside, and Markdown is already the cheapest way to write prose. Jot's text takes inline Markdown and `fmt:` formats a value where it's shown, so the prose and the numbers cost about what they cost them; a lookup or a rounding still takes a logic block. [bench/openai-parity/RESULTS.md](bench/openai-parity/RESULTS.md) has the side-by-sides, the per-widget table and every gap, ranked.
 
 ## What's in it
 
