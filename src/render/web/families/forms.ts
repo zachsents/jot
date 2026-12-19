@@ -91,7 +91,10 @@ function wireStates(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement, names 
  */
 function labelled(r: WebRenderer, n: IRNode, ctx: Ctx, control: HTMLElement, named: HTMLElement = control, opts: { label?: HTMLElement; inline?: boolean } = {}) {
   if (!n.text) {
-    named.setAttribute("aria-label", r.ariaName(n, ctx))
+    // a button keeps its visible words at the start of its name ("Browse…, docs"), so speech input can say what it sees
+    const name = r.ariaName(n, ctx)
+    const shown = named.localName === "button" ? (named.textContent ?? "").trim() : ""
+    named.setAttribute("aria-label", shown && !name.toLowerCase().includes(shown.toLowerCase()) ? `${shown}, ${name}` : name)
     named.dataset.jotAutoname = ""
     return control
   }

@@ -29,10 +29,25 @@ export function wireToggles(r: WebRenderer, n: IRNode, b: HTMLElement) {
   const toggles = n.props.toggles ?? n.props.opens
   if (!(isExpr(toggles) && toggles.k === "state")) return
   b.dataset.toggles = toggles.id
-  b.setAttribute("aria-controls", `${r.scopeId}-${toggles.id}`)
   r.shared.set(`anchor:${toggles.id}`, b)
+  // aria-controls names an element that's there: an overlay's content carries `<scope>-<id>` already, any other
+  // target (a panel, a card) gets it on its element; with nothing drawn yet, the button names nothing
+  const controls = () => {
+    const want = `${r.scopeId}-${toggles.id}`
+    let el: Element | null = document.getElementById(want)
+    const node = el ? undefined : r.nodeById(toggles.id)
+    if (!el && node) {
+      el = r.el.querySelector(`[data-key="${CSS.escape(node.key)}"]`)
+      if (el && !el.id) el.id = want
+    }
+    if (el?.id) {
+      if (b.getAttribute("aria-controls") !== el.id) b.setAttribute("aria-controls", el.id)
+    } else b.removeAttribute("aria-controls")
+  }
   r.watch(b, () => {
     b.setAttribute("aria-expanded", String(!!r.store.get(toggles.id)))
+    controls()
+    queueMicrotask(controls)
     // the target may stream in after the button: this runs again on each render
     const target = r.nodeById(toggles.id)
     const popup = target ? componentImpl(target.type)?.popup : undefined

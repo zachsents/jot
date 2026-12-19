@@ -918,7 +918,8 @@ registerElementTrait("spans", {
       return Array.isArray(v) ? (v as any[]).filter((s) => s && typeof s === "object" && s.track !== undefined).map((s, i) => ({ ...s, id: String(s.id ?? `s${i}`), track: String(s.track), start: Number(s.start), end: Number(s.end) })) : []
     }
     let made = 0
-    const labelOf = (s: SpanRow) => `${s.title ?? "Span"}, ${s.track}, ${f(s.start)} to ${f(s.end)}`
+    // the name starts with what the range shows (its title, then its time as drawn), so speech matches sight
+    const labelOf = (s: SpanRow) => `${s.title || "Span"} ${f(s.start)}–${f(s.end)}, ${s.track}`
     const inst = instance("spans", { spans: source(), draft: null }, (context) =>
       createSpans(context, {
         key: "spans",
@@ -1004,7 +1005,9 @@ registerElementTrait("spans", {
           b.dataset.spanEdge = "end"
           const text = h("span", "jot-span-title")
           const time = h("span", "jot-span-time")
-          sel.append(a, text, time, b)
+          // a space between title and time (a flex column drops it from the layout): text read off the range is
+          // "Standup 9:30–11:00", not "Standup9:30–11:00"
+          sel.append(a, text, " ", time, b)
           const id = row.id
           sel.addEventListener("pointerdown", (e) => sp.spanPointerdown(e, id))
           sel.addEventListener("keydown", (e) => sp.keydown(e, id))

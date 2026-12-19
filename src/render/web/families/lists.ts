@@ -1078,6 +1078,8 @@ registerComponent("waterfall", {
     const el = h("ui-waterfall", "jot-waterfall")
     el.setAttribute("aria-label", String(evalValue(n.props.label, r.scope(ctx)) ?? (n.text ? r.label(n, ctx) : "Timing")))
     ;(el as any).format = { style: "unit", unit: "millisecond", unitDisplay: "narrow", maximumFractionDigits: 0 }
+    // a bar's name starts with the duration it shows ("182 ms"), so what's read matches what's drawn
+    ;(el as any).getBarLabel = (item: any) => `${fmt(Math.round(Number(item?.duration) || 0))} ms, starts at ${fmt(Math.round(Number(item?.start) || 0))} ms`
     const head = h("ui-waterfall-header-row", "jot-wf-head")
     const nameH = h("ui-waterfall-column-header", "jot-wf-colname", str(r, ctx, n.props.name, n.text ? r.label(n, ctx) : "Span"))
     const timeH = h("ui-waterfall-column-header", "jot-wf-coltime")
@@ -1337,13 +1339,21 @@ registerComponent("stepper", {
       const b = h("button", "jot-step-btn")
       b.type = "button"
       const ind = h("ui-stepper-indicator", `jot-step-ind ${partClass(n, "indicator")}`)
-      ind.append(h("span", "jot-step-num", c.props.icon ? "" : String(i + 1)))
+      // the button shows the step's number, so its name is that number and the title beside it ("2 Team"):
+      // speech input can say what it sees
+      const sid = `${r.scopeId}-${n.key}${ctx.itemKey ? `-${ctx.itemKey}` : ""}-step${i}`
+      const num = h("span", "jot-step-num", c.props.icon ? "" : String(i + 1))
+      num.id = `${sid}-num`
+      b.setAttribute("aria-labelledby", c.props.icon ? `${sid}-title` : `${sid}-num ${sid}-title`)
+      ind.append(num)
       if (c.props.icon) ind.firstElementChild!.append(icon(str(r, ctx, c.props.icon), 13))
       ind.append(icon("check", 13))
       b.append(ind)
       trig.append(b)
       const text = h("div", "jot-step-text")
-      text.append(h("ui-stepper-title", "jot-step-title", textOf(r, c, ctx)))
+      const title = h("ui-stepper-title", "jot-step-title", textOf(r, c, ctx))
+      title.id = `${sid}-title`
+      text.append(title)
       if (c.props.sub !== undefined) text.append(h("ui-stepper-description", "jot-step-desc", str(r, ctx, c.props.sub)))
       it.append(trig, text)
       if (i < steps.length - 1) it.append(h("ui-stepper-separator", "jot-step-sep"))

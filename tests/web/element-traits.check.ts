@@ -424,9 +424,9 @@ await section("connect", async () => {
 
 await section("spans", async () => {
   await render(block("spans"))
-  const span = (title: string) => `.jot-root .jot-span[aria-label^="${title},"]`
+  const span = (title: string) => `.jot-root .jot-span[aria-label^="${title} "]`
   ok("three spans on named tracks", (await d.eval(`document.querySelectorAll(".jot-span").length`)) === 3)
-  ok("each span is named with its time", (await attr(span("Standup"), "aria-label")) === "Standup, Atlas, 9:30 to 11:00")
+  ok("each span is named with its time", (await attr(span("Standup"), "aria-label")) === "Standup 9:30–11:00, Atlas")
   await d.focus(span("Standup"))
   await d.key("ArrowRight")
   const b1 = (await state()).bookings.find((b: any) => b.id === "b1")
@@ -435,7 +435,7 @@ await section("spans", async () => {
   ok("Shift+ArrowRight moves its end", (await state()).bookings.find((b: any) => b.id === "b1").end === 12)
   await d.key("ArrowDown")
   ok("ArrowDown moves it to the next track", (await state()).bookings.find((b: any) => b.id === "b1").track === "Birch")
-  ok("focus stays on it", ((await d.active())?.label ?? "").startsWith("Standup, Birch"), JSON.stringify(await d.active()))
+  ok("focus stays on it", ((await d.active())?.label ?? "").startsWith("Standup ") && ((await d.active())?.label ?? "").endsWith(", Birch"), JSON.stringify(await d.active()))
   ok("!booked fires", (await events("booked")).length === 3)
   const track = await box(".jot-root .jot-spans-track")
   const hour = track.w / 8
