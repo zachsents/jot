@@ -6,12 +6,12 @@
  "light": true,
  "source": "frame at 0:46 of the 'GDP explained simply' learning video (vimeo 1233622912), light mode",
  "match": "close",
- "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Jot's sliders are blue-filled with a mono value, and the 710 reads without a dollar sign. Start values (600/200/170/30) and slider ranges are guessed.",
+ "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Jot's sliders are blue-filled, and their $710B readouts are a def row over a bare slider. Start values (600/200/170/30) and slider ranges are guessed.",
  "gaps": [
   {
    "gap": "dollar prefix on the slider value",
    "kind": "vocab",
-   "detail": "Theirs reads $710B. A `prefix:\"$\"` prop beside `unit:` on slider would match."
+   "detail": "Theirs reads $710B, which Jot draws as a def row of label and value over a slider with no head. A `prefix:\"$\"` prop beside `unit:` on slider would make each one line."
   },
   {
    "gap": "trend icon",
@@ -21,7 +21,7 @@
   {
    "gap": "flat grey pill sliders, uppercase caption, pill reset button",
    "kind": "limit",
-   "detail": "House look: Jot's slider is a blue-filled line with a mono value, and the button is a squarer outline."
+   "detail": "House look: Jot's slider is a blue-filled line, and the button is a squarer outline."
   }
  ]
 }
