@@ -197,6 +197,10 @@ if (want("live")) {
   const { runLive } = await import("./live")
   results.live = await runLive()
 }
-writeFileSync(prevPath, JSON.stringify(results, null, 1))
-writeFileSync(join(out, "latest.md"), (await import("./report")).markdown(results))
-console.log(`wrote ${prevPath}`)
+// DRY=1: a trial run (while writing a scenario) prints its checks and writes nothing
+if (process.env.DRY) console.log("dry run: nothing written")
+else {
+  writeFileSync(prevPath, JSON.stringify(results, null, 1))
+  writeFileSync(join(out, "latest.md"), (await import("./report")).markdown(results))
+  console.log(`wrote ${prevPath}`)
+}
