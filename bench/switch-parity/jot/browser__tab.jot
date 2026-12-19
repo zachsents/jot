@@ -1,2 +1,2 @@
-col aspect:[1.6] bg:[#000] center
-  text "Nothing held" tone:muted
+meta title:Tab aspect:wide ratio:1.6 min:2x2 size:6x4 grows
+feed tool:browser_view args:@input every:2000 ratio:1.6 interactive !browser_input

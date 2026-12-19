@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 10,
+  "jotComponents": 6,
   "origComponents": 6
  },
  "shot": {
@@ -27,19 +27,41 @@
    "chars": 682
   },
   "jot": {
-   "claude": 84,
-   "o200k": 68,
-   "chars": 205
+   "claude": 56,
+   "o200k": 44,
+   "chars": 138
   },
   "jotWire": {
-   "claude": 423,
-   "o200k": 277,
-   "chars": 929
+   "claude": 280,
+   "o200k": 182,
+   "chars": 603
   },
   "data": {
-   "claude": 50,
-   "o200k": 33,
-   "chars": 88
+   "claude": 43,
+   "o200k": 29,
+   "chars": 78
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the heading reads /title, the picture is the plate",
+   "ok": true
+  },
+  {
+   "name": "one status line per row, its figures at the end",
+   "ok": true
+  },
+  {
+   "name": "an empty /empty draws no caption",
+   "ok": true
+  },
+  {
+   "name": "no rows: no lines, the empty caption says so",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

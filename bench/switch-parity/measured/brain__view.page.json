@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 1,
+  "jotComponents": 3,
   "origComponents": 1
  },
  "shot": {
@@ -27,19 +27,33 @@
    "chars": 301
   },
   "jot": {
-   "claude": 102,
-   "o200k": 65,
-   "chars": 250
+   "claude": 315,
+   "o200k": 222,
+   "chars": 641
   },
   "jotWire": {
-   "claude": 196,
-   "o200k": 119,
-   "chars": 437
+   "claude": 559,
+   "o200k": 332,
+   "chars": 1034
   },
   "data": {
-   "claude": 0,
-   "o200k": 0,
-   "chars": 0
+   "claude": 464,
+   "o200k": 359,
+   "chars": 691
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the heat map draws 25 cells, each with its value",
+   "ok": true
+  },
+  {
+   "name": "the host hears the title: Print bed heat map",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

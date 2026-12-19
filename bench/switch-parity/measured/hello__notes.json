@@ -27,19 +27,33 @@
    "chars": 407
   },
   "jot": {
-   "claude": 15,
-   "o200k": 12,
-   "chars": 30
+   "claude": 18,
+   "o200k": 13,
+   "chars": 39
   },
   "jotWire": {
-   "claude": 140,
-   "o200k": 88,
-   "chars": 296
+   "claude": 151,
+   "o200k": 95,
+   "chars": 322
   },
   "data": {
    "claude": 45,
    "o200k": 25,
    "chars": 82
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "one line per note, its text",
+   "ok": true
+  },
+  {
+   "name": "a new note appears at the end",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

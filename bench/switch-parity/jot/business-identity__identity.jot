@@ -1,15 +1,9 @@
-col gap:2
-  col @top
-    title ^title size:sm
-  col @fields
-    row align:between gap:3
-      text ^label
-      text ^value size:sm tone:muted
+col
+  title @title
+  kv @fields
+    item ^label ^value alert:^alert
   col @due
-    row gap:2
-      text ^label
-      text ^detail size:sm tone:muted
+    status ^label detail:^detail
   col @warnings
-    text ^label
-  col @top
-    caption ^none
+    status ^label alert:^alert
+  caption @none

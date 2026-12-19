@@ -1,1 +1,224 @@
-{"docs": [{"doc": "c4462eab65e22b3f", "title": "Garden planner upgrade: agreed directions", "format": "page", "source": "https://core.example.ts.net/p/5f5ecfe6b4ba489e856e21f043003669", "detail": "332 words", "threads": 0, "comments": 0, "opened": 1797202645277}, {"doc": "9e50c02a9e65d19f", "title": "Campsite shortlist: lakeside", "format": "page", "source": "https://core.example.ts.net/p/8999eb5515108c3b32ff25551297d2e0", "detail": "1,678 words", "threads": 0, "comments": 0, "opened": 1797070322385}, {"doc": "b057a3bfcb4249e2", "title": "Bake sale flyer: what the survey says", "format": "page", "source": "https://core.example.ts.net/p/a0fbd8250def4aebe7b299989ecc3fb6", "detail": "2,128 words", "threads": 0, "comments": 0, "opened": 1796502694051}, {"doc": "a6ae54edf1e5b163", "title": "Sourdough from scratch: starter and oven plan", "format": "page", "source": "https://core.example.ts.net/p/2e4b59d3f73862bc062e9b0f504fbd8e", "detail": "4,550 words", "threads": 2, "comments": 0, "opened": 1796500359932}, {"doc": "6e60c3103617b7e1", "title": "Northwind: the path to a second location", "format": "page", "source": "https://core.example.ts.net/p/62b59724fbd2cd96b1c691cc9471f610", "detail": "5,209 words", "threads": 1, "comments": 0, "opened": 1796455672789}, {"doc": "8d9265cd5d6fd697", "title": "Building our own kiln (really: a small raku oven)", "format": "page", "source": "https://core.example.ts.net/p/062742a598e1d674f511d07828a8d7cd", "detail": "2,044 words", "threads": 0, "comments": 0, "opened": 1796452709560}, {"doc": "30f6862792b52bbc", "title": "Seed library v3: drawer layout", "format": "page", "source": "https://core.example.ts.net/p/b31f59440351e78fda63de688a8ee4c0", "detail": "4,373 words", "threads": 1, "comments": 0, "opened": 1796369386057}, {"doc": "90598ffb3056dd63", "title": "Fabrikam: what to add to the membership map", "format": "page", "source": "https://core.example.ts.net/p/4f387a7d1bab6aadc780d9642f653e7d", "detail": "2,463 words", "threads": 0, "comments": 0, "opened": 1796157507408}, {"doc": "5e1c4f2cb55f0ebe", "title": "Loom v8d: how to warp it", "format": "page", "source": "https://core.example.ts.net/p/d7990ccd7b20465458e4971826cd5a01", "detail": "1,138 words", "threads": 0, "comments": 0, "opened": 1796154731014}, {"doc": "df71b7a1a9a5b3b1", "title": "Spring quilt tasks: retrospective (Nov 29 – Dec 1)", "format": "page", "source": "https://core.example.ts.net/p/f9745c1cb2014a0b973492cded8d12aa", "detail": "1,734 words", "threads": 0, "comments": 0, "opened": 1796117633601}, {"doc": "a6aba37cd35fe42e", "title": "Carpool schedule: revised design", "format": "page", "source": "https://core.example.ts.net/p/f01b949dba3ec2c41c7b604bf9357aa4", "detail": "550 words", "threads": 0, "comments": 0, "opened": 1796077044057}, {"doc": "2b747e1d977d8f9d", "title": "Tuning a piano with two forks", "format": "page", "source": "https://core.example.ts.net/p/ca127e398f118d40c36d5009268bfd17", "detail": "4,057 words", "threads": 0, "comments": 0, "opened": 1795913502859}, {"doc": "0045709a64c8eaf9", "title": "Meditations", "format": "epub", "source": "/Users/me/scratch/reader-toc/dl/meditations.epub", "detail": "62,176 words", "threads": 0, "comments": 0, "opened": 1795838506398}, {"doc": "a7468c6851652691", "title": "Attention Is All You Need", "format": "pdf", "source": "https://arxiv.org/abs/1706.03762", "detail": "15 pages", "threads": 0, "comments": 0, "opened": 1795838501168}, {"doc": "191f0fc3a1722ffc", "title": "Library access: cards + lockers (brainstorm)", "format": "page", "source": "https://core.example.ts.net/p/b98851fd15b2a9caf59209d98780fa45", "detail": "1,011 words", "threads": 0, "comments": 0, "opened": 1795837356835}, {"doc": "2465ebc4c7c52ea8", "title": "How much does a postcard hold?", "format": "markdown", "source": "/Users/me/scratch/reader-notes/messages.md", "detail": "211 words", "threads": 0, "comments": 0, "opened": 1795815966449}, {"doc": "494f53eee849910d", "title": "Why kettles hum", "format": "markdown", "source": "/Users/me/scratch/reader-notes/engines.md", "detail": "299 words", "threads": 1, "comments": 0, "opened": 1795815965936}, {"doc": "1b5ad53827852011", "title": "Bees, explained: a primer on the hive", "format": "pdf", "source": "https://core.example.ts.net/p/b60d10a3468637ca11e49a0b93928ae9/pdf", "detail": "22 pages", "threads": 1, "comments": 0, "opened": 1795770882999}, {"doc": "34b5412a3c3d17a2", "title": "Math check", "format": "page", "source": "https://core.example.ts.net/p/8eb56d70db8c56ba647272b24bd6ee62", "detail": "24 words", "threads": 0, "comments": 0, "opened": 1795750908750}, {"doc": "ddfc463d3391cd2f", "title": "Marionette rig v2: 15 strings and a swivel bar in the proportional frame", "format": "page", "source": "https://core.example.ts.net/p/688a4628fc3cee729ed47114bfd79293", "detail": "3,670 words", "threads": 0, "comments": 0, "opened": 1795750906565}, {"doc": "197b261e8d2949d5", "title": "Pride and Prejudice", "format": "epub", "source": "/Users/me/scratch/reader/t/pp.epub", "detail": "131,372 words", "threads": 0, "comments": 0, "opened": 1795750906508}, {"doc": "d4f61c3733861e96", "title": "Maxwell's equations", "format": "web", "source": "https://en.wikipedia.org/wiki/Maxwell%27s_equations", "detail": "19,879 words", "threads": 1, "comments": 0, "opened": 1795749376843}]}
+{
+ "docs": [
+  {
+   "doc": "c4462eab65e22b3f",
+   "title": "Garden planner upgrade: agreed directions",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/5f5ecfe6b4ba489e856e21f043003669",
+   "detail": "332 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1797202645277
+  },
+  {
+   "doc": "9e50c02a9e65d19f",
+   "title": "Campsite shortlist: lakeside",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/8999eb5515108c3b32ff25551297d2e0",
+   "detail": "1,678 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1797070322385
+  },
+  {
+   "doc": "b057a3bfcb4249e2",
+   "title": "Bake sale flyer: what the survey says",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/a0fbd8250def4aebe7b299989ecc3fb6",
+   "detail": "2,128 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1796502694051
+  },
+  {
+   "doc": "a6ae54edf1e5b163",
+   "title": "Sourdough from scratch: starter and oven plan",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/2e4b59d3f73862bc062e9b0f504fbd8e",
+   "detail": "4,550 words",
+   "threads": 2,
+   "comments": 0,
+   "opened": 1796500359932
+  },
+  {
+   "doc": "6e60c3103617b7e1",
+   "title": "Northwind: the path to a second location",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/62b59724fbd2cd96b1c691cc9471f610",
+   "detail": "5,209 words",
+   "threads": 1,
+   "comments": 0,
+   "opened": 1796455672789
+  },
+  {
+   "doc": "8d9265cd5d6fd697",
+   "title": "Building our own kiln (really: a small raku oven)",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/062742a598e1d674f511d07828a8d7cd",
+   "detail": "2,044 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1796452709560
+  },
+  {
+   "doc": "30f6862792b52bbc",
+   "title": "Seed library v3: drawer layout",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/b31f59440351e78fda63de688a8ee4c0",
+   "detail": "4,373 words",
+   "threads": 1,
+   "comments": 0,
+   "opened": 1796369386057
+  },
+  {
+   "doc": "90598ffb3056dd63",
+   "title": "Fabrikam: what to add to the membership map",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/4f387a7d1bab6aadc780d9642f653e7d",
+   "detail": "2,463 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1796157507408
+  },
+  {
+   "doc": "5e1c4f2cb55f0ebe",
+   "title": "Loom v8d: how to warp it",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/d7990ccd7b20465458e4971826cd5a01",
+   "detail": "1,138 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1796154731014
+  },
+  {
+   "doc": "df71b7a1a9a5b3b1",
+   "title": "Spring quilt tasks: retrospective (Nov 29 – Dec 1)",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/f9745c1cb2014a0b973492cded8d12aa",
+   "detail": "1,734 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1796117633601
+  },
+  {
+   "doc": "a6aba37cd35fe42e",
+   "title": "Carpool schedule: revised design",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/f01b949dba3ec2c41c7b604bf9357aa4",
+   "detail": "550 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1796077044057
+  },
+  {
+   "doc": "2b747e1d977d8f9d",
+   "title": "Tuning a piano with two forks",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/ca127e398f118d40c36d5009268bfd17",
+   "detail": "4,057 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795913502859
+  },
+  {
+   "doc": "0045709a64c8eaf9",
+   "title": "Meditations",
+   "format": "epub",
+   "source": "/Users/me/scratch/reader-toc/dl/meditations.epub",
+   "detail": "62,176 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795838506398
+  },
+  {
+   "doc": "a7468c6851652691",
+   "title": "Attention Is All You Need",
+   "format": "pdf",
+   "source": "https://arxiv.org/abs/1706.03762",
+   "detail": "15 pages",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795838501168
+  },
+  {
+   "doc": "191f0fc3a1722ffc",
+   "title": "Library access: cards + lockers (brainstorm)",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/b98851fd15b2a9caf59209d98780fa45",
+   "detail": "1,011 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795837356835
+  },
+  {
+   "doc": "2465ebc4c7c52ea8",
+   "title": "How much does a postcard hold?",
+   "format": "markdown",
+   "source": "/Users/me/scratch/reader-notes/messages.md",
+   "detail": "211 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795815966449
+  },
+  {
+   "doc": "494f53eee849910d",
+   "title": "Why kettles hum",
+   "format": "markdown",
+   "source": "/Users/me/scratch/reader-notes/engines.md",
+   "detail": "299 words",
+   "threads": 1,
+   "comments": 0,
+   "opened": 1795815965936
+  },
+  {
+   "doc": "1b5ad53827852011",
+   "title": "Bees, explained: a primer on the hive",
+   "format": "pdf",
+   "source": "https://core.example.ts.net/p/b60d10a3468637ca11e49a0b93928ae9/pdf",
+   "detail": "22 pages",
+   "threads": 1,
+   "comments": 0,
+   "opened": 1795770882999
+  },
+  {
+   "doc": "34b5412a3c3d17a2",
+   "title": "Math check",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/8eb56d70db8c56ba647272b24bd6ee62",
+   "detail": "24 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795750908750
+  },
+  {
+   "doc": "ddfc463d3391cd2f",
+   "title": "Marionette rig v2: 15 strings and a swivel bar in the proportional frame",
+   "format": "page",
+   "source": "https://core.example.ts.net/p/688a4628fc3cee729ed47114bfd79293",
+   "detail": "3,670 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795750906565
+  },
+  {
+   "doc": "197b261e8d2949d5",
+   "title": "Pride and Prejudice",
+   "format": "epub",
+   "source": "/Users/me/scratch/reader/t/pp.epub",
+   "detail": "131,372 words",
+   "threads": 0,
+   "comments": 0,
+   "opened": 1795750906508
+  },
+  {
+   "doc": "d4f61c3733861e96",
+   "title": "Maxwell's equations",
+   "format": "web",
+   "source": "https://en.wikipedia.org/wiki/Maxwell%27s_equations",
+   "detail": "19,879 words",
+   "threads": 1,
+   "comments": 0,
+   "opened": 1795749376843
+  }
+ ]
+}

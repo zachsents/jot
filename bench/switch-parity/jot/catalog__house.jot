@@ -1,25 +1,28 @@
 tabs
   tab "Today"
-    title "Move-in checklist"
+    row
+      mark needs
+      title "Move-in checklist"
     col @todo
-      checkbox ^done "{^label}" "{^detail}" !todo_toggle
-    input #step placeholder:"Add a step" +history !todo_add
-    row gap:2
-      text "2:00 PM" size:sm tone:muted w:[68px]
+      checkbox ^done "{^label}" "{^detail}" args:id !todo_toggle
+    input placeholder:"Add a step" args:list=move-in field:label !todo_add
+    row
+      caption "2:00 PM" minw:17
+      mark conflict
       text "Keys handover"
     kv
-      item "Deposit" "$1,800" tone:danger
-    row align:between
-      text "Movers ETA"
-      text "25:00" mono
+      item "Deposit" "$1,800" alert:true
+    row
+      mark running
+      text "Movers ETA" grow
+      timer left:1500000 asof:1797645600000 running:true
   tab "Photos"
-    scroll
-      row @photos gap:2
-        image src:^url alt:^caption h:[160px]
-    carousel @layers
+    gallery @photos
+      image src:^url alt:^caption
+    gallery @layers slider
       image src:^url alt:^caption
   tab "Board"
-    grid cols:3
-      caption "printers/printer-p1p"
-      caption "spotify/playing"
-      caption "browser/preview"
+    grid cols:3 min:220 divided
+      widget src:printers/printer-p1p
+      widget src:spotify/playing
+      widget src:browser/preview input:[{"url":"https://example.com","every":"30m"}]

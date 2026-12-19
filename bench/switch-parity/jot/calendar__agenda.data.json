@@ -1,1 +1,15 @@
-{"rows": [{"id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z", "time": "Sat 7:30\u202fAM", "title": "Pottery", "running": false, "needsYou": false, "conflict": true}], "top": [{"day": "Next", "empty": "", "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z"}]}
+{
+ "day": "Next",
+ "rows": [
+  {
+   "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z",
+   "time": "Sat 7:30 AM",
+   "title": "Pottery",
+   "running": false,
+   "needsYou": false,
+   "conflict": true
+  }
+ ],
+ "empty": "",
+ "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z"
+}

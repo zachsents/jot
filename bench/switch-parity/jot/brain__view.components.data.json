@@ -1,1 +1,28 @@
-{"top": [{"hours": "31.5", "grams": "842", "low": true}], "usage": [{"day": "Mon", "series": "PLA", "grams": 120}, {"day": "Tue", "series": "PLA", "grams": 95}, {"day": "Wed", "series": "PLA", "grams": 160}, {"day": "Thu", "series": "PLA", "grams": 40}, {"day": "Fri", "series": "PLA", "grams": 210}, {"day": "Sat", "series": "PLA", "grams": 130}, {"day": "Sun", "series": "PLA", "grams": 87}]}
+{
+ "hours": "31.5",
+ "grams": "842",
+ "low": true,
+ "days": [
+  "Mon",
+  "Tue",
+  "Wed",
+  "Thu",
+  "Fri",
+  "Sat",
+  "Sun"
+ ],
+ "series": [
+  {
+   "name": "PLA",
+   "values": [
+    120,
+    95,
+    160,
+    40,
+    210,
+    130,
+    87
+   ]
+  }
+ ]
+}

@@ -1,1 +1,98 @@
-{"line": [{"id": "p1p-2", "label": "Bravo", "mark": "", "detail": "Printing 19% \u00b7 3h 36m left", "note": "", "alert": false, "values": [], "progress": 19, "endsAt": 1797657324981}], "cells": [{"id": "Ext", "label": "PETG", "swatch": "000000", "strong": false, "title": "Ext", "args": {"printer": "p1p-2", "slot": "ext"}, "type": "PETG", "color": "#000000"}], "nozzle": [{"id": "nozzle", "title": "Nozzle", "label": "241\u00b0C (466\u00b0F)", "strong": true, "key": "nozzle", "set": "240", "args": {"printer": "p1p-2"}, "action": "heat"}], "bed": [{"id": "bed", "title": "Bed", "label": "70\u00b0C (158\u00b0F)", "strong": true, "key": "bed", "set": "70", "args": {"printer": "p1p-2"}, "action": "heat"}]}
+{
+ "line": {
+  "id": "p1p-2",
+  "label": "Bravo",
+  "mark": "",
+  "detail": "Printing 19% · 3h 36m left",
+  "note": "",
+  "alert": false,
+  "values": [],
+  "progress": 19,
+  "endsAt": 1797657324981,
+  "cells": [
+   {
+    "label": "PETG",
+    "swatch": "000000",
+    "strong": false,
+    "title": "Ext",
+    "current": {
+     "type": "PETG",
+     "color": "000000"
+    },
+    "args": {
+     "printer": "p1p-2",
+     "slot": "ext"
+    }
+   }
+  ]
+ },
+ "heat": {
+  "cells": [
+   {
+    "title": "Nozzle",
+    "label": "241°C (466°F)",
+    "strong": true,
+    "current": {
+     "nozzle": "240"
+    },
+    "args": {
+     "printer": "p1p-2"
+    },
+    "action": "heat",
+    "groups": [
+     {
+      "key": "nozzle",
+      "choices": [
+       "Off",
+       "190",
+       "200",
+       "210",
+       "220",
+       "230",
+       "240",
+       "250",
+       "260",
+       "270",
+       "280",
+       "300"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Bed",
+    "label": "70°C (158°F)",
+    "strong": true,
+    "current": {
+     "bed": "70"
+    },
+    "args": {
+     "printer": "p1p-2"
+    },
+    "action": "heat",
+    "groups": [
+     {
+      "key": "bed",
+      "choices": [
+       "Off",
+       "35",
+       "45",
+       "55",
+       "60",
+       "65",
+       "70",
+       "80",
+       "90",
+       "100",
+       "110"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "camera": {
+  "printer": "p1p-2",
+  "fresh": true
+ }
+}

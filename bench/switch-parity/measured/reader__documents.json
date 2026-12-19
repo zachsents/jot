@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 4,
+  "jotComponents": 7,
   "origComponents": 2
  },
  "shot": {
@@ -21,7 +21,11 @@
    "ok": true
   },
   {
-   "name": "pressing a document fires !open once with that row (its doc id)",
+   "name": "threads show only when there are some (\"2 threads\" on the sourdough plan, none on the first)",
+   "ok": true
+  },
+  {
+   "name": "a press opens that row's document: reader/document with its doc id",
    "ok": true
   }
  ],
@@ -37,14 +41,14 @@
    "chars": 743
   },
   "jot": {
-   "claude": 59,
-   "o200k": 46,
-   "chars": 134
+   "claude": 93,
+   "o200k": 61,
+   "chars": 242
   },
   "jotWire": {
-   "claude": 264,
-   "o200k": 169,
-   "chars": 567
+   "claude": 363,
+   "o200k": 230,
+   "chars": 788
   },
   "data": {
    "claude": 2348,

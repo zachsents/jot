@@ -1,0 +1,19 @@
+{
+ "when": "Sun, Dec 28",
+ "nights": 2,
+ "hotel": "Casa Azul",
+ "form": {
+  "name": "",
+  "notes": "",
+  "pin": "",
+  "guests": "2",
+  "room": [
+   "king"
+  ],
+  "extras": [
+   "breakfast"
+  ],
+  "arrival": "2026-12-28T15:00",
+  "flexible": true
+ }
+}

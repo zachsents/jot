@@ -1,4 +1,4 @@
-col @top
+link open:reader/document args:doc
   row gap:2
-    link ^title !open
-    text ^detail size:sm tone:muted
+    text @title weight:medium grow truncate
+    caption @detail

@@ -1,3 +1,4 @@
-col @top gap:1
-  image src:^image alt:^title fit:cover aspect:[1.6]
-  link "{^title}" href:^url
+meta title:"Web page" aspect:wide ratio:1.6 min:2x2 size:4x3 grows refresh:browser.preview
+  select #every "Refresh" 5m | 30m | 60m =30m
+link href:@url
+  image src:@image alt:@title fit:cover aspect:[1.6]

@@ -1,1 +1,61 @@
-{"messages": [{"who": "Sam Ortega", "mine": false, "channel": "texts", "text": "Are you around this weekend?", "at": 1797625446771, "time": "12:24 PM", "line": "Sam Ortega: Are you around this weekend?"}, {"who": "Me", "mine": true, "channel": "texts", "text": "Yes, Saturday works", "at": 1797626046771, "time": "12:26 PM", "line": "Me: Yes, Saturday works"}, {"who": "Sam Ortega", "mine": false, "channel": "texts", "text": "Great, brunch at 11?", "at": 1797626646771, "time": "12:30 PM", "line": "Sam Ortega: Great, brunch at 11?"}, {"who": "Me", "mine": true, "channel": "texts", "text": "Perfect", "at": 1797627246771, "time": "12:31 PM", "line": "Me: Perfect"}, {"who": "Sam Ortega", "mine": false, "channel": "texts", "text": "Did the library book come in yet?", "at": 1797627846771, "time": "2:25 PM", "line": "Sam Ortega: Did the library book come in yet?"}, {"who": "Me", "mine": true, "channel": "texts", "text": "Not yet, I'll check tonight", "at": 1797628446771, "time": "2:40 PM", "line": "Me: Not yet, I'll check tonight"}], "top": [{"title": "Sam Ortega", "channel": "texts", "conversation": "texts:+15550100001"}]}
+{
+ "title": "Sam Ortega",
+ "channel": "texts",
+ "conversation": "texts:+15550100001",
+ "messages": [
+  {
+   "who": "Sam Ortega",
+   "mine": false,
+   "channel": "texts",
+   "text": "Are you around this weekend?",
+   "at": 1797625446771,
+   "time": "12:24 PM",
+   "line": "Sam Ortega: Are you around this weekend?"
+  },
+  {
+   "who": "Me",
+   "mine": true,
+   "channel": "texts",
+   "text": "Yes, Saturday works",
+   "at": 1797626046771,
+   "time": "12:26 PM",
+   "line": "Me: Yes, Saturday works"
+  },
+  {
+   "who": "Sam Ortega",
+   "mine": false,
+   "channel": "texts",
+   "text": "Great, brunch at 11?",
+   "at": 1797626646771,
+   "time": "12:30 PM",
+   "line": "Sam Ortega: Great, brunch at 11?"
+  },
+  {
+   "who": "Me",
+   "mine": true,
+   "channel": "texts",
+   "text": "Perfect",
+   "at": 1797627246771,
+   "time": "12:31 PM",
+   "line": "Me: Perfect"
+  },
+  {
+   "who": "Sam Ortega",
+   "mine": false,
+   "channel": "texts",
+   "text": "Did the library book come in yet?",
+   "at": 1797627846771,
+   "time": "2:25 PM",
+   "line": "Sam Ortega: Did the library book come in yet?"
+  },
+  {
+   "who": "Me",
+   "mine": true,
+   "channel": "texts",
+   "text": "Not yet, I'll check tonight",
+   "at": 1797628446771,
+   "time": "2:40 PM",
+   "line": "Me: Not yet, I'll check tonight"
+  }
+ ]
+}

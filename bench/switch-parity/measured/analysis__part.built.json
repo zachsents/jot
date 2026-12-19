@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 13,
+  "jotComponents": 8,
   "origComponents": 8
  },
  "shot": {
@@ -17,30 +17,40 @@
  },
  "behaviors": [
   {
-   "name": "the slider's range follows the row's min/max (20..80)",
-   "ok": false,
-   "detail": "0..100"
-  },
-  {
-   "name": "a slider step writes the row's value back (Width 40 -> 41)",
+   "name": "each slider's range and step come from its row (Width 20..80 in 60 steps)",
    "ok": true
   },
   {
-   "name": "and fires !part_build with the row (key width_mm) and the value",
+   "name": "its unit shows by the value (40 mm)",
    "ok": true
   },
   {
-   "name": "the Fillet checkbox writes false back and fires !part_build",
+   "name": "a slider step writes the row's value back (Width 40 → 41)",
    "ok": true
   },
   {
-   "name": "choosing silk writes it back and fires !part_build",
+   "name": "80 ms later the model calls part_build once, with script, params and every control's rows",
    "ok": true
   },
   {
-   "name": "the value stays ChoicePicker's string array shape ([\"silk\"])",
-   "ok": false,
-   "detail": "silk"
+   "name": "the answer's name comes back into the data (write-back)",
+   "ok": true
+  },
+  {
+   "name": "the Fillet checkbox and the Finish choice write back",
+   "ok": true
+  },
+  {
+   "name": "the newest call carries the newest values (fillet off, silk)",
+   "ok": true
+  },
+  {
+   "name": "the part draws in a 3D view you can turn (role img, 3D model)",
+   "ok": true
+  },
+  {
+   "name": "a failed build shows its error on the model and keeps the last good part",
+   "ok": true
   }
  ],
  "tokens": {
@@ -55,19 +65,19 @@
    "chars": 1945
   },
   "jot": {
-   "claude": 121,
-   "o200k": 90,
-   "chars": 288
+   "claude": 146,
+   "o200k": 102,
+   "chars": 358
   },
   "jotWire": {
-   "claude": 609,
-   "o200k": 400,
-   "chars": 1332
+   "claude": 597,
+   "o200k": 388,
+   "chars": 1286
   },
   "data": {
-   "claude": 429,
-   "o200k": 290,
-   "chars": 853
+   "claude": 422,
+   "o200k": 286,
+   "chars": 843
   }
  }
 }

@@ -1,1 +1,6 @@
-{"top": [{"image": "/blobs/23707c78a0f7e68f8a6eef844017d44800b1c8b6045d540d6a80c7be988abb23?type=image%2Fjpeg", "url": "https://switch.example/", "title": "Switch", "takenAt": 1797644012461}]}
+{
+ "image": "/blobs/23707c78a0f7e68f8a6eef844017d44800b1c8b6045d540d6a80c7be988abb23?type=image%2Fjpeg",
+ "url": "https://switch.example/",
+ "title": "Switch",
+ "takenAt": 1797644012461
+}

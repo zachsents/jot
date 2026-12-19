@@ -1,2 +1,2 @@
 col @notes gap:1
-  text ^text
+  text ^text truncate

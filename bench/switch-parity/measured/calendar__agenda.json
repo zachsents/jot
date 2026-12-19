@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 9,
+  "jotComponents": 8,
   "origComponents": 5
  },
  "shot": {
@@ -27,19 +27,61 @@
    "chars": 1081
   },
   "jot": {
-   "claude": 74,
-   "o200k": 60,
-   "chars": 163
+   "claude": 70,
+   "o200k": 50,
+   "chars": 179
   },
   "jotWire": {
-   "claude": 390,
-   "o200k": 256,
-   "chars": 830
+   "claude": 356,
+   "o200k": 232,
+   "chars": 756
   },
   "data": {
-   "claude": 132,
-   "o200k": 87,
-   "chars": 281
+   "claude": 125,
+   "o200k": 83,
+   "chars": 271
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the heading reads the day ('Next')",
+   "ok": true
+  },
+  {
+   "name": "a line per event: time column, mark, title",
+   "ok": true
+  },
+  {
+   "name": "only the flags that are set draw a mark (conflict: the triangle; no hand, no runner)",
+   "ok": true
+  },
+  {
+   "name": "the time column is 68px and the time stays on one line",
+   "ok": true
+  },
+  {
+   "name": "the empty caption says nothing",
+   "ok": true
+  },
+  {
+   "name": "running: the runner; invite + conflict: the hand, then the triangle (Switch's order); none: no mark and no room",
+   "ok": true
+  },
+  {
+   "name": "a long time widens its column instead of wrapping",
+   "ok": true
+  },
+  {
+   "name": "a data update redraws the marks (answered, now on: runner and triangle)",
+   "ok": true
+  },
+  {
+   "name": "clear: no heading, no lines, the caption 'Clear'",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

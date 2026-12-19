@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 12,
+  "jotComponents": 4,
   "origComponents": 1
  },
  "shot": {
@@ -27,19 +27,37 @@
    "chars": 453
   },
   "jot": {
-   "claude": 128,
-   "o200k": 100,
-   "chars": 285
+   "claude": 58,
+   "o200k": 41,
+   "chars": 153
   },
   "jotWire": {
-   "claude": 587,
-   "o200k": 380,
-   "chars": 1268
+   "claude": 283,
+   "o200k": 184,
+   "chars": 589
   },
   "data": {
-   "claude": 10,
-   "o200k": 5,
-   "chars": 12
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "no diff yet: no opener line, no head, 'No changes'",
+   "ok": true
+  },
+  {
+   "name": "the model arrives: the title on the opener, v1 → v2 +3 −1 over 3 rows",
+   "ok": true
+  },
+  {
+   "name": "the opener opens reader/diff in its own window with {diff}",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

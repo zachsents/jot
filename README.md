@@ -54,10 +54,25 @@ We also rebuilt the 23 widgets OpenAI shows in its [GPT-6](https://openai.com/in
 
 Their demos are mostly prose answers with a widget inside, and Markdown is already the cheapest way to write prose. Jot's text takes inline Markdown and `fmt:` formats a value where it's shown, so the prose and the numbers cost about what they cost them; a lookup or a rounding still takes a logic block. [bench/openai-parity/RESULTS.md](bench/openai-parity/RESULTS.md) has the side-by-sides, the per-widget table and every gap, ranked.
 
+<!-- switch-parity: written by the parity report, from bench/switch-parity/results.json -->
+### Switch's own widgets
+
+We rebuilt all 48 widget payloads [Switch](docs/SWITCH.md) serves (its house parts, the basic A2UI parts it uses and its McpApp pages) in Jot, from the same data. All 48 are rated yes (the round before: 4 yes, 40 partial, 4 no): every part and interaction works, and only Switch's own drawing differs, its SIGN font, its machine art and its native reader window. A 3D part you rebuild from its controls, live printer cameras and a browser tab you drive are now vocabulary, not escapes.
+
+| | Switch's original | Jot | |
+|---|---:|---:|---:|
+| Claude tokens, all 48 | 86,994 | 18,019 | Jot 79% smaller |
+| Claude tokens, without the 7 McpApp pages | 19,954 | 5,928 | Jot 70% smaller |
+| o200k tokens, all 48 | 60,050 | 13,432 | Jot 78% smaller |
+
+The McpApp pages are whole HTML documents in Switch, so the second row is the fairer one for the house parts. [bench/switch-parity/RESULTS.md](bench/switch-parity/RESULTS.md) has the per-widget table, side by sides of the four that couldn't be said before, and what's left.
+<!-- /switch-parity -->
+
 ## What's in it
 
-- **107 components**:
+- **119 components**:
   - layout, content, forms, lists, overlays and data (table, charts, timeline, calendar, tree);
+  - live parts a host feeds (status lines and marks, timers, camera feeds, 3D models, picks that call a tool, other widgets drawn in place);
   - media;
   - graphics (shader, canvas).
 - **38 behaviors**:

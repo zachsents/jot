@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 5,
+  "jotComponents": 2,
   "origComponents": 2
  },
  "shot": {
@@ -28,18 +28,52 @@
   },
   "jot": {
    "claude": 51,
-   "o200k": 41,
-   "chars": 118
+   "o200k": 32,
+   "chars": 123
   },
   "jotWire": {
-   "claude": 263,
-   "o200k": 172,
-   "chars": 559
+   "claude": 222,
+   "o200k": 137,
+   "chars": 462
   },
   "data": {
    "claude": 265,
    "o200k": 161,
    "chars": 517
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "one line per study: its label and done/total",
+   "ok": true
+  },
+  {
+   "name": "ended studies: no mark, no rule (progress null), no countdown (endsAt null)",
+   "ok": true
+  },
+  {
+   "name": "running: the runner mark (moving), its detail plain",
+   "ok": true
+  },
+  {
+   "name": "running: a 2px rule as wide as its progress (18 of 100)",
+   "ok": true
+  },
+  {
+   "name": "running: an h:mm countdown to endsAt after its figures",
+   "ok": true
+  },
+  {
+   "name": "failed: the stop mark and its reason inked",
+   "ok": true
+  },
+  {
+   "name": "ended: still no mark, rule or countdown",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

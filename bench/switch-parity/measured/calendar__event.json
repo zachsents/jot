@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 9,
+  "jotComponents": 8,
   "origComponents": 5
  },
  "shot": {
@@ -27,19 +27,57 @@
    "chars": 852
   },
   "jot": {
-   "claude": 70,
-   "o200k": 54,
-   "chars": 154
+   "claude": 61,
+   "o200k": 47,
+   "chars": 143
   },
   "jotWire": {
-   "claude": 428,
-   "o200k": 278,
-   "chars": 937
+   "claude": 379,
+   "o200k": 247,
+   "chars": 810
   },
   "data": {
-   "claude": 386,
-   "o200k": 255,
-   "chars": 827
+   "claude": 379,
+   "o200k": 251,
+   "chars": 817
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the title reads the event's",
+   "ok": true
+  },
+  {
+   "name": "accepted (needsYou false): no hand, no room taken",
+   "ok": true
+  },
+  {
+   "name": "a field per fact, label and value",
+   "ok": true
+  },
+  {
+   "name": "no guests: the people list draws nothing",
+   "ok": true
+  },
+  {
+   "name": "awaiting your answer: the hand before the title, named 'Needs you'",
+   "ok": true
+  },
+  {
+   "name": "the guests: a field each, an unanswered one with no value",
+   "ok": true
+  },
+  {
+   "name": "a data update takes the hand away",
+   "ok": true
+  },
+  {
+   "name": "nothing next: the title alone",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

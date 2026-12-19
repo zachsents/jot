@@ -128,10 +128,26 @@ async function stageTokens() {
   }
 }
 
+// The harness has no camera: a `feed tool:` gets this stand-in frame (a dim chamber, labeled as a stand-in)
+const FRAME = `data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3f45"/><stop offset="1" stop-color="#1c1f22"/></linearGradient></defs><rect width="1280" height="720" fill="url(#g)"/><text x="640" y="372" font-family="Helvetica, Arial" font-size="30" fill="#8a9099" text-anchor="middle">camera frame (stand-in)</text></svg>`)}`
+
+// …and no blob store: a model at the core's `/blobs/<hash>` gets the site's demo bracket (also a stand-in)
+const MODEL = readFileSync(join(here, "../../site/public/media/bracket.stl")).toString("base64")
+
+/** Stand-ins for what only Switch has: a camera frame for `feed tool:`, a model file for `/blobs/` urls. */
+async function standIns(d: Awaited<ReturnType<typeof Driver.open>>) {
+  await d.eval(`jot.setPicture(() => Promise.resolve({ url: ${JSON.stringify(FRAME)} }))`)
+  d.cdp.on("Fetch.requestPaused", (e: any) =>
+    void d.cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "model/stl" }], body: MODEL }),
+  )
+  await d.cdp.send("Fetch.enable", { patterns: [{ urlPattern: "*/blobs/*" }] })
+}
+
 async function stageShots() {
   for (const dark of [false, true]) {
     const d = await Driver.open({ width: 720, height: 2400, dark })
     try {
+      await standIns(d)
       // a space column: the widget gets a fixed width, as Switch gives it, instead of shrinking to its content
       await d.eval(`document.head.insertAdjacentHTML("beforeend", "<style>#stage{width:${COLUMN}px;margin:16px;display:block}#stage>.jot-root{width:100%;max-width:none;align-items:stretch}</style>")`)
       for (const id of ids) {
@@ -156,6 +172,7 @@ async function stageChecks() {
   if (!withChecks.length) return console.log("no checks for", ids.join(" "))
   const d = await Driver.open({ width: 720, height: 2400 })
   try {
+    await standIns(d)
     for (const id of withChecks) {
       const { source, data } = load(id)
       await d.render(source, { data })

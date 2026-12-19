@@ -1,1 +1,8 @@
-{"frames": [{"id": "saturn"}], "top": [{"line": "Saturn \u00b7 idle"}]}
+{
+ "line": "Saturn · idle",
+ "frames": [
+  {
+   "id": "saturn"
+  }
+ ]
+}

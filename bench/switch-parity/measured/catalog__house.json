@@ -2,34 +2,80 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 25,
+  "jotComponents": 28,
   "origComponents": 18
  },
  "behaviors": [
   {
-   "name": "the Check ring fires !todo_toggle with its row (Switch: todo_toggle {id})",
+   "name": "Title: the needs-you hand before 'Move-in checklist'",
    "ok": true
   },
   {
-   "name": "like Switch's Check, the row stays undone until the tool answers (authoritative; expected to fail: Jot flips locally)",
-   "ok": false,
-   "detail": {
-    "id": "t2",
-    "label": "Transfer internet",
-    "detail": "",
-    "done": true
-   }
-  },
-  {
-   "name": "Enter in the entry fires !todo_add with the text (Switch: todo_add {list, label})",
+   "name": "Checks: a line per /todo row, label and detail, done from data",
    "ok": true
   },
   {
-   "name": "the entry clears after Enter",
+   "name": "Check: the ring calls todo_toggle with {id} (t2)",
    "ok": true
   },
   {
-   "name": "the Photos tab shows the strip and the carousel",
+   "name": "Check: pending while the call runs, still not done (authoritative)",
+   "ok": true
+  },
+  {
+   "name": "Check: the call returned but the data didn't change: still not done",
+   "ok": true
+  },
+  {
+   "name": "Check: the data says done: the ring fills",
+   "ok": true
+  },
+  {
+   "name": "Check: a failed call shows its error under the line, not done",
+   "ok": true
+  },
+  {
+   "name": "Entry: Enter calls todo_add with {list: move-in, label}",
+   "ok": true
+  },
+  {
+   "name": "Entry: a failed call keeps the words and says why",
+   "ok": true
+  },
+  {
+   "name": "Entry: pending while it runs, cleared when the call succeeds",
+   "ok": true
+  },
+  {
+   "name": "Slot: 2:00 PM, the conflict mark, Keys handover",
+   "ok": true
+  },
+  {
+   "name": "Field: Deposit $1,800, alerting (marked, inked)",
+   "ok": true
+  },
+  {
+   "name": "Line: the runner, Movers ETA, and its time past asOf + left stays at 0:00",
+   "ok": true
+  },
+  {
+   "name": "Line: running from asOf, it counts left down (25:00, then less)",
+   "ok": true
+  },
+  {
+   "name": "Photos: a strip of the 3 photos and a slider over the 8 layers (1 / 8)",
+   "ok": true
+  },
+  {
+   "name": "Photos: an arrow steps the slider (2 / 8)",
+   "ok": true
+  },
+  {
+   "name": "Board: three widgets asked of the host (printers/printer-p1p, spotify/playing, browser/preview with {url, every})",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
    "ok": true
   }
  ],
@@ -55,14 +101,14 @@
    "chars": 2653
   },
   "jot": {
-   "claude": 294,
-   "o200k": 202,
-   "chars": 671
+   "claude": 338,
+   "o200k": 233,
+   "chars": 810
   },
   "jotWire": {
-   "claude": 1039,
-   "o200k": 670,
-   "chars": 2229
+   "claude": 1109,
+   "o200k": 723,
+   "chars": 2413
   },
   "data": {
    "claude": 425,

@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 15,
+  "jotComponents": 9,
   "origComponents": 9
  },
  "shot": {
@@ -27,19 +27,53 @@
    "chars": 1361
   },
   "jot": {
-   "claude": 117,
-   "o200k": 97,
-   "chars": 285
+   "claude": 71,
+   "o200k": 53,
+   "chars": 175
   },
   "jotWire": {
-   "claude": 595,
-   "o200k": 392,
-   "chars": 1304
+   "claude": 410,
+   "o200k": 266,
+   "chars": 887
   },
   "data": {
-   "claude": 401,
-   "o200k": 253,
-   "chars": 994
+   "claude": 394,
+   "o200k": 249,
+   "chars": 984
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the title reads `title`",
+   "ok": true
+  },
+  {
+   "name": "a Field per fact, label and value, none alerting (the EIN is on file)",
+   "ok": true
+  },
+  {
+   "name": "a Row per due date: what, and when as its detail",
+   "ok": true
+  },
+  {
+   "name": "the warning is a Row with its alert on",
+   "ok": true
+  },
+  {
+   "name": "an empty `none` caption draws nothing",
+   "ok": true
+  },
+  {
+   "name": "EIN not on file: its value alerts (a warning mark, inked), the others don't",
+   "ok": true
+  },
+  {
+   "name": "no business: no fields or rows, the caption says so",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

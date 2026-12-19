@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 2,
+  "jotComponents": 3,
   "origComponents": 1
  },
  "shot": {
@@ -27,19 +27,73 @@
    "chars": 4232
   },
   "jot": {
-   "claude": 34,
-   "o200k": 25,
-   "chars": 67
+   "claude": 71,
+   "o200k": 46,
+   "chars": 143
   },
   "jotWire": {
-   "claude": 156,
-   "o200k": 99,
-   "chars": 325
+   "claude": 237,
+   "o200k": 152,
+   "chars": 482
   },
   "data": {
-   "claude": 0,
-   "o200k": 0,
-   "chars": 0
+   "claude": 8,
+   "o200k": 5,
+   "chars": 12
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "it asks the picture route for browser_view with {} (the input names no session)",
+   "ok": true
+  },
+  {
+   "name": "nothing held: the view's words on black in the picture's place (Nothing held), no picture",
+   "ok": true
+  },
+  {
+   "name": "it asks again every 2 s, held or not",
+   "ok": true
+  },
+  {
+   "name": "the picture is one focusable application you press to drive",
+   "ok": true
+  },
+  {
+   "name": "with a session in the input it asks for {session}, and the tab's frame shows",
+   "ok": true
+  },
+  {
+   "name": "a press sends {session, kind:click, x, y} in the page's pixels (its middle: 640, 400)",
+   "ok": true
+  },
+  {
+   "name": "after an input the frames come every 500 ms (the page's pace for 5 s)",
+   "ok": true
+  },
+  {
+   "name": "a wheel turn sends {session, kind:scroll, x, y, dy}, dy in the page's pixels (deltaY / scale)",
+   "ok": true
+  },
+  {
+   "name": "typing sends {session, kind:type, text}",
+   "ok": true
+  },
+  {
+   "name": "Enter, Backspace, Tab and Escape send {session, kind:key, keys}",
+   "ok": true
+  },
+  {
+   "name": "an input that fails says so on the tab (Input failed)",
+   "ok": true
+  },
+  {
+   "name": "the host hears the envelope: Tab, wide 1.6, min 2x2, preferred 6x4, grows, no refresh",
+   "ok": true
+  },
+  {
+   "name": "with no session in the input, a press carries the session the view answered with (the feed learns it from the answer, as the page does)",
+   "ok": true
+  }
+ ]
 }

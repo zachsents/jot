@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 7,
+  "jotComponents": 5,
   "origComponents": 2
  },
  "shot": {
@@ -27,19 +27,33 @@
    "chars": 558
   },
   "jot": {
-   "claude": 346,
-   "o200k": 249,
-   "chars": 660
+   "claude": 71,
+   "o200k": 44,
+   "chars": 165
   },
   "jotWire": {
-   "claude": 635,
-   "o200k": 428,
-   "chars": 1233
+   "claude": 298,
+   "o200k": 188,
+   "chars": 616
   },
   "data": {
-   "claude": 27,
-   "o200k": 18,
-   "chars": 44
+   "claude": 21,
+   "o200k": 14,
+   "chars": 34
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "no clocks: nothing drawn",
+   "ok": true
+  },
+  {
+   "name": "and nothing reported as broken",
+   "ok": true
+  },
+  {
+   "name": "a clock started by the host draws its line: runner, Tea, counting down from 3:00",
+   "ok": true
+  }
+ ]
 }

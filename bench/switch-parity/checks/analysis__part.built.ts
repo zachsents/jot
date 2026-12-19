@@ -1,25 +1,35 @@
 import type { Driver } from "../../../scripts/drive"
 
-// Switch: each control writes its value back into /sliders /toggles /choices (two-way), and the Model calls
-// part_build with that context 80 ms later. Jot: the control writes the row's field in the host collection and
-// fires !part_build with the row and the value.
+// Switch: the house Model over a part's params: each control writes its value back into /sliders /toggles
+// /choices, and 80 ms later the Model calls part_build with {script, params, sliders, toggles, choices}, one call
+// at a time, taking the answer's src, name and error. Jot: `model … live !part_build args:script,params,…` over
+// controls bound to each row (`slider ^value min:^min max:^max steps:^steps unit:^unit`).
 export default async function (d: Driver, t: (name: string, ok: boolean, detail?: unknown) => void) {
-  const last = async () => (await d.events()).filter((e) => e.action === "part_build").at(-1) as any
-  const range = await d.eval<string>(`(() => { const s = document.querySelector("ui-slider"); return s.getAttribute("min") + ".." + s.getAttribute("max") })()`)
-  t("the slider's range follows the row's min/max (20..80)", range === "20..80", range)
+  await d.eval(`(() => { window.builds = []; jot.setTool((e) => { if (e.action !== "part_build") return undefined; window.builds.push(e.args); return { src: "/blobs/next?type=model%2Fstl", name: "Bracket (" + e.args.sliders[0].value + " mm).stl", error: "" } }) })()`)
+  const range = await d.eval<string>(`(() => { const s = document.querySelector("ui-slider"); return s.getAttribute("min") + ".." + s.getAttribute("max") + " step " + s.getAttribute("step") })()`)
+  t("each slider's range and step come from its row (Width 20..80 in 60 steps)", range === "20..80 step 1", range)
+  t("its unit shows by the value (40 mm)", /40\s*mm/.test(await d.eval<string>(`document.querySelector(".jot-slider-field, .jot-labelled")?.innerText ?? document.body.innerText`)))
   await d.click("ui-slider-thumb")
   await d.key("ArrowRight")
+  await Bun.sleep(300)
   let s = await d.state()
-  let e = await last()
-  t("a slider step writes the row's value back (Width 40 -> 41)", s.sliders?.[0]?.value === 41, s.sliders?.[0])
-  t("and fires !part_build with the row (key width_mm) and the value", e?.item?.key === "width_mm" && e?.value === 41, e && { item: e.item, value: e.value })
+  t("a slider step writes the row's value back (Width 40 → 41)", s.sliders?.[0]?.value === 41, s.sliders?.[0])
+  const b = await d.eval<any[]>(`window.builds`)
+  t("80 ms later the model calls part_build once, with script, params and every control's rows", b.length === 1 && b[0].script === "/Users/me/parts/bracket.py" && b[0].params?.endsWith("bracket.params.json") && b[0].sliders?.[0]?.value === 41 && b[0].toggles?.[0]?.value === true && Array.isArray(b[0].choices?.[0]?.value), b)
+  t("the answer's name comes back into the data (write-back)", (await d.state()).name === "Bracket (41 mm).stl", (await d.state()).name)
   await d.click("ui-checkbox")
-  s = await d.state()
-  e = await last()
-  t("the Fillet checkbox writes false back and fires !part_build", s.toggles?.[0]?.value === false && e?.item?.key === "fillet" && e?.value === false, { row: s.toggles?.[0], value: e?.value })
   await d.click('ui-segmented-control-item[value="silk"]')
+  await Bun.sleep(300)
   s = await d.state()
-  e = await last()
-  t("choosing silk writes it back and fires !part_build", s.choices?.[0]?.value === "silk" && e?.item?.key === "finish" && e?.value === "silk", { row: s.choices?.[0], value: e?.value })
-  t("the value stays ChoicePicker's string array shape ([\"silk\"])", Array.isArray(s.choices?.[0]?.value), s.choices?.[0]?.value)
+  t("the Fillet checkbox and the Finish choice write back", s.toggles?.[0]?.value === false && JSON.stringify(s.choices?.[0]?.value) === '["silk"]', { toggle: s.toggles?.[0]?.value, choice: s.choices?.[0]?.value })
+  const last = (await d.eval<any[]>(`window.builds`)).at(-1)
+  t("the newest call carries the newest values (fillet off, silk)", last?.toggles?.[0]?.value === false && JSON.stringify(last?.choices?.[0]?.value) === '["silk"]', last && { t: last.toggles, c: last.choices })
+  const view = await d.eval<any>(`(() => { const m = document.querySelector(".jot-model"); return { role: m?.querySelector("[role=img]")?.getAttribute("aria-roledescription"), canvas: !!m?.querySelector("canvas") } })()`)
+  t("the part draws in a 3D view you can turn (role img, 3D model)", view.role === "3D model" && view.canvas, view)
+  await d.eval(`jot.setTool(() => { throw new Error("build.py: hole_mm must be under the width") })`)
+  await d.click("ui-slider-thumb")
+  await d.key("ArrowLeft")
+  await Bun.sleep(400)
+  t("a failed build shows its error on the model and keeps the last good part", /hole_mm must be under the width/.test(await d.eval<string>(`document.querySelector(".jot-model")?.innerText ?? ""`)), await d.eval<string>(`document.querySelector(".jot-model")?.innerText ?? ""`))
+  await d.eval(`jot.setTool(null)`)
 }

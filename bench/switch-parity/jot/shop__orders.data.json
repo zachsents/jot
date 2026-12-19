@@ -1,1 +1,5 @@
-{"rows": [], "top": [{"late": 0, "empty": "No orders"}]}
+{
+ "rows": [],
+ "late": 0,
+ "empty": "No orders"
+}

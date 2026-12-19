@@ -1,8 +1,4 @@
 col
   col @rows
-    row gap:2
-      text ^label
-      text ^detail size:sm tone:muted grow
-      text ^values size:sm tone:muted
-  col @top
-    caption ^empty
+    status ^label mark:^mark detail:^detail alert:^alert values:^values
+  caption @empty

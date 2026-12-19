@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 11,
+  "jotComponents": 8,
   "origComponents": 9
  },
  "shot": {
@@ -27,19 +27,57 @@
    "chars": 1487
   },
   "jot": {
-   "claude": 123,
-   "o200k": 97,
-   "chars": 312
+   "claude": 106,
+   "o200k": 68,
+   "chars": 264
   },
   "jotWire": {
-   "claude": 530,
-   "o200k": 347,
-   "chars": 1133
+   "claude": 449,
+   "o200k": 285,
+   "chars": 962
   },
   "data": {
-   "claude": 14492,
-   "o200k": 9845,
-   "chars": 27757
+   "claude": 15623,
+   "o200k": 10035,
+   "chars": 23820
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "a Title per service, in order",
+   "ok": true
+  },
+  {
+   "name": "an account Row per account, under its service's title",
+   "ok": true
+  },
+  {
+   "name": "no trouble: no marks, no detail, no alert",
+   "ok": true
+  },
+  {
+   "name": "each account holds its windows: a head with the window, % used and when it resets",
+   "ok": true
+  },
+  {
+   "name": "an area per window (7), each drawn with its 100% limit rule, 64 px tall",
+   "ok": true
+  },
+  {
+   "name": "at a limit: the warn mark, the detail said and inked (alert)",
+   "ok": true
+  },
+  {
+   "name": "unavailable: the stop mark, 'Unavailable', no windows under it",
+   "ok": true
+  },
+  {
+   "name": "the other accounts stay as they were",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

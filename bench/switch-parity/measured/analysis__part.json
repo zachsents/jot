@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 13,
+  "jotComponents": 8,
   "origComponents": 8
  },
  "shot": {
@@ -27,19 +27,29 @@
    "chars": 1945
   },
   "jot": {
-   "claude": 121,
-   "o200k": 90,
-   "chars": 288
+   "claude": 146,
+   "o200k": 102,
+   "chars": 358
   },
   "jotWire": {
-   "claude": 609,
-   "o200k": 400,
-   "chars": 1332
+   "claude": 597,
+   "o200k": 388,
+   "chars": 1286
   },
   "data": {
    "claude": 0,
    "o200k": 0,
    "chars": 0
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the model box draws empty, with no controls",
+   "ok": true
+  },
+  {
+   "name": "nothing is called without a script",
+   "ok": true
+  }
+ ]
 }

@@ -17,7 +17,15 @@
  },
  "behaviors": [
   {
-   "name": "pressing the opener fires !open with the document (doc id, title)",
+   "name": "the line shows the title, then its size",
+   "ok": true
+  },
+  {
+   "name": "a press opens reader/document in its own window with { doc }",
+   "ok": true
+  },
+  {
+   "name": "nothing goes to the agent (the host opens it)",
    "ok": true
   }
  ],
@@ -33,19 +41,19 @@
    "chars": 859
   },
   "jot": {
-   "claude": 35,
-   "o200k": 29,
-   "chars": 79
+   "claude": 41,
+   "o200k": 30,
+   "chars": 111
   },
   "jotWire": {
-   "claude": 223,
-   "o200k": 144,
-   "chars": 470
+   "claude": 220,
+   "o200k": 141,
+   "chars": 475
   },
   "data": {
-   "claude": 1752,
-   "o200k": 1192,
-   "chars": 4295
+   "claude": 1745,
+   "o200k": 1186,
+   "chars": 4285
   }
  }
 }

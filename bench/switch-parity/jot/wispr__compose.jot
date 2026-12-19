@@ -1,21 +1,57 @@
-col gap:2
-  row gap:2
-    select #source placeholder:"Source"
-      item "Wispr Flow" value:Flow
-      item "Selection" value:Selection
-    button "Open draft" !wispr_restore
-    button "Delete" ?wispr_forget
-    button "Clear" !clear
-  textarea #text placeholder:"Dictate or paste" rows:6 max:32000
-  text "{#notice}" size:sm tone:muted +announce
-  row gap:2
-    select #to placeholder:"To" Draft | Notes | Switch
-    button "{#step}" toggles:#review
-    panel #review
-      button "{#go}" tone:accent !wispr_route
-  ```js
-  derive("step", (s) => (s.review ? "Edit" : "Preview"))
-  derive("go", (s) => ({ Notes: "New note", Switch: "Ask Switch", Draft: "Save draft" })[s.to] ?? "Send")
-  derive("notice", (s) => (s.review ? `${s.source} → ${s.to}` : ""))
-  on("clear", () => { set("text", ""); set("source", ""); set("to", ""); set("review", false) })
-  ```
+fieldset disabled:#busy
+  fieldset disabled:#request
+    row
+      select #source placeholder:"Source" grow !edit
+        item "Wispr Flow" value:Flow
+        item "Selection"
+      button "Open draft" args:[] disabled:#text grow !wispr_restore
+      button "Delete" when:#ui.del grow !arm
+      button "Confirm" args:draft.id when:#ui.arming grow !wispr_forget
+      button "{#ui.clear}" disabled:#ui.noClear grow !clear
+    textarea #text placeholder:"Dictate or paste" label:"Review text" rows:6 focus:#ui.writing
+  text "{#notice}" size:sm +announce when:#notice
+  row
+    select #destination placeholder:"To" Draft | Notes | Switch disabled:#request grow !edit
+    button "Edit" disabled:#ui.noEdit grow focus:#request +shortcut key:escape !edit
+    button "{#ui.go}" tone:accent unless:#request disabled:#ui.noPreview grow +shortcut key:"mod+enter" !preview
+    button "{#ui.go}" tone:accent when:#request disabled:#ui.noGo args:#request grow +shortcut key:"mod+enter" !wispr_route
+```js
+// the selects start on their placeholders; a notice stands until the text changes (Delete stays armed while it asks)
+set("source", null), set("destination", null)
+const say = (note) => set("note", [note, state.text]), edit = () => (set("request", null), set("done", false), set("note", null)), ask = "Delete saved draft?"
+const uuid = () => "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) => (c ^ Math.random() * 16 >> c / 4).toString(16))
+derive("notice", (s) => (s.text?.length > 32000 ? "Over 32,000 characters" : s.note?.[1] === s.text ? s.note[0] : ""))
+derive("ui", (s) => {
+  const no = s.done || !s.source || !s.destination || !s.text?.trim() || s.text.length > 32000, arming = s.note?.[0] == ask && s.note[1] === s.text
+  return {
+    arming, del: s.draft && !s.request && !arming, clear: !s.text && s.undo ? "Undo" : "Clear", noClear: !(s.text || s.undo), noEdit: !s.request && !arming, noPreview: no || !!s.request, noGo: no || !s.request, writing: !s.request,
+    go: s.busy ? "…" : s.done ? "Done" : !s.request ? "Preview" : { Notes: "New note", Switch: "Ask Switch", Draft: s.draft ? "Replace draft" : "Save draft" }[s.destination],
+  }
+})
+on("edit", edit), on("arm", () => say(ask))
+on("preview", () => {
+  set("request", { id: uuid(), source: state.source, text: state.text, destination: state.destination, previous: state.draft?.id ?? null })
+  say(`${state.source == "Flow" ? "Wispr Flow" : state.source} → ${state.destination}`)
+})
+// Clear keeps what it took for Undo
+on("clear", () => {
+  const t = state.text, ks = ["text", "source", "destination", "draft"], u = t ? ks.map((k) => state[k]) : state.undo
+  ks.forEach((k, i) => set(k, t ? (i ? null : "") : u[i]))
+  set("undo", t ? u : null), edit()
+})
+// a tool call keeps the page busy until it answers
+const fails = { wispr_restore: "Draft unavailable", wispr_forget: "Deletion unconfirmed", wispr_route: "Unconfirmed. Retry unchanged." }
+for (const a in fails) for (const e of ["", ".done", ".failed"]) on(a + e, () => (set("busy", !e), e == ".failed" && say(fails[a])))
+on("wispr_route", () => say("Submitting"))
+on("wispr_restore.done", ({ value }) => {
+  const d = value?.draft
+  d ? (set("text", d.text), set("source", d.source), set("destination", null), set("draft", d), edit()) : say("No saved draft")
+})
+on("wispr_forget.done", ({ value }) => (value?.deleted && set("draft", null), say(value?.deleted ? "Draft deleted" : "Draft changed")))
+on("wispr_route.done", ({ value }) => {
+  const q = state.request, st = value?.status
+  const msg = { conflict: "Draft exists. Clear, then open draft.", incomplete: "Switch stopped. Check before resubmitting.", done: value?.reply || { Notes: "Note created", Draft: "Draft saved", Switch: "Switch finished" }[q.destination] }[st]
+  if (st == "done" && q.destination == "Draft") set("draft", { id: q.id })
+  set("done", !!msg), say(msg || fails.wispr_route)
+})
+```

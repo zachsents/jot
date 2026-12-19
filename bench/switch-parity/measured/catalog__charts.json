@@ -27,19 +27,73 @@
    "chars": 2515
   },
   "jot": {
-   "claude": 1143,
-   "o200k": 753,
-   "chars": 1958
+   "claude": 734,
+   "o200k": 495,
+   "chars": 1290
   },
   "jotWire": {
-   "claude": 1473,
-   "o200k": 959,
-   "chars": 2617
+   "claude": 1145,
+   "o200k": 767,
+   "chars": 2109
   },
   "data": {
-   "claude": 966,
-   "o200k": 737,
-   "chars": 1912
+   "claude": 875,
+   "o200k": 700,
+   "chars": 1737
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "all nine charts draw",
+   "ok": true
+  },
+  {
+   "name": "bars: /months by /revenue's Shop and Custom, stacked (2 per month), $ on the values, 180 px",
+   "ok": true
+  },
+  {
+   "name": "horizontal bars: the filaments down the side, the bars run across, ' kg' on the values",
+   "ok": true
+  },
+  {
+   "name": "lines: CPU and GPU over /hours, x words 12a 6a 12p 6p, % up to max 100, the red limit rule (90)",
+   "ok": true
+  },
+  {
+   "name": "lines: CPU's null breaks its line (two runs), GPU's is whole",
+   "ok": true
+  },
+  {
+   "name": "area: one series up to 100%, 64 px tall",
+   "ok": true
+  },
+  {
+   "name": "sparkline: a line with no axes",
+   "ok": true
+  },
+  {
+   "name": "donut: four slices named in its legend",
+   "ok": true
+  },
+  {
+   "name": "scatter: PLA and PETG points, axes titled Nozzle °C and Strength MPa",
+   "ok": true
+  },
+  {
+   "name": "histogram: the print hours binned, ' h' on the bins",
+   "ok": true
+  },
+  {
+   "name": "heatmap: a square per day of /days (48)",
+   "ok": true
+  },
+  {
+   "name": "meters: Disk with its share (90%), Budget with its $ figure",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

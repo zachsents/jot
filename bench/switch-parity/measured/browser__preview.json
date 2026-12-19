@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 4,
+  "jotComponents": 5,
   "origComponents": 2
  },
  "shot": {
@@ -17,13 +17,20 @@
  },
  "behaviors": [
   {
-   "name": "the title links to /url in a new tab",
+   "name": "the picture itself is the link, to /url in a new tab",
    "ok": true
   },
   {
-   "name": "the picture itself is the press target (Switch: Button with an Image child)",
-   "ok": false,
-   "detail": "image and link are siblings: Jot's link/button take no children"
+   "name": "one press target, named by the page's title",
+   "ok": true
+  },
+  {
+   "name": "the host hears the envelope: title, wide 1.6, 2x2 to 4x3, grows, refresh on browser.preview",
+   "ok": true
+  },
+  {
+   "name": "the Refresh setting is a placement setting (5m, 30m, 60m; 30m to start)",
+   "ok": true
   }
  ],
  "tokens": {
@@ -38,19 +45,19 @@
    "chars": 476
   },
   "jot": {
-   "claude": 47,
-   "o200k": 34,
-   "chars": 96
+   "claude": 104,
+   "o200k": 74,
+   "chars": 205
   },
   "jotWire": {
-   "claude": 255,
-   "o200k": 163,
-   "chars": 543
+   "claude": 337,
+   "o200k": 220,
+   "chars": 689
   },
   "data": {
-   "claude": 102,
-   "o200k": 79,
-   "chars": 179
+   "claude": 95,
+   "o200k": 75,
+   "chars": 169
   }
  }
 }

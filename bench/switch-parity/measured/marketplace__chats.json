@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 7,
+  "jotComponents": 4,
   "origComponents": 4
  },
  "shot": {
@@ -27,19 +27,45 @@
    "chars": 757
   },
   "jot": {
-   "claude": 52,
-   "o200k": 41,
-   "chars": 121
+   "claude": 33,
+   "o200k": 23,
+   "chars": 77
   },
   "jotWire": {
-   "claude": 302,
-   "o200k": 197,
-   "chars": 651
+   "claude": 212,
+   "o200k": 134,
+   "chars": 449
   },
   "data": {
-   "claude": 196,
-   "o200k": 106,
-   "chars": 352
+   "claude": 189,
+   "o200k": 102,
+   "chars": 342
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "one line per chat: the person, then the listing",
+   "ok": true
+  },
+  {
+   "name": "nobody waiting on you: no marks, and no room taken for them",
+   "ok": true
+  },
+  {
+   "name": "the empty caption says nothing while there are chats",
+   "ok": true
+  },
+  {
+   "name": "your turn: the hand on that chat only, named 'Needs you'",
+   "ok": true
+  },
+  {
+   "name": "none open: no lines, the caption 'Nothing new'",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

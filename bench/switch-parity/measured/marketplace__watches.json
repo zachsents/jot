@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 8,
+  "jotComponents": 4,
   "origComponents": 4
  },
  "shot": {
@@ -27,19 +27,45 @@
    "chars": 817
   },
   "jot": {
-   "claude": 67,
-   "o200k": 53,
-   "chars": 159
+   "claude": 43,
+   "o200k": 29,
+   "chars": 105
   },
   "jotWire": {
-   "claude": 350,
-   "o200k": 229,
-   "chars": 751
+   "claude": 238,
+   "o200k": 150,
+   "chars": 503
   },
   "data": {
-   "claude": 25,
-   "o200k": 13,
-   "chars": 42
+   "claude": 18,
+   "o200k": 9,
+   "chars": 32
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "no watches (the payload): no lines, the caption 'No watches'",
+   "ok": true
+  },
+  {
+   "name": "a line per watch: its title and what it looks for",
+   "ok": true
+  },
+  {
+   "name": "what it found: 'N new' and 'N cheaper', each a figure at the end",
+   "ok": true
+  },
+  {
+   "name": "a failing watch: the warn mark and its error inked; a good one no mark",
+   "ok": true
+  },
+  {
+   "name": "with watches the caption says nothing",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

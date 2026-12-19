@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 38,
+  "jotComponents": 9,
   "origComponents": 7
  },
  "shot": {
@@ -17,19 +17,55 @@
  },
  "behaviors": [
   {
-   "name": "A1 cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
+   "name": "feed: asks the picture route for camera {\"printer\":\"h2c\",\"fresh\":true}",
    "ok": true
   },
   {
-   "name": "Left cell: pick 220, Set fires !heat with {printer} and left=220",
+   "name": "feed: the frame it gets is drawn",
    "ok": true
   },
   {
-   "name": "Bed cell: pick 60, Set fires !heat with bed=60",
+   "name": "plate: Delta · Done 12:28 PM",
    "ok": true
   },
   {
-   "name": "Filament key: pick B3, Load fires !load with {printer} and slot",
+   "name": "plate: mark none, alert false",
+   "ok": true
+  },
+  {
+   "name": "band: 15 keys (slots, then heaters), strong / press / reading from data",
+   "ok": true
+  },
+  {
+   "name": "A1: Set calls set_filament with {...args, type, color}",
+   "ok": true
+  },
+  {
+   "name": "A1: pending while the call runs (the pick :pending, Set busy)",
+   "ok": true
+  },
+  {
+   "name": "A1: closes when the extension takes it",
+   "ok": true
+  },
+  {
+   "name": "Left: Set calls heat (named by data) with {...args, left: \"190\"}",
+   "ok": true
+  },
+  {
+   "name": "Left: a failed call shows its error inline and the pick is :failed, choices still open",
+   "ok": true
+  },
+  {
+   "name": "Left: a retry that goes through closes it and clears :failed",
+   "ok": true
+  },
+  {
+   "name": "Right: its own group, Set calls heat with {...args, right: \"190\"}",
+   "ok": true
+  },
+  {
+   "name": "Filament (press key): Set calls load with {...args, slot: \"B3\"}",
    "ok": true
   }
  ],
@@ -45,19 +81,19 @@
    "chars": 1734
   },
   "jot": {
-   "claude": 658,
-   "o200k": 511,
-   "chars": 1325
+   "claude": 331,
+   "o200k": 235,
+   "chars": 684
   },
   "jotWire": {
-   "claude": 1884,
-   "o200k": 1261,
-   "chars": 4090
+   "claude": 793,
+   "o200k": 535,
+   "chars": 1600
   },
   "data": {
-   "claude": 1208,
-   "o200k": 757,
-   "chars": 2297
+   "claude": 1321,
+   "o200k": 829,
+   "chars": 2640
   }
  }
 }

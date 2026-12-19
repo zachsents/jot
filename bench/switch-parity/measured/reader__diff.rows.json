@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 12,
+  "jotComponents": 4,
   "origComponents": 1
  },
  "shot": {
@@ -17,11 +17,43 @@
  },
  "behaviors": [
   {
-   "name": "pressing the title fires !open with the diff row (diff id)",
+   "name": "the opener line shows the title",
    "ok": true
   },
   {
-   "name": "Changes opens in place and shows the 7 rows",
+   "name": "pressing it opens reader/diff in its own window with {diff} (Switch: window::open)",
+   "ok": true
+  },
+  {
+   "name": "the versions and counts over the rows: v3 → v4, +14 −6",
+   "ok": true
+  },
+  {
+   "name": "prose: a reading measure, headings and list items by s",
+   "ok": true
+  },
+  {
+   "name": "every row by its kind: kept, changed, cut, added (7)",
+   "ok": true
+  },
+  {
+   "name": "the changed row marks its word runs: Monday cut, Thursday… added",
+   "ok": true
+  },
+  {
+   "name": "kept rows away from a change fold into one line that says how many",
+   "ok": true
+  },
+  {
+   "name": "a press on the fold shows those rows",
+   "ok": true
+  },
+  {
+   "name": "wide: the versions side by side",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
    "ok": true
   }
  ],
@@ -37,19 +69,19 @@
    "chars": 453
   },
   "jot": {
-   "claude": 128,
-   "o200k": 100,
-   "chars": 285
+   "claude": 58,
+   "o200k": 41,
+   "chars": 153
   },
   "jotWire": {
-   "claude": 587,
-   "o200k": 380,
-   "chars": 1268
+   "claude": 283,
+   "o200k": 184,
+   "chars": 589
   },
   "data": {
-   "claude": 309,
-   "o200k": 223,
-   "chars": 602
+   "claude": 303,
+   "o200k": 219,
+   "chars": 592
   }
  }
 }

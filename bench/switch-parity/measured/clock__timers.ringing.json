@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 7,
+  "jotComponents": 5,
   "origComponents": 2
  },
  "shot": {
@@ -27,19 +27,37 @@
    "chars": 558
   },
   "jot": {
-   "claude": 346,
-   "o200k": 249,
-   "chars": 660
+   "claude": 71,
+   "o200k": 44,
+   "chars": 165
   },
   "jotWire": {
-   "claude": 635,
-   "o200k": 428,
-   "chars": 1233
+   "claude": 298,
+   "o200k": 188,
+   "chars": 616
   },
   "data": {
-   "claude": 136,
-   "o200k": 85,
-   "chars": 256
+   "claude": 130,
+   "o200k": 81,
+   "chars": 246
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "Pasta rings (a named ringing mark, no runner) at 0:00",
+   "ok": true
+  },
+  {
+   "name": "the paused stopwatch: no mark, 23:14",
+   "ok": true
+  },
+  {
+   "name": "nothing runs: both hold",
+   "ok": true
+  },
+  {
+   "name": "dismissed by a new state: the ringing mark goes, the timer shows its full 10:00",
+   "ok": true
+  }
+ ]
 }

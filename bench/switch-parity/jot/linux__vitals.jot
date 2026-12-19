@@ -1,25 +1,46 @@
-def gauge "Name" "0"
-  col gap:1
-    row align:between
-      caption ^text
-      text ^sub weight:semibold mono
-    slot
-col @top gap:3
-  row
-    badge ^machine
-  grid cols:2 gap:4
-    col gap:3
-      gauge "CPU" "{^cpu}%"
-        meter ^cpu max:100
-      gauge "Load" "{^load}"
-        meter ^load / ^cores
-      gauge "Disk free" "{^diskFreeGb} GB"
-        meter 100 - ^diskUsedPct max:100
-    col gap:3
-      gauge "Memory" "{^memoryPct}%"
-        meter ^memoryPct max:100
-      gauge "Pressure" "{^pressure}"
-      gauge "Swap" "{^swapGb} GB"
-        meter ^swapGb max:6
-      gauge "Temp" "{^tempC} °C"
-        meter ^tempC / ^critC
+grid cols:[28fr_44fr_28fr] gap:4
+  col gap:3
+    badge "box-a" w:[fit-content]
+    meter @cpu max:100 "CPU" segments:20 fmt:int suffix:% alert:@alerting.cpu
+    meter @load max:@cores "Load" segments:20 fmt:short alert:@alerting.load
+    meter 100 - @diskUsedPct max:100 "Disk free" segments:20 figure:@diskFreeGb fmt:short suffix:GB alert:@alerting.disk
+  canvas ratio:1.3 label:"box-a"
+    ```js
+    still(() => {
+      const C = Math.cos(Math.PI / 6), hx = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16))
+      const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), css = (c) => `rgb(${c.map(Math.round)})`
+      // draw f in a plane through (x, y, z), isometric (the ground: rotate 0, scale C√2 × √½, rotate π/4)
+      const on = (x, y, z, a, s, b, f) => (save(), translate((x - y) * C, (x + y) / 2 - z), rotate(a), scale(C * Math.SQRT2, s), rotate(b), f(), restore())
+      const flat = (z, f) => on(0, 0, z, 0, Math.SQRT1_2, Math.PI / 4, f), rr = (x, y, w, h, r, fill, o) => rect(x - w / 2, y - h / 2, w, h, { fill, radius: r, ...o })
+      // a rounded box at z in a finish (dark, lit), lit from the front left: its sides shaded round the front corner, its top brushed
+      const box = (z, W, D, r, H, [d, l]) => {
+        const q = W + D, at = (t) => css(mix(hx(d), hx(l), t)), c = mix(hx(d), hx(l), 0.92)
+        const side = linear(-q / 4, q / 4, q / 4, -q / 4, [[0, at(0.68)], [(W - r) / q, at(0.68)], [(W + r * 0.6) / q, at(0.4)], [1, at(0.4)]])
+        for (let t = 0; t < H; t += 0.3) flat(z + t, () => rr(0, 0, W, D, r, side))
+        flat(z + H, () => rr(0, 0, W, D, r, linear(-q / 2, 0, q * 0.3, -q * 0.4, [[0, css(mix(c, [255, 255, 255], 0.35))], [0.55, css(c)], [1, css(mix(c, [0, 0, 0], 0.06))]]), { stroke: "rgb(0 0 0 / .16)", width: 1 / k }))
+      }
+      const shadow = (W, D, r, g = Math.max(W, D) * 0.014) => flat(0, () => { for (let i = 0; i < 10; i++) rr(0, 0, W * 1.02 + i * g, D * 1.02 + i * g, r + (i * g) / 2, "rgb(0 0 0 / .03)") })
+      const front = (y, f) => on(0, y, 0, Math.PI / 3, Math.SQRT1_2, -Math.PI / 4, f)
+      // a small form factor box, the tall one: 115 × 111 × 48 mm, graphite on a thin foot, its lid a separate gloss-black panel 3 mm thick
+      const k = Math.min(w / 205.3, h / 170.6)
+      translate(w / 2, h / 2), scale(k), translate(-0.05, 23.2)
+      shadow(115, 111, 8)
+      box(0, 99, 95, 8, 2.5, ["#151516", "#4a4b4e"])
+      box(2, 115, 111, 8, 43, ["#1d1e21", "#6a6c72"])
+      box(45, 115, 111, 8, 3, ["#08080a", "#3a3b40"])
+      // its front, as Intel's picture places them: the power button, two USB-A ports (the charging one's tongue yellow), the jack, the IR window
+      const port = (x, w, h, r) => (rr(x, -23.5, w + 0.5, h + 0.5, r + 0.25, "#3a3b3e"), rr(x, -23.5, w, h, r, "#0e0e10"))
+      front(55.55, () => {
+        rr(-42.55, -23.5, 5, 5, 2.5, "#2a2b2e"), rr(-42.55, -23.5, 1.4, 1.4, 0.7, "#5aa9ff")
+        port(-18.4, 12.5, 5, 0.6), rr(-18.4, -24.2, 7.7, 1.4, 0.2, "#d8b400")
+        port(2.3, 12.5, 5, 0.6), rr(2.3, -24.2, 7.75, 1.4, 0.2, "#2a2b2e")
+        port(23, 4.3, 4.3, 2.15), rr(41.4, -23.5, 9, 4, 1.2, "#3b1015")
+      })
+    })
+    ```
+  col gap:3
+    meter @memoryPct max:100 "Memory" segments:20 fmt:int suffix:% alert:@alerting.memory
+    meter @pressure normal | warn | critical "Pressure" segments:3 alert:@alerting.pressure
+    meter @swapGb max:6 "Swap" segments:20 fmt:short suffix:GB alert:@alerting.swap
+    meter @battery.pct max:100 "Battery" segments:20 suffix:% alert:@alerting.battery when:@battery
+    meter @temp.c max:@temp.critC "Temp" segments:20 fmt:int suffix:°C alert:@alerting.temp when:@temp

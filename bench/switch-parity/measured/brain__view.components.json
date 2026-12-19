@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 9,
+  "jotComponents": 8,
   "origComponents": 6
  },
  "shot": {
@@ -27,19 +27,49 @@
    "chars": 968
   },
   "jot": {
-   "claude": 91,
-   "o200k": 67,
-   "chars": 204
+   "claude": 97,
+   "o200k": 68,
+   "chars": 213
   },
   "jotWire": {
-   "claude": 403,
-   "o200k": 262,
-   "chars": 857
+   "claude": 394,
+   "o200k": 255,
+   "chars": 827
   },
   "data": {
-   "claude": 181,
-   "o200k": 107,
-   "chars": 345
+   "claude": 87,
+   "o200k": 56,
+   "chars": 154
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the heading",
+   "ok": true
+  },
+  {
+   "name": "two fields side by side, values from data",
+   "ok": true
+  },
+  {
+   "name": "grams used is inked as an alert while /low; hours isn't",
+   "ok": true
+  },
+  {
+   "name": "a bar per day from wide data, the axis in grams",
+   "ok": true
+  },
+  {
+   "name": "the chart is about 120 px tall",
+   "ok": true
+  },
+  {
+   "name": "not low: no alert",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

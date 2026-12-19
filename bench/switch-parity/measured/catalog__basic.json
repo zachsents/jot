@@ -1,8 +1,10 @@
 {
  "compile": {
   "warnings": [],
-  "info": [],
-  "jotComponents": 30,
+  "info": [
+   "36: @nights on a slider read as #nights"
+  ],
+  "jotComponents": 38,
   "origComponents": 31
  },
  "shot": {
@@ -17,19 +19,59 @@
  },
  "behaviors": [
   {
+   "name": "the Markdown text: a heading, bold dates and the itinerary link",
+   "ok": true
+  },
+  {
+   "name": "the envelope: the view's title for the host",
+   "ok": true
+  },
+  {
+   "name": "the controls show the model: King, Breakfast, 2 guests, flexible, /when in the row",
+   "ok": true
+  },
+  {
    "name": "Book with no name sends nothing (Switch: disabled while the required check fails)",
    "ok": true
   },
   {
-   "name": "the name field writes its state",
+   "name": "the name field writes /form/name",
    "ok": true
   },
   {
-   "name": "the slider drives the card text (Switch: ${/nights} in formatString)",
+   "name": "the room picker writes /form/room, still a list (['suite'])",
    "ok": true
   },
   {
-   "name": "Book fires !book with the form state (name, nights, room, extras, arrival, flexible)",
+   "name": "the extras picker writes /form/extras (Breakfast, then Parking)",
+   "ok": true
+  },
+  {
+   "name": "the checkbox writes /form/flexible",
+   "ok": true
+  },
+  {
+   "name": "the slider writes /nights and drives the card text (${/nights} nights at ${/hotel})",
+   "ok": true
+  },
+  {
+   "name": "Book sends book {form: /form, nights: /nights}, the form as edited",
+   "ok": true
+  },
+  {
+   "name": "the Modal's trigger floats the policy",
+   "ok": true
+  },
+  {
+   "name": "the trigger opens the policy page too (openUrl)",
+   "ok": true
+  },
+  {
+   "name": "Escape puts it away",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
    "ok": true
   }
  ],
@@ -45,19 +87,19 @@
    "chars": 3943
   },
   "jot": {
-   "claude": 547,
-   "o200k": 364,
-   "chars": 1224
+   "claude": 611,
+   "o200k": 403,
+   "chars": 1407
   },
   "jotWire": {
-   "claude": 1498,
-   "o200k": 963,
-   "chars": 3314
+   "claude": 1664,
+   "o200k": 1065,
+   "chars": 3709
   },
   "data": {
-   "claude": 0,
-   "o200k": 0,
-   "chars": 0
+   "claude": 99,
+   "o200k": 61,
+   "chars": 189
   }
  }
 }

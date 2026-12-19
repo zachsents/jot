@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 6,
+  "jotComponents": 4,
   "origComponents": 4
  },
  "shot": {
@@ -27,19 +27,41 @@
    "chars": 652
   },
   "jot": {
-   "claude": 56,
-   "o200k": 43,
-   "chars": 122
+   "claude": 33,
+   "o200k": 24,
+   "chars": 80
   },
   "jotWire": {
-   "claude": 279,
-   "o200k": 181,
-   "chars": 603
+   "claude": 213,
+   "o200k": 138,
+   "chars": 445
   },
   "data": {
-   "claude": 34,
-   "o200k": 21,
-   "chars": 61
+   "claude": 26,
+   "o200k": 17,
+   "chars": 51
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "\"Saturn · printing · 812/2400\": no camera, nothing polls (nothing asked since it was drawn)",
+   "ok": true
+  },
+  {
+   "name": "\"Saturn · printing · 812/2400\": the line alone, at the top",
+   "ok": true
+  },
+  {
+   "name": "then idle (data update): the camera asks the picture route for camera, no args",
+   "ok": true
+  },
+  {
+   "name": "then idle (data update): the frame is drawn, the line on the picture (once)",
+   "ok": true
+  },
+  {
+   "name": "then idle (data update): polled every 8 s (no second ask within 2.5 s)",
+   "ok": true
+  }
+ ]
 }

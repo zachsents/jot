@@ -27,19 +27,33 @@
    "chars": 8954
   },
   "jot": {
-   "claude": 1140,
-   "o200k": 888,
-   "chars": 1910
+   "claude": 3502,
+   "o200k": 2836,
+   "chars": 5910
   },
   "jotWire": {
-   "claude": 1337,
-   "o200k": 1007,
-   "chars": 2131
+   "claude": 3842,
+   "o200k": 3078,
+   "chars": 6166
   },
   "data": {
    "claude": 0,
    "o200k": 0,
    "chars": 0
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the face draws (a canvas with pixels)",
+   "ok": true
+  },
+  {
+   "name": "its hands move (the frame changes within a second or so)",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

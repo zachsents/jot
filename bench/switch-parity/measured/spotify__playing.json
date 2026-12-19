@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 11,
+  "jotComponents": 16,
   "origComponents": 2
  },
  "shot": {
@@ -27,19 +27,33 @@
    "chars": 605
   },
   "jot": {
-   "claude": 156,
-   "o200k": 110,
-   "chars": 357
+   "claude": 242,
+   "o200k": 163,
+   "chars": 592
   },
   "jotWire": {
-   "claude": 613,
-   "o200k": 379,
-   "chars": 1278
+   "claude": 836,
+   "o200k": 520,
+   "chars": 1794
   },
   "data": {
    "claude": 8,
    "o200k": 4,
    "chars": 10
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "nothing playing: nothing drawn (no keys, no text)",
+   "ok": true
+  },
+  {
+   "name": "the host hears the envelope: Playing, wide, empty:hide, refresh on spotify.playing/started/paused/seeked",
+   "ok": true
+  },
+  {
+   "name": "a track starting draws the playing row (no art square when it has no art)",
+   "ok": true
+  }
+ ]
 }

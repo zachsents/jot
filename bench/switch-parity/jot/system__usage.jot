@@ -1,11 +1,7 @@
-col gap:3
-  col @rows gap:2
-    col gap:0
-      row align:between
-        text ^account weight:medium
-        caption ^service
-      row gap:2
-        text ^label size:sm tone:muted
-        text ^detail size:sm grow
-        text "{^values}" size:sm tone:muted
-  lines @points x:hour y:pct color:window h:[180px]
+col @services
+  title ^label
+  col ^accounts
+    status ^label mark:^mark detail:^detail alert:^alert
+      col ^charts
+        status ^label detail:^detail values:^values
+        area labels:^labels ticks:^ticks series:^series suffix:% max:100 limit:100 h:[64px]

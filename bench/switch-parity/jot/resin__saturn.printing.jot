@@ -1,6 +1,3 @@
-col gap:2
-  col @frames
-    col aspect:[16/9] bg:[#000] radius:md center
-      caption "Camera"
-  col @top
-    text ^line
+feed tool:camera every:8000 when:@frames
+  text @line
+text @line unless:@frames

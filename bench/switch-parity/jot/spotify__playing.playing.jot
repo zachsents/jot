@@ -1,10 +1,14 @@
-col @now gap:1
-  row gap:3
-    image src:^art w:[48px] aspect:1 radius:sm
-    col gap:0 grow
-      text ^title weight:medium
-      text ^by size:sm tone:muted
-    button icon:restart label:"Back" variant:ghost !previous
-    button icon:pause label:"Pause" variant:ghost !toggle
-    button icon:skip label:"Next" variant:ghost !next
-  progress ^at / ^length
+meta title:Playing aspect:wide empty:hide refresh:spotify.playing,spotify.started,spotify.paused,spotify.seeked
+col @now
+  row unless:^playing
+    text ^title tone:muted grow truncate
+    button icon:play label:Play args:"" !toggle
+  row when:^playing
+    image ^art w:12 aspect:1 when:^art
+    col grow
+      text ^title weight:medium truncate
+      caption ^by truncate
+    button icon:restart label:Back args:"" !previous
+    button icon:pause label:Pause args:"" !toggle
+    button icon:skip label:Next args:"" !next
+  progress at:^at of:^length asof:^asOf running:^playing when:^playing

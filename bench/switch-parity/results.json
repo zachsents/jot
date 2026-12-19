@@ -1,18 +1,91 @@
 {
- "measuredAt": "2026-12-18T18:59:06",
+ "measuredAt": "2026-12-19T10:46:17",
  "method": {
   "tokens": "counts() from scripts/measure.ts: o200k_base locally, Claude (anthropic/claude-sonnet-5.5 via the AI Gateway, usage.input_tokens). original = createSurface + updateComponents minified, no updateDataModel; jot = the .jot source, no data sidecar. delta = 1 - jot/original. withData counts both sides with their data. jotWire = the Jot compiled to A2UI (toA2UI) without host data.",
-  "shots": "headless Chrome against dist at http://127.0.0.1:4796, 560 px column, light and dark; Switch pictures from the desktop app (live data)",
+  "shots": "headless Chrome against the harness dev server (vite, http://127.0.0.1:5181), 560 px column, light and dark, with a stand-in frame for cameras and a demo part for /blobs/ models; Switch pictures from the desktop app (live data)",
   "rating": "judges the widget template across its states, not only the payload state"
  },
  "summary": {
   "widgets": 48,
   "recreated": {
+   "yes": 48,
+   "partial": 0,
+   "no": 0
+  },
+  "before": {
    "partial": 40,
    "no": 4,
    "yes": 4
   },
   "tokens": {
+   "all": {
+    "count": 48,
+    "o200k": {
+     "original": 60050,
+     "jot": 13432,
+     "delta": 0.776
+    },
+    "claude": {
+     "original": 86994,
+     "jot": 18019,
+     "delta": 0.793
+    }
+   },
+   "uniqueTemplates": {
+    "count": 35,
+    "o200k": {
+     "original": 56052,
+     "jot": 11852,
+     "delta": 0.789
+    },
+    "claude": {
+     "original": 80587,
+     "jot": 15746,
+     "delta": 0.805
+    }
+   },
+   "withoutMcpApps": {
+    "count": 41,
+    "o200k": {
+     "original": 12090,
+     "jot": 4083,
+     "delta": 0.662
+    },
+    "claude": {
+     "original": 19954,
+     "jot": 5928,
+     "delta": 0.703
+    }
+   },
+   "withData": {
+    "o200k": {
+     "original": 81607,
+     "jot": 34442,
+     "delta": 0.578
+    },
+    "claude": {
+     "original": 120194,
+     "jot": 50044,
+     "delta": 0.584
+    }
+   },
+   "medianDelta": {
+    "o200k": 0.768,
+    "claude": 0.814
+   },
+   "jotWorse": [
+    "brain__view.page"
+   ],
+   "jotWire": {
+    "o200k": 24443,
+    "claude": 35477
+   },
+   "jotWireWithoutMcpApps": {
+    "o200k": 12539,
+    "claude": 19355
+   }
+  },
+  "tokensBefore": {
    "all": {
     "o200k": {
      "original": 60050,
@@ -23,19 +96,6 @@
      "original": 86994,
      "jot": 11404,
      "delta": 0.869
-    }
-   },
-   "uniqueTemplates": {
-    "count": 39,
-    "o200k": {
-     "original": 58204,
-     "jot": 7301,
-     "delta": 0.875
-    },
-    "claude": {
-     "original": 83899,
-     "jot": 9929,
-     "delta": 0.882
     }
    },
    "withoutMcpApps": {
@@ -67,152 +127,438 @@
     "o200k": 0.732,
     "claude": 0.796
    },
-   "jotWorse": [
-    "clock__timers.empty",
-    "clock__timers.ringing",
-    "clock__timers.running"
-   ],
    "jotWire": {
     "o200k": 23374,
     "claude": 35386
    }
   },
   "behaviors": {
+   "widgetsChecked": 48,
+   "passed": 405,
+   "total": 405
+  },
+  "behaviorsBefore": {
    "widgetsChecked": 17,
    "passed": 53,
    "total": 58
   },
-  "switchShots": 26,
-  "gaps": [
-   [
-    "data-states",
-    28
-   ],
-   [
-    "mark",
-    22
-   ],
-   [
-    "scalar-root",
-    16
-   ],
-   [
-    "nested-iteration",
-    13
-   ],
-   [
-    "status",
-    12
-   ],
-   [
-    "fmt",
-    12
-   ],
-   [
-    "tool-args",
-    12
-   ],
-   [
-    "feed",
-    9
-   ],
-   [
-    "sign-font",
-    8
-   ],
-   [
-    "frame",
-    7
-   ],
-   [
-    "envelope",
-    7
-   ],
-   [
-    "pending-failed",
-    7
-   ],
-   [
-    "pick",
-    5
-   ],
-   [
-    "timer",
-    4
-   ],
-   [
-    "chart-props",
-    3
-   ],
-   [
-    "open-window",
-    3
-   ],
-   [
-    "reader-window",
-    3
-   ],
-   [
-    "live-progress",
-    3
-   ],
-   [
-    "model",
-    2
-   ],
-   [
-    "bind",
-    2
-   ],
-   [
-    "markdown",
-    2
-   ],
-   [
-    "diff",
-    2
-   ],
-   [
-    "grid-min",
-    1
-   ],
-   [
-    "pressable-content",
-    1
-   ],
-   [
-    "widget-embed",
-    1
-   ],
-   [
-    "authoritative",
-    1
-   ],
-   [
-    "gallery",
-    1
-   ],
-   [
-    "submit",
-    1
-   ],
-   [
-    "switch-bug",
-    1
-   ],
-   [
-    "canvas-api",
-    1
-   ]
-  ]
+  "switchShots": {
+   "published": 5
+  },
+  "warnings": 0
  },
+ "added": [
+  {
+   "key": "scalar-root",
+   "name": "`@name` reads the data model",
+   "what": "a container binds rows (an object is one row), a value element reads one value (`title @day`, `status @line`), and props, `{}` strings and math read it anywhere (`asof:@asOf`, `meter @load / @cores`); dotted names walk objects and lists.",
+   "widgets": [
+    "analysis__part",
+    "analysis__part.built",
+    "archive__drive",
+    "brain__view.components",
+    "brain__view.page",
+    "browser__preview",
+    "browser__tab",
+    "business-identity__identity",
+    "calendar__agenda",
+    "calendar__event",
+    "catalog__basic",
+    "catalog__charts",
+    "catalog__legacy",
+    "clock__timers.empty",
+    "clock__timers.ringing",
+    "clock__timers.running",
+    "contacts__person",
+    "shop__orders",
+    "shop__orders.rows",
+    "linux__vitals",
+    "macos__vitals",
+    "macos__vitals.laptop",
+    "marketplace__chats",
+    "marketplace__watches",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "reader__diff",
+    "reader__diff.rows",
+    "reader__document",
+    "reader__documents",
+    "resin__saturn",
+    "resin__saturn.idle",
+    "resin__saturn.printing"
+   ]
+  },
+  {
+   "key": "nested-iteration",
+   "name": "Nested rows",
+   "what": "a container headed by `^field` repeats over that row's list (`col ^accounts`); props read row fields (`min:^min unit:^unit`).",
+   "widgets": [
+    "analysis__part",
+    "analysis__part.built",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "system__usage"
+   ]
+  },
+  {
+   "key": "bind",
+   "name": "Write-back",
+   "what": "a control on `^field` or `@name` writes into that row or path in place, keeping the value's type (a number stays a number).",
+   "widgets": [
+    "analysis__part",
+    "analysis__part.built",
+    "catalog__basic"
+   ]
+  },
+  {
+   "key": "data-states",
+   "name": "`when:`, `unless:` and data states",
+   "what": "draw only while true or false; a state name as a prop turns that state on (`alert:^alert running:^running`); eight new states: running, ringing, paused, alert, needs, conflict, pending, failed.",
+   "widgets": [
+    "ops__production",
+    "analysis__studies",
+    "archive__drive",
+    "brain__view.components",
+    "business-identity__identity",
+    "calendar__agenda",
+    "calendar__event",
+    "catalog__house",
+    "clock__timers.empty",
+    "clock__timers.ringing",
+    "clock__timers.running",
+    "inbox__inbox",
+    "shop__orders",
+    "shop__orders.rows",
+    "linux__vitals",
+    "macos__vitals",
+    "macos__vitals.laptop",
+    "marketplace__chats",
+    "marketplace__watches",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "reader__diff",
+    "reader__diff.rows",
+    "reader__documents",
+    "resin__saturn",
+    "resin__saturn.idle",
+    "resin__saturn.printing",
+    "spotify__playing",
+    "spotify__playing.paused",
+    "spotify__playing.playing",
+    "system__usage",
+    "wispr__compose"
+   ]
+  },
+  {
+   "key": "fmt",
+   "name": "Formats",
+   "what": "`fmt:short`, `fmt:count`, `fmt:plural:thread`, `prefix:`, `suffix:`, and `or:` for a stand-in when empty.",
+   "widgets": [
+    "linux__vitals",
+    "macos__vitals",
+    "macos__vitals.laptop",
+    "reader__documents"
+   ]
+  },
+  {
+   "key": "tool-args",
+   "name": "`args:` and `action:`",
+   "what": "a control's tool call carries a body (`args:id,list=x` or `args:^args`, merged with what was picked) and may take its action's name from data.",
+   "widgets": [
+    "analysis__part",
+    "analysis__part.built",
+    "browser__tab",
+    "catalog__basic",
+    "catalog__house",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "spotify__playing",
+    "spotify__playing.paused",
+    "spotify__playing.playing",
+    "wispr__compose"
+   ]
+  },
+  {
+   "key": "pending-failed",
+   "name": "Calls in flight",
+   "what": "a control that calls a tool is pending until the host's promise settles (one call at a time), and shows the host's error inline when it fails.",
+   "widgets": [
+    "browser__tab",
+    "catalog__house",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "spotify__playing",
+    "spotify__playing.paused",
+    "spotify__playing.playing",
+    "wispr__compose"
+   ]
+  },
+  {
+   "key": "authoritative",
+   "name": "Authoritative checks",
+   "what": "`checkbox ^done args:id !toggle` never flips on its own: it calls the tool and shows what the data says after.",
+   "widgets": [
+    "catalog__house"
+   ]
+  },
+  {
+   "key": "submit",
+   "name": "Entry",
+   "what": "`input args:list=x field:text !add`: Enter calls the tool with the trimmed text, clears on success, and shows the error inline on failure.",
+   "widgets": [
+    "catalog__house"
+   ]
+  },
+  {
+   "key": "status",
+   "name": "`status`",
+   "what": "Switch's house Row: a mark, the label, a detail, alert ink, figures, a 2 px progress rule, an h:mm countdown, a link, a hover note, and cells under it.",
+   "widgets": [
+    "ops__production",
+    "analysis__studies",
+    "archive__drive",
+    "business-identity__identity",
+    "catalog__legacy",
+    "shop__orders",
+    "shop__orders.rows",
+    "marketplace__chats",
+    "marketplace__watches",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "system__usage"
+   ]
+  },
+  {
+   "key": "mark",
+   "name": "`mark`",
+   "what": "running (animated), needs, ringing, stop, warn, conflict, done; by name, from data, or one per flag; an empty name draws nothing.",
+   "widgets": [
+    "ops__production",
+    "analysis__studies",
+    "archive__drive",
+    "calendar__agenda",
+    "calendar__event",
+    "catalog__house",
+    "clock__timers.empty",
+    "clock__timers.ringing",
+    "clock__timers.running",
+    "inbox__inbox",
+    "shop__orders",
+    "shop__orders.rows",
+    "marketplace__chats",
+    "marketplace__watches",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "system__usage"
+   ]
+  },
+  {
+   "key": "timer",
+   "name": "`timer`",
+   "what": "time left or elapsed, redrawn from the clock (`left:` `elapsed:` `asof:` `running:`), or a countdown to `ends:`.",
+   "widgets": [
+    "catalog__house",
+    "clock__timers.empty",
+    "clock__timers.ringing",
+    "clock__timers.running"
+   ]
+  },
+  {
+   "key": "live-progress",
+   "name": "Live `progress`",
+   "what": "`progress at:^at of:^length asof:@asOf running:^playing` moves on its own while it runs.",
+   "widgets": [
+    "spotify__playing",
+    "spotify__playing.paused",
+    "spotify__playing.playing"
+   ]
+  },
+  {
+   "key": "chart-props",
+   "name": "Chart props",
+   "what": "wide data (`labels:` and `series:`), `ticks:`, `max:`, `limit:` (a red rule), `prefix:` and `suffix:`, nulls that break a line, and `bars horizontal` that really turns; all of them from data too.",
+   "widgets": [
+    "brain__view.components",
+    "catalog__charts",
+    "system__usage"
+   ]
+  },
+  {
+   "key": "feed",
+   "name": "`feed`",
+   "what": "a live camera picture: frames polled from the host's picture route (`tool:` `args:` `every:`, as Switch's camera does), or a stream by `src:` (MJPEG, HLS, WebRTC by WHEP), keeping the last frame as a still when it drops; `interactive` forwards presses, wheel and keys; children overlay it.",
+   "widgets": [
+    "browser__tab",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s",
+    "resin__saturn",
+    "resin__saturn.idle",
+    "resin__saturn.printing"
+   ]
+  },
+  {
+   "key": "model",
+   "name": "`model`",
+   "what": "a 3D viewer for glTF, GLB and STL (three.js, loaded only when a model is on the page): orbit, pinch and keys, `material:` `color:` `layer:`; `live` calls its tool when the controls under it change and takes the new model back.",
+   "widgets": [
+    "analysis__part",
+    "analysis__part.built"
+   ]
+  },
+  {
+   "key": "pick",
+   "name": "`pick` and `swatch`",
+   "what": "Switch's Pick: a key cell that opens a popover of choice groups (segmented controls, swatch grids, a custom color); Set calls the tool with the picks merged into its args, closes on success and shows a failure inline.",
+   "widgets": [
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s"
+   ]
+  },
+  {
+   "key": "markdown",
+   "name": "`markdown`",
+   "what": "headings, emphasis, links (http and mailto only), images, lists and task items, quotes, tables, and code blocks with a copy button; from a string, a value or a ```md fence; raw HTML stays text; it streams without flicker.",
+   "widgets": [
+    "catalog__basic"
+   ]
+  },
+  {
+   "key": "diff",
+   "name": "`diff`",
+   "what": "Switch's Diff rows (same, gone, new, changed, with word marks), folded unchanged stretches, a `prose` reading measure, and before and after side by side past 720 px.",
+   "widgets": [
+    "reader__diff",
+    "reader__diff.rows"
+   ]
+  },
+  {
+   "key": "open-window",
+   "name": "`open:`",
+   "what": "a button or a line asks the host to open another widget in its own window (`open:reader/document args:doc`).",
+   "widgets": [
+    "reader__diff",
+    "reader__diff.rows",
+    "reader__document",
+    "reader__documents"
+   ]
+  },
+  {
+   "key": "pressable-content",
+   "name": "Pressable content",
+   "what": "a `button` or `link` with children uses them as its face, so a whole picture or line is one press target.",
+   "widgets": [
+    "browser__preview",
+    "reader__diff",
+    "reader__diff.rows",
+    "reader__document",
+    "reader__documents"
+   ]
+  },
+  {
+   "key": "widget-embed",
+   "name": "`widget`",
+   "what": "another widget drawn live in place by the host (`widget src:printers/printer-p1p`).",
+   "widgets": [
+    "catalog__house"
+   ]
+  },
+  {
+   "key": "gallery",
+   "name": "`gallery`",
+   "what": "a sideways strip, or one framed slide with a range track (`slider`), and a full-screen viewer.",
+   "widgets": [
+    "catalog__house"
+   ]
+  },
+  {
+   "key": "grid-min",
+   "name": "`grid min:` and `divided`",
+   "what": "as many columns as fit at a minimum width, with hairlines between the cells.",
+   "widgets": [
+    "catalog__house"
+   ]
+  },
+  {
+   "key": "canvas-api",
+   "name": "Canvas drawing",
+   "what": "gradients, shapes and paths, transforms, text options, a `still` layer drawn once, throttled frames and `ratio:`.",
+   "widgets": [
+    "linux__vitals",
+    "macos__vitals",
+    "macos__vitals.laptop",
+    "watch__face"
+   ]
+  },
+  {
+   "key": "envelope",
+   "name": "`meta`",
+   "what": "the widget's envelope for the host: its title, size, refresh events and per-placement settings (as controls); it draws nothing.",
+   "widgets": [
+    "brain__view.page",
+    "browser__preview",
+    "browser__tab",
+    "catalog__basic",
+    "spotify__playing",
+    "spotify__playing.paused",
+    "spotify__playing.playing"
+   ]
+  },
+  {
+   "key": "focus-move",
+   "name": "`focus:`",
+   "what": "an element takes focus when its value turns true, once someone has used the widget (never as it appears or as its data arrives): `button \"Edit\" focus:#request`.",
+   "widgets": [
+    "wispr__compose"
+   ]
+  },
+  {
+   "key": "trigger-action",
+   "name": "`href:` on a press",
+   "what": "a button, or an overlay's trigger, opens a page as a link does (`href:^url`, an http one in a new tab, through the host when it opens pages itself); a dialog's trigger opens it as the dialog opens, as Switch's Modal entry with an openUrl action does.",
+   "widgets": [
+    "catalog__basic"
+   ]
+  }
+ ],
  "gaps": [
   {
    "key": "data-states",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`when:^field` (draw only while truthy); a state name as a prop turns that state on (`alert:^alert running:^running ringing:^ringing paused:^paused needs:^needsYou`); new states :running :ringing :paused :alert :needs",
-   "count": 28,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`when:`, `unless:` and data states",
+    "note": ""
+   },
+   "before": [
     "ops__production",
     "analysis__studies",
     "archive__drive",
@@ -232,8 +578,8 @@
     "marketplace__chats",
     "marketplace__watches",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "reader__diff.rows",
@@ -241,14 +587,20 @@
     "spotify__playing.paused",
     "spotify__playing.playing",
     "wispr__compose"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "mark",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`mark running|needs|stop|warn|conflict` or `mark ^mark`; empty draws nothing; the runner animates",
-   "count": 22,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`mark`",
+    "note": ""
+   },
+   "before": [
     "ops__production",
     "analysis__studies",
     "archive__drive",
@@ -266,19 +618,25 @@
     "marketplace__chats",
     "marketplace__watches",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "system__usage"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "scalar-root",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`@name` on a non-collection element reads a top-level scalar: `title @day`, `asof:@asOf`",
-   "count": 16,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`@name` reads the data model",
+    "note": ""
+   },
+   "before": [
     "archive__drive",
     "browser__preview",
     "business-identity__identity",
@@ -292,38 +650,50 @@
     "shop__orders",
     "marketplace__chats",
     "marketplace__watches",
-    "resin__saturn.idle",
     "resin__saturn",
+    "resin__saturn.idle",
     "resin__saturn.printing"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "nested-iteration",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`col ^accounts` repeats over the row's array; `options:^choices`, `min:^min max:^max step:^step unit:^unit` from the row",
-   "count": 13,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Nested rows",
+    "note": ""
+   },
+   "before": [
     "ops__production",
-    "analysis__part.built",
     "analysis__part",
+    "analysis__part.built",
     "analysis__studies",
     "archive__drive",
     "shop__orders.rows",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "reader__diff.rows",
     "system__usage"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "status",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url` with `> cells`",
-   "count": 12,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`status`",
+    "note": ""
+   },
+   "before": [
     "ops__production",
     "analysis__studies",
     "archive__drive",
@@ -331,21 +701,27 @@
     "shop__orders.rows",
     "marketplace__watches",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "system__usage"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "fmt",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`fmt:number:1|currency:USD|date:\"EEE h:mm a\"|plural:thread|count|duration`, `prefix:`, `suffix:`, `or:` default",
-   "count": 12,
-   "widgets": [
-    "analysis__part.built",
+   "now": {
+    "status": "added",
+    "by": "Formats",
+    "note": ""
+   },
+   "before": [
     "analysis__part",
+    "analysis__part.built",
     "brain__view.components",
     "clock__timers.empty",
     "clock__timers.ringing",
@@ -356,57 +732,85 @@
     "reader__diff",
     "reader__document",
     "reader__documents"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "tool-args",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`args:^args` (the tool body, merged with picked values) and `action:^action` (tool name from data) on `!action` elements; the event targets the widget's own extension tool",
-   "count": 12,
-   "widgets": [
-    "analysis__part.built",
+   "now": {
+    "status": "added",
+    "by": "`args:` and `action:`",
+    "note": ""
+   },
+   "before": [
     "analysis__part",
+    "analysis__part.built",
     "catalog__house",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "spotify__playing",
     "spotify__playing.paused",
     "spotify__playing.playing",
     "wispr__compose"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "feed",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`feed !camera args:^args every:1000 aspect:16/9` with `> plate`, `> band`, `+input` (pointer and keys forwarded)",
-   "count": 9,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`feed`",
+    "note": ""
+   },
+   "before": [
     "browser__tab",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
-    "resin__saturn.idle",
     "resin__saturn",
+    "resin__saturn.idle",
     "resin__saturn.printing"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "sign-font",
    "kind": "limit",
+   "title": "House look",
    "proposal": "house look: SIGN font, camera plate/band, segmented vitals bars, machine art, fixed series palette",
-   "count": 8,
-   "widgets": [
+   "now": {
+    "status": "limit",
+    "by": "",
+    "note": "Switch's own drawing (the SIGN font on black plates, the camera band, the machine art); Jot draws its house look instead"
+   },
+   "before": [
     "linux__vitals",
     "macos__vitals",
     "macos__vitals.laptop",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
+    "printers__printer-p1s",
+    "printers__printer-p2s"
+   ],
+   "left": [
+    "linux__vitals",
+    "macos__vitals",
+    "macos__vitals.laptop",
+    "printers__printer-h2c",
+    "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s"
    ]
@@ -414,9 +818,14 @@
   {
    "key": "frame",
    "kind": "vocabulary+limit",
+   "title": "A raw page",
    "proposal": "`frame tools:a|b` + ```html fence: unsanitized page in a sandbox with the MCP Apps bridge; gpui has no web view",
-   "count": 7,
-   "widgets": [
+   "now": {
+    "status": "moot",
+    "by": "not needed: the seven McpApp pages are said with vocabulary (canvas, charts, status, meters, feed) from their data, and no recreation uses an html fence",
+    "note": ""
+   },
+   "before": [
     "brain__view.page",
     "browser__tab",
     "linux__vitals",
@@ -424,14 +833,20 @@
     "macos__vitals.laptop",
     "watch__face",
     "wispr__compose"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "envelope",
    "kind": "limit",
+   "title": null,
    "proposal": "host metadata (title, surfaces, size/aspect/ratio, empty:hide, refresh events, per-placement settings) belongs in an IR envelope, not the UI",
-   "count": 7,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`meta`",
+    "note": ""
+   },
+   "before": [
     "brain__view.page",
     "browser__preview",
     "browser__tab",
@@ -439,76 +854,118 @@
     "spotify__playing",
     "spotify__playing.paused",
     "spotify__playing.playing"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "pending-failed",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "states :pending :failed and an `> error` part for a tool call in flight or failed",
-   "count": 7,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Calls in flight",
+    "note": ""
+   },
+   "before": [
     "catalog__house",
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s",
     "wispr__compose"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "pick",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`pick ^label swatch:^swatch title:^title groups:^groups current:^current action:^action args:^args` (form rules: Set enabled when complete, closes on success, inline error) and `swatch ^hex`",
-   "count": 5,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`pick` and `swatch`",
+    "note": ""
+   },
+   "before": [
     "printers__printer-h2c",
-    "printers__printer-p1p-2",
     "printers__printer-p1p",
+    "printers__printer-p1p-2",
     "printers__printer-p1s",
     "printers__printer-p2s"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "timer",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`timer ^name left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running ringing:^ringing`, ticked by the renderer",
-   "count": 4,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`timer`",
+    "note": ""
+   },
+   "before": [
     "catalog__house",
     "clock__timers.empty",
     "clock__timers.ringing",
     "clock__timers.running"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "chart-props",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "chart `ticks: max: limit: prefix: suffix:` and `labels:^labels series:^series` (wide shape); nulls break lines",
-   "count": 3,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Chart props",
+    "note": ""
+   },
+   "before": [
     "brain__view.components",
     "catalog__charts",
     "system__usage"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "open-window",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`open:app/name input:^…` on a row or button: open another widget in its own window",
-   "count": 3,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`open:`",
+    "note": ""
+   },
+   "before": [
     "reader__diff",
     "reader__document",
     "reader__documents"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "reader-window",
    "kind": "limit",
+   "title": "The reader window",
    "proposal": "the Document reader and Diff window are native app views",
-   "count": 3,
-   "widgets": [
+   "now": {
+    "status": "limit",
+    "by": "",
+    "note": "`open:` asks the host for the reader widget; the reader drawn natively inside that window is Switch's own view"
+   },
+   "before": [
+    "reader__diff.rows",
+    "reader__document",
+    "reader__documents"
+   ],
+   "left": [
+    "reader__diff",
     "reader__diff.rows",
     "reader__document",
     "reader__documents"
@@ -517,142 +974,340 @@
   {
    "key": "live-progress",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`progress at:^at of:^length asof:^asOf running:^playing`, ticking while running",
-   "count": 3,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Live `progress`",
+    "note": ""
+   },
+   "before": [
     "spotify__playing",
     "spotify__playing.paused",
     "spotify__playing.playing"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "model",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`model ^src material:^material color:^color` + `+live` debounced tool call with write-back",
-   "count": 2,
-   "widgets": [
-    "analysis__part.built",
-    "analysis__part"
-   ]
+   "now": {
+    "status": "added",
+    "by": "`model`",
+    "note": ""
+   },
+   "before": [
+    "analysis__part",
+    "analysis__part.built"
+   ],
+   "left": []
   },
   {
    "key": "bind",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`bind:` write-through of an input to a data path, keeping the host's value shape",
-   "count": 2,
-   "widgets": [
-    "analysis__part.built",
-    "analysis__part"
-   ]
+   "now": {
+    "status": "added",
+    "by": "Write-back",
+    "note": ""
+   },
+   "before": [
+    "analysis__part",
+    "analysis__part.built"
+   ],
+   "left": []
   },
   {
    "key": "markdown",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`text md` (Markdown body: headings, bold, links, lists, tables)",
-   "count": 2,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`markdown`",
+    "note": ""
+   },
+   "before": [
     "brain__view.components",
     "catalog__basic"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "diff",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`diff @rows before:^before after:^after prose` (k = - + ~, word marks, folding)",
-   "count": 2,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`diff`",
+    "note": ""
+   },
+   "before": [
     "reader__diff",
     "reader__diff.rows"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "grid-min",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "grid `min:[220px]` and `divided`",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`grid min:` and `divided`",
+    "note": ""
+   },
+   "before": [
     "brain__view.components"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "pressable-content",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`button`/`link` that wrap child content (a full-width picture as the press target)",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Pressable content",
+    "note": ""
+   },
+   "before": [
     "browser__preview"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "widget-embed",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`widget app/name input:^input` live embed",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`widget`",
+    "note": ""
+   },
+   "before": [
     "catalog__house"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "authoritative",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`+authoritative`: a press fires the tool and never flips locally",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Authoritative checks",
+    "note": ""
+   },
+   "before": [
     "catalog__house"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "gallery",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "gallery `+scrub` (n/N track) and `+lightbox`",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "`gallery`",
+    "note": ""
+   },
+   "before": [
     "catalog__house"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "submit",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "`+submit` with `field:`: Enter fires and clears only on success",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Entry",
+    "note": ""
+   },
+   "before": [
     "catalog__house"
-   ]
+   ],
+   "left": []
   },
   {
    "key": "switch-bug",
    "kind": "limit",
+   "title": "A Switch bug kept as sent",
    "proposal": "a bug in the Switch original kept as sent (northwind progress 0..0.8)",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "limit",
+    "by": "",
+    "note": "kept as sent (northwind's progress runs 0 to 0.8)"
+   },
+   "before": [
+    "shop__orders.rows"
+   ],
+   "left": [
+    "shop__orders",
     "shop__orders.rows"
    ]
   },
   {
    "key": "canvas-api",
    "kind": "vocabulary",
+   "title": null,
    "proposal": "canvas gradients, filled polygons and rotated text",
-   "count": 1,
-   "widgets": [
+   "now": {
+    "status": "added",
+    "by": "Canvas drawing",
+    "note": ""
+   },
+   "before": [
     "watch__face"
-   ]
+   ],
+   "left": []
+  },
+  {
+   "key": "trigger-action",
+   "kind": "missing",
+   "title": "An action on a dialog's trigger",
+   "proposal": "a dialog trigger that carries its own action (Switch's Modal entry is a Button whose openUrl fires as the dialog opens)",
+   "now": {
+    "status": "added",
+    "by": "`href:` on a press",
+    "note": ""
+   },
+   "before": [],
+   "left": []
+  },
+  {
+   "key": "focus-move",
+   "kind": "missing",
+   "title": "Moving focus",
+   "proposal": "focus that follows the work (Wispr's page moves it to Edit after Preview and back to the text after Edit)",
+   "now": {
+    "status": "added",
+    "by": "`focus:`",
+    "note": ""
+   },
+   "before": [],
+   "left": []
   }
  ],
+ "grammar": [
+  "No new token kinds, punctuation or line forms: the lexer and the line grammar are what they were, and everything this round added is vocabulary (component names, props, flags, states and formats in `src/lang/vocab/vocab.json`).",
+  "Some positions take more than before, which a strict reading counts as grammar: `@name` is read where only `#id` or `^field` were (a value element's head, props, `{}` strings, math); a container may be headed by a `^field` (nested rows); `@` and `^` names may be dotted (`@line.label`).",
+  "Two compiler fixes change what a line means where it was ambiguous or lossy before: two lone reads (`item ^label ^value`) are the label and then the value (the first was dropped), and a control with its own `#id` reads a `@name` after it as its options (`select #pick @fruits`; before, the `@name` replaced the `#id`).",
+  "The lexer keeps a leading-zero word next to a pipe as an option (`000000 | 1E5AC8`), so swatch lists need no quotes.",
+  "`markdown` owns a ```md fence the way `chart` owns a ```vega-lite one: the fence syntax is unchanged, the owner comes from the vocabulary."
+ ],
  "rendererBugs": [
-  "`@name` on a stateful component is read as `#name`, so select/segmented/radio @collection never bind options (src/lang/compile.ts case \"bind\")",
-  "slider min:/max:/step: and meter/progress max: given as ^field evaluate to NaN (Number(n.props.max)); unit:^field renders [object Object]",
-  "a meter value over 1 is read as a percentage when there is no max:",
-  "`bars … horizontal` draws vertical bars: the compiler makes horizontal a global flag prop, the chart reads options",
-  "a slider label with an interpolation hides the value readout",
-  "`icon` with an empty name draws the fallback sparkle",
-  "typing in an input inside `tabs #id` loses focus after the first key",
-  "`combobox multiple =a` holds a string, not a list",
-  "tabs look like plain browser buttons in the built harness",
-  "a plain `wrap` has no flex CSS outside group traits, so it stacks",
-  "bare hex options (000000, 1E5AC8) are split by the lexer and must be quoted",
-  "a #id named like an @collection silently shares its store slot",
-  "scripts/drive.ts reads JOT_URL at import; bench/run.ts sets its default after importing, so it hits :5179 unless the shell sets it",
-  "d.focus(\"ui-slider-thumb\") does not take focus"
+  {
+   "bug": "`@name` on a stateful component is read as `#name`, so select/segmented/radio @collection never bind options (src/lang/compile.ts case \"bind\")",
+   "status": "fixed: with its own `#id`, a control reads the `@name` as its options (`select #pick @fruits`); alone, `select @size` is still `#size`, with an info note"
+  },
+  {
+   "bug": "slider min:/max:/step: and meter/progress max: given as ^field evaluate to NaN (Number(n.props.max)); unit:^field renders [object Object]",
+   "status": "fixed: they read numbers from data, and `unit:` from data is its text"
+  },
+  {
+   "bug": "a meter value over 1 is read as a percentage when there is no max:",
+   "status": "fixed: a fraction is a fraction; percentages need `max:`"
+  },
+  {
+   "bug": "`bars … horizontal` draws vertical bars: the compiler makes horizontal a global flag prop, the chart reads options",
+   "status": "fixed: horizontal bars draw horizontally"
+  },
+  {
+   "bug": "a slider label with an interpolation hides the value readout",
+   "status": "fixed: the readout stays"
+  },
+  {
+   "bug": "`icon` with an empty name draws the fallback sparkle",
+   "status": "fixed: an empty name draws nothing"
+  },
+  {
+   "bug": "typing in an input inside `tabs #id` loses focus after the first key",
+   "status": "fixed: focus stays (checked in the forms family)"
+  },
+  {
+   "bug": "`combobox multiple =a` holds a string, not a list",
+   "status": "fixed: the compiler makes it a list (`=Rust` is `[\"Rust\"]`)"
+  },
+  {
+   "bug": "tabs look like plain browser buttons in the built harness",
+   "status": "not reproduced: in a fresh build of the harness (vite build, served by vite preview) tabs draw styled, as on the dev server"
+  },
+  {
+   "bug": "a plain `wrap` has no flex CSS outside group traits, so it stacks",
+   "status": "fixed: `wrap` lays its children in a wrapping row"
+  },
+  {
+   "bug": "bare hex options (000000, 1E5AC8) are split by the lexer and must be quoted",
+   "status": "fixed: the lexer keeps them as options"
+  },
+  {
+   "bug": "a #id named like an @collection silently shares its store slot",
+   "status": "fixed: the compiler warns"
+  },
+  {
+   "bug": "scripts/drive.ts reads JOT_URL at import; bench/run.ts sets its default after importing, so it hits :5179 unless the shell sets it",
+   "status": "fixed: the driver reads JOT_URL when it opens"
+  },
+  {
+   "bug": "d.focus(\"ui-slider-thumb\") does not take focus",
+   "status": "fixed: the driver passes focus to the thumb's input"
+  }
+ ],
+ "bugsThisRound": [
+  {
+   "bug": "a `select` ignored `disabled:`, so Wispr's To select stayed live while its request was up",
+   "status": "fixed: its key is disabled and won't open while the value holds"
+  },
+  {
+   "bug": "two keys sharing a `+shortcut` (Preview, and Send in its place): the newest registration took the keys even while hidden, so ⌘↵ did nothing",
+   "status": "fixed: a shortcut runs only while its element is shown and enabled"
+  },
+  {
+   "bug": "a select with `grow` kept its key at the width of its words, leaving a hole in a row of keys, and `> trigger` styled a box that isn't drawn",
+   "status": "fixed: a grown or full-width select fills its space, and the trigger part styles the key"
+  },
+  {
+   "bug": "a `fieldset` that only locks a control took the whole line in a row and dropped 6 px in a grid cell",
+   "status": "fixed: without a legend or a description it adds no space, and in a row it's as wide as its control"
+  },
+  {
+   "bug": "`histogram bins:6` was a maximum, not a count (4 bars over 1.2 to 4.8)",
+   "status": "fixed: exactly that many bins, binned as Switch bins (a round step, the empty ones kept)"
+  },
+  {
+   "bug": "a chart with one named series dropped the name from its tooltip",
+   "status": "fixed: a lone series keeps its name in the tooltip"
+  },
+  {
+   "bug": "combobox and slider labels drew at 400 weight, the other field labels at 550",
+   "status": "fixed: every label above a control is the field label"
+  },
+  {
+   "bug": "a chart handed a list of words as rows threw (two gallery blocks on one page shared a data name)",
+   "status": "fixed: it says which field is missing; the gallery's data names are distinct now"
+  },
+  {
+   "bug": "`scripts/drive.ts` typed \".\" as Delete (its char code is Delete's key code)",
+   "status": "fixed: punctuation is sent by its own key"
+  },
+  {
+   "bug": "the feed checks counted a frame from the feed before (a slow call still in flight) in the next feed's books",
+   "status": "fixed: a stale call is answered empty and kept out"
+  }
  ],
  "widgets": [
   {
@@ -662,31 +1317,48 @@
    "title": "northwind.example",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "nested-iteration"
+    ],
+    "jot": {
+     "o200k": 40,
+     "claude": 51
+    }
+   },
+   "uses": [
     "status",
     "mark",
-    "data-states",
-    "nested-iteration"
+    "data-states"
    ],
-   "missingText": "house Row: mark and alert (empty here); values[] joined; legacy Lines root becomes col",
-   "ir": "Original: legacy Lines root (a List) with a Row template over /rows (label, mark, detail, alert, values). Jot: Column template of three texts; mark/alert not drawn.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only: Jot's status line and its accent rule; alert reddens the detail where Switch gives it full ink",
+   "left": [],
+   "ir": "The legacy Lines root becomes `col @rows`; the Row becomes `status` with the same five bindings.",
+   "behaviorsNote": "display only: marks, alert, values and empty state from data, live updates",
+   "behaviors": {
+    "passed": 7,
+    "total": 7,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 119,
-     "jot": 40,
-     "delta": 0.664
+     "jot": 21,
+     "delta": 0.824
     },
     "claude": {
      "original": 203,
-     "jot": 51,
-     "delta": 0.749
+     "jot": 33,
+     "delta": 0.837
     },
     "jotWire": {
-     "o200k": 171,
-     "claude": 263
+     "o200k": 114,
+     "claude": 184
     },
     "withData": {
      "original": {
@@ -694,112 +1366,24 @@
       "claude": 428
      },
      "jot": {
-      "o200k": 152,
-      "claude": 252
+      "o200k": 129,
+      "claude": 228
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 5
+    "jotComponents": 2
    },
    "shots": {
     "jot": "shots/ops__production.jot.png",
     "jotDark": "shots/ops__production.jot.dark.png",
-    "switch": "shots/ops__production.switch.png",
-    "switchNote": "shots/ops__production.switch.png (live, values differ slightly)"
-   },
-   "newKeys": {}
-  },
-  {
-   "id": "analysis__part.built",
-   "app": "analysis",
-   "widget": "part",
-   "title": "Part",
-   "source": "reconstructed",
-   "mcpApp": false,
-   "recreated": "no",
-   "missing": [
-    "model",
-    "nested-iteration",
-    "fmt",
-    "bind",
-    "tool-args"
-   ],
-   "missingText": "3D Model view and its debounced part_build with write-back of src; per-row slider min/max/steps and unit (props can't take ^fields); choice options per row (written literally); ChoicePicker value is a list, segmented writes a string",
-   "ir": "Original: Column of a house Model (src/name/material/color/layer/error, action part_build with the whole /script /params /sliders /toggles /choices as context) and three templates (Slider, CheckBox, ChoicePicker chips) bound two-way to each row's value. Jot: no Model (stand-in title ^name and error caption via @top); the three templates map to slider ^value, checkbox ^value, segmented ^value, which write the row field back in the host collection and fire !part_build with the row.",
-   "behaviorsNote": "Slider step, checkbox and choice each write the row's value back and fire !part_build with the row and value (4 pass). FAIL: slider range is 0..100 not the row's 20..80; FAIL: the choice writes 'silk', not ['silk'].",
-   "behaviors": {
-    "passed": 4,
-    "total": 6,
-    "checks": [
-     {
-      "name": "the slider's range follows the row's min/max (20..80)",
-      "ok": false,
-      "detail": "0..100"
-     },
-     {
-      "name": "a slider step writes the row's value back (Width 40 -> 41)",
-      "ok": true
-     },
-     {
-      "name": "and fires !part_build with the row (key width_mm) and the value",
-      "ok": true
-     },
-     {
-      "name": "the Fillet checkbox writes false back and fires !part_build",
-      "ok": true
-     },
-     {
-      "name": "choosing silk writes it back and fires !part_build",
-      "ok": true
-     },
-     {
-      "name": "the value stays ChoicePicker's string array shape ([\"silk\"])",
-      "ok": false,
-      "detail": "silk"
-     }
-    ]
-   },
-   "tokens": {
-    "o200k": {
-     "original": 534,
-     "jot": 90,
-     "delta": 0.831
-    },
-    "claude": {
-     "original": 893,
-     "jot": 121,
-     "delta": 0.865
-    },
-    "jotWire": {
-     "o200k": 400,
-     "claude": 609
-    },
-    "withData": {
-     "original": {
-      "o200k": 836,
-      "claude": 1345
-     },
-     "jot": {
-      "o200k": 380,
-      "claude": 550
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 8,
-    "jotComponents": 13
-   },
-   "shots": {
-    "jot": "shots/analysis__part.built.jot.png",
-    "jotDark": "shots/analysis__part.built.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (live analysis/part has no script input; see analysis__part.switch.png)"
-   },
-   "newKeys": {}
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "analysis__part",
@@ -808,32 +1392,51 @@
    "title": "Part",
    "source": "live",
    "mcpApp": false,
-   "recreated": "no",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "no",
+    "missing": [
+     "model",
+     "nested-iteration",
+     "fmt",
+     "bind",
+     "tool-args"
+    ],
+    "jot": {
+     "o200k": 90,
+     "claude": 121
+    }
+   },
+   "uses": [
     "model",
     "nested-iteration",
-    "fmt",
+    "tool-args",
     "bind",
-    "tool-args"
+    "scalar-root"
    ],
-   "missingText": "3D Model view and its debounced part_build with write-back of src; per-row slider min/max/steps and unit (props can't take ^fields); choice options per row (written literally); ChoicePicker value is a list, segmented writes a string",
-   "ir": "Original: Column of a house Model (src/name/material/color/layer/error, action part_build with the whole /script /params /sliders /toggles /choices as context) and three templates (Slider, CheckBox, ChoicePicker chips) bound two-way to each row's value. Jot: no Model (stand-in title ^name and error caption via @top); the three templates map to slider ^value, checkbox ^value, segmented ^value, which write the row field back in the host collection and fire !part_build with the row.",
-   "behaviorsNote": "none in this state (data model {}: no controls on either side; Switch shows only the Model's spinner)",
-   "behaviors": null,
+   "approximated": "house sliders, checkbox and segmented control; three.js's lighting and material, not Switch's renderer",
+   "left": [],
+   "ir": "Column > Model + Lists of Slider, CheckBox and ChoicePicker rows becomes `model … live !part_build args:script,params,sliders,toggles,choices` over three `col` lists whose controls take min, max, steps, unit and options from each row and write back into it; `live` calls part_build when they change and takes the new model back.",
+   "behaviorsNote": "the model loads from /src; moving a slider, toggling Fillet or picking a finish writes the row and calls part_build with the script, params and the three lists; the answer's src replaces the model",
+   "behaviors": {
+    "passed": 2,
+    "total": 2,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 534,
-     "jot": 90,
-     "delta": 0.831
+     "jot": 102,
+     "delta": 0.809
     },
     "claude": {
      "original": 893,
-     "jot": 121,
-     "delta": 0.865
+     "jot": 146,
+     "delta": 0.837
     },
     "jotWire": {
-     "o200k": 400,
-     "claude": 609
+     "o200k": 388,
+     "claude": 597
     },
     "withData": {
      "original": {
@@ -841,23 +1444,102 @@
       "claude": 926
      },
      "jot": {
-      "o200k": 90,
-      "claude": 121
+      "o200k": 102,
+      "claude": 146
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 8,
-    "jotComponents": 13
+    "jotComponents": 8
    },
    "shots": {
     "jot": "shots/analysis__part.jot.png",
     "jotDark": "shots/analysis__part.jot.dark.png",
-    "switch": "shots/analysis__part.switch.png",
-    "switchNote": "shots/analysis__part.switch.png (live: no input, Model spinner only)"
+    "escapeErrors": 0,
+    "switch": "side/analysis__part.png",
+    "switchNote": "the left half of side/analysis__part.png (a public demo bracket)",
+    "side": "side/analysis__part.png"
+   }
+  },
+  {
+   "id": "analysis__part.built",
+   "app": "analysis",
+   "widget": "part",
+   "title": "Part",
+   "source": "reconstructed",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "no",
+    "missing": [
+     "model",
+     "nested-iteration",
+     "fmt",
+     "bind",
+     "tool-args"
+    ],
+    "jot": {
+     "o200k": 90,
+     "claude": 121
+    }
    },
-   "newKeys": {}
+   "uses": [
+    "model",
+    "nested-iteration",
+    "tool-args",
+    "bind",
+    "scalar-root"
+   ],
+   "approximated": "house sliders, checkbox and segmented control; three.js's lighting and material, not Switch's renderer",
+   "left": [],
+   "ir": "Column > Model + Lists of Slider, CheckBox and ChoicePicker rows becomes `model … live !part_build args:script,params,sliders,toggles,choices` over three `col` lists whose controls take min, max, steps, unit and options from each row and write back into it; `live` calls part_build when they change and takes the new model back.",
+   "behaviorsNote": "the model loads from /src; moving a slider, toggling Fillet or picking a finish writes the row and calls part_build with the script, params and the three lists; the answer's src replaces the model",
+   "behaviors": {
+    "passed": 9,
+    "total": 9,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 534,
+     "jot": 102,
+     "delta": 0.809
+    },
+    "claude": {
+     "original": 893,
+     "jot": 146,
+     "delta": 0.837
+    },
+    "jotWire": {
+     "o200k": 388,
+     "claude": 597
+    },
+    "withData": {
+     "original": {
+      "o200k": 836,
+      "claude": 1345
+     },
+     "jot": {
+      "o200k": 388,
+      "claude": 568
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 8,
+    "jotComponents": 8
+   },
+   "shots": {
+    "jot": "shots/analysis__part.built.jot.png",
+    "jotDark": "shots/analysis__part.built.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "none: reconstructed state (live analysis/part has no script input; see side/analysis__part.png)",
+    "side": "side/analysis__part.png"
+   }
   },
   {
    "id": "analysis__studies",
@@ -866,31 +1548,48 @@
    "title": "Studies",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "nested-iteration"
+    ],
+    "jot": {
+     "o200k": 41,
+     "claude": 51
+    }
+   },
+   "uses": [
     "status",
     "mark",
-    "data-states",
-    "nested-iteration"
+    "data-states"
    ],
-   "missingText": "house Row: mark, alert, 2px progress rule and endsAt countdown (all empty in this data); values[] shown joined",
-   "ir": "Original: List template over /rows of the house Row (label, mark, detail, alert, values[], plus progress and endsAt where bound). Jot: Column template of a row of three texts; values[] prints joined since a row field can't be iterated; mark, alert, progress rule and endsAt countdown are not drawn.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only",
+   "left": [],
+   "ir": "The List over /studies becomes `col @studies`; the Row becomes `status` with all seven bindings (`endsAt` as `ends:`, progress over `max:100` as Switch's Row reads it).",
+   "behaviorsNote": "display only: marks, progress rule, countdown and alert from data, live updates",
+   "behaviors": {
+    "passed": 8,
+    "total": 8,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 161,
-     "jot": 41,
-     "delta": 0.745
+     "jot": 32,
+     "delta": 0.801
     },
     "claude": {
      "original": 272,
      "jot": 51,
-     "delta": 0.812
+     "delta": 0.813
     },
     "jotWire": {
-     "o200k": 172,
-     "claude": 263
+     "o200k": 137,
+     "claude": 222
     },
     "withData": {
      "original": {
@@ -898,8 +1597,308 @@
       "claude": 568
      },
      "jot": {
-      "o200k": 202,
+      "o200k": 193,
       "claude": 316
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 2,
+    "jotComponents": 2
+   },
+   "shots": {
+    "jot": "shots/analysis__studies.jot.png",
+    "jotDark": "shots/analysis__studies.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
+  },
+  {
+   "id": "archive__drive",
+   "app": "archive",
+   "widget": "drive",
+   "title": "Archive",
+   "source": "live",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "nested-iteration",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 53,
+     "claude": 67
+    }
+   },
+   "uses": [
+    "status",
+    "mark",
+    "data-states",
+    "scalar-root"
+   ],
+   "approximated": "house look only; Jot draws the empty caption, where Switch's space column hides a widget holding only one (the host's call)",
+   "left": [],
+   "ir": "Column > List of Row + caption becomes `col` > `col @rows` > `status`, plus `caption @empty` reading the top-level value.",
+   "behaviorsNote": "display only: rows, progress (over `max:100`), countdown and the not-set-up caption from data",
+   "behaviors": {
+    "passed": 8,
+    "total": 8,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 236,
+     "jot": 39,
+     "delta": 0.835
+    },
+    "claude": {
+     "original": 407,
+     "jot": 61,
+     "delta": 0.85
+    },
+    "jotWire": {
+     "o200k": 172,
+     "claude": 276
+    },
+    "withData": {
+     "original": {
+      "o200k": 750,
+      "claude": 1178
+     },
+     "jot": {
+      "o200k": 537,
+      "claude": 801
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 4,
+    "jotComponents": 4
+   },
+   "shots": {
+    "jot": "shots/archive__drive.jot.png",
+    "jotDark": "shots/archive__drive.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
+  },
+  {
+   "id": "brain__view.components",
+   "app": "brain",
+   "widget": "view",
+   "title": null,
+   "source": "reconstructed",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "markdown",
+     "mark",
+     "data-states",
+     "chart-props",
+     "grid-min",
+     "fmt"
+    ],
+    "jot": {
+     "o200k": 67,
+     "claude": 91
+    }
+   },
+   "uses": [
+    "chart-props",
+    "data-states",
+    "scalar-root"
+   ],
+   "approximated": "house look only: the Fields as kv lines, the alert as a warning mark and red ink",
+   "left": [],
+   "ir": "Column > Text heading, a two-column Grid of house Fields and a BarChart over wide data becomes `col` > `title`, `grid cols:2` of two `kv` items (`alert:@low` on grams) and `bars labels:@days series:@series suffix:\" g\" h:[120px]`; the round before's reshaped one-row @top and long-form rows are gone.",
+   "behaviorsNote": "display only: values and the alert from data, a bar per day with grams on the axis",
+   "behaviors": {
+    "passed": 7,
+    "total": 7,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 256,
+     "jot": 68,
+     "delta": 0.734
+    },
+    "claude": {
+     "original": 440,
+     "jot": 97,
+     "delta": 0.78
+    },
+    "jotWire": {
+     "o200k": 255,
+     "claude": 394
+    },
+    "withData": {
+     "original": {
+      "o200k": 333,
+      "claude": 562
+     },
+     "jot": {
+      "o200k": 124,
+      "claude": 184
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 6,
+    "jotComponents": 8
+   },
+   "shots": {
+    "jot": "shots/brain__view.components.jot.png",
+    "jotDark": "shots/brain__view.components.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "none: reconstructed agent view, no live instance",
+    "side": null
+   }
+  },
+  {
+   "id": "brain__view.page",
+   "app": "brain",
+   "widget": "view",
+   "title": null,
+   "source": "reconstructed",
+   "mcpApp": true,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "frame",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 65,
+     "claude": 102
+    }
+   },
+   "uses": [
+    "envelope",
+    "scalar-root"
+   ],
+   "approximated": "the heat map drawn by Vega-Lite in the house chart look (the page drew its own SVG)",
+   "left": [],
+   "ir": "One McpApp (an HTML page with a script drawing the print bed's mesh) becomes `meta` plus `chart @mesh` with a Vega-Lite layer of colored cells and their values from the same data.",
+   "behaviorsNote": "display only: one cell per mesh point with its signed value, colored around zero",
+   "behaviors": {
+    "passed": 3,
+    "total": 3,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 85,
+     "jot": 222,
+     "delta": -1.612
+    },
+    "claude": {
+     "original": 143,
+     "jot": 315,
+     "delta": -1.203
+    },
+    "jotWire": {
+     "o200k": 332,
+     "claude": 559
+    },
+    "withData": {
+     "original": {
+      "o200k": 169,
+      "claude": 288
+     },
+     "jot": {
+      "o200k": 581,
+      "claude": 779
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 1,
+    "jotComponents": 3
+   },
+   "shots": {
+    "jot": "shots/brain__view.page.jot.png",
+    "jotDark": "shots/brain__view.page.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "none: reconstructed agent view, no live instance",
+    "side": null
+   }
+  },
+  {
+   "id": "browser__preview",
+   "app": "browser",
+   "widget": "preview",
+   "title": "Web page",
+   "source": "live",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "pressable-content",
+     "scalar-root",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 34,
+     "claude": 47
+    }
+   },
+   "uses": [
+    "pressable-content",
+    "envelope",
+    "scalar-root"
+   ],
+   "approximated": "house look only",
+   "left": [],
+   "ir": "A borderless Button whose child is the Image (openUrl /url) becomes `link href:@url` with the image as its face; the envelope (title, size, refresh, the Refresh setting) is `meta`.",
+   "behaviorsNote": "the whole picture is one press target that opens /url in a new tab; the host hears the envelope and the Refresh setting",
+   "behaviors": {
+    "passed": 4,
+    "total": 4,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 128,
+     "jot": 74,
+     "delta": 0.422
+    },
+    "claude": {
+     "original": 216,
+     "jot": 104,
+     "delta": 0.519
+    },
+    "jotWire": {
+     "o200k": 220,
+     "claude": 337
+    },
+    "withData": {
+     "original": {
+      "o200k": 219,
+      "claude": 342
+     },
+     "jot": {
+      "o200k": 149,
+      "claude": 199
      }
     }
    },
@@ -909,255 +1908,12 @@
     "jotComponents": 5
    },
    "shots": {
-    "jot": "shots/analysis__studies.jot.png",
-    "jotDark": "shots/analysis__studies.jot.dark.png",
-    "switch": "shots/analysis__studies.switch.png",
-    "switchNote": "shots/analysis__studies.switch.png (live, same rows)"
-   },
-   "newKeys": {}
-  },
-  {
-   "id": "archive__drive",
-   "app": "archive",
-   "widget": "drive",
-   "title": "Archive",
-   "source": "live",
-   "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "status",
-    "mark",
-    "data-states",
-    "nested-iteration",
-    "scalar-root"
-   ],
-   "missingText": "house Row: mark, alert, progress rule and ETA countdown (empty here); values[] joined; empty caption read through @top",
-   "ir": "Original: List template over /rows of the house Row (label, mark, detail, alert, values[], plus progress and endsAt where bound). Jot: Column template of a row of three texts; values[] prints joined since a row field can't be iterated; mark, alert, progress rule and endsAt countdown are not drawn. The /empty caption reads through a one-row @top.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
-   "tokens": {
-    "o200k": {
-     "original": 236,
-     "jot": 53,
-     "delta": 0.775
-    },
-    "claude": {
-     "original": 407,
-     "jot": 67,
-     "delta": 0.835
-    },
-    "jotWire": {
-     "o200k": 229,
-     "claude": 350
-    },
-    "withData": {
-     "original": {
-      "o200k": 750,
-      "claude": 1178
-     },
-     "jot": {
-      "o200k": 555,
-      "claude": 814
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 4,
-    "jotComponents": 8
-   },
-   "shots": {
-    "jot": "shots/archive__drive.jot.png",
-    "jotDark": "shots/archive__drive.jot.dark.png",
-    "switch": "shots/archive__drive.switch.png",
-    "switchNote": "shots/archive__drive.switch.png (live; carries the real drive name and hostname, unscrubbed)"
-   },
-   "newKeys": {}
-  },
-  {
-   "id": "brain__view.components",
-   "app": "brain",
-   "widget": "view",
-   "title": null,
-   "source": "reconstructed",
-   "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "markdown",
-    "mark",
-    "data-states",
-    "chart-props",
-    "grid-min",
-    "fmt"
-   ],
-   "missingText": "alert mark on Grams used (/low); BarChart labels+series shape (reshaped to long rows in the data); suffix ' g' on values; grid hairlines",
-   "ir": "Column > Text('# ...'), Grid(2) of two Fields, BarChart becomes title, grid cols:2 of kv items inside a one-row @top, and bars @usage x:day y:grams h:[120px]. The chart's /days + /series are pivoted to long rows in the sidecar; /low is not bound.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
-   "tokens": {
-    "o200k": {
-     "original": 256,
-     "jot": 67,
-     "delta": 0.738
-    },
-    "claude": {
-     "original": 440,
-     "jot": 91,
-     "delta": 0.793
-    },
-    "jotWire": {
-     "o200k": 262,
-     "claude": 403
-    },
-    "withData": {
-     "original": {
-      "o200k": 333,
-      "claude": 562
-     },
-     "jot": {
-      "o200k": 174,
-      "claude": 272
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 6,
-    "jotComponents": 9
-   },
-   "shots": {
-    "jot": "shots/brain__view.components.jot.png",
-    "jotDark": "shots/brain__view.components.jot.dark.png",
-    "switch": null,
-    "switchNote": "none: reconstructed agent view, no live instance"
-   },
-   "newKeys": null
-  },
-  {
-   "id": "brain__view.page",
-   "app": "brain",
-   "widget": "view",
-   "title": null,
-   "source": "reconstructed",
-   "mcpApp": true,
-   "recreated": "partial",
-   "missing": [
-    "frame",
-    "envelope"
-   ],
-   "missingText": "McpApp page with scripts and the MCP Apps bridge (Jot html is sanitized, no scripts); title and switch-height metadata",
-   "ir": "McpApp(title, htmlContent from /page) becomes a bare html fence holding the same page text inline; the page isn't data-bound, so a client can't swap its theme into it.",
-   "behaviorsNote": "none in this payload (a real page's scripts and tools/call can't run in Jot html)",
-   "behaviors": null,
-   "tokens": {
-    "o200k": {
-     "original": 85,
-     "jot": 65,
-     "delta": 0.235
-    },
-    "claude": {
-     "original": 143,
-     "jot": 102,
-     "delta": 0.287
-    },
-    "jotWire": {
-     "o200k": 119,
-     "claude": 196
-    },
-    "withData": {
-     "original": {
-      "o200k": 169,
-      "claude": 288
-     },
-     "jot": {
-      "o200k": 65,
-      "claude": 102
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 1,
-    "jotComponents": 1
-   },
-   "shots": {
-    "jot": "shots/brain__view.page.jot.png",
-    "jotDark": "shots/brain__view.page.jot.dark.png",
-    "switch": null,
-    "switchNote": "none: reconstructed agent view, no live instance"
-   },
-   "newKeys": null
-  },
-  {
-   "id": "browser__preview",
-   "app": "browser",
-   "widget": "preview",
-   "title": "Web page",
-   "source": "live",
-   "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "pressable-content",
-    "scalar-root",
-    "envelope"
-   ],
-   "missingText": "the picture itself as the press target (Jot's button and link take no children, so the title link sits under the image); per-placement Refresh setting; the /blobs image is relative to the Switch core and doesn't load in the harness",
-   "ir": "Original: Button (borderless, openUrl /url) > Image (/image, fit cover, description /title). Jot: col @top > image src:^image fit:cover + link ^title href:^url, image and link as siblings.",
-   "behaviorsNote": "openUrl: title links to /url in a new tab: pass; picture as press target: fail (not expressible)",
-   "behaviors": {
-    "passed": 1,
-    "total": 2,
-    "checks": [
-     {
-      "name": "the title links to /url in a new tab",
-      "ok": true
-     },
-     {
-      "name": "the picture itself is the press target (Switch: Button with an Image child)",
-      "ok": false,
-      "detail": "image and link are siblings: Jot's link/button take no children"
-     }
-    ]
-   },
-   "tokens": {
-    "o200k": {
-     "original": 128,
-     "jot": 34,
-     "delta": 0.734
-    },
-    "claude": {
-     "original": 216,
-     "jot": 47,
-     "delta": 0.782
-    },
-    "jotWire": {
-     "o200k": 163,
-     "claude": 255
-    },
-    "withData": {
-     "original": {
-      "o200k": 219,
-      "claude": 342
-     },
-     "jot": {
-      "o200k": 113,
-      "claude": 149
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 2,
-    "jotComponents": 4
-   },
-   "shots": {
     "jot": "shots/browser__preview.jot.png",
     "jotDark": "shots/browser__preview.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: the opened view drew a blank window (no placement input, no picture)"
-   },
-   "newKeys": {
-    "pressable-content": "a button or link that wraps content (e.g. a full-width picture that opens a URL), as A2UI Button's child"
+    "switchNote": "none: the opened view drew a blank window (no placement input, no picture)",
+    "side": null
    }
   },
   {
@@ -1167,30 +1923,49 @@
    "title": "Tab",
    "source": "live",
    "mcpApp": true,
-   "recreated": "no",
-   "missing": [
-    "frame",
+   "recreated": "yes",
+   "before": {
+    "recreated": "no",
+    "missing": [
+     "frame",
+     "feed",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 25,
+     "claude": 34
+    }
+   },
+   "uses": [
     "feed",
+    "tool-args",
+    "scalar-root",
+    "pending-failed",
     "envelope"
    ],
-   "missingText": "McpApp page polling browser_view every 0.5 to 2 s and forwarding click, scroll, type and keys to browser_input at page coordinates; Jot draws the current state only (black frame, 'Nothing held')",
-   "ir": "Original: one McpApp (inline HTML + script, allowedTools browser_view/browser_input, toolInput /input). Jot: Column (black, 1.6 aspect) > muted text; no tool calls.",
-   "behaviorsNote": "none checkable: with no session the page sends nothing; with one it forwards pointer and keys, which Jot can't (no feed, no +input)",
-   "behaviors": null,
+   "approximated": "the picture fills a fixed 16:10 box (the page letterboxes and resizes to the tab); it polls with the widget's input where the page polls with the session it learned; house type for the error",
+   "left": [],
+   "ir": "One McpApp (inline HTML and script, tools browser_view / browser_input) becomes `meta` plus one `feed tool:browser_view args:@input every:2000 ratio:1.6 interactive !browser_input`: the page's script became the feed's own polling (every 500 ms for 5 s after an input) and input forwarding, with the session the view answers riding along.",
+   "behaviorsNote": "polls browser_view; nothing held shows the view's words on black; a press, wheel, typing and Enter / Backspace / Tab / Escape go to browser_input in the page's pixels with the session; a failed input says so",
+   "behaviors": {
+    "passed": 13,
+    "total": 13,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 1339,
-     "jot": 25,
-     "delta": 0.981
+     "jot": 46,
+     "delta": 0.966
     },
     "claude": {
      "original": 2252,
-     "jot": 34,
-     "delta": 0.985
+     "jot": 71,
+     "delta": 0.968
     },
     "jotWire": {
-     "o200k": 99,
-     "claude": 156
+     "o200k": 152,
+     "claude": 237
     },
     "withData": {
      "original": {
@@ -1198,23 +1973,24 @@
       "claude": 2292
      },
      "jot": {
-      "o200k": 25,
-      "claude": 34
+      "o200k": 51,
+      "claude": 79
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 2
+    "jotComponents": 3
    },
    "shots": {
     "jot": "shots/browser__tab.jot.png",
     "jotDark": "shots/browser__tab.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: the opened view drew a blank window (no session held; the McpApp page isn't captured)"
-   },
-   "newKeys": null
+    "switchNote": "none: the opened view drew a blank window (no session held; the McpApp page isn't captured)",
+    "side": "side/browser__tab.png"
+   }
   },
   {
    "id": "business-identity__identity",
@@ -1223,30 +1999,47 @@
    "title": "Business",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "data-states",
-    "mark",
-    "scalar-root"
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "data-states",
+     "mark",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 97,
+     "claude": 117
+    }
+   },
+   "uses": [
+    "scalar-root",
+    "status",
+    "data-states"
    ],
-   "missingText": "Field alert triangle and Row alert (data-driven); the value doesn't wrap to its own line when it doesn't fit; title and none read through @top",
-   "ir": "Original: Column of Title, Field template over /fields, Row templates over /due and /warnings, caption. Jot: same order; Title/Field/Row become title and rows of texts; /title and /none read through a one-row @top (two extra Columns).",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only (a kv table, the alert triangle by the value rather than before the label)",
+   "left": [],
+   "ir": "Same tree: `col` > `title @title`, `kv @fields` > `item ^label ^value alert:^alert`, `col @due` > `status ^label detail:^detail`, `col @warnings` > `status ^label alert:^alert`, `caption @none`. The one-row @top wrappers are gone.",
+   "behaviorsNote": "title, fields, due dates and the warning from data; the EIN alert from data; an empty `none` draws nothing; an unknown business shows only its caption",
+   "behaviors": {
+    "passed": 8,
+    "total": 8,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 358,
-     "jot": 97,
-     "delta": 0.729
+     "jot": 53,
+     "delta": 0.852
     },
     "claude": {
      "original": 602,
-     "jot": 117,
-     "delta": 0.806
+     "jot": 71,
+     "delta": 0.882
     },
     "jotWire": {
-     "o200k": 392,
-     "claude": 595
+     "o200k": 266,
+     "claude": 410
     },
     "withData": {
      "original": {
@@ -1254,23 +2047,24 @@
       "claude": 1027
      },
      "jot": {
-      "o200k": 350,
-      "claude": 518
+      "o200k": 302,
+      "claude": 465
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 9,
-    "jotComponents": 15
+    "jotComponents": 9
    },
    "shots": {
     "jot": "shots/business-identity__identity.jot.png",
     "jotDark": "shots/business-identity__identity.jot.dark.png",
-    "switch": "shots/business-identity__identity.switch.png",
-    "switchNote": "shots/business-identity__identity.switch.png (live; UNSCRUBBED: real business name, address, email, EIN digits, owner)"
-   },
-   "newKeys": {}
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "calendar__agenda",
@@ -1279,30 +2073,47 @@
    "title": "Agenda",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "mark",
+     "data-states",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 60,
+     "claude": 74
+    }
+   },
+   "uses": [
     "mark",
     "data-states",
     "scalar-root"
    ],
-   "missingText": "running, needs-you and conflict marks per row (shown only when the row's flag is set); day and empty read through a one-row @top",
-   "ir": "Same tree (Column > heading, List template over /rows, caption). The house Slot becomes a row of two texts; the formatString '# ${/day}' heading becomes title ^day; /day and /empty are read through a one-row @top collection, which adds two Column wrappers.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "the conflict triangle is amber where Switch's is red; an over-long weekday time widens its own column",
+   "left": [],
+   "ir": "Same tree: the `\"# ${/day}\"` heading is `heading @day`; each Slot becomes three components (the time, one `mark` with a flag per Slot flag, the title on one line).",
+   "behaviorsNote": "display only: slots with needs, running and conflict marks from data, the day heading, live updates",
+   "behaviors": {
+    "passed": 10,
+    "total": 10,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 294,
-     "jot": 60,
-     "delta": 0.796
+     "jot": 50,
+     "delta": 0.83
     },
     "claude": {
      "original": 500,
-     "jot": 74,
-     "delta": 0.852
+     "jot": 70,
+     "delta": 0.86
     },
     "jotWire": {
-     "o200k": 256,
-     "claude": 390
+     "o200k": 232,
+     "claude": 356
     },
     "withData": {
      "original": {
@@ -1310,23 +2121,24 @@
       "claude": 657
      },
      "jot": {
-      "o200k": 147,
-      "claude": 206
+      "o200k": 133,
+      "claude": 195
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 5,
-    "jotComponents": 9
+    "jotComponents": 8
    },
    "shots": {
     "jot": "shots/calendar__agenda.jot.png",
     "jotDark": "shots/calendar__agenda.jot.dark.png",
-    "switch": "shots/calendar__agenda.switch.png",
-    "switchNote": "shots/calendar__agenda.switch.png"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "calendar__event",
@@ -1335,30 +2147,47 @@
    "title": "Event",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "mark",
+     "data-states",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 54,
+     "claude": 70
+    }
+   },
+   "uses": [
     "mark",
     "data-states",
     "scalar-root"
    ],
-   "missingText": "needs-you hand mark on the title when /needsYou is true; title read through a one-row @top",
-   "ir": "Same tree (Column > Title, List over /fields, List over /people, shared Field template). Field becomes kv > item with formatString label and value; /title is read through a one-row @top (extra Column); /needsYou is dropped.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house `kv` look (muted label, value in a second column, hairlines); a 16 px gap between the field and people lists",
+   "left": [],
+   "ir": "The Title (label, needsYou) becomes a row of `mark needs:@needsYou` and `title @title`; each List of Field becomes `kv @… > item ^label ^value`; the people list carries `when:@people`.",
+   "behaviorsNote": "display only: fields and people from data, the needs mark, an empty people list leaves no gap",
+   "behaviors": {
+    "passed": 9,
+    "total": 9,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 224,
-     "jot": 54,
-     "delta": 0.759
+     "jot": 47,
+     "delta": 0.79
     },
     "claude": {
      "original": 372,
-     "jot": 70,
-     "delta": 0.812
+     "jot": 61,
+     "delta": 0.836
     },
     "jotWire": {
-     "o200k": 278,
-     "claude": 428
+     "o200k": 247,
+     "claude": 379
     },
     "withData": {
      "original": {
@@ -1366,23 +2195,24 @@
       "claude": 781
      },
      "jot": {
-      "o200k": 309,
-      "claude": 456
+      "o200k": 298,
+      "claude": 440
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 5,
-    "jotComponents": 9
+    "jotComponents": 8
    },
    "shots": {
     "jot": "shots/calendar__event.jot.png",
     "jotDark": "shots/calendar__event.jot.dark.png",
-    "switch": "shots/calendar__event.switch.png",
-    "switchNote": "shots/calendar__event.switch.png (live event matches the payload; shows the real calendar email, scrub before publishing)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "catalog__basic",
@@ -1391,50 +2221,49 @@
    "title": "Basic parts",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "markdown",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 364,
+     "claude": 547
+    }
+   },
+   "uses": [
     "markdown",
-    "envelope"
+    "envelope",
+    "scalar-root",
+    "bind",
+    "tool-args",
+    "trigger-action"
    ],
-   "missingText": "Markdown body (heading, bold and link in one Text) split into title, text and link, bold lost; option labels differ from values (queen vs Queen); caption not hidden in a space column",
-   "ir": "Every basic part has a Jot twin: Text, Image (fit:cover), Icon (calendarToday as calendar), Row, Column, Card (a plain col), Divider, List horizontal (row), Video, AudioPlayer, TextField x4 (input, textarea, password, number), ChoicePicker x2 (radio, combobox multiple), DateTimeInput (dateinput time with min/max), CheckBox, Slider, Button, Modal (dialog with trigger). The /form data paths become #ids (agent-made view: the data model is the widget's own state), so the data is inline and the !book event carries the whole state instead of an explicit context {form, nights}. The required check becomes field + required + a type:submit button.",
-   "behaviorsNote": "Book is blocked while the name is empty, then fires !book with name, nights, room, extras, arrival, flexible; the slider drives the '{#nights} nights' text: 4/4 pass. Renderer note: combobox multiple =breakfast holds a string, not a list.",
+   "approximated": "house look: the popup gains a heading; Book stays pressable but sends nothing until the name is set, where Switch greys it with its 'Name needed' check; stand-in media",
+   "left": [],
+   "ir": "The root Column's parts map one to one: the Markdown Text becomes a `markdown` fence, Card > Column becomes `card`, the horizontal List becomes `row`, and the Modal becomes `dialog trigger:`. The /form controls sit in `col @form` (the object as one row, plus a `col gap:3`) bound by `^name` etc. so they write back in place (lists stay lists), and Book's context {form, nights} becomes `args:form,nights`.",
+   "behaviorsNote": "Markdown and the envelope; every control shows and writes its /form path; Book sends nothing without a name, then book {form, nights} as edited; the slider drives the card text; the Modal floats and Escape closes it",
    "behaviors": {
-    "passed": 4,
-    "total": 4,
-    "checks": [
-     {
-      "name": "Book with no name sends nothing (Switch: disabled while the required check fails)",
-      "ok": true
-     },
-     {
-      "name": "the name field writes its state",
-      "ok": true
-     },
-     {
-      "name": "the slider drives the card text (Switch: ${/nights} in formatString)",
-      "ok": true
-     },
-     {
-      "name": "Book fires !book with the form state (name, nights, room, extras, arrival, flexible)",
-      "ok": true
-     }
-    ]
+    "passed": 14,
+    "total": 14,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 1028,
-     "jot": 364,
-     "delta": 0.646
+     "jot": 403,
+     "delta": 0.608
     },
     "claude": {
      "original": 1705,
-     "jot": 547,
-     "delta": 0.679
+     "jot": 611,
+     "delta": 0.642
     },
     "jotWire": {
-     "o200k": 963,
-     "claude": 1498
+     "o200k": 1065,
+     "claude": 1664
     },
     "withData": {
      "original": {
@@ -1442,23 +2271,24 @@
       "claude": 1839
      },
      "jot": {
-      "o200k": 364,
-      "claude": 547
+      "o200k": 464,
+      "claude": 710
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 31,
-    "jotComponents": 30
+    "jotComponents": 38
    },
    "shots": {
     "jot": "shots/catalog__basic.jot.png",
     "jotDark": "shots/catalog__basic.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed from the catalog schema, no live widget uses these parts"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed from the catalog schema, no live widget uses these parts",
+    "side": null
+   }
   },
   {
    "id": "catalog__charts",
@@ -1467,28 +2297,44 @@
    "title": "Every chart",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "chart-props"
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "chart-props"
+    ],
+    "jot": {
+     "o200k": 753,
+     "claude": 1143
+    }
+   },
+   "uses": [
+    "chart-props",
+    "scalar-root"
    ],
-   "missingText": "prefix/suffix units ($, kg, %, h, prints), line max and red limit rule, custom ticks, null breaking a line, meter prefix; wide labels+series data reshaped to long rows; horizontal bars draw vertical (renderer bug)",
-   "ir": "All 9 chart kinds map one to one (bars x2, lines, area, sparkline, donut, scatter, histogram, heatmap, meter x2). Switch's wide shape (labels plus series[{name, values}], slices, points, values) is reshaped into long rows: the data-model ones (revenue, days) in the sidecar, the inline literals as data @name fences in the Jot. Chart options prefix, suffix, max, limit, ticks have no Jot prop.",
-   "behaviorsNote": "none (charts only hover; Jot charts have Vega tooltips)",
-   "behaviors": null,
+   "approximated": "house look (Vega charts, the meter's figure above its track)",
+   "left": [],
+   "ir": "All 11 charts map one to one, with the wide labels + series as written (bars, lines, area, donut, sparkline) and prefix, suffix, stack, horizontal, ticks, max, limit and height as props. The scatter's series points and the histogram's values become `data @strength` / `data @printed` row fences (those two charts read rows), whose field names title the axes (Nozzle °C, Strength MPa).",
+   "behaviorsNote": "each chart draws with its props: stacked $ bars, sideways kg bars, CPU/GPU lines with tick words, max, the 90 rule and the null gap, the 64 px area, sparkline, donut legend, scatter axis titles, ' h' bins, a square per day, both meters' figures",
+   "behaviors": {
+    "passed": 13,
+    "total": 13,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 786,
-     "jot": 753,
-     "delta": 0.042
+     "jot": 495,
+     "delta": 0.37
     },
     "claude": {
      "original": 1268,
-     "jot": 1143,
-     "delta": 0.099
+     "jot": 734,
+     "delta": 0.421
     },
     "jotWire": {
-     "o200k": 959,
-     "claude": 1473
+     "o200k": 767,
+     "claude": 1145
     },
     "withData": {
      "original": {
@@ -1496,8 +2342,8 @@
       "claude": 2178
      },
      "jot": {
-      "o200k": 1490,
-      "claude": 2109
+      "o200k": 1195,
+      "claude": 1609
      }
     }
    },
@@ -1509,10 +2355,11 @@
    "shots": {
     "jot": "shots/catalog__charts.jot.png",
     "jotDark": "shots/catalog__charts.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed from the catalog schema, no live widget"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed from the catalog schema, no live widget",
+    "side": null
+   }
   },
   {
    "id": "catalog__house",
@@ -1521,66 +2368,59 @@
    "title": "House parts",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "widget-embed",
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "widget-embed",
+     "mark",
+     "timer",
+     "authoritative",
+     "gallery",
+     "submit",
+     "tool-args",
+     "pending-failed"
+    ],
+    "jot": {
+     "o200k": 202,
+     "claude": 294
+    }
+   },
+   "uses": [
     "mark",
     "timer",
-    "authoritative",
-    "gallery",
-    "submit",
     "tool-args",
-    "pending-failed"
+    "authoritative",
+    "pending-failed",
+    "submit",
+    "gallery",
+    "grid-min",
+    "widget-embed",
+    "data-states"
    ],
-   "missingText": "Widget embeds (3 stand-in captions); needs-you, conflict and alert marks; Line timer does not tick; Check flips locally instead of waiting for the tool; gallery count, scrub track and full screen; Entry clears on Enter, not on success",
-   "ir": "Tabs, Title, List of Check, Entry, Slot, Field, Line, two Galleries and a Grid of Widgets become tabs/tab, title, col @todo of checkbox ^done, input +history, a row of texts, kv item, a row with a fixed time, scroll+row @photos and carousel @layers, and a grid of captions. Check/Entry's action+args become !todo_toggle (row as item) and !todo_add (value); args {list: move-in} and field: label have no Jot slot.",
-   "behaviorsNote": "Check fires !todo_toggle with the row; Enter fires !todo_add with the text and clears; Photos tab shows strip and carousel: 4/5 pass; the authoritative test fails as expected (Jot flips the row before any tool answer). Renderer bug: typing in an input inside `tabs #id` loses focus after the first key (fine without the #id).",
+   "approximated": "house look only (Jot's marks, the check's detail under its label, a bordered entry, the alert triangle by the value); the Board's widgets are the host's to draw (the harness shows its stand-in)",
+   "left": [],
+   "ir": "Tabs > Columns become `tabs` > `tab`. Title, Slot and Line become rows holding a `mark` (needs, conflict, running), with the Line's time a `timer left: asof: running:`. Check becomes `checkbox ^done … args:id !todo_toggle`, Entry `input args:list=move-in field:label !todo_add`, Field a `kv` item with `alert:true`, the two Galleries `gallery @photos` / `gallery @layers slider`, and the Grid of Widgets `grid cols:3 min:220 divided` of `widget src:` (browser/preview with its input).",
+   "behaviorsNote": "Check calls todo_toggle {id}, stays pending and unchecked until the data says done, shows a failure; Entry calls todo_add {list, label}, keeps its words on failure and clears on success; marks, alert, the countdown from asOf; strip and slider (arrows step); three widgets asked of the host with their input",
    "behaviors": {
-    "passed": 4,
-    "total": 5,
-    "checks": [
-     {
-      "name": "the Check ring fires !todo_toggle with its row (Switch: todo_toggle {id})",
-      "ok": true
-     },
-     {
-      "name": "like Switch's Check, the row stays undone until the tool answers (authoritative; expected to fail: Jot flips locally)",
-      "ok": false,
-      "detail": {
-       "id": "t2",
-       "label": "Transfer internet",
-       "detail": "",
-       "done": true
-      }
-     },
-     {
-      "name": "Enter in the entry fires !todo_add with the text (Switch: todo_add {list, label})",
-      "ok": true
-     },
-     {
-      "name": "the entry clears after Enter",
-      "ok": true
-     },
-     {
-      "name": "the Photos tab shows the strip and the carousel",
-      "ok": true
-     }
-    ]
+    "passed": 18,
+    "total": 18,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 695,
-     "jot": 202,
-     "delta": 0.709
+     "jot": 233,
+     "delta": 0.665
     },
     "claude": {
      "original": 1196,
-     "jot": 294,
-     "delta": 0.754
+     "jot": 338,
+     "delta": 0.717
     },
     "jotWire": {
-     "o200k": 670,
-     "claude": 1039
+     "o200k": 723,
+     "claude": 1109
     },
     "withData": {
      "original": {
@@ -1588,23 +2428,24 @@
       "claude": 1656
      },
      "jot": {
-      "o200k": 442,
-      "claude": 719
+      "o200k": 473,
+      "claude": 763
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 18,
-    "jotComponents": 25
+    "jotComponents": 28
    },
    "shots": {
     "jot": "shots/catalog__house.jot.png",
     "jotDark": "shots/catalog__house.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed from the catalog schema, no live widget"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed from the catalog schema, no live widget",
+    "side": null
+   }
   },
   {
    "id": "catalog__legacy",
@@ -1614,27 +2455,43 @@
    "source": "reconstructed",
    "mcpApp": false,
    "recreated": "yes",
-   "missing": [
+   "before": {
+    "recreated": "yes",
+    "missing": [
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 68,
+     "claude": 84
+    }
+   },
+   "uses": [
+    "status",
     "scalar-root"
    ],
-   "missingText": "nothing visible; title and empty read through a one-row @top",
-   "ir": "Stack, Head, Picture, Lines, Row and Empty map to col, title, image, col @rows, row of label and values, caption. /title and /empty go through a one-row @top collection (two extra Column wrappers). The values[] array prints joined.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only (the Row as Jot's status line)",
+   "left": [],
+   "ir": "Stack > Head, Picture, Lines of Row, Empty (the legacy names Switch maps to the current parts) becomes `col` > `title @title`, the image, `col @rows` > `status`, `caption @empty`; the one-row @top wrapper of the round before is gone.",
+   "behaviorsNote": "display only: the heading from /title, a line per row with its figures, the empty caption only when set",
+   "behaviors": {
+    "passed": 5,
+    "total": 5,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 180,
-     "jot": 68,
-     "delta": 0.622
+     "jot": 44,
+     "delta": 0.756
     },
     "claude": {
      "original": 307,
-     "jot": 84,
-     "delta": 0.726
+     "jot": 56,
+     "delta": 0.818
     },
     "jotWire": {
-     "o200k": 277,
-     "claude": 423
+     "o200k": 182,
+     "claude": 280
     },
     "withData": {
      "original": {
@@ -1642,23 +2499,24 @@
       "claude": 385
      },
      "jot": {
-      "o200k": 101,
-      "claude": 134
+      "o200k": 73,
+      "claude": 99
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 6,
-    "jotComponents": 10
+    "jotComponents": 6
    },
    "shots": {
     "jot": "shots/catalog__legacy.jot.png",
     "jotDark": "shots/catalog__legacy.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed legacy names, no live widget"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed legacy names, no live widget",
+    "side": null
+   }
   },
   {
    "id": "clock__timers.empty",
@@ -1667,32 +2525,50 @@
    "title": null,
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "timer",
+     "mark",
+     "data-states",
+     "fmt",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 249,
+     "claude": 346
+    }
+   },
+   "uses": [
     "timer",
     "mark",
-    "data-states",
-    "fmt",
-    "scalar-root"
+    "scalar-root",
+    "data-states"
    ],
-   "missingText": "live timer line (needs a 13-line logic block to format m:ss and tick); running/ringing marks only as text glyphs set from code; ticks from widget load, not /asOf",
-   "ir": "Original: List template over /clocks with one house Line (label, running, ringing, left, elapsed, asOf from the root /asOf). Jot: a Column template with a row of three texts (mark glyph, name, time) plus a logic block that derives mark and time per row and rewrites the collection every second; the Line's semantics (countdown vs count-up, asOf) live in code, not in the IR.",
-   "behaviorsNote": "none (no clocks: both draw nothing)",
-   "behaviors": null,
+   "approximated": "house marks (ringing is Jot's bell where Switch draws a hand) and type (the time in body size, not Switch's 11 px grey figure)",
+   "left": [],
+   "ir": "The List over /clocks of one house Line becomes a Column over /clocks of a row: a mark (ringing and running flags), the name, and a `timer` (left, elapsed, `asof:@asOf`, running); counting down or up lives in the timer, not in a logic block (the round before needed 13 lines of it).",
+   "behaviorsNote": "timers count down and stopwatches up from asOf, paused ones hold, never below 0:00; the empty list draws nothing",
+   "behaviors": {
+    "passed": 3,
+    "total": 3,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 158,
-     "jot": 249,
-     "delta": -0.576
+     "jot": 44,
+     "delta": 0.722
     },
     "claude": {
      "original": 268,
-     "jot": 346,
-     "delta": -0.291
+     "jot": 71,
+     "delta": 0.735
     },
     "jotWire": {
-     "o200k": 428,
-     "claude": 635
+     "o200k": 188,
+     "claude": 298
     },
     "withData": {
      "original": {
@@ -1700,23 +2576,24 @@
       "claude": 320
      },
      "jot": {
-      "o200k": 267,
-      "claude": 373
+      "o200k": 58,
+      "claude": 92
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 7
+    "jotComponents": 5
    },
    "shots": {
     "jot": "shots/clock__timers.empty.jot.png",
     "jotDark": "shots/clock__timers.empty.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: clock/timers is declared but not live; the payload is reconstructed"
-   },
-   "newKeys": {}
+    "switchNote": "none: clock/timers is declared but not live; the payload is reconstructed",
+    "side": null
+   }
   },
   {
    "id": "clock__timers.ringing",
@@ -1725,32 +2602,50 @@
    "title": null,
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "timer",
+     "mark",
+     "data-states",
+     "fmt",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 249,
+     "claude": 346
+    }
+   },
+   "uses": [
     "timer",
     "mark",
-    "data-states",
-    "fmt",
-    "scalar-root"
+    "scalar-root",
+    "data-states"
    ],
-   "missingText": "live timer line (needs a 13-line logic block to format m:ss and tick); running/ringing marks only as text glyphs set from code; ticks from widget load, not /asOf",
-   "ir": "Original: List template over /clocks with one house Line (label, running, ringing, left, elapsed, asOf from the root /asOf). Jot: a Column template with a row of three texts (mark glyph, name, time) plus a logic block that derives mark and time per row and rewrites the collection every second; the Line's semantics (countdown vs count-up, asOf) live in code, not in the IR.",
-   "behaviorsNote": "Same template and logic as clock__timers.running (checked there); here nothing runs, the ringing timer shows a hand glyph and 0:00.",
-   "behaviors": null,
+   "approximated": "house marks (ringing is Jot's bell where Switch draws a hand) and type (the time in body size, not Switch's 11 px grey figure)",
+   "left": [],
+   "ir": "The List over /clocks of one house Line becomes a Column over /clocks of a row: a mark (ringing and running flags), the name, and a `timer` (left, elapsed, `asof:@asOf`, running); counting down or up lives in the timer, not in a logic block (the round before needed 13 lines of it).",
+   "behaviorsNote": "timers count down and stopwatches up from asOf, paused ones hold, never below 0:00; the empty list draws nothing",
+   "behaviors": {
+    "passed": 4,
+    "total": 4,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 158,
-     "jot": 249,
-     "delta": -0.576
+     "jot": 44,
+     "delta": 0.722
     },
     "claude": {
      "original": 268,
-     "jot": 346,
-     "delta": -0.291
+     "jot": 71,
+     "delta": 0.735
     },
     "jotWire": {
-     "o200k": 428,
-     "claude": 635
+     "o200k": 188,
+     "claude": 298
     },
     "withData": {
      "original": {
@@ -1758,23 +2653,24 @@
       "claude": 429
      },
      "jot": {
-      "o200k": 334,
-      "claude": 482
+      "o200k": 125,
+      "claude": 201
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 7
+    "jotComponents": 5
    },
    "shots": {
     "jot": "shots/clock__timers.ringing.jot.png",
     "jotDark": "shots/clock__timers.ringing.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: clock/timers is declared but not live; the payload is reconstructed"
-   },
-   "newKeys": {}
+    "switchNote": "none: clock/timers is declared but not live; the payload is reconstructed",
+    "side": null
+   }
   },
   {
    "id": "clock__timers.running",
@@ -1783,49 +2679,50 @@
    "title": null,
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "timer",
+     "mark",
+     "data-states",
+     "fmt",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 249,
+     "claude": 346
+    }
+   },
+   "uses": [
     "timer",
     "mark",
-    "data-states",
-    "fmt",
-    "scalar-root"
+    "scalar-root",
+    "data-states"
    ],
-   "missingText": "live timer line (needs a 13-line logic block to format m:ss and tick); running/ringing marks only as text glyphs set from code; ticks from widget load, not /asOf",
-   "ir": "Original: List template over /clocks with one house Line (label, running, ringing, left, elapsed, asOf from the root /asOf). Jot: a Column template with a row of three texts (mark glyph, name, time) plus a logic block that derives mark and time per row and rewrites the collection every second; the Line's semantics (countdown vs count-up, asOf) live in code, not in the IR.",
-   "behaviorsNote": "No presses (Line is display only). The live time was checked: the running timer counts down, the stopwatch counts up, the paused timer holds at 33:00 (3/3 pass). Fair caveat: this ticking is per-widget JS, not vocabulary, and costs tokens.",
+   "approximated": "house marks (ringing is Jot's bell where Switch draws a hand) and type (the time in body size, not Switch's 11 px grey figure)",
+   "left": [],
+   "ir": "The List over /clocks of one house Line becomes a Column over /clocks of a row: a mark (ringing and running flags), the name, and a `timer` (left, elapsed, `asof:@asOf`, running); counting down or up lives in the timer, not in a logic block (the round before needed 13 lines of it).",
+   "behaviorsNote": "timers count down and stopwatches up from asOf, paused ones hold, never below 0:00; the empty list draws nothing",
    "behaviors": {
-    "passed": 3,
-    "total": 3,
-    "checks": [
-     {
-      "name": "Pasta (running timer) counts down",
-      "ok": true
-     },
-     {
-      "name": "Stopwatch (running) counts up",
-      "ok": true
-     },
-     {
-      "name": "Laundry (paused) holds",
-      "ok": true
-     }
-    ]
+    "passed": 9,
+    "total": 9,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 158,
-     "jot": 249,
-     "delta": -0.576
+     "jot": 44,
+     "delta": 0.722
     },
     "claude": {
      "original": 268,
-     "jot": 346,
-     "delta": -0.291
+     "jot": 71,
+     "delta": 0.735
     },
     "jotWire": {
-     "o200k": 428,
-     "claude": 635
+     "o200k": 188,
+     "claude": 298
     },
     "withData": {
      "original": {
@@ -1833,23 +2730,24 @@
       "claude": 514
      },
      "jot": {
-      "o200k": 395,
-      "claude": 567
+      "o200k": 186,
+      "claude": 286
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 7
+    "jotComponents": 5
    },
    "shots": {
     "jot": "shots/clock__timers.running.jot.png",
     "jotDark": "shots/clock__timers.running.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: clock/timers is declared but not live; the payload is reconstructed"
-   },
-   "newKeys": {}
+    "switchNote": "none: clock/timers is declared but not live; the payload is reconstructed",
+    "side": null
+   }
   },
   {
    "id": "contacts__person",
@@ -1859,27 +2757,42 @@
    "source": "live",
    "mcpApp": false,
    "recreated": "yes",
-   "missing": [
+   "before": {
+    "recreated": "yes",
+    "missing": [
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 36,
+     "claude": 46
+    }
+   },
+   "uses": [
     "scalar-root"
    ],
-   "missingText": "none visible; /name read through a one-row @top",
-   "ir": "Same tree (Column > Title, List over /facts with a Field template). Field becomes kv > item; /name is read through a one-row @top, adding one Column. The long Note value wraps under its column instead of dropping to its own line.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only",
+   "left": [],
+   "ir": "Same tree: `col` > `title @name` + `kv @facts` > `item ^label ^value`. The one-row @top wrapper is gone.",
+   "behaviorsNote": "the name and a Field per fact from data; an update redraws both; no facts shows the name alone",
+   "behaviors": {
+    "passed": 5,
+    "total": 5,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 169,
-     "jot": 36,
-     "delta": 0.787
+     "jot": 19,
+     "delta": 0.888
     },
     "claude": {
      "original": 285,
-     "jot": 46,
-     "delta": 0.839
+     "jot": 23,
+     "delta": 0.919
     },
     "jotWire": {
-     "o200k": 194,
-     "claude": 301
+     "o200k": 135,
+     "claude": 209
     },
     "withData": {
      "original": {
@@ -1887,23 +2800,24 @@
       "claude": 891
      },
      "jot": {
-      "o200k": 432,
-      "claude": 629
+      "o200k": 411,
+      "claude": 599
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 6
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/contacts__person.jot.png",
     "jotDark": "shots/contacts__person.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: the live view needs a person id input, which was scrubbed; with no input the window is empty"
-   },
-   "newKeys": null
+    "switchNote": "none: the live view needs a person id input, which was scrubbed; with no input the window is empty",
+    "side": null
+   }
   },
   {
    "id": "hello__notes",
@@ -1913,25 +2827,38 @@
    "source": "reconstructed",
    "mcpApp": false,
    "recreated": "yes",
-   "missing": [],
-   "missingText": "none",
-   "ir": "List over /notes with a label-only Line becomes col @notes > text ^text. Identical binding.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "before": {
+    "recreated": "yes",
+    "missing": [],
+    "jot": {
+     "o200k": 12,
+     "claude": 15
+    }
+   },
+   "uses": [],
+   "approximated": "none (house look only)",
+   "left": [],
+   "ir": "The List over /notes of house Lines becomes `col @notes` of one-line texts.",
+   "behaviorsNote": "display only: a line per note, live updates",
+   "behaviors": {
+    "passed": 3,
+    "total": 3,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 108,
-     "jot": 12,
-     "delta": 0.889
+     "jot": 13,
+     "delta": 0.88
     },
     "claude": {
      "original": 186,
-     "jot": 15,
-     "delta": 0.919
+     "jot": 18,
+     "delta": 0.903
     },
     "jotWire": {
-     "o200k": 88,
-     "claude": 140
+     "o200k": 95,
+     "claude": 151
     },
     "withData": {
      "original": {
@@ -1939,8 +2866,8 @@
       "claude": 262
      },
      "jot": {
-      "o200k": 37,
-      "claude": 60
+      "o200k": 38,
+      "claude": 63
      }
     }
    },
@@ -1952,10 +2879,11 @@
    "shots": {
     "jot": "shots/hello__notes.jot.png",
     "jotDark": "shots/hello__notes.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: kit template, not installed"
-   },
-   "newKeys": null
+    "switchNote": "none: kit template, not installed",
+    "side": null
+   }
   },
   {
    "id": "inbox__inbox",
@@ -1964,29 +2892,45 @@
    "title": "Inbox",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "mark",
+     "data-states"
+    ],
+    "jot": {
+     "o200k": 35,
+     "claude": 44
+    }
+   },
+   "uses": [
     "mark",
     "data-states"
    ],
-   "missingText": "hand mark on rows that need you (needsYou); long lines wrap instead of truncating to one line",
-   "ir": "Same shape: a List template over /conversations becomes col @conversations; the house Slot becomes a row of two texts (time column, line). /needsYou is not bound.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only",
+   "left": [],
+   "ir": "The List becomes `col @conversations`; each Slot becomes a row of the time, `mark needs:^needsYou` and the line, kept to one line.",
+   "behaviorsNote": "display only: conversations with the needs mark from data, live updates",
+   "behaviors": {
+    "passed": 4,
+    "total": 4,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 129,
-     "jot": 35,
-     "delta": 0.729
+     "jot": 31,
+     "delta": 0.76
     },
     "claude": {
      "original": 220,
-     "jot": 44,
-     "delta": 0.8
+     "jot": 43,
+     "delta": 0.805
     },
     "jotWire": {
-     "o200k": 149,
-     "claude": 229
+     "o200k": 158,
+     "claude": 244
     },
     "withData": {
      "original": {
@@ -1994,23 +2938,24 @@
       "claude": 1270
      },
      "jot": {
-      "o200k": 766,
-      "claude": 1068
+      "o200k": 758,
+      "claude": 1061
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 4
+    "jotComponents": 5
    },
    "shots": {
     "jot": "shots/inbox__inbox.jot.png",
     "jotDark": "shots/inbox__inbox.jot.dark.png",
-    "switch": "shots/inbox__inbox.switch.png",
-    "switchNote": "shots/inbox__inbox.switch.png (live data, different people than the scrubbed payload; contains real names and message text)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "inbox__messages",
@@ -2020,25 +2965,38 @@
    "source": "live",
    "mcpApp": false,
    "recreated": "yes",
-   "missing": [],
-   "missingText": "none (house look only: 68 px time column)",
-   "ir": "Same shape: List over /messages with a Slot(time, title) template becomes col @messages > row(text ^time w:[68px], text ^line). No marks are bound in the original.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "before": {
+    "recreated": "yes",
+    "missing": [],
+    "jot": {
+     "o200k": 34,
+     "claude": 43
+    }
+   },
+   "uses": [],
+   "approximated": "none (house look only: the 68 px time column)",
+   "left": [],
+   "ir": "The List over /messages of house Slots becomes `col @messages` of rows: the time, then the line kept to one line.",
+   "behaviorsNote": "display only: a slot per message, one line each",
+   "behaviors": {
+    "passed": 4,
+    "total": 4,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 116,
-     "jot": 34,
-     "delta": 0.707
+     "jot": 26,
+     "delta": 0.776
     },
     "claude": {
      "original": 199,
-     "jot": 43,
-     "delta": 0.784
+     "jot": 34,
+     "delta": 0.829
     },
     "jotWire": {
-     "o200k": 148,
-     "claude": 228
+     "o200k": 142,
+     "claude": 219
     },
     "withData": {
      "original": {
@@ -2046,8 +3004,8 @@
       "claude": 717
      },
      "jot": {
-      "o200k": 337,
-      "claude": 538
+      "o200k": 325,
+      "claude": 521
      }
     }
    },
@@ -2059,10 +3017,11 @@
    "shots": {
     "jot": "shots/inbox__messages.jot.png",
     "jotDark": "shots/inbox__messages.jot.dark.png",
-    "switch": "shots/inbox__messages.switch.png",
-    "switchNote": "shots/inbox__messages.switch.png (live thread, different from the scrubbed payload; contains real message text)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "shop__orders",
@@ -2071,31 +3030,51 @@
    "title": "Orders",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 84,
+     "claude": 110
+    }
+   },
+   "uses": [
     "status",
     "mark",
     "data-states",
     "scalar-root"
    ],
-   "missingText": "this state ('No orders') draws the same, but the template's row branch needs the house Row: marks, alert, whole-line link, values[] (see shop__orders.rows); /empty read through a one-row @top",
-   "ir": "Original uses legacy parts: Stack > Lines template over /rows (house Row: label, mark, detail, alert, values[], progress, url) + Empty /empty. Jot: Column > col @rows (row of link + texts, then progress) + col @top > text ^empty; values[] reshaped to v0/v1 fields (no nested iteration), ids added.",
-   "behaviorsNote": "none in this state (no rows to open)",
-   "behaviors": null,
+   "approximated": "house look only; northwind sends progress as 0 to 0.8, which Jot draws as meant and Switch's 0 to 100 Row draws under 1% (kept as sent)",
+   "left": [
+    "switch-bug"
+   ],
+   "ir": "Stack > Lines of Row + Empty becomes `col` > `col @rows` > `status` (`url` as `href:`, so the whole line is the link), plus `caption @empty`; `values[]` read as a list, no reshaping.",
+   "behaviorsNote": "each order line links out; marks, alert, values, progress and the empty caption from data",
+   "behaviors": {
+    "passed": 12,
+    "total": 12,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 167,
-     "jot": 84,
-     "delta": 0.497
+     "jot": 35,
+     "delta": 0.79
     },
     "claude": {
      "original": 286,
-     "jot": 110,
-     "delta": 0.615
+     "jot": 53,
+     "delta": 0.815
     },
     "jotWire": {
-     "o200k": 335,
-     "claude": 513
+     "o200k": 166,
+     "claude": 264
     },
     "withData": {
      "original": {
@@ -2103,23 +3082,24 @@
       "claude": 340
      },
      "jot": {
-      "o200k": 101,
-      "claude": 140
+      "o200k": 48,
+      "claude": 76
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 11
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/shop__orders.jot.png",
     "jotDark": "shots/shop__orders.jot.dark.png",
-    "switch": "shots/shop__orders.switch.png",
-    "switchNote": "shots/shop__orders.switch.png (live state matches: No orders)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "shop__orders.rows",
@@ -2128,41 +3108,52 @@
    "title": "Orders",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "nested-iteration",
+     "switch-bug"
+    ],
+    "jot": {
+     "o200k": 84,
+     "claude": 110
+    }
+   },
+   "uses": [
     "status",
     "mark",
     "data-states",
-    "nested-iteration",
+    "scalar-root"
+   ],
+   "approximated": "house look only; northwind sends progress as 0 to 0.8, which Jot draws as meant and Switch's 0 to 100 Row draws under 1% (kept as sent)",
+   "left": [
     "switch-bug"
    ],
-   "missingText": "warn and needs-you marks; alert ink; the whole line as the link (only the label links); values[] flattened to two fields; progress drawn as a full bar, not the 2px rule. Switch bug kept: progress is 0..0.8 (Jot's 0..1 progress happens to draw it right, Switch draws under 1%)",
-   "ir": "Original uses legacy parts: Stack > Lines template over /rows (house Row: label, mark, detail, alert, values[], progress, url) + Empty /empty. Jot: Column > col @rows (row of link + texts, then progress) + col @top > text ^empty; values[] reshaped to v0/v1 fields (no nested iteration), ids added.",
-   "behaviorsNote": "each line opens its order url in a new tab: 1/1 pass (label link, not the whole line)",
+   "ir": "Stack > Lines of Row + Empty becomes `col` > `col @rows` > `status` (`url` as `href:`, so the whole line is the link), plus `caption @empty`; `values[]` read as a list, no reshaping.",
+   "behaviorsNote": "each order line links out; marks, alert, values, progress and the empty caption from data",
    "behaviors": {
-    "passed": 1,
-    "total": 1,
-    "checks": [
-     {
-      "name": "every order line links to its url, opening a new tab",
-      "ok": true
-     }
-    ]
+    "passed": 12,
+    "total": 12,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 167,
-     "jot": 84,
-     "delta": 0.497
+     "jot": 35,
+     "delta": 0.79
     },
     "claude": {
      "original": 286,
-     "jot": 110,
-     "delta": 0.615
+     "jot": 53,
+     "delta": 0.815
     },
     "jotWire": {
-     "o200k": 335,
-     "claude": 513
+     "o200k": 166,
+     "claude": 264
     },
     "withData": {
      "original": {
@@ -2170,23 +3161,24 @@
       "claude": 627
      },
      "jot": {
-      "o200k": 311,
-      "claude": 463
+      "o200k": 228,
+      "claude": 363
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 11
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/shop__orders.rows.jot.png",
     "jotDark": "shots/shop__orders.rows.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (live northwind has no open orders)"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed state (live northwind has no open orders)",
+    "side": null
+   }
   },
   {
    "id": "linux__vitals",
@@ -2195,31 +3187,51 @@
    "title": "Vitals",
    "source": "live",
    "mcpApp": true,
-   "recreated": "partial",
-   "missing": [
-    "frame",
-    "fmt",
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "frame",
+     "fmt",
+     "data-states",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 209,
+     "claude": 322
+    }
+   },
+   "uses": [
+    "canvas-api",
+    "scalar-root",
     "data-states",
+    "fmt"
+   ],
+   "approximated": "the plate a house badge and the meter names in sentence case (Switch: SIGN font, upper case, a black plate); the page's isometric NUC redrawn with Jot's canvas API",
+   "left": [
     "sign-font"
    ],
-   "missingText": "isometric machine art; segmented 20-cell bars and the 3-step pressure bar; rounding (6.7% vs 7%); alert red and warning triangle per alerting key; Battery/Temp hidden when absent (written per machine instead); name plate in the SIGN font",
-   "ir": "Original: one McpApp component carrying a 23-34 KB HTML page (inline isometric machine SVG, a script that draws segmented 20-cell meters from the tool result over the MCP Apps bridge). Jot: a native tree of about 36-41 components (a def'd gauge: caption + figure + meter) over a one-row @top; temp/battery objects flattened to scalars in the sidecar.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "ir": "One McpApp (a 34 KB page: an inline isometric SVG and a script drawing 20-cell meters from the tool result) becomes a three-column `grid`: a badge over three `meter`s, a `canvas` drawing the machine, then the other meters. Each meter reads the data model as sent (`meter @cpu max:100 segments:20 fmt:int suffix:% alert:@alerting.cpu`, `100 - @diskUsedPct` with `figure:@diskFreeGb`, Temp and Battery `when:@temp` / `when:@battery`), where the round before reshaped it into one flat @top row.",
+   "behaviorsNote": "figures, units and lit cells from the reading; an alerting key lights that meter red with a triangle; pressure in three levels; Battery and Temp only when the reading has them; the machine drawn; live updates",
+   "behaviors": {
+    "passed": 11,
+    "total": 11,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 17235,
-     "jot": 209,
-     "delta": 0.988
+     "jot": 1570,
+     "delta": 0.909
     },
     "claude": {
      "original": 23615,
-     "jot": 322,
-     "delta": 0.986
+     "jot": 2004,
+     "delta": 0.915
     },
     "jotWire": {
-     "o200k": 1216,
-     "claude": 1813
+     "o200k": 2019,
+     "claude": 2670
     },
     "withData": {
      "original": {
@@ -2227,23 +3239,24 @@
       "claude": 23808
      },
      "jot": {
-      "o200k": 311,
-      "claude": 486
+      "o200k": 1669,
+      "claude": 2165
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 41
+    "jotComponents": 13
    },
    "shots": {
     "jot": "shots/linux__vitals.jot.png",
     "jotDark": "shots/linux__vitals.jot.dark.png",
-    "switch": "shots/linux__vitals.switch.png",
-    "switchNote": "shots/linux__vitals.switch.png (live values, not the payload's; taken after the webview loaded)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "macos__vitals",
@@ -2252,31 +3265,51 @@
    "title": "Vitals",
    "source": "live",
    "mcpApp": true,
-   "recreated": "partial",
-   "missing": [
-    "frame",
-    "fmt",
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "frame",
+     "fmt",
+     "data-states",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 186,
+     "claude": 288
+    }
+   },
+   "uses": [
+    "canvas-api",
+    "scalar-root",
     "data-states",
+    "fmt"
+   ],
+   "approximated": "the plate a house badge and the meter names in sentence case (Switch: SIGN font, upper case, a black plate); the page's isometric mac-a redrawn with Jot's canvas API",
+   "left": [
     "sign-font"
    ],
-   "missingText": "isometric machine art; segmented 20-cell bars and the 3-step pressure bar; rounding (6.7% vs 7%); alert red and warning triangle per alerting key; Battery/Temp hidden when absent (written per machine instead); name plate in the SIGN font",
-   "ir": "Original: one McpApp component carrying a 23-34 KB HTML page (inline isometric machine SVG, a script that draws segmented 20-cell meters from the tool result over the MCP Apps bridge). Jot: a native tree of about 36-41 components (a def'd gauge: caption + figure + meter) over a one-row @top; temp/battery objects flattened to scalars in the sidecar.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "ir": "One McpApp (a 23 KB page: an inline isometric SVG and a script drawing 20-cell meters from the tool result) becomes a three-column `grid`: a badge over three `meter`s, a `canvas` drawing the machine, then the other meters. Each meter reads the data model as sent (`meter @cpu max:100 segments:20 fmt:int suffix:% alert:@alerting.cpu`, `100 - @diskUsedPct` with `figure:@diskFreeGb`, Temp and Battery `when:@temp` / `when:@battery`), where the round before reshaped it into one flat @top row.",
+   "behaviorsNote": "figures, units and lit cells from the reading; an alerting key lights that meter red with a triangle; pressure in three levels; Battery and Temp only when the reading has them; the machine drawn; live updates",
+   "behaviors": {
+    "passed": 11,
+    "total": 11,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 11736,
-     "jot": 186,
-     "delta": 0.984
+     "jot": 1708,
+     "delta": 0.854
     },
     "claude": {
      "original": 15914,
-     "jot": 288,
-     "delta": 0.982
+     "jot": 2217,
+     "delta": 0.861
     },
     "jotWire": {
-     "o200k": 1053,
-     "claude": 1575
+     "o200k": 2157,
+     "claude": 2884
     },
     "withData": {
      "original": {
@@ -2284,23 +3317,24 @@
       "claude": 16084
      },
      "jot": {
-      "o200k": 274,
-      "claude": 432
+      "o200k": 1792,
+      "claude": 2355
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 36
+    "jotComponents": 13
    },
    "shots": {
     "jot": "shots/macos__vitals.jot.png",
     "jotDark": "shots/macos__vitals.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: the Switch window showed 'Can't show this' for the McpApp view"
-   },
-   "newKeys": null
+    "switchNote": "none: the Switch window showed 'Can't show this' for the McpApp view",
+    "side": null
+   }
   },
   {
    "id": "macos__vitals.laptop",
@@ -2309,31 +3343,51 @@
    "title": "Vitals",
    "source": "live",
    "mcpApp": true,
-   "recreated": "partial",
-   "missing": [
-    "frame",
-    "fmt",
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "frame",
+     "fmt",
+     "data-states",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 206,
+     "claude": 323
+    }
+   },
+   "uses": [
+    "canvas-api",
+    "scalar-root",
     "data-states",
+    "fmt"
+   ],
+   "approximated": "the plate a house badge and the meter names in sentence case (Switch: SIGN font, upper case, a black plate); the page's isometric mac-b redrawn with Jot's canvas API",
+   "left": [
     "sign-font"
    ],
-   "missingText": "isometric machine art; segmented 20-cell bars and the 3-step pressure bar; rounding (6.7% vs 7%); alert red and warning triangle per alerting key; Battery/Temp hidden when absent (written per machine instead); name plate in the SIGN font; load over the core count (12.1 of 10) draws near empty: meter reads a value over 1 as a percent",
-   "ir": "Original: one McpApp component carrying a 23-34 KB HTML page (inline isometric machine SVG, a script that draws segmented 20-cell meters from the tool result over the MCP Apps bridge). Jot: a native tree of about 36-41 components (a def'd gauge: caption + figure + meter) over a one-row @top; temp/battery objects flattened to scalars in the sidecar.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "ir": "One McpApp (a 23 KB page: an inline isometric SVG and a script drawing 20-cell meters from the tool result) becomes a three-column `grid`: a badge over three `meter`s, a `canvas` drawing the machine, then the other meters. Each meter reads the data model as sent (`meter @load max:@cores segments:20 fmt:short`, so 12.1 on 10 cores fills the bar, `100 - @diskUsedPct` with `figure:@diskFreeGb`, Battery and Temp `when:@battery` / `when:@temp`), where the round before reshaped it into one flat @top row.",
+   "behaviorsNote": "figures, units and lit cells from the reading; an alerting key lights that meter red with a triangle; pressure in three levels; Battery and Temp only when the reading has them; the machine drawn; live updates",
+   "behaviors": {
+    "passed": 11,
+    "total": 11,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 10800,
-     "jot": 206,
-     "delta": 0.981
+     "jot": 1811,
+     "delta": 0.832
     },
     "claude": {
      "original": 14910,
-     "jot": 323,
-     "delta": 0.978
+     "jot": 2277,
+     "delta": 0.847
     },
     "jotWire": {
-     "o200k": 1197,
-     "claude": 1789
+     "o200k": 2263,
+     "claude": 2942
     },
     "withData": {
      "original": {
@@ -2341,23 +3395,24 @@
       "claude": 15100
      },
      "jot": {
-      "o200k": 299,
-      "claude": 477
+      "o200k": 1906,
+      "claude": 2435
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 41
+    "jotComponents": 13
    },
    "shots": {
     "jot": "shots/macos__vitals.laptop.jot.png",
     "jotDark": "shots/macos__vitals.laptop.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: the mac-b view is that machine's; the mac-a McpApp vitals view failed to show ('Can't show this'), so not attempted"
-   },
-   "newKeys": null
+    "switchNote": "none: the mac-b view is that machine's; the mac-a McpApp vitals view failed to show ('Can't show this'), so not attempted",
+    "side": null
+   }
   },
   {
    "id": "marketplace__chats",
@@ -2366,30 +3421,48 @@
    "title": "Marketplace chats",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "mark",
+     "data-states",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 41,
+     "claude": 52
+    }
+   },
+   "uses": [
+    "status",
     "mark",
     "data-states",
     "scalar-root"
    ],
-   "missingText": "house Row mark per chat (empty here); empty caption via @top",
-   "ir": "Original: Column of a Row template over /rows (label, mark, detail) and a caption. Jot: Column template of two texts plus @top caption.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only; the empty caption is the host's to hide, as for archive",
+   "left": [],
+   "ir": "Column > List of Row + caption becomes `col` > `col @rows` > `status`, plus `caption @empty`.",
+   "behaviorsNote": "display only: rows, marks and the empty caption from data, live updates",
+   "behaviors": {
+    "passed": 6,
+    "total": 6,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 205,
-     "jot": 41,
-     "delta": 0.8
+     "jot": 23,
+     "delta": 0.888
     },
     "claude": {
      "original": 349,
-     "jot": 52,
-     "delta": 0.851
+     "jot": 33,
+     "delta": 0.905
     },
     "jotWire": {
-     "o200k": 197,
-     "claude": 302
+     "o200k": 134,
+     "claude": 212
     },
     "withData": {
      "original": {
@@ -2397,23 +3470,24 @@
       "claude": 569
      },
      "jot": {
-      "o200k": 147,
-      "claude": 248
+      "o200k": 125,
+      "claude": 222
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 7
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/marketplace__chats.jot.png",
     "jotDark": "shots/marketplace__chats.jot.dark.png",
-    "switch": "shots/marketplace__chats.switch.png",
-    "switchNote": "shots/marketplace__chats.switch.png (live; full names of people, unscrubbed)"
-   },
-   "newKeys": {}
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "marketplace__watches",
@@ -2422,31 +3496,49 @@
    "title": "Marketplace",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "status",
+     "mark",
+     "data-states",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 53,
+     "claude": 67
+    }
+   },
+   "uses": [
     "status",
     "mark",
     "data-states",
     "scalar-root"
    ],
-   "missingText": "house Row mark and alert (no rows here); empty caption via @top",
-   "ir": "Original: List template over /rows of the house Row (label, mark, detail, alert, values[], plus progress and endsAt where bound). Jot: Column template of a row of three texts; values[] prints joined since a row field can't be iterated; mark, alert, progress rule and endsAt countdown are not drawn. Here /rows is empty and the caption 'No watches' shows on both.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only; the empty caption is the host's to hide, as for archive",
+   "left": [],
+   "ir": "Column > List of Row + caption becomes `col` > `col @rows` > `status`, plus `caption @empty`.",
+   "behaviorsNote": "display only: rows, marks and the empty caption from data, live updates",
+   "behaviors": {
+    "passed": 6,
+    "total": 6,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 221,
-     "jot": 53,
-     "delta": 0.76
+     "jot": 29,
+     "delta": 0.869
     },
     "claude": {
      "original": 375,
-     "jot": 67,
-     "delta": 0.821
+     "jot": 43,
+     "delta": 0.885
     },
     "jotWire": {
-     "o200k": 229,
-     "claude": 350
+     "o200k": 150,
+     "claude": 238
     },
     "withData": {
      "original": {
@@ -2454,23 +3546,24 @@
       "claude": 424
      },
      "jot": {
-      "o200k": 66,
-      "claude": 92
+      "o200k": 38,
+      "claude": 61
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 8
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/marketplace__watches.jot.png",
     "jotDark": "shots/marketplace__watches.jot.dark.png",
-    "switch": "shots/marketplace__watches.switch.png",
-    "switchNote": "shots/marketplace__watches.switch.png (live, matches)"
-   },
-   "newKeys": {}
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "printers__printer-h2c",
@@ -2479,57 +3572,61 @@
    "title": "Delta",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "pick",
+     "status",
+     "mark",
+     "data-states",
+     "tool-args",
+     "nested-iteration",
+     "pending-failed",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 511,
+     "claude": 658
+    }
+   },
+   "uses": [
     "feed",
-    "pick",
     "status",
     "mark",
+    "pick",
     "data-states",
-    "tool-args",
+    "scalar-root",
     "nested-iteration",
-    "pending-failed",
+    "tool-args",
+    "pending-failed"
+   ],
+   "approximated": "the plate's label in the sans face (Switch: SIGN, upper case); square swatches (Switch: dots); alert reddens the plate's detail",
+   "left": [
     "sign-font"
    ],
-   "missingText": "live camera Feed (black stand-in); Pick key cell swatch and Set-form rules (enabled when complete, closes on success, spinner, inline error); house Row (warn mark, alert ink, note tooltip, ends countdown, rule only while printing); strong (bold) cells; per-row choice groups (heat cells split into collections by choice set, filament current flattened); action name from data; camera plate and band look",
-   "ir": "Original: Column > Feed + List > [Row with Pick template over /line/cells, Row with Pick template over /heat/cells]; Pick groups for heat cells and their action come from data. Jot: Column > camera stand-in, Column @line (row of texts + progress), Row @cells of popovers (segmented type + color swatches + Set), and one Row per choice set (@nozzle, @bed, @chamber, @readout, @load) of popovers, since Jot can't bind a row's own choice list; data reshaped (ids added, current flattened to type/color or set, color prefixed with #).",
-   "behaviorsNote": "Set filament (type + swatch), Set heat and Load fire !set_filament / !heat / !load with the row (args {printer, slot}, the picks): 4/4 pass (Jot sends color as #rrggbb, Switch as RRGGBB). No pending spinner or inline error.",
+   "ir": "Switch's Column holds the Feed and a List of two Rows, and draws the line Row as the picture's plate and the cells as a band; in Jot the feed is the root and its children are that overlay: a status on the plate, then two wraps repeating pick over /line/cells and /heat/cells (filament groups inline as in the original, heater groups, action and press from each row).",
+   "behaviorsNote": "the feed asks the picture route for camera {printer, fresh}; Set sends set_filament with the picks merged into its args, pending then closed; heat named by data, its failure inline, then a retry; each heater writes its own key; the load press",
    "behaviors": {
-    "passed": 4,
-    "total": 4,
-    "checks": [
-     {
-      "name": "A1 cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
-      "ok": true
-     },
-     {
-      "name": "Left cell: pick 220, Set fires !heat with {printer} and left=220",
-      "ok": true
-     },
-     {
-      "name": "Bed cell: pick 60, Set fires !heat with bed=60",
-      "ok": true
-     },
-     {
-      "name": "Filament key: pick B3, Load fires !load with {printer} and slot",
-      "ok": true
-     }
-    ]
+    "passed": 13,
+    "total": 13,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 538,
-     "jot": 511,
-     "delta": 0.05
+     "jot": 235,
+     "delta": 0.563
     },
     "claude": {
      "original": 828,
-     "jot": 658,
-     "delta": 0.205
+     "jot": 331,
+     "delta": 0.6
     },
     "jotWire": {
-     "o200k": 1261,
-     "claude": 1884
+     "o200k": 535,
+     "claude": 793
     },
     "withData": {
      "original": {
@@ -2537,102 +3634,24 @@
       "claude": 2180
      },
      "jot": {
-      "o200k": 1268,
-      "claude": 1866
+      "o200k": 1064,
+      "claude": 1652
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 7,
-    "jotComponents": 38
+    "jotComponents": 9
    },
    "shots": {
     "jot": "shots/printers__printer-h2c.jot.png",
     "jotDark": "shots/printers__printer-h2c.jot.dark.png",
-    "switch": "shots/printers__printer-h2c.switch.png",
-    "switchNote": "shots/printers__printer-h2c.switch.png (live state matches the payload (Delta, Done 12:28 PM; temps differ by a degree); camera was dark)"
-   },
-   "newKeys": null
-  },
-  {
-   "id": "printers__printer-p1p-2",
-   "app": "printers",
-   "widget": "printer-p1p-2",
-   "title": "Bravo",
-   "source": "live",
-   "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "feed",
-    "pick",
-    "status",
-    "mark",
-    "data-states",
-    "tool-args",
-    "nested-iteration",
-    "pending-failed",
-    "sign-font"
-   ],
-   "missingText": "live camera Feed (black stand-in); Pick key cell swatch and Set-form rules (enabled when complete, closes on success, spinner, inline error); house Row (warn mark, alert ink, note tooltip, ends countdown, rule only while printing); strong (bold) cells; per-row choice groups (heat cells split into collections by choice set, filament current flattened); action name from data; camera plate and band look",
-   "ir": "Original: Column > Feed + List > [Row with Pick template over /line/cells, Row with Pick template over /heat/cells]; Pick groups for heat cells and their action come from data. Jot: Column > camera stand-in, Column @line (row of texts + progress), Row @cells of popovers (segmented type + color swatches + Set), and one Row per choice set (@nozzle, @bed, @chamber, @readout, @load) of popovers, since Jot can't bind a row's own choice list; data reshaped (ids added, current flattened to type/color or set, color prefixed with #).",
-   "behaviorsNote": "Set filament (type + swatch), Set heat and Load fire !set_filament / !heat / !load with the row (args {printer, slot}, the picks): 3/3 pass (Jot sends color as #rrggbb, Switch as RRGGBB). No pending spinner or inline error.",
-   "behaviors": {
-    "passed": 3,
-    "total": 3,
-    "checks": [
-     {
-      "name": "Ext cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
-      "ok": true
-     },
-     {
-      "name": "Nozzle cell: pick 220, Set fires !heat with {printer} and nozzle=220",
-      "ok": true
-     },
-     {
-      "name": "Bed cell: pick 60, Set fires !heat with bed=60",
-      "ok": true
-     }
-    ]
-   },
-   "tokens": {
-    "o200k": {
-     "original": 538,
-     "jot": 511,
-     "delta": 0.05
-    },
-    "claude": {
-     "original": 828,
-     "jot": 658,
-     "delta": 0.205
-    },
-    "jotWire": {
-     "o200k": 1261,
-     "claude": 1884
-    },
-    "withData": {
-     "original": {
-      "o200k": 830,
-      "claude": 1269
-     },
-     "jot": {
-      "o200k": 720,
-      "claude": 976
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 7,
-    "jotComponents": 38
-   },
-   "shots": {
-    "jot": "shots/printers__printer-p1p-2.jot.png",
-    "jotDark": "shots/printers__printer-p1p-2.jot.dark.png",
-    "switch": "shots/printers__printer-p1p-2.switch.png",
-    "switchNote": "shots/printers__printer-p1p-2.switch.png (live state differs from the payload (printing 44%, not 19%); shows the live camera picture)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "printers__printer-p1p",
@@ -2641,53 +3660,61 @@
    "title": "Alpha",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "pick",
+     "status",
+     "mark",
+     "data-states",
+     "tool-args",
+     "nested-iteration",
+     "pending-failed",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 511,
+     "claude": 658
+    }
+   },
+   "uses": [
     "feed",
-    "pick",
     "status",
     "mark",
+    "pick",
     "data-states",
-    "tool-args",
+    "scalar-root",
     "nested-iteration",
-    "pending-failed",
+    "tool-args",
+    "pending-failed"
+   ],
+   "approximated": "the plate's label in the sans face (Switch: SIGN, upper case); square swatches (Switch: dots); alert reddens the plate's detail",
+   "left": [
     "sign-font"
    ],
-   "missingText": "live camera Feed (black stand-in); Pick key cell swatch and Set-form rules (enabled when complete, closes on success, spinner, inline error); house Row (warn mark, alert ink, note tooltip, ends countdown, rule only while printing); strong (bold) cells; per-row choice groups (heat cells split into collections by choice set, filament current flattened); action name from data; camera plate and band look",
-   "ir": "Original: Column > Feed + List > [Row with Pick template over /line/cells, Row with Pick template over /heat/cells]; Pick groups for heat cells and their action come from data. Jot: Column > camera stand-in, Column @line (row of texts + progress), Row @cells of popovers (segmented type + color swatches + Set), and one Row per choice set (@nozzle, @bed, @chamber, @readout, @load) of popovers, since Jot can't bind a row's own choice list; data reshaped (ids added, current flattened to type/color or set, color prefixed with #).",
-   "behaviorsNote": "Set filament (type + swatch), Set heat and Load fire !set_filament / !heat / !load with the row (args {printer, slot}, the picks): 3/3 pass (Jot sends color as #rrggbb, Switch as RRGGBB). No pending spinner or inline error.",
+   "ir": "Switch's Column holds the Feed and a List of two Rows, and draws the line Row as the picture's plate and the cells as a band; in Jot the feed is the root and its children are that overlay: a status on the plate, then two wraps repeating pick over /line/cells and /heat/cells (filament groups inline as in the original, heater groups, action and press from each row).",
+   "behaviorsNote": "the feed asks the picture route for camera {printer, fresh}; Set sends set_filament with the picks merged into its args, pending then closed; heat named by data, its failure inline, then a retry; each heater writes its own key; the load press",
    "behaviors": {
-    "passed": 3,
-    "total": 3,
-    "checks": [
-     {
-      "name": "Ext cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
-      "ok": true
-     },
-     {
-      "name": "Nozzle cell: pick 220, Set fires !heat with {printer} and nozzle=220",
-      "ok": true
-     },
-     {
-      "name": "Bed cell: pick 60, Set fires !heat with bed=60",
-      "ok": true
-     }
-    ]
+    "passed": 12,
+    "total": 12,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 538,
-     "jot": 511,
-     "delta": 0.05
+     "jot": 235,
+     "delta": 0.563
     },
     "claude": {
      "original": 828,
-     "jot": 658,
-     "delta": 0.205
+     "jot": 331,
+     "delta": 0.6
     },
     "jotWire": {
-     "o200k": 1261,
-     "claude": 1884
+     "o200k": 535,
+     "claude": 793
     },
     "withData": {
      "original": {
@@ -2695,23 +3722,112 @@
       "claude": 1254
      },
      "jot": {
-      "o200k": 693,
-      "claude": 963
+      "o200k": 481,
+      "claude": 726
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 7,
-    "jotComponents": 38
+    "jotComponents": 9
    },
    "shots": {
     "jot": "shots/printers__printer-p1p.jot.png",
     "jotDark": "shots/printers__printer-p1p.jot.dark.png",
-    "switch": "shots/printers__printer-p1p.switch.png",
-    "switchNote": "shots/printers__printer-p1p.switch.png (live state matches (Alpha, Idle); camera was dark)"
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
+  },
+  {
+   "id": "printers__printer-p1p-2",
+   "app": "printers",
+   "widget": "printer-p1p-2",
+   "title": "Bravo",
+   "source": "live",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "pick",
+     "status",
+     "mark",
+     "data-states",
+     "tool-args",
+     "nested-iteration",
+     "pending-failed",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 511,
+     "claude": 658
+    }
    },
-   "newKeys": null
+   "uses": [
+    "feed",
+    "status",
+    "mark",
+    "pick",
+    "data-states",
+    "scalar-root",
+    "nested-iteration",
+    "tool-args",
+    "pending-failed"
+   ],
+   "approximated": "the plate's label in the sans face (Switch: SIGN, upper case); square swatches (Switch: dots); alert reddens the plate's detail",
+   "left": [
+    "sign-font"
+   ],
+   "ir": "Switch's Column holds the Feed and a List of two Rows, and draws the line Row as the picture's plate and the cells as a band; in Jot the feed is the root and its children are that overlay: a status on the plate, then two wraps repeating pick over /line/cells and /heat/cells (filament groups inline as in the original, heater groups, action and press from each row).",
+   "behaviorsNote": "the feed asks the picture route for camera {printer, fresh}; Set sends set_filament with the picks merged into its args, pending then closed; heat named by data, its failure inline, then a retry; each heater writes its own key; the load press",
+   "behaviors": {
+    "passed": 12,
+    "total": 12,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 538,
+     "jot": 235,
+     "delta": 0.563
+    },
+    "claude": {
+     "original": 828,
+     "jot": 331,
+     "delta": 0.6
+    },
+    "jotWire": {
+     "o200k": 535,
+     "claude": 793
+    },
+    "withData": {
+     "original": {
+      "o200k": 830,
+      "claude": 1269
+     },
+     "jot": {
+      "o200k": 510,
+      "claude": 741
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 7,
+    "jotComponents": 9
+   },
+   "shots": {
+    "jot": "shots/printers__printer-p1p-2.jot.png",
+    "jotDark": "shots/printers__printer-p1p-2.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "printers__printer-p1s",
@@ -2720,53 +3836,61 @@
    "title": "Charlie",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "pick",
+     "status",
+     "mark",
+     "data-states",
+     "tool-args",
+     "nested-iteration",
+     "pending-failed",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 511,
+     "claude": 658
+    }
+   },
+   "uses": [
     "feed",
-    "pick",
     "status",
     "mark",
+    "pick",
     "data-states",
-    "tool-args",
+    "scalar-root",
     "nested-iteration",
-    "pending-failed",
+    "tool-args",
+    "pending-failed"
+   ],
+   "approximated": "the plate's label in the sans face (Switch: SIGN, upper case); square swatches (Switch: dots); alert reddens the plate's detail",
+   "left": [
     "sign-font"
    ],
-   "missingText": "live camera Feed (black stand-in); Pick key cell swatch and Set-form rules (enabled when complete, closes on success, spinner, inline error); house Row (warn mark, alert ink, note tooltip, ends countdown, rule only while printing); strong (bold) cells; per-row choice groups (heat cells split into collections by choice set, filament current flattened); action name from data; camera plate and band look",
-   "ir": "Original: Column > Feed + List > [Row with Pick template over /line/cells, Row with Pick template over /heat/cells]; Pick groups for heat cells and their action come from data. Jot: Column > camera stand-in, Column @line (row of texts + progress), Row @cells of popovers (segmented type + color swatches + Set), and one Row per choice set (@nozzle, @bed, @chamber, @readout, @load) of popovers, since Jot can't bind a row's own choice list; data reshaped (ids added, current flattened to type/color or set, color prefixed with #).",
-   "behaviorsNote": "Set filament (type + swatch), Set heat and Load fire !set_filament / !heat / !load with the row (args {printer, slot}, the picks): 3/3 pass (Jot sends color as #rrggbb, Switch as RRGGBB). No pending spinner or inline error.",
+   "ir": "Switch's Column holds the Feed and a List of two Rows, and draws the line Row as the picture's plate and the cells as a band; in Jot the feed is the root and its children are that overlay: a status on the plate, then two wraps repeating pick over /line/cells and /heat/cells (filament groups inline as in the original, heater groups, action and press from each row).",
+   "behaviorsNote": "the feed asks the picture route for camera {printer, fresh}; Set sends set_filament with the picks merged into its args, pending then closed; heat named by data, its failure inline, then a retry; each heater writes its own key; the load press",
    "behaviors": {
-    "passed": 3,
-    "total": 3,
-    "checks": [
-     {
-      "name": "A1 cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
-      "ok": true
-     },
-     {
-      "name": "Nozzle cell: pick 220, Set fires !heat with {printer} and nozzle=220",
-      "ok": true
-     },
-     {
-      "name": "Bed cell: pick 60, Set fires !heat with bed=60",
-      "ok": true
-     }
-    ]
+    "passed": 12,
+    "total": 12,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 538,
-     "jot": 511,
-     "delta": 0.05
+     "jot": 235,
+     "delta": 0.563
     },
     "claude": {
      "original": 828,
-     "jot": 658,
-     "delta": 0.205
+     "jot": 331,
+     "delta": 0.6
     },
     "jotWire": {
-     "o200k": 1261,
-     "claude": 1884
+     "o200k": 535,
+     "claude": 793
     },
     "withData": {
      "original": {
@@ -2774,23 +3898,24 @@
       "claude": 1531
      },
      "jot": {
-      "o200k": 878,
-      "claude": 1248
+      "o200k": 654,
+      "claude": 1003
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 7,
-    "jotComponents": 38
+    "jotComponents": 9
    },
    "shots": {
     "jot": "shots/printers__printer-p1s.jot.png",
     "jotDark": "shots/printers__printer-p1s.jot.dark.png",
-    "switch": "shots/printers__printer-p1s.switch.png",
-    "switchNote": "shots/printers__printer-p1s.switch.png (live state differs (Done 6:44 PM, not printing 73%); shows the live camera picture)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "printers__printer-p2s",
@@ -2799,57 +3924,61 @@
    "title": "Echo",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "pick",
+     "status",
+     "mark",
+     "data-states",
+     "tool-args",
+     "nested-iteration",
+     "pending-failed",
+     "sign-font"
+    ],
+    "jot": {
+     "o200k": 511,
+     "claude": 658
+    }
+   },
+   "uses": [
     "feed",
-    "pick",
     "status",
     "mark",
+    "pick",
     "data-states",
-    "tool-args",
+    "scalar-root",
     "nested-iteration",
-    "pending-failed",
+    "tool-args",
+    "pending-failed"
+   ],
+   "approximated": "the plate's label in the sans face (Switch: SIGN, upper case); square swatches (Switch: dots); alert reddens the plate's detail",
+   "left": [
     "sign-font"
    ],
-   "missingText": "live camera Feed (black stand-in); Pick key cell swatch and Set-form rules (enabled when complete, closes on success, spinner, inline error); house Row (warn mark, alert ink, note tooltip, ends countdown, rule only while printing); strong (bold) cells; per-row choice groups (heat cells split into collections by choice set, filament current flattened); action name from data; camera plate and band look",
-   "ir": "Original: Column > Feed + List > [Row with Pick template over /line/cells, Row with Pick template over /heat/cells]; Pick groups for heat cells and their action come from data. Jot: Column > camera stand-in, Column @line (row of texts + progress), Row @cells of popovers (segmented type + color swatches + Set), and one Row per choice set (@nozzle, @bed, @chamber, @readout, @load) of popovers, since Jot can't bind a row's own choice list; data reshaped (ids added, current flattened to type/color or set, color prefixed with #).",
-   "behaviorsNote": "Set filament (type + swatch), Set heat and Load fire !set_filament / !heat / !load with the row (args {printer, slot}, the picks): 4/4 pass (Jot sends color as #rrggbb, Switch as RRGGBB). No pending spinner or inline error.",
+   "ir": "Switch's Column holds the Feed and a List of two Rows, and draws the line Row as the picture's plate and the cells as a band; in Jot the feed is the root and its children are that overlay: a status on the plate, then two wraps repeating pick over /line/cells and /heat/cells (filament groups inline as in the original, heater groups, action and press from each row).",
+   "behaviorsNote": "the feed asks the picture route for camera {printer, fresh}; Set sends set_filament with the picks merged into its args, pending then closed; heat named by data, its failure inline, then a retry; each heater writes its own key; the load press",
    "behaviors": {
-    "passed": 4,
-    "total": 4,
-    "checks": [
-     {
-      "name": "A1 cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
-      "ok": true
-     },
-     {
-      "name": "Nozzle cell: pick 220, Set fires !heat with {printer} and nozzle=220",
-      "ok": true
-     },
-     {
-      "name": "Bed cell: pick 60, Set fires !heat with bed=60",
-      "ok": true
-     },
-     {
-      "name": "Filament key: pick A1, Load fires !load with {printer} and slot",
-      "ok": true
-     }
-    ]
+    "passed": 15,
+    "total": 15,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 538,
-     "jot": 511,
-     "delta": 0.05
+     "jot": 235,
+     "delta": 0.563
     },
     "claude": {
      "original": 828,
-     "jot": 658,
-     "delta": 0.205
+     "jot": 331,
+     "delta": 0.6
     },
     "jotWire": {
-     "o200k": 1261,
-     "claude": 1884
+     "o200k": 535,
+     "claude": 793
     },
     "withData": {
      "original": {
@@ -2857,23 +3986,24 @@
       "claude": 1690
      },
      "jot": {
-      "o200k": 976,
-      "claude": 1415
+      "o200k": 740,
+      "claude": 1162
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 7,
-    "jotComponents": 38
+    "jotComponents": 9
    },
    "shots": {
     "jot": "shots/printers__printer-p2s.jot.png",
     "jotDark": "shots/printers__printer-p2s.jot.dark.png",
-    "switch": "shots/printers__printer-p2s.switch.png",
-    "switchNote": "shots/printers__printer-p2s.switch.png (live state matches (Echo, warn mark, Threaded rods); shows the live camera picture)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "reader__diff",
@@ -2882,30 +4012,51 @@
    "title": "Changes",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "diff",
+     "fmt",
+     "open-window"
+    ],
+    "jot": {
+     "o200k": 100,
+     "claude": 128
+    }
+   },
+   "uses": [
     "diff",
-    "fmt",
-    "open-window"
+    "open-window",
+    "pressable-content",
+    "scalar-root",
+    "data-states"
    ],
-   "missingText": "Diff part; with an empty model Switch shows +0 and -0, Jot shows dashes (no default or number format)",
-   "ir": "One house Diff bound to 8 root paths becomes a one-row @top: row(link ^title !open, before to after, +added, -removed) plus a collapsible list over /rows. With the empty model every field is missing.",
-   "behaviorsNote": "nothing to press with an empty model (the !open line is still there); see reader__diff.rows",
-   "behaviors": null,
+   "approximated": "house look; Jot can't tell a window from a column, so the window's diff sits under the opener everywhere (the meaning is all there); with no diff it says 'No changes' where Switch draws an empty line reading +0 −0",
+   "left": [
+    "reader-window"
+   ],
+   "ir": "One house Diff bound to eight root paths becomes the opener line (`link open:reader/diff args:diff when:@diff` holding the title) over `diff @rows` with versions, counts and prose from the model. Switch picks one of the two by where it is drawn; Jot draws both.",
+   "behaviorsNote": "empty model: no opener, 'No changes'; when the model arrives, the opener, versions, counts and rows; the opener opens reader/diff with {diff}",
+   "behaviors": {
+    "passed": 4,
+    "total": 4,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 137,
-     "jot": 100,
-     "delta": 0.27
+     "jot": 41,
+     "delta": 0.701
     },
     "claude": {
      "original": 226,
-     "jot": 128,
-     "delta": 0.434
+     "jot": 58,
+     "delta": 0.743
     },
     "jotWire": {
-     "o200k": 380,
-     "claude": 587
+     "o200k": 184,
+     "claude": 283
     },
     "withData": {
      "original": {
@@ -2913,23 +4064,24 @@
       "claude": 260
      },
      "jot": {
-      "o200k": 105,
-      "claude": 138
+      "o200k": 41,
+      "claude": 58
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 12
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/reader__diff.jot.png",
     "jotDark": "shots/reader__diff.jot.dark.png",
-    "switch": "shots/reader__diff.switch.png",
-    "switchNote": "shots/reader__diff.switch.png"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "reader__diff.rows",
@@ -2938,44 +4090,52 @@
    "title": "Changes",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "diff",
+     "nested-iteration",
+     "data-states",
+     "reader-window"
+    ],
+    "jot": {
+     "o200k": 100,
+     "claude": 128
+    }
+   },
+   "uses": [
     "diff",
-    "nested-iteration",
-    "data-states",
+    "open-window",
+    "pressable-content",
+    "scalar-root",
+    "data-states"
+   ],
+   "approximated": "house look; Jot can't tell a window from a column, so the window's diff (versions, counts, rows) sits under the opener line everywhere (Switch: one line in a column, the rows in its window), with nothing lost",
+   "left": [
     "reader-window"
    ],
-   "missingText": "Diff rows drawn as kept/cut/added/changed with word-level marks (p is a nested list), folding, side by side; prose headings by s; the window view",
-   "ir": "One house Diff becomes a summary row over a one-row @top plus collapsible > col @rows > row(badge ^k, text ^t). The changed row's p (word pairs) can't be iterated, so it shows nothing for ~ rows; row tone by kind isn't expressible.",
-   "behaviorsNote": "pressing the title fires !open with the diff id; Changes expands in place to 7 rows: 2/2 pass",
+   "ir": "One house Diff becomes the opener line (`link open:reader/diff args:diff when:@diff` + the title) over `diff @rows before: after: added: removed: prose:`, which draws the rows by kind and style, the word runs of a changed row, folds and side by side. Switch shows one or the other by where it is drawn.",
+   "behaviorsNote": "the opener opens reader/diff with {diff}; versions and counts; every row by kind and style; Monday cut, Thursday added; kept rows fold and open on a press; side by side when wide",
    "behaviors": {
-    "passed": 2,
-    "total": 2,
-    "checks": [
-     {
-      "name": "pressing the title fires !open with the diff row (diff id)",
-      "ok": true
-     },
-     {
-      "name": "Changes opens in place and shows the 7 rows",
-      "ok": true
-     }
-    ]
+    "passed": 10,
+    "total": 10,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 137,
-     "jot": 100,
-     "delta": 0.27
+     "jot": 41,
+     "delta": 0.701
     },
     "claude": {
      "original": 226,
-     "jot": 128,
-     "delta": 0.434
+     "jot": 58,
+     "delta": 0.743
     },
     "jotWire": {
-     "o200k": 380,
-     "claude": 587
+     "o200k": 184,
+     "claude": 283
     },
     "withData": {
      "original": {
@@ -2983,23 +4143,24 @@
       "claude": 560
      },
      "jot": {
-      "o200k": 323,
-      "claude": 437
+      "o200k": 260,
+      "claude": 361
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 12
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/reader__diff.rows.jot.png",
     "jotDark": "shots/reader__diff.rows.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (the live diff view has no input and shows +0 -0)"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed state (the live diff view has no input and shows +0 -0)",
+    "side": null
+   }
   },
   {
    "id": "reader__document",
@@ -3008,39 +4169,49 @@
    "title": "Document",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
-    "reader-window",
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "reader-window",
+     "open-window",
+     "fmt"
+    ],
+    "jot": {
+     "o200k": 29,
+     "claude": 35
+    }
+   },
+   "uses": [
     "open-window",
-    "fmt"
+    "pressable-content",
+    "scalar-root"
    ],
-   "missingText": "the reader view itself (sections, highlights, threads, define/ask tools); opening it in its own window; comment and thread counts (no count of a list field)",
-   "ir": "One house Document bound to 12 root paths becomes a one-row @top with a row(link ^title !open, text ^detail). Threads, notes, highlights and the 11 tool names have no Jot counterpart and are not bound.",
-   "behaviorsNote": "pressing the opener fires !open with the document row (doc id): 1/1 pass. In Switch that opens the reader window; Jot can only report the press.",
+   "approximated": "house look only; what opens is the host's reader (Switch draws it natively in that window)",
+   "left": [
+    "reader-window"
+   ],
+   "ir": "One house Document (a line that opens the reader) becomes `link open:reader/document args:doc` holding a row of the title (one line) and the detail; the reader's own view (sections, highlights, threads) is the window's, not this widget's.",
+   "behaviorsNote": "the whole line is one press target that asks the host to open reader/document with {doc}",
    "behaviors": {
-    "passed": 1,
-    "total": 1,
-    "checks": [
-     {
-      "name": "pressing the opener fires !open with the document (doc id, title)",
-      "ok": true
-     }
-    ]
+    "passed": 3,
+    "total": 3,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 229,
-     "jot": 29,
-     "delta": 0.873
+     "jot": 30,
+     "delta": 0.869
     },
     "claude": {
      "original": 389,
-     "jot": 35,
-     "delta": 0.91
+     "jot": 41,
+     "delta": 0.895
     },
     "jotWire": {
-     "o200k": 144,
-     "claude": 223
+     "o200k": 141,
+     "claude": 220
     },
     "withData": {
      "original": {
@@ -3048,8 +4219,8 @@
       "claude": 2164
      },
      "jot": {
-      "o200k": 1221,
-      "claude": 1787
+      "o200k": 1216,
+      "claude": 1786
      }
     }
    },
@@ -3061,10 +4232,11 @@
    "shots": {
     "jot": "shots/reader__document.jot.png",
     "jotDark": "shots/reader__document.jot.dark.png",
-    "switch": "shots/reader__document.switch.png",
-    "switchNote": "shots/reader__document.switch.png (in its own window Switch draws the full reader, not the inline opener line)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "reader__documents",
@@ -3073,43 +4245,51 @@
    "title": "Reading",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "open-window",
+     "reader-window",
+     "fmt"
+    ],
+    "jot": {
+     "o200k": 46,
+     "claude": 59
+    }
+   },
+   "uses": [
     "open-window",
-    "reader-window",
-    "fmt"
+    "pressable-content",
+    "fmt",
+    "data-states",
+    "scalar-root"
    ],
-   "missingText": "opening a document in the reader window; plural counts ('1 threads')",
-   "ir": "List over /docs with a Document template becomes col @docs > row(link ^title !open, text '{^threads} threads · {^comments} comments · {^detail}'). The tools map and widget name are dropped.",
-   "behaviorsNote": "22 opener lines; pressing one fires !open with that row's doc id: 2/2 pass",
+   "approximated": "house look only; what opens is the host's reader, as above",
+   "left": [
+    "reader-window"
+   ],
+   "ir": "A List of house Documents becomes `col @docs` of `link open:reader/document args:doc` lines: the title, comment and thread counts (`fmt:plural:comment`, shown only when there are some) and the detail.",
+   "behaviorsNote": "each line opens reader/document with its own {doc}; counts read '1 comment', '2 threads'",
    "behaviors": {
-    "passed": 2,
-    "total": 2,
-    "checks": [
-     {
-      "name": "one opener line per document (22)",
-      "ok": true
-     },
-     {
-      "name": "pressing a document fires !open once with that row (its doc id)",
-      "ok": true
-     }
-    ]
+    "passed": 3,
+    "total": 3,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 182,
-     "jot": 46,
-     "delta": 0.747
+     "jot": 61,
+     "delta": 0.665
     },
     "claude": {
      "original": 325,
-     "jot": 59,
-     "delta": 0.818
+     "jot": 93,
+     "delta": 0.714
     },
     "jotWire": {
-     "o200k": 169,
-     "claude": 264
+     "o200k": 230,
+     "claude": 363
     },
     "withData": {
      "original": {
@@ -3117,78 +4297,24 @@
       "claude": 2704
      },
      "jot": {
-      "o200k": 1726,
-      "claude": 2407
+      "o200k": 1741,
+      "claude": 2441
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 4
+    "jotComponents": 7
    },
    "shots": {
     "jot": "shots/reader__documents.jot.png",
     "jotDark": "shots/reader__documents.jot.dark.png",
-    "switch": "shots/reader__documents.switch.png",
-    "switchNote": "shots/reader__documents.switch.png (in its own window Switch stacks each document's reader table of contents, not the opener list; contains personal document headings and addresses)"
-   },
-   "newKeys": null
-  },
-  {
-   "id": "resin__saturn.idle",
-   "app": "resin",
-   "widget": "saturn",
-   "title": "Saturn",
-   "source": "reconstructed",
-   "mcpApp": false,
-   "recreated": "no",
-   "missing": [
-    "feed",
-    "scalar-root"
-   ],
-   "missingText": "the live camera Feed polled every 8 s (the widget's core) is a black stand-in; only the status line is real",
-   "ir": "Same tree: Column > Column template over /frames (Feed per frame) + Line label /line. Jot: Column > col @frames (black camera stand-in per frame) + col @top > text ^line; /line read through a one-row @top.",
-   "behaviorsNote": "none (the Feed polls the camera tool; nothing to press)",
-   "behaviors": null,
-   "tokens": {
-    "o200k": {
-     "original": 175,
-     "jot": 43,
-     "delta": 0.754
-    },
-    "claude": {
-     "original": 292,
-     "jot": 56,
-     "delta": 0.808
-    },
-    "jotWire": {
-     "o200k": 181,
-     "claude": 279
-    },
-    "withData": {
-     "original": {
-      "o200k": 210,
-      "claude": 354
-     },
-     "jot": {
-      "o200k": 64,
-      "claude": 94
-     }
-    }
-   },
-   "compile": {
-    "warnings": 0,
-    "originalComponents": 4,
-    "jotComponents": 6
-   },
-   "shots": {
-    "jot": "shots/resin__saturn.idle.jot.png",
-    "jotDark": "shots/resin__saturn.idle.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (the live printer is offline)"
-   },
-   "newKeys": null
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "resin__saturn",
@@ -3197,29 +4323,46 @@
    "title": "Saturn",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 43,
+     "claude": 56
+    }
+   },
+   "uses": [
     "feed",
-    "scalar-root"
+    "scalar-root",
+    "data-states"
    ],
-   "missingText": "this state (one status line, no frames) draws the same, but the template's camera Feed branch is a black stand-in (see resin__saturn.idle); /line read through a one-row @top",
-   "ir": "Same tree: Column > Column template over /frames (Feed per frame) + Line label /line. Jot: Column > col @frames (black camera stand-in per frame) + col @top > text ^line; /line read through a one-row @top.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "the status line sits on the picture's plate at the top left (Switch: in a band along its foot)",
+   "left": [],
+   "ir": "The original's zero-or-one frames template becomes `when:@frames` on the feed, and the line is written twice: on the picture, and alone with `unless:@frames`.",
+   "behaviorsNote": "idle asks for camera {} every 8 s with the line on the picture; offline and printing ask for nothing and show the line alone; a data update switches between them",
+   "behaviors": {
+    "passed": 5,
+    "total": 5,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 175,
-     "jot": 43,
-     "delta": 0.754
+     "jot": 24,
+     "delta": 0.863
     },
     "claude": {
      "original": 292,
-     "jot": 56,
-     "delta": 0.808
+     "jot": 33,
+     "delta": 0.887
     },
     "jotWire": {
-     "o200k": 181,
-     "claude": 279
+     "o200k": 138,
+     "claude": 213
     },
     "withData": {
      "original": {
@@ -3227,23 +4370,97 @@
       "claude": 344
      },
      "jot": {
-      "o200k": 58,
-      "claude": 84
+      "o200k": 35,
+      "claude": 53
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 6
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/resin__saturn.jot.png",
     "jotDark": "shots/resin__saturn.jot.dark.png",
+    "escapeErrors": 0,
     "switch": "shots/resin__saturn.switch.png",
-    "switchNote": "shots/resin__saturn.switch.png (live state matches: Saturn, offline)"
+    "switchNote": "shots/resin__saturn.switch.png (live state matches: Saturn, offline)",
+    "side": null
+   }
+  },
+  {
+   "id": "resin__saturn.idle",
+   "app": "resin",
+   "widget": "saturn",
+   "title": "Saturn",
+   "source": "reconstructed",
+   "mcpApp": false,
+   "recreated": "yes",
+   "before": {
+    "recreated": "no",
+    "missing": [
+     "feed",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 43,
+     "claude": 56
+    }
    },
-   "newKeys": null
+   "uses": [
+    "feed",
+    "scalar-root",
+    "data-states"
+   ],
+   "approximated": "the status line sits on the picture's plate at the top left (Switch: in a band along its foot)",
+   "left": [],
+   "ir": "The original's zero-or-one frames template becomes `when:@frames` on the feed, and the line is written twice: on the picture, and alone with `unless:@frames`.",
+   "behaviorsNote": "idle asks for camera {} every 8 s with the line on the picture; offline and printing ask for nothing and show the line alone; a data update switches between them",
+   "behaviors": {
+    "passed": 5,
+    "total": 5,
+    "failed": []
+   },
+   "tokens": {
+    "o200k": {
+     "original": 175,
+     "jot": 24,
+     "delta": 0.863
+    },
+    "claude": {
+     "original": 292,
+     "jot": 33,
+     "delta": 0.887
+    },
+    "jotWire": {
+     "o200k": 138,
+     "claude": 213
+    },
+    "withData": {
+     "original": {
+      "o200k": 210,
+      "claude": 354
+     },
+     "jot": {
+      "o200k": 41,
+      "claude": 63
+     }
+    }
+   },
+   "compile": {
+    "warnings": 0,
+    "originalComponents": 4,
+    "jotComponents": 4
+   },
+   "shots": {
+    "jot": "shots/resin__saturn.idle.jot.png",
+    "jotDark": "shots/resin__saturn.idle.jot.dark.png",
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "none: reconstructed state (the live printer is offline)",
+    "side": "side/resin__saturn.idle.png"
+   }
   },
   {
    "id": "resin__saturn.printing",
@@ -3252,29 +4469,46 @@
    "title": "Saturn",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "feed",
+     "scalar-root"
+    ],
+    "jot": {
+     "o200k": 43,
+     "claude": 56
+    }
+   },
+   "uses": [
     "feed",
-    "scalar-root"
+    "scalar-root",
+    "data-states"
    ],
-   "missingText": "this state (one status line, no frames) draws the same, but the template's camera Feed branch is a black stand-in (see resin__saturn.idle); /line read through a one-row @top",
-   "ir": "Same tree: Column > Column template over /frames (Feed per frame) + Line label /line. Jot: Column > col @frames (black camera stand-in per frame) + col @top > text ^line; /line read through a one-row @top.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "the status line sits on the picture's plate at the top left (Switch: in a band along its foot)",
+   "left": [],
+   "ir": "The original's zero-or-one frames template becomes `when:@frames` on the feed, and the line is written twice: on the picture, and alone with `unless:@frames`.",
+   "behaviorsNote": "idle asks for camera {} every 8 s with the line on the picture; offline and printing ask for nothing and show the line alone; a data update switches between them",
+   "behaviors": {
+    "passed": 5,
+    "total": 5,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 175,
-     "jot": 43,
-     "delta": 0.754
+     "jot": 24,
+     "delta": 0.863
     },
     "claude": {
      "original": 292,
-     "jot": 56,
-     "delta": 0.808
+     "jot": 33,
+     "delta": 0.887
     },
     "jotWire": {
-     "o200k": 181,
-     "claude": 279
+     "o200k": 138,
+     "claude": 213
     },
     "withData": {
      "original": {
@@ -3282,23 +4516,24 @@
       "claude": 350
      },
      "jot": {
-      "o200k": 64,
-      "claude": 90
+      "o200k": 41,
+      "claude": 59
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 4,
-    "jotComponents": 6
+    "jotComponents": 4
    },
    "shots": {
     "jot": "shots/resin__saturn.printing.jot.png",
     "jotDark": "shots/resin__saturn.printing.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (the live printer is offline)"
-   },
-   "newKeys": null
+    "switchNote": "none: reconstructed state (the live printer is offline)",
+    "side": null
+   }
   },
   {
    "id": "spotify__playing",
@@ -3307,31 +4542,50 @@
    "title": "Playing",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "live-progress",
+     "data-states",
+     "tool-args",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 110,
+     "claude": 156
+    }
+   },
+   "uses": [
     "live-progress",
     "data-states",
     "tool-args",
+    "pending-failed",
     "envelope"
    ],
-   "missingText": "this state matches (now is empty, both draw nothing), but it is the same template as .playing: progress doesn't tick from asOf; paused should collapse to one quiet line with a Play key (template can't switch on ^playing); keys fire agent events, not the extension's tools; empty:hide is envelope",
-   "ir": "Original: List template over /now with one house Playing part (title, by, art, playing, at, length, asOf, and the tool names back/toggle/next as props). Jot: Column template with a row (image, title/artist column, three icon buttons with !previous !toggle !next) and a static progress of ^at / ^length; the tool names become event names, the live clock is gone.",
-   "behaviorsNote": "none in this state (no row, nothing drawn on either side)",
-   "behaviors": null,
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "left": [],
+   "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
+   "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
+   "behaviors": {
+    "passed": 3,
+    "total": 3,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 171,
-     "jot": 110,
-     "delta": 0.357
+     "jot": 163,
+     "delta": 0.047
     },
     "claude": {
      "original": 285,
-     "jot": 156,
-     "delta": 0.453
+     "jot": 242,
+     "delta": 0.151
     },
     "jotWire": {
-     "o200k": 379,
-     "claude": 613
+     "o200k": 520,
+     "claude": 836
     },
     "withData": {
      "original": {
@@ -3339,23 +4593,24 @@
       "claude": 324
      },
      "jot": {
-      "o200k": 114,
-      "claude": 164
+      "o200k": 167,
+      "claude": 250
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 11
+    "jotComponents": 16
    },
    "shots": {
     "jot": "shots/spotify__playing.jot.png",
     "jotDark": "shots/spotify__playing.jot.dark.png",
+    "escapeErrors": 0,
     "switch": "shots/spotify__playing.switch.png",
-    "switchNote": "shots/spotify__playing.switch.png (live: nothing playing, empty window, matches)"
-   },
-   "newKeys": {}
+    "switchNote": "shots/spotify__playing.switch.png (live: nothing playing, empty window, matches)",
+    "side": null
+   }
   },
   {
    "id": "spotify__playing.paused",
@@ -3364,61 +4619,50 @@
    "title": "Playing",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "live-progress",
+     "data-states",
+     "tool-args",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 110,
+     "claude": 156
+    }
+   },
+   "uses": [
     "live-progress",
     "data-states",
     "tool-args",
+    "pending-failed",
     "envelope"
    ],
-   "missingText": "progress doesn't tick from asOf; paused should collapse to one quiet line with a Play key (template can't switch on ^playing); keys fire agent events, not the extension's tools; empty:hide is envelope",
-   "ir": "Original: List template over /now with one house Playing part (title, by, art, playing, at, length, asOf, and the tool names back/toggle/next as props). Jot: Column template with a row (image, title/artist column, three icon buttons with !previous !toggle !next) and a static progress of ^at / ^length; the tool names become event names, the live clock is gone.",
-   "behaviorsNote": "Keys fire !previous/!toggle/!next with the row (4/5 pass). FAIL: paused should be one quiet line with only a Play key; the Jot still draws art, Back, Pause, Next.",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "left": [],
+   "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
+   "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
    "behaviors": {
     "passed": 4,
-    "total": 5,
-    "checks": [
-     {
-      "name": "paused: one quiet line with a Play key (no art, back or next)",
-      "ok": false,
-      "detail": [
-       "Back",
-       "Pause",
-       "Next"
-      ]
-     },
-     {
-      "name": "Back fires !previous with the playing row",
-      "ok": true
-     },
-     {
-      "name": "Pause fires !toggle with the playing row",
-      "ok": true
-     },
-     {
-      "name": "Next fires !next with the playing row",
-      "ok": true
-     },
-     {
-      "name": "the progress rule sits at at/length (95000/330000), not ticking",
-      "ok": true
-     }
-    ]
+    "total": 4,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 171,
-     "jot": 110,
-     "delta": 0.357
+     "jot": 163,
+     "delta": 0.047
     },
     "claude": {
      "original": 285,
-     "jot": 156,
-     "delta": 0.453
+     "jot": 242,
+     "delta": 0.151
     },
     "jotWire": {
-     "o200k": 379,
-     "claude": 613
+     "o200k": 520,
+     "claude": 836
     },
     "withData": {
      "original": {
@@ -3426,23 +4670,24 @@
       "claude": 399
      },
      "jot": {
-      "o200k": 170,
-      "claude": 239
+      "o200k": 223,
+      "claude": 325
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 11
+    "jotComponents": 16
    },
    "shots": {
     "jot": "shots/spotify__playing.paused.jot.png",
     "jotDark": "shots/spotify__playing.paused.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (live spotify/playing had nothing playing; see spotify__playing.switch.png)"
-   },
-   "newKeys": {}
+    "switchNote": "none: reconstructed state (live spotify/playing had nothing playing; see spotify__playing.switch.png)",
+    "side": null
+   }
   },
   {
    "id": "spotify__playing.playing",
@@ -3451,52 +4696,50 @@
    "title": "Playing",
    "source": "reconstructed",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "live-progress",
+     "data-states",
+     "tool-args",
+     "envelope"
+    ],
+    "jot": {
+     "o200k": 110,
+     "claude": 156
+    }
+   },
+   "uses": [
     "live-progress",
     "data-states",
     "tool-args",
+    "pending-failed",
     "envelope"
    ],
-   "missingText": "progress doesn't tick from asOf; paused should collapse to one quiet line with a Play key (template can't switch on ^playing); keys fire agent events, not the extension's tools; empty:hide is envelope",
-   "ir": "Original: List template over /now with one house Playing part (title, by, art, playing, at, length, asOf, and the tool names back/toggle/next as props). Jot: Column template with a row (image, title/artist column, three icon buttons with !previous !toggle !next) and a static progress of ^at / ^length; the tool names become event names, the live clock is gone.",
-   "behaviorsNote": "Back, Pause and Next fire !previous, !toggle, !next with the playing row as item (3/3 pass); progress sits at at/length (pass, static).",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "left": [],
+   "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
+   "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
    "behaviors": {
-    "passed": 4,
-    "total": 4,
-    "checks": [
-     {
-      "name": "Back fires !previous with the playing row",
-      "ok": true
-     },
-     {
-      "name": "Pause fires !toggle with the playing row",
-      "ok": true
-     },
-     {
-      "name": "Next fires !next with the playing row",
-      "ok": true
-     },
-     {
-      "name": "the progress rule sits at at/length (95000/330000), not ticking",
-      "ok": true
-     }
-    ]
+    "passed": 13,
+    "total": 13,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 171,
-     "jot": 110,
-     "delta": 0.357
+     "jot": 163,
+     "delta": 0.047
     },
     "claude": {
      "original": 285,
-     "jot": 156,
-     "delta": 0.453
+     "jot": 242,
+     "delta": 0.151
     },
     "jotWire": {
-     "o200k": 379,
-     "claude": 613
+     "o200k": 520,
+     "claude": 836
     },
     "withData": {
      "original": {
@@ -3504,23 +4747,24 @@
       "claude": 399
      },
      "jot": {
-      "o200k": 170,
-      "claude": 239
+      "o200k": 223,
+      "claude": 325
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 2,
-    "jotComponents": 11
+    "jotComponents": 16
    },
    "shots": {
     "jot": "shots/spotify__playing.playing.jot.png",
     "jotDark": "shots/spotify__playing.playing.jot.dark.png",
+    "escapeErrors": 0,
     "switch": null,
-    "switchNote": "none: reconstructed state (live spotify/playing had nothing playing; see spotify__playing.switch.png)"
-   },
-   "newKeys": {}
+    "switchNote": "none: reconstructed state (live spotify/playing had nothing playing; see spotify__playing.switch.png)",
+    "side": null
+   }
   },
   {
    "id": "system__usage",
@@ -3529,31 +4773,50 @@
    "title": "AI usage",
    "source": "live",
    "mcpApp": false,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "nested-iteration",
+     "chart-props",
+     "status",
+     "mark"
+    ],
+    "jot": {
+     "o200k": 97,
+     "claude": 123
+    }
+   },
+   "uses": [
     "nested-iteration",
-    "chart-props",
     "status",
-    "mark"
+    "mark",
+    "chart-props",
+    "data-states"
    ],
-   "missingText": "three-level nesting (services > accounts > windows) flattened: no per-service title, no per-window small chart; one shared line chart instead of an area per window with 100% limit rule, day ticks and % suffix; account mark and alert",
-   "ir": "Original: List over /services > Title + List over accounts > house Row + List over charts > Row head + AreaChart. Jot can't repeat over a row's field, so the sidecar flattens it into @rows (one per window, with service and account) and @points (long rows for every window), drawn as col @rows of text rows plus one lines @points color:window chart. The AreaChart's labels/ticks/series, max:100, limit:100, suffix:% have no Jot props.",
-   "behaviorsNote": "none (display only)",
-   "behaviors": null,
+   "approximated": "house look only (Jot's status line and area chart)",
+   "left": [],
+   "ir": "Same three levels: `col @services` > `title ^label` + `col ^accounts` > `status` (label, mark, detail, alert) holding `col ^charts` > `status` head (label, detail, values) + `area` (labels, ticks, series, suffix %, max 100, limit 100, 64 px). The per-window Column wrapper is gone: the head and the area repeat directly.",
+   "behaviorsNote": "a Title per service and a Row per account holding its windows (head and area with the 100% rule); warn mark with an inked detail and stop mark with no windows, both from data; other accounts unchanged",
+   "behaviors": {
+    "passed": 9,
+    "total": 9,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 388,
-     "jot": 97,
-     "delta": 0.75
+     "jot": 68,
+     "delta": 0.825
     },
     "claude": {
      "original": 653,
-     "jot": 123,
-     "delta": 0.812
+     "jot": 106,
+     "delta": 0.838
     },
     "jotWire": {
-     "o200k": 347,
-     "claude": 530
+     "o200k": 285,
+     "claude": 449
     },
     "withData": {
      "original": {
@@ -3561,23 +4824,24 @@
       "claude": 16307
      },
      "jot": {
-      "o200k": 9942,
-      "claude": 14615
+      "o200k": 10103,
+      "claude": 15729
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 9,
-    "jotComponents": 11
+    "jotComponents": 8
    },
    "shots": {
     "jot": "shots/system__usage.jot.png",
     "jotDark": "shots/system__usage.jot.dark.png",
-    "switch": "shots/system__usage.switch.png",
-    "switchNote": "shots/system__usage.switch.png (live state: account names and usage differ from the scrubbed payload; shows real account emails, review before publishing)"
-   },
-   "newKeys": null
+    "escapeErrors": 0,
+    "switch": null,
+    "switchNote": "seen live, not published",
+    "side": null
+   }
   },
   {
    "id": "watch__face",
@@ -3586,29 +4850,44 @@
    "title": "Wave Ceptor",
    "source": "live",
    "mcpApp": true,
-   "recreated": "partial",
-   "missing": [
-    "canvas-api",
-    "frame"
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "canvas-api",
+     "frame"
+    ],
+    "jot": {
+     "o200k": 888,
+     "claude": 1140
+    }
+   },
+   "uses": [
+    "canvas-api"
    ],
-   "missingText": "steel gradients, filled hand and index shapes, numerals rotated around the ring, the dot-matrix LCD weekday and date, guilloche disc texture (the canvas API has no gradients, polygon fill or rotated text)",
-   "ir": "Original: one McpApp with an 8 KB page whose script builds an SVG face and turns the hands every 250 ms. Jot: one canvas node with a js fence that draws the face each frame from Date (hands, minute ring, indices, LCD weekday and date); no data model is needed (the original's /input is {}).",
-   "behaviorsNote": "none to press; the hands tick live in the harness (seconds hand moves each frame)",
-   "behaviors": null,
+   "approximated": "the same art drawn with Jot's canvas API (steel gradients, shaped hands and indices, rotated numerals, the dot-matrix LCD); it ticks from the clock",
+   "left": [],
+   "ir": "One McpApp (an HTML page whose script draws the face) becomes one `canvas` with a ```js drawing in Jot's sandboxed canvas API (no DOM, no network).",
+   "behaviorsNote": "the hands follow the clock; the LCD shows the weekday and date",
+   "behaviors": {
+    "passed": 3,
+    "total": 3,
+    "failed": []
+   },
    "tokens": {
     "o200k": {
      "original": 4017,
-     "jot": 888,
-     "delta": 0.779
+     "jot": 2836,
+     "delta": 0.294
     },
     "claude": {
      "original": 6031,
-     "jot": 1140,
-     "delta": 0.811
+     "jot": 3502,
+     "delta": 0.419
     },
     "jotWire": {
-     "o200k": 1007,
-     "claude": 1337
+     "o200k": 3078,
+     "claude": 3842
     },
     "withData": {
      "original": {
@@ -3616,8 +4895,8 @@
       "claude": 6070
      },
      "jot": {
-      "o200k": 888,
-      "claude": 1140
+      "o200k": 2836,
+      "claude": 3502
      }
     }
    },
@@ -3629,11 +4908,10 @@
    "shots": {
     "jot": "shots/watch__face.jot.png",
     "jotDark": "shots/watch__face.jot.dark.png",
+    "escapeErrors": 0,
     "switch": "shots/watch__face.switch.png",
-    "switchNote": "shots/watch__face.switch.png (live face, taken a few minutes after the view opened (the first try was blank while the webview loaded))"
-   },
-   "newKeys": {
-    "canvas-api": "canvas draw API extensions: linear/radial gradients, filled polygons, rotated text (transform), so SVG-style faces and art can be drawn"
+    "switchNote": "shots/watch__face.switch.png (live face, taken a few minutes after the view opened (the first try was blank while the webview loaded))",
+    "side": null
    }
   },
   {
@@ -3643,60 +4921,49 @@
    "title": "Wispr Flow",
    "source": "live",
    "mcpApp": true,
-   "recreated": "partial",
-   "missing": [
+   "recreated": "yes",
+   "before": {
+    "recreated": "partial",
+    "missing": [
+     "tool-args",
+     "pending-failed",
+     "data-states",
+     "frame"
+    ],
+    "jot": {
+     "o200k": 275,
+     "claude": 393
+    }
+   },
+   "uses": [
     "tool-args",
     "pending-failed",
     "data-states",
-    "frame"
+    "focus-move"
    ],
-   "missingText": "tool replies don't flow back (Open draft filling the text, status notices like 'Draft saved'); disabled states and the busy '…' label; Delete's two-press confirm is an approval hook instead; Clear's Undo; source label shows 'Flow' not 'Wispr Flow'; selects start on the placeholder in Switch (the To select starts on Draft here)",
-   "ir": "Original: one McpApp carrying a 7 KB page (two selects, textarea, five buttons, a script that calls wispr_restore/wispr_route/wispr_forget over the MCP Apps bridge with allowedTools). Jot: a native tree of 21 components with a small logic block (derived button labels and notice, clear). The tool calls become !wispr_restore, ?wispr_forget and !wispr_route events carrying source/text/to in the state; the data model's destinations list is not needed (options inline).",
-   "behaviorsNote": "pick source and destination, type, Preview shows 'Flow → Notes' and a 'New note' key that fires !wispr_route with source/text/to; Open draft fires !wispr_restore; Delete is a ?wispr_forget before-hook; Clear empties: 6/6 pass",
+   "approximated": "house keys and selects (Switch's page draws flat cells); the Edit key stays live while a Delete is armed, since Escape (its shortcut) is what disarms it",
+   "left": [],
+   "ir": "One McpApp (a 9 KB page: two selects, a textarea, five buttons and a script calling wispr_restore, wispr_forget and wispr_route over the MCP Apps bridge) becomes two fieldsets (the whole page off while a call runs, the header and text off in review), the notice line, the footer row, and a logic block holding the page's own state (labels, notices, the request, Undo). The calls are `args:[] !wispr_restore`, `args:draft.id !wispr_forget` on a Confirm key that replaces Delete while it asks, and `args:#request !wispr_route`.",
+   "behaviorsNote": "every call with the page's body (restore {}, forget {id} on Confirm, route {id, source, text, destination, previous}), pending, then each answer's notice or the failure; the busy and review locks; Preview, Edit, Escape (it also disarms Delete), ⌘↵ in the text or outside it, focus moving to Edit and back to the text, Clear and Undo, the 32,000 limit",
    "behaviors": {
-    "passed": 6,
-    "total": 6,
-    "checks": [
-     {
-      "name": "source, destination and text are the widget's state",
-      "ok": true
-     },
-     {
-      "name": "Preview shows the review line and a 'New note' submit key (Switch: preview step, label by destination)",
-      "ok": true
-     },
-     {
-      "name": "submit fires !wispr_route with source, text and destination (Switch: wispr_route {id, source, text, destination, previous})",
-      "ok": true
-     },
-     {
-      "name": "Open draft fires !wispr_restore",
-      "ok": true
-     },
-     {
-      "name": "Delete asks first: ?wispr_forget is a before-hook (Switch: Delete, then Confirm)",
-      "ok": true
-     },
-     {
-      "name": "Clear empties the text, source and destination",
-      "ok": true
-     }
-    ]
+    "passed": 35,
+    "total": 35,
+    "failed": []
    },
    "tokens": {
     "o200k": {
      "original": 2748,
-     "jot": 275,
-     "delta": 0.9
+     "jot": 1156,
+     "delta": 0.579
     },
     "claude": {
      "original": 4175,
-     "jot": 393,
-     "delta": 0.906
+     "jot": 1705,
+     "delta": 0.592
     },
     "jotWire": {
-     "o200k": 727,
-     "claude": 1154
+     "o200k": 1903,
+     "claude": 2988
     },
     "withData": {
      "original": {
@@ -3704,23 +4971,24 @@
       "claude": 4228
      },
      "jot": {
-      "o200k": 275,
-      "claude": 393
+      "o200k": 1167,
+      "claude": 1727
      }
     }
    },
    "compile": {
     "warnings": 0,
     "originalComponents": 1,
-    "jotComponents": 21
+    "jotComponents": 26
    },
    "shots": {
     "jot": "shots/wispr__compose.jot.png",
     "jotDark": "shots/wispr__compose.jot.dark.png",
+    "escapeErrors": 0,
     "switch": "shots/wispr__compose.switch.png",
-    "switchNote": "shots/wispr__compose.switch.png (live, empty compose state; taken after the webview loaded)"
-   },
-   "newKeys": null
+    "switchNote": "shots/wispr__compose.switch.png (live, empty compose state; taken after the webview loaded)",
+    "side": null
+   }
   }
  ]
 }

@@ -1,1 +1,63 @@
-{"fields": [{"label": "Standing", "value": "Good Standing"}, {"label": "State entity / registration number", "value": "20220000001"}, {"label": "Date of formation", "value": "03/07/2022"}, {"label": "Washington UBI number", "value": "B20220000001"}, {"label": "EIN", "value": "••-•••1234", "alert": false}, {"label": "Business address (legal)", "value": "100 Main St Suite 1, Spokane, WA 99201"}, {"label": "Business email", "value": "hello@example.com"}, {"label": "Website", "value": "https://example.com"}, {"label": "Owner / authorized representative", "value": "Alex Example"}], "due": [{"label": "Oregon annual report", "detail": "Mar 31, 2027"}, {"label": "Washington initial report, within 120 days of registering", "detail": "May 5, 2027"}, {"label": "Washington annual renewal, first year", "detail": "Jun 1, 2027"}], "warnings": [{"label": "No trade name on file in Washington for the DBA as far as the profile says", "alert": true}], "top": [{"title": "Example Studio LLC", "none": ""}]}
+{
+ "title": "Example Studio LLC",
+ "fields": [
+  {
+   "label": "Standing",
+   "value": "Good Standing"
+  },
+  {
+   "label": "State entity / registration number",
+   "value": "20220000001"
+  },
+  {
+   "label": "Date of formation",
+   "value": "03/07/2022"
+  },
+  {
+   "label": "Washington UBI number",
+   "value": "B20220000001"
+  },
+  {
+   "label": "EIN",
+   "value": "••-•••1234",
+   "alert": false
+  },
+  {
+   "label": "Business address (legal)",
+   "value": "100 Main St Suite 1, Spokane, WA 99201"
+  },
+  {
+   "label": "Business email",
+   "value": "hello@example.com"
+  },
+  {
+   "label": "Website",
+   "value": "https://example.com"
+  },
+  {
+   "label": "Owner / authorized representative",
+   "value": "Alex Example"
+  }
+ ],
+ "due": [
+  {
+   "label": "Oregon annual report",
+   "detail": "Mar 31, 2027"
+  },
+  {
+   "label": "Washington initial report, within 120 days of registering",
+   "detail": "May 5, 2027"
+  },
+  {
+   "label": "Washington annual renewal, first year",
+   "detail": "Jun 1, 2027"
+  }
+ ],
+ "warnings": [
+  {
+   "label": "No trade name on file in Washington for the DBA as far as the profile says",
+   "alert": true
+  }
+ ],
+ "none": ""
+}

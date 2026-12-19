@@ -1,3 +1,7 @@
-```html
-<!-- agent-written self-contained HTML (<=512000 chars), prepared by packages/gateway/src/page.ts: bootstrap script + <style id=theme> with Switch's --color-* vars + <meta name="switch-height" content="320"> (height clamped 80..2000) -->
-```
+meta title:"Print bed heat map"
+chart @mesh h:[320px]
+  ```vega-lite
+  {"encoding": {"x": {"field": "x", "type": "ordinal", "title": "X, mm", "axis": {"labelAngle": 0}}, "y": {"field": "y", "type": "ordinal", "sort": "descending", "title": "Y, mm"}},
+   "layer": [{"mark": "rect", "encoding": {"color": {"field": "z", "type": "quantitative", "title": "Z, mm", "scale": {"scheme": "redblue", "reverse": true, "domainMid": 0}}}},
+             {"mark": {"type": "text", "fontSize": 11}, "encoding": {"text": {"field": "z", "format": "+.2f"}, "color": {"condition": {"test": "abs(datum.z) > 0.03", "value": "white"}, "value": "black"}}}]}
+  ```

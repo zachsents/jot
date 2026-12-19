@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 8,
+  "jotComponents": 4,
   "origComponents": 4
  },
  "shot": {
@@ -27,19 +27,53 @@
    "chars": 873
   },
   "jot": {
-   "claude": 67,
-   "o200k": 53,
-   "chars": 159
+   "claude": 61,
+   "o200k": 39,
+   "chars": 145
   },
   "jotWire": {
-   "claude": 350,
-   "o200k": 229,
-   "chars": 751
+   "claude": 276,
+   "o200k": 172,
+   "chars": 576
   },
   "data": {
-   "claude": 747,
-   "o200k": 502,
-   "chars": 1494
+   "claude": 740,
+   "o200k": 498,
+   "chars": 1484
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the drive's line: name, where it's plugged in, free space at the end",
+   "ok": true
+  },
+  {
+   "name": "a healthy drive: no mark, no alert, no rule, no countdown",
+   "ok": true
+  },
+  {
+   "name": "the empty caption says nothing while there are lines",
+   "ok": true
+  },
+  {
+   "name": "unplugged: the stop mark and 'Unplugged' inked",
+   "ok": true
+  },
+  {
+   "name": "a backup copying: the runner; a stale one: warn with 'Missing' inked",
+   "ok": true
+  },
+  {
+   "name": "a job under way: its 0..100 progress as the rule (42%) and an h:mm ETA",
+   "ok": true
+  },
+  {
+   "name": "not set up: no lines, the caption 'Not set up'",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

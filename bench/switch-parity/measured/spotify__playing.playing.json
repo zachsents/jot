@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 11,
+  "jotComponents": 16,
   "origComponents": 2
  },
  "shot": {
@@ -17,19 +17,55 @@
  },
  "behaviors": [
   {
-   "name": "Back fires !previous with the playing row",
+   "name": "playing: the art, the title and who by",
    "ok": true
   },
   {
-   "name": "Pause fires !toggle with the playing row",
+   "name": "keys Back, Pause, Next (the paused line's Play is hidden)",
    "ok": true
   },
   {
-   "name": "Next fires !next with the playing row",
+   "name": "the rule runs from asOf: the payload's asOf is hours old, so it's at the end (Switch's along clamps the same)",
    "ok": true
   },
   {
-   "name": "the progress rule sits at at/length (95000/330000), not ticking",
+   "name": "from an asOf 5 s ago it sits at (95 s + 5 s) / 330 s = 30.3%",
+   "ok": true
+  },
+  {
+   "name": "and moves on while it plays (2 s later: +0.6%)",
+   "ok": true
+  },
+  {
+   "name": "Back calls previous with {} (a tool call, as Switch's key)",
+   "ok": true
+  },
+  {
+   "name": "Pause calls toggle with {} (a tool call, as Switch's key)",
+   "ok": true
+  },
+  {
+   "name": "Next calls next with {} (a tool call, as Switch's key)",
+   "ok": true
+  },
+  {
+   "name": "while toggle runs the key is pending (busy) and a second press sends nothing",
+   "ok": true
+  },
+  {
+   "name": "once it settles the key is free again",
+   "ok": true
+  },
+  {
+   "name": "a failed call marks the key failed, with the tool's error",
+   "ok": true
+  },
+  {
+   "name": "paused by the host: one quiet line with a Play key, no rule",
+   "ok": true
+  },
+  {
+   "name": "the host hears the envelope: Playing, wide, empty:hide, refresh on spotify.playing/started/paused/seeked",
    "ok": true
   }
  ],
@@ -45,14 +81,14 @@
    "chars": 605
   },
   "jot": {
-   "claude": 156,
-   "o200k": 110,
-   "chars": 357
+   "claude": 242,
+   "o200k": 163,
+   "chars": 592
   },
   "jotWire": {
-   "claude": 613,
-   "o200k": 379,
-   "chars": 1278
+   "claude": 836,
+   "o200k": 520,
+   "chars": 1794
   },
   "data": {
    "claude": 83,

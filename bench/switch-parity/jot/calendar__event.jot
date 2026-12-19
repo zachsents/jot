@@ -1,9 +1,8 @@
-col gap:1
-  col @top
-    title ^title size:sm
-  col @fields
-    kv
-      item "{^label}" "{^value}"
-  col @people
-    kv
-      item "{^label}" "{^value}"
+col gap:4
+  row
+    mark needs:@needsYou
+    title @title
+  kv @fields
+    item ^label ^value
+  kv @people when:@people
+    item ^label ^value

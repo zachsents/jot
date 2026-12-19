@@ -1,1 +1,42 @@
-{"rows": [{"label": "NW-1042 \u00b7 Riverside Cafe", "mark": "warn", "detail": "12 coasters, walnut", "alert": true, "progress": 0.4, "url": "https://shop.example.com/admin/orders/NW-1042", "id": "NW-1042", "v0": "$184.00", "v1": "Tue 5:00 PM"}, {"label": "NW-1047 \u00b7 J. Alvarez", "mark": "needsYou", "detail": "Sign, 24\u2033 birch", "alert": false, "progress": 0.0, "url": "https://shop.example.com/admin/orders/NW-1047", "id": "NW-1047", "v0": "$96.00", "v1": "Dec 22"}, {"label": "NW-1045 \u00b7 Hill Studio", "mark": "", "detail": "Ornaments \u00d7 40", "alert": false, "progress": 0.6, "url": "https://shop.example.com/admin/orders/NW-1045", "id": "NW-1045", "v0": "$312.50", "v1": "Dec 23"}], "top": [{"late": 1, "empty": ""}]}
+{
+ "rows": [
+  {
+   "label": "NW-1042 · Riverside Cafe",
+   "mark": "warn",
+   "detail": "12 coasters, walnut",
+   "alert": true,
+   "values": [
+    "$184.00",
+    "Tue 5:00 PM"
+   ],
+   "progress": 0.4,
+   "url": "https://shop.example.com/admin/orders/NW-1042"
+  },
+  {
+   "label": "NW-1047 · J. Alvarez",
+   "mark": "needsYou",
+   "detail": "Sign, 24″ birch",
+   "alert": false,
+   "values": [
+    "$96.00",
+    "Dec 22"
+   ],
+   "progress": 0.0,
+   "url": "https://shop.example.com/admin/orders/NW-1047"
+  },
+  {
+   "label": "NW-1045 · Hill Studio",
+   "mark": "",
+   "detail": "Ornaments × 40",
+   "alert": false,
+   "values": [
+    "$312.50",
+    "Dec 23"
+   ],
+   "progress": 0.6,
+   "url": "https://shop.example.com/admin/orders/NW-1045"
+  }
+ ],
+ "late": 1,
+ "empty": ""
+}

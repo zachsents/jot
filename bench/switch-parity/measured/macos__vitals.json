@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 36,
+  "jotComponents": 13,
   "origComponents": 1
  },
  "shot": {
@@ -27,19 +27,65 @@
    "chars": 24704
   },
   "jot": {
-   "claude": 288,
-   "o200k": 186,
-   "chars": 575
+   "claude": 2217,
+   "o200k": 1708,
+   "chars": 4036
   },
   "jotWire": {
-   "claude": 1575,
-   "o200k": 1053,
-   "chars": 3318
+   "claude": 2884,
+   "o200k": 2157,
+   "chars": 5139
   },
   "data": {
-   "claude": 144,
-   "o200k": 88,
-   "chars": 230
+   "claude": 138,
+   "o200k": 84,
+   "chars": 220
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the plate names the machine: mac-a",
+   "ok": true
+  },
+  {
+   "name": "figures and lit cells: CPU 21% 4/20, Load 3.4 7/20, Disk free 25GB 2/20, Memory 28% 6/20, Pressure  1/3, Swap 4.2GB 14/20",
+   "ok": true
+  },
+  {
+   "name": "the fourth meter shows only from the reading: none (no battery or temp in it)",
+   "ok": true
+  },
+  {
+   "name": "no meter alerts while `alerting` is empty",
+   "ok": true
+  },
+  {
+   "name": "the machine's picture is drawn (a canvas named for it, painted in dozens of colors where a blank one has one; no errors)",
+   "ok": true
+  },
+  {
+   "name": "alerting turns those meters' lit cells red with a triangle: CPU, Disk free, Pressure; the rest stay ink",
+   "ok": true
+  },
+  {
+   "name": "critical pressure lights all 3 cells",
+   "ok": true
+  },
+  {
+   "name": "8.4 GB free: '8.4' GB, one cell (any fill above zero lights one)",
+   "ok": true
+  },
+  {
+   "name": "short(): swap 12.6 GB reads '13' over 6 GB (full), load 0.04 reads '0.0' with one cell",
+   "ok": true
+  },
+  {
+   "name": "warn pressure: 2 of 3 cells, ink (warn is no alert)",
+   "ok": true
+  },
+  {
+   "name": "a reading with battery and no temp: Battery shows (12 %, 2 cells), the other hides",
+   "ok": true
+  }
+ ]
 }

@@ -1,1 +1,188 @@
-{"line": [{"id": "p2s", "label": "Echo", "mark": "warn", "detail": "Threaded rods", "note": "Threaded rods need lubrication now.", "alert": true, "values": [], "progress": null, "endsAt": null}], "cells": [{"id": "A1", "label": "PLA", "swatch": "FFFFFF", "strong": false, "title": "A1", "args": {"printer": "p2s", "slot": "A1"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "A2", "label": "", "swatch": "", "strong": false, "title": "A2", "args": {"printer": "p2s", "slot": "A2"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "A3", "label": "", "swatch": "", "strong": false, "title": "A3", "args": {"printer": "p2s", "slot": "A3"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "A4", "label": "", "swatch": "", "strong": false, "title": "A4", "args": {"printer": "p2s", "slot": "A4"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "Ext", "label": "", "swatch": "", "strong": false, "title": "Ext", "args": {"printer": "p2s", "slot": "ext"}, "type": "PLA", "color": "#FFFFFF"}], "nozzle": [{"id": "nozzle", "title": "Nozzle", "label": "24\u00b0C (75\u00b0F)", "strong": false, "key": "nozzle", "set": "Off", "args": {"printer": "p2s"}, "action": "heat"}], "bed": [{"id": "bed", "title": "Bed", "label": "20\u00b0C (68\u00b0F)", "strong": false, "key": "bed", "set": "Off", "args": {"printer": "p2s"}, "action": "heat"}], "readout": [{"id": "chamber", "title": "Chamber", "label": "25\u00b0C (77\u00b0F)", "strong": false, "key": "chamber", "set": "Off", "args": {"printer": "p2s"}, "action": "heat"}], "load": [{"id": "slot", "title": "", "label": "Filament", "strong": false, "key": "slot", "set": "A1", "args": {"printer": "p2s"}, "action": "load", "press": true}], "slots": [{"value": "A1"}]}
+{
+ "line": {
+  "id": "p2s",
+  "label": "Echo",
+  "mark": "warn",
+  "detail": "Threaded rods",
+  "note": "Threaded rods need lubrication now.",
+  "alert": true,
+  "values": [],
+  "progress": null,
+  "endsAt": null,
+  "cells": [
+   {
+    "label": "PLA",
+    "swatch": "FFFFFF",
+    "strong": false,
+    "title": "A1",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p2s",
+     "slot": "A1"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "A2",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p2s",
+     "slot": "A2"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "A3",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p2s",
+     "slot": "A3"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "A4",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p2s",
+     "slot": "A4"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "Ext",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p2s",
+     "slot": "ext"
+    }
+   }
+  ]
+ },
+ "heat": {
+  "cells": [
+   {
+    "title": "Nozzle",
+    "label": "24°C (75°F)",
+    "strong": false,
+    "current": {
+     "nozzle": "Off"
+    },
+    "args": {
+     "printer": "p2s"
+    },
+    "action": "heat",
+    "groups": [
+     {
+      "key": "nozzle",
+      "choices": [
+       "Off",
+       "190",
+       "200",
+       "210",
+       "220",
+       "230",
+       "240",
+       "250",
+       "260",
+       "270",
+       "280",
+       "300"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Bed",
+    "label": "20°C (68°F)",
+    "strong": false,
+    "current": {
+     "bed": "Off"
+    },
+    "args": {
+     "printer": "p2s"
+    },
+    "action": "heat",
+    "groups": [
+     {
+      "key": "bed",
+      "choices": [
+       "Off",
+       "35",
+       "45",
+       "55",
+       "60",
+       "65",
+       "70",
+       "80",
+       "90",
+       "100",
+       "110"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Chamber",
+    "label": "25°C (77°F)",
+    "strong": false,
+    "current": {
+     "chamber": "Off"
+    },
+    "args": {
+     "printer": "p2s"
+    },
+    "action": "heat",
+    "groups": []
+   },
+   {
+    "title": "",
+    "label": "Filament",
+    "strong": false,
+    "press": true,
+    "current": {
+     "slot": "A1"
+    },
+    "args": {
+     "printer": "p2s"
+    },
+    "action": "load",
+    "groups": [
+     {
+      "key": "slot",
+      "choices": [
+       "A1"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "camera": {
+  "printer": "p2s",
+  "fresh": true
+ }
+}

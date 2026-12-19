@@ -1,4 +1,5 @@
-col @conversations gap:1
-  row gap:2
-    text ^time size:sm tone:muted w:[68px]
-    text ^line
+col @conversations
+  row
+    caption ^time minw:17
+    mark needs:^needsYou
+    text ^line grow truncate

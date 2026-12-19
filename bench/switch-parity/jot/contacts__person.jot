@@ -1,6 +1,4 @@
-col gap:1
-  col @top
-    title ^name size:sm
-  col @facts
-    kv
-      item "{^label}" "{^value}"
+col
+  title @name
+  kv @facts
+    item ^label ^value

@@ -1,1 +1,154 @@
-{"line": [{"id": "p1s", "label": "Charlie", "mark": "", "detail": "Printing 73% \u00b7 1h 2m left", "note": "", "alert": false, "values": [], "progress": 73, "endsAt": 1797648085044}], "cells": [{"id": "A1", "label": "ASA", "swatch": "000000", "strong": true, "title": "A1", "args": {"printer": "p1s", "slot": "A1"}, "type": "ASA", "color": "#000000"}, {"id": "A2", "label": "", "swatch": "", "strong": false, "title": "A2", "args": {"printer": "p1s", "slot": "A2"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "A3", "label": "", "swatch": "", "strong": false, "title": "A3", "args": {"printer": "p1s", "slot": "A3"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "A4", "label": "", "swatch": "", "strong": false, "title": "A4", "args": {"printer": "p1s", "slot": "A4"}, "type": "PLA", "color": "#FFFFFF"}, {"id": "Ext", "label": "", "swatch": "", "strong": false, "title": "Ext", "args": {"printer": "p1s", "slot": "ext"}, "type": "PLA", "color": "#FFFFFF"}], "nozzle": [{"id": "nozzle", "title": "Nozzle", "label": "260\u00b0C (500\u00b0F)", "strong": true, "key": "nozzle", "set": "260", "args": {"printer": "p1s"}, "action": "heat"}], "bed": [{"id": "bed", "title": "Bed", "label": "100\u00b0C (212\u00b0F)", "strong": true, "key": "bed", "set": "100", "args": {"printer": "p1s"}, "action": "heat"}]}
+{
+ "line": {
+  "id": "p1s",
+  "label": "Charlie",
+  "mark": "",
+  "detail": "Printing 73% · 1h 2m left",
+  "note": "",
+  "alert": false,
+  "values": [],
+  "progress": 73,
+  "endsAt": 1797648085044,
+  "cells": [
+   {
+    "label": "ASA",
+    "swatch": "000000",
+    "strong": true,
+    "title": "A1",
+    "current": {
+     "type": "ASA",
+     "color": "000000"
+    },
+    "args": {
+     "printer": "p1s",
+     "slot": "A1"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "A2",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p1s",
+     "slot": "A2"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "A3",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p1s",
+     "slot": "A3"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "A4",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p1s",
+     "slot": "A4"
+    }
+   },
+   {
+    "label": "",
+    "swatch": "",
+    "strong": false,
+    "title": "Ext",
+    "current": {
+     "type": "PLA",
+     "color": "FFFFFF"
+    },
+    "args": {
+     "printer": "p1s",
+     "slot": "ext"
+    }
+   }
+  ]
+ },
+ "heat": {
+  "cells": [
+   {
+    "title": "Nozzle",
+    "label": "260°C (500°F)",
+    "strong": true,
+    "current": {
+     "nozzle": "260"
+    },
+    "args": {
+     "printer": "p1s"
+    },
+    "action": "heat",
+    "groups": [
+     {
+      "key": "nozzle",
+      "choices": [
+       "Off",
+       "190",
+       "200",
+       "210",
+       "220",
+       "230",
+       "240",
+       "250",
+       "260",
+       "270",
+       "280",
+       "300"
+      ]
+     }
+    ]
+   },
+   {
+    "title": "Bed",
+    "label": "100°C (212°F)",
+    "strong": true,
+    "current": {
+     "bed": "100"
+    },
+    "args": {
+     "printer": "p1s"
+    },
+    "action": "heat",
+    "groups": [
+     {
+      "key": "bed",
+      "choices": [
+       "Off",
+       "35",
+       "45",
+       "55",
+       "60",
+       "65",
+       "70",
+       "80",
+       "90",
+       "100",
+       "110"
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "camera": {
+  "printer": "p1s",
+  "fresh": true
+ }
+}

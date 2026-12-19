@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 6,
+  "jotComponents": 4,
   "origComponents": 4
  },
  "shot": {
@@ -27,19 +27,41 @@
    "chars": 639
   },
   "jot": {
-   "claude": 46,
-   "o200k": 36,
-   "chars": 98
+   "claude": 23,
+   "o200k": 19,
+   "chars": 53
   },
   "jotWire": {
-   "claude": 301,
-   "o200k": 194,
-   "chars": 651
+   "claude": 209,
+   "o200k": 135,
+   "chars": 449
   },
   "data": {
-   "claude": 583,
-   "o200k": 396,
-   "chars": 1268
+   "claude": 576,
+   "o200k": 392,
+   "chars": 1258
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "the title reads /name",
+   "ok": true
+  },
+  {
+   "name": "one Field per fact, its label and its value, in order (11)",
+   "ok": true
+  },
+  {
+   "name": "an update redraws the name and the facts",
+   "ok": true
+  },
+  {
+   "name": "no facts: the name alone",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

@@ -27,19 +27,37 @@
    "chars": 446
   },
   "jot": {
-   "claude": 43,
-   "o200k": 34,
-   "chars": 90
+   "claude": 34,
+   "o200k": 26,
+   "chars": 81
   },
   "jotWire": {
-   "claude": 228,
-   "o200k": 148,
-   "chars": 476
+   "claude": 219,
+   "o200k": 142,
+   "chars": 469
   },
   "data": {
-   "claude": 495,
-   "o200k": 303,
-   "chars": 1052
+   "claude": 487,
+   "o200k": 299,
+   "chars": 1042
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "one slot per message: its time, then its line",
+   "ok": true
+  },
+  {
+   "name": "the times share one 68 px column",
+   "ok": true
+  },
+  {
+   "name": "each line is kept to one line, ending in an ellipsis (Switch's Slot)",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

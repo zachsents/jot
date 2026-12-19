@@ -1,1 +1,12 @@
-{"notes": [{"id": 1, "text": "Buy filament"}, {"id": 2, "text": "Call the plumber back"}]}
+{
+ "notes": [
+  {
+   "id": 1,
+   "text": "Buy filament"
+  },
+  {
+   "id": 2,
+   "text": "Call the plumber back"
+  }
+ ]
+}

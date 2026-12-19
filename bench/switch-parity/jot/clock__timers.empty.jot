@@ -1,18 +1,5 @@
 col @clocks
-  row gap:2
-    text ^mark w:[16px] tone:accent
-    text ^name grow
-    text ^time mono
-```js
-const base = state.clocks, t0 = Date.now()
-const hms = (ms) => {
-  const s = Math.max(0, Math.round(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, "0")
-  return h ? `${h}:${String(m).padStart(2, "0")}:${x}` : `${m}:${x}`
-}
-const tick = () => {
-  const dt = Date.now() - t0
-  set("clocks", base.map((c) => ({ ...c, mark: c.ringing ? "✋" : c.running ? "▶" : "", time: hms(c.kind === "timer" ? c.remainingMs - (c.running ? dt : 0) : c.elapsedMs + (c.running ? dt : 0)) })))
-}
-tick()
-every(1000, tick)
-```
+  row
+    mark ringing:^ringing running:^running
+    text ^name grow truncate
+    timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running

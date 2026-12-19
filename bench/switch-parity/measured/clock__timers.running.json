@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 7,
+  "jotComponents": 5,
   "origComponents": 2
  },
  "shot": {
@@ -17,15 +17,39 @@
  },
  "behaviors": [
   {
-   "name": "Pasta (running timer) counts down",
+   "name": "three lines: Pasta, Stopwatch, Laundry",
    "ok": true
   },
   {
-   "name": "Stopwatch (running) counts up",
+   "name": "the running timer and stopwatch carry the runner; the paused timer no mark",
    "ok": true
   },
   {
-   "name": "Laundry (paused) holds",
+   "name": "times run from /asOf: Pasta at 0:00 (its 4:12 ran out since), the stopwatch at elapsed + (now − asOf)",
+   "ok": true
+  },
+  {
+   "name": "the paused timer holds at its remainingMs (33:00)",
+   "ok": true
+  },
+  {
+   "name": "from an asOf 10 s ago: Pasta 4:02 (252 s − 10), the stopwatch 23:24 (1394 s + 10), Laundry 33:00",
+   "ok": true
+  },
+  {
+   "name": "2 s later Pasta counted down 2 s and the stopwatch up 2 s",
+   "ok": true
+  },
+  {
+   "name": "the paused timer held (33:00)",
+   "ok": true
+  },
+  {
+   "name": "each time is a timer that says itself in words (left / elapsed)",
+   "ok": true
+  },
+  {
+   "name": "paused by the host: Pasta holds at 3:00 and loses its runner",
    "ok": true
   }
  ],
@@ -41,19 +65,19 @@
    "chars": 558
   },
   "jot": {
-   "claude": 346,
-   "o200k": 249,
-   "chars": 660
+   "claude": 71,
+   "o200k": 44,
+   "chars": 165
   },
   "jotWire": {
-   "claude": 635,
-   "o200k": 428,
-   "chars": 1233
+   "claude": 298,
+   "o200k": 188,
+   "chars": 616
   },
   "data": {
-   "claude": 221,
-   "o200k": 146,
-   "chars": 425
+   "claude": 215,
+   "o200k": 142,
+   "chars": 415
   }
  }
 }

@@ -1,9 +1,8 @@
 col gap:2
   title "Filament use this week"
-  col @top
-    grid cols:2
-      kv
-        item "Hours printing" "{^hours}"
-      kv
-        item "Grams used" "{^grams}"
-  bars @usage x:day y:grams h:[120px]
+  grid cols:2
+    kv
+      item "Hours printing" "{@hours}"
+    kv
+      item "Grams used" "{@grams}" alert:@low
+  bars labels:@days series:@series suffix:" g" h:[120px]

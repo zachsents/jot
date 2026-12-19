@@ -2,20 +2,56 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 38,
+  "jotComponents": 9,
   "origComponents": 7
  },
  "behaviors": [
   {
-   "name": "Ext cell: pick PETG and the 1E5AC8 swatch, Set fires !set_filament with {printer, slot}, type and color",
+   "name": "feed: asks the picture route for camera {\"printer\":\"p1p-2\",\"fresh\":true}",
    "ok": true
   },
   {
-   "name": "Nozzle cell: pick 220, Set fires !heat with {printer} and nozzle=220",
+   "name": "feed: the frame it gets is drawn",
    "ok": true
   },
   {
-   "name": "Bed cell: pick 60, Set fires !heat with bed=60",
+   "name": "plate: Bravo · Printing 19% · 3h 36m left",
+   "ok": true
+  },
+  {
+   "name": "plate: mark none, alert false",
+   "ok": true
+  },
+  {
+   "name": "band: 3 keys (slots, then heaters), strong / press / reading from data",
+   "ok": true
+  },
+  {
+   "name": "Ext: Set calls set_filament with {...args, type, color}",
+   "ok": true
+  },
+  {
+   "name": "Ext: pending while the call runs (the pick :pending, Set busy)",
+   "ok": true
+  },
+  {
+   "name": "Ext: closes when the extension takes it",
+   "ok": true
+  },
+  {
+   "name": "Nozzle: Set calls heat (named by data) with {...args, nozzle: \"Off\"}",
+   "ok": true
+  },
+  {
+   "name": "Nozzle: a failed call shows its error inline and the pick is :failed, choices still open",
+   "ok": true
+  },
+  {
+   "name": "Nozzle: a retry that goes through closes it and clears :failed",
+   "ok": true
+  },
+  {
+   "name": "Bed: its own group, Set calls heat with {...args, bed: \"Off\"}",
    "ok": true
   }
  ],
@@ -41,19 +77,19 @@
    "chars": 1734
   },
   "jot": {
-   "claude": 658,
-   "o200k": 511,
-   "chars": 1325
+   "claude": 331,
+   "o200k": 235,
+   "chars": 684
   },
   "jotWire": {
-   "claude": 1884,
-   "o200k": 1261,
-   "chars": 4090
+   "claude": 793,
+   "o200k": 535,
+   "chars": 1600
   },
   "data": {
-   "claude": 318,
-   "o200k": 209,
-   "chars": 609
+   "claude": 410,
+   "o200k": 275,
+   "chars": 831
   }
  }
 }

@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 21,
+  "jotComponents": 26,
   "origComponents": 1
  },
  "shot": {
@@ -17,27 +17,143 @@
  },
  "behaviors": [
   {
-   "name": "source, destination and text are the widget's state",
+   "name": "starts as the page does: both selects on their placeholders, no text, Open draft the only key on, no Delete, no notice",
    "ok": true
   },
   {
-   "name": "Preview shows the review line and a 'New note' submit key (Switch: preview step, label by destination)",
+   "name": "Open draft calls wispr_restore with {} and the page waits: the key pending, both selects and the text locked, the submit key '…' and off",
    "ok": true
   },
   {
-   "name": "submit fires !wispr_route with source, text and destination (Switch: wispr_route {id, source, text, destination, previous})",
+   "name": "no saved draft: 'No saved draft', the page free again",
    "ok": true
   },
   {
-   "name": "Open draft fires !wispr_restore",
+   "name": "Open draft failing: 'Draft unavailable', the key marked failed, the page free",
    "ok": true
   },
   {
-   "name": "Delete asks first: ?wispr_forget is a before-hook (Switch: Delete, then Confirm)",
+   "name": "a saved draft comes back: its text and source, To cleared, Delete shown, Open draft off while there's text",
    "ok": true
   },
   {
-   "name": "Clear empties the text, source and destination",
+   "name": "Delete asks first: 'Delete saved draft?', the key now Confirm, nothing called",
+   "ok": true
+  },
+  {
+   "name": "the second press calls wispr_forget with the draft's {id}, the key pending, the page locked",
+   "ok": true
+  },
+  {
+   "name": "the draft changed meanwhile: 'Draft changed', Delete back",
+   "ok": true
+  },
+  {
+   "name": "an armed Delete waits for its second press (no time limit)",
+   "ok": true
+  },
+  {
+   "name": "Escape disarms it: Delete back, the question gone, nothing called",
+   "ok": true
+  },
+  {
+   "name": "deleting fails: 'Deletion unconfirmed', Delete back",
+   "ok": true
+  },
+  {
+   "name": "typing disarms it and clears the notice",
+   "ok": true
+  },
+  {
+   "name": "deleted: 'Draft deleted', and Delete goes",
+   "ok": true
+  },
+  {
+   "name": "Preview stays off until a destination is picked",
+   "ok": true
+  },
+  {
+   "name": "Preview is local: the line 'Wispr Flow → Notes', source and text locked, Edit on, the key now 'New note', nothing sent",
+   "ok": true
+  },
+  {
+   "name": "after Preview, focus moves to Edit (as the page does)",
+   "ok": true
+  },
+  {
+   "name": "Edit goes back: the text open, 'Preview' again, the review line gone",
+   "ok": true
+  },
+  {
+   "name": "after Edit, focus goes back to the text",
+   "ok": true
+  },
+  {
+   "name": "⌘↵ in the text previews",
+   "ok": true
+  },
+  {
+   "name": "Escape goes back to editing",
+   "ok": true
+  },
+  {
+   "name": "⌘↵ from outside the text previews",
+   "ok": true
+  },
+  {
+   "name": "the submit key calls wispr_route with the request {id (a v4 uuid), source, text, destination, previous}",
+   "ok": true
+  },
+  {
+   "name": "while it runs: 'Submitting', the key pending and '…', Edit and both selects off",
+   "ok": true
+  },
+  {
+   "name": "it fails: 'Unconfirmed. Retry unchanged.', the key marked failed and on again, still in review",
+   "ok": true
+  },
+  {
+   "name": "a retry (⌘↵) sends the same request, the same id",
+   "ok": true
+  },
+  {
+   "name": "done: 'Note created', the key 'Done' and off",
+   "ok": true
+  },
+  {
+   "name": "the other answers: a conflict or a stop says so and finishes, a reply shows as given, anything else is unconfirmed and stays open to retry",
+   "ok": true
+  },
+  {
+   "name": "to Draft with none saved: 'Save draft'",
+   "ok": true
+  },
+  {
+   "name": "saved: 'Draft saved'",
+   "ok": true
+  },
+  {
+   "name": "back in editing, Delete shows for the draft just saved",
+   "ok": true
+  },
+  {
+   "name": "with a draft saved: 'Replace draft', and the request names it as previous",
+   "ok": true
+  },
+  {
+   "name": "Clear empties the text and both selects, hides Delete, and offers Undo",
+   "ok": true
+  },
+  {
+   "name": "Undo brings them all back, Delete too",
+   "ok": true
+  },
+  {
+   "name": "over 32,000 characters: says so, Preview off",
+   "ok": true
+  },
+  {
+   "name": "no errors",
    "ok": true
   }
  ],
@@ -53,19 +169,19 @@
    "chars": 9568
   },
   "jot": {
-   "claude": 393,
-   "o200k": 275,
-   "chars": 859
+   "claude": 1705,
+   "o200k": 1156,
+   "chars": 3894
   },
   "jotWire": {
-   "claude": 1154,
-   "o200k": 727,
-   "chars": 2447
+   "claude": 2988,
+   "o200k": 1903,
+   "chars": 6340
   },
   "data": {
-   "claude": 0,
-   "o200k": 0,
-   "chars": 0
+   "claude": 22,
+   "o200k": 11,
+   "chars": 43
   }
  }
 }

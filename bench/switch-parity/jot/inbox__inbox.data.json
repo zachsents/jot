@@ -1,1 +1,101 @@
-{"conversations": [{"conversation": "slack:T000:D001", "channel": "slack", "name": "Dana Whitfield", "person": "00000000-0000-4000-8000-000000000000", "text": "DM with Dana Whitfield · Fabrikam", "unread": 7, "at": 1797529447044, "time": "Dec 17", "line": "Dana Whitfield: DM with Dana Whitfield · Fabrikam", "needsYou": true}, {"conversation": "email:me@example.com:1a2b3c", "channel": "email", "name": "Dana Whitfield", "person": "00000000-0000-4000-8000-000000000001", "text": "Re: Quote 210: a second batch of window signs…", "unread": 5, "at": 1797497047044, "time": "Dec 17", "line": "Dana Whitfield: Re: Quote 210: a second batch of window signs…", "needsYou": true}, {"conversation": "slack:T000:C002", "channel": "slack", "name": "Dana Whitfield", "person": "00000000-0000-4000-8000-000000000002", "text": "#general · Fabrikam", "unread": 3, "at": 1797464647044, "time": "Dec 17", "line": "Dana Whitfield: #general · Fabrikam", "needsYou": true}, {"conversation": "texts:+15550100001", "channel": "texts", "name": "Sam Ortega", "person": "00000000-0000-4000-8000-000000000003", "text": "Thank you", "unread": 2, "at": 1797432247044, "time": "Dec 16", "line": "Sam Ortega: Thank you", "needsYou": true}, {"conversation": "texts:+15550100002", "channel": "texts", "name": "Riley Chen", "person": "00000000-0000-4000-8000-000000000004", "text": "I was thinking we could all try that new climbing wall some weekend, maybe toge…", "unread": 2, "at": 1797399847044, "time": "Dec 15", "line": "Riley Chen: I was thinking we could all try that new climbing wall some weekend, maybe toge…", "needsYou": true}, {"conversation": "texts:+15550100003", "channel": "texts", "name": "Jordan Lee", "person": "00000000-0000-4000-8000-000000000005", "text": "Sounds good, see you then", "unread": 0, "at": 1797367447044, "time": "Dec 14", "line": "Jordan Lee: Sounds good, see you then", "needsYou": false}, {"conversation": "email:me@example.com:4d5e6f", "channel": "email", "name": "Acme Billing", "person": "00000000-0000-4000-8000-000000000006", "text": "Your December invoice is ready", "unread": 0, "at": 1797335047044, "time": "Dec 13", "line": "Acme Billing: Your December invoice is ready", "needsYou": false}, {"conversation": "texts:+15550100004", "channel": "texts", "name": "Morgan Patel", "person": "00000000-0000-4000-8000-000000000007", "text": "On my way", "unread": 0, "at": 1797302647044, "time": "Dec 12", "line": "Morgan Patel: On my way", "needsYou": false}], "top": [{"unread": 23}]}
+{
+ "unread": 23,
+ "conversations": [
+  {
+   "conversation": "slack:T000:D001",
+   "channel": "slack",
+   "name": "Dana Whitfield",
+   "person": "00000000-0000-4000-8000-000000000000",
+   "text": "DM with Dana Whitfield · Fabrikam",
+   "unread": 7,
+   "at": 1797529447044,
+   "time": "Dec 17",
+   "line": "Dana Whitfield: DM with Dana Whitfield · Fabrikam",
+   "needsYou": true
+  },
+  {
+   "conversation": "email:me@example.com:1a2b3c",
+   "channel": "email",
+   "name": "Dana Whitfield",
+   "person": "00000000-0000-4000-8000-000000000001",
+   "text": "Re: Quote 210: a second batch of window signs…",
+   "unread": 5,
+   "at": 1797497047044,
+   "time": "Dec 17",
+   "line": "Dana Whitfield: Re: Quote 210: a second batch of window signs…",
+   "needsYou": true
+  },
+  {
+   "conversation": "slack:T000:C002",
+   "channel": "slack",
+   "name": "Dana Whitfield",
+   "person": "00000000-0000-4000-8000-000000000002",
+   "text": "#general · Fabrikam",
+   "unread": 3,
+   "at": 1797464647044,
+   "time": "Dec 17",
+   "line": "Dana Whitfield: #general · Fabrikam",
+   "needsYou": true
+  },
+  {
+   "conversation": "texts:+15550100001",
+   "channel": "texts",
+   "name": "Sam Ortega",
+   "person": "00000000-0000-4000-8000-000000000003",
+   "text": "Thank you",
+   "unread": 2,
+   "at": 1797432247044,
+   "time": "Dec 16",
+   "line": "Sam Ortega: Thank you",
+   "needsYou": true
+  },
+  {
+   "conversation": "texts:+15550100002",
+   "channel": "texts",
+   "name": "Riley Chen",
+   "person": "00000000-0000-4000-8000-000000000004",
+   "text": "I was thinking we could all try that new climbing wall some weekend, maybe toge…",
+   "unread": 2,
+   "at": 1797399847044,
+   "time": "Dec 15",
+   "line": "Riley Chen: I was thinking we could all try that new climbing wall some weekend, maybe toge…",
+   "needsYou": true
+  },
+  {
+   "conversation": "texts:+15550100003",
+   "channel": "texts",
+   "name": "Jordan Lee",
+   "person": "00000000-0000-4000-8000-000000000005",
+   "text": "Sounds good, see you then",
+   "unread": 0,
+   "at": 1797367447044,
+   "time": "Dec 14",
+   "line": "Jordan Lee: Sounds good, see you then",
+   "needsYou": false
+  },
+  {
+   "conversation": "email:me@example.com:4d5e6f",
+   "channel": "email",
+   "name": "Acme Billing",
+   "person": "00000000-0000-4000-8000-000000000006",
+   "text": "Your December invoice is ready",
+   "unread": 0,
+   "at": 1797335047044,
+   "time": "Dec 13",
+   "line": "Acme Billing: Your December invoice is ready",
+   "needsYou": false
+  },
+  {
+   "conversation": "texts:+15550100004",
+   "channel": "texts",
+   "name": "Morgan Patel",
+   "person": "00000000-0000-4000-8000-000000000007",
+   "text": "On my way",
+   "unread": 0,
+   "at": 1797302647044,
+   "time": "Dec 12",
+   "line": "Morgan Patel: On my way",
+   "needsYou": false
+  }
+ ]
+}

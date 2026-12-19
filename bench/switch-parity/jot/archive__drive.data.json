@@ -1,1 +1,81 @@
-{"backups": [], "jobs": [{"job": "20261214-005444-2b3a", "op": "move", "state": "done", "summary": "Moved 8.6 GB to Archive SSD, every file checked (2 items). mac-a has 29.1 GB free now."}, {"job": "20261201-232819-c205", "op": "move", "state": "done", "summary": "Moved 1.2 GB to Archive SSD, every file checked (4 items). mac-a has 13.7 GB free now."}, {"job": "20261201-083019-8a3d", "op": "move", "state": "done", "summary": "Moved 5.1 GB to Archive SSD, every file checked (2 items). mac-a has 9.7 GB free now."}, {"job": "20261130-210237-8283", "op": "move", "state": "done", "summary": "Moved 6.1 GB to Archive SSD, every file checked (4 items). mac-a has 12.7 GB free now."}, {"job": "20261125-080204-7169", "op": "move", "state": "done", "summary": "Moved 2.6 GB to Archive SSD, every file checked (9 items). mac-a has 16.2 GB free now."}], "rows": [{"label": "Archive SSD", "mark": "", "detail": "mac-a", "alert": false, "values": ["12.5 GB free"], "progress": null, "endsAt": null}], "top": [{"mac": "mac-a", "free_here": "24.8 GB", "drive": {"name": "Archive SSD", "volume": "/Volumes/Archive SSD", "plugged_into": "mac-a", "mounted": true, "free": "12.5 GB", "size": "510.5 GB", "archived": "136.3 GB", "by_mac": {"mac-a": {"files": 122813, "size": "84.7 GB", "last_moved": "2026-12-17T01:11:39Z"}, "mac-b": {"files": 58712, "size": "37.9 GB", "last_moved": "2026-12-09T03:20:14Z"}, "box-a": {"files": 4, "size": "13.6 GB", "last_moved": "2026-12-09T08:40:00Z"}}}, "started_at": 1797480345112, "calls": 1, "failed": 0, "last_error": null, "empty": ""}]}
+{
+ "mac": "mac-a",
+ "free_here": "24.8 GB",
+ "drive": {
+  "name": "Archive SSD",
+  "volume": "/Volumes/Archive SSD",
+  "plugged_into": "mac-a",
+  "mounted": true,
+  "free": "12.5 GB",
+  "size": "510.5 GB",
+  "archived": "136.3 GB",
+  "by_mac": {
+   "mac-a": {
+    "files": 122813,
+    "size": "84.7 GB",
+    "last_moved": "2026-12-17T01:11:39Z"
+   },
+   "mac-b": {
+    "files": 58712,
+    "size": "37.9 GB",
+    "last_moved": "2026-12-09T03:20:14Z"
+   },
+   "box-a": {
+    "files": 4,
+    "size": "13.6 GB",
+    "last_moved": "2026-12-09T08:40:00Z"
+   }
+  }
+ },
+ "started_at": 1797480345112,
+ "calls": 1,
+ "failed": 0,
+ "last_error": null,
+ "backups": [],
+ "jobs": [
+  {
+   "job": "20261214-005444-2b3a",
+   "op": "move",
+   "state": "done",
+   "summary": "Moved 8.6 GB to Archive SSD, every file checked (2 items). mac-a has 29.1 GB free now."
+  },
+  {
+   "job": "20261201-232819-c205",
+   "op": "move",
+   "state": "done",
+   "summary": "Moved 1.2 GB to Archive SSD, every file checked (4 items). mac-a has 13.7 GB free now."
+  },
+  {
+   "job": "20261201-083019-8a3d",
+   "op": "move",
+   "state": "done",
+   "summary": "Moved 5.1 GB to Archive SSD, every file checked (2 items). mac-a has 9.7 GB free now."
+  },
+  {
+   "job": "20261130-210237-8283",
+   "op": "move",
+   "state": "done",
+   "summary": "Moved 6.1 GB to Archive SSD, every file checked (4 items). mac-a has 12.7 GB free now."
+  },
+  {
+   "job": "20261125-080204-7169",
+   "op": "move",
+   "state": "done",
+   "summary": "Moved 2.6 GB to Archive SSD, every file checked (9 items). mac-a has 16.2 GB free now."
+  }
+ ],
+ "rows": [
+  {
+   "label": "Archive SSD",
+   "mark": "",
+   "detail": "mac-a",
+   "alert": false,
+   "values": [
+    "12.5 GB free"
+   ],
+   "progress": null,
+   "endsAt": null
+  }
+ ],
+ "empty": ""
+}

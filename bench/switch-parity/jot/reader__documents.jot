@@ -1,4 +1,7 @@
-col @docs gap:1
-  row gap:2
-    link ^title !open
-    text "{^threads} threads · {^comments} comments · {^detail}" size:sm tone:muted
+col @docs
+  link open:reader/document args:doc
+    row gap:2
+      text ^title weight:medium grow truncate
+      caption ^comments fmt:plural:comment when:^comments
+      caption ^threads fmt:plural:thread when:^threads
+      caption ^detail

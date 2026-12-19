@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 11,
+  "jotComponents": 4,
   "origComponents": 4
  },
  "shot": {
@@ -17,7 +17,51 @@
  },
  "behaviors": [
   {
-   "name": "every order line links to its url, opening a new tab",
+   "name": "one line per order: label, detail, total and due at the end",
+   "ok": true
+  },
+  {
+   "name": "marks only when set: warn (late), the hand (paid: needs you), none (no room taken)",
+   "ok": true
+  },
+  {
+   "name": "late: alert inks its detail; the others plain",
+   "ok": true
+  },
+  {
+   "name": "progress rule as northwind means it (0.4, 0, 0.6 of the line)",
+   "ok": true
+  },
+  {
+   "name": "the whole line is the link to its order, in a new tab",
+   "ok": true
+  },
+  {
+   "name": "one tab stop per line",
+   "ok": true
+  },
+  {
+   "name": "the empty word says nothing while there are orders",
+   "ok": true
+  },
+  {
+   "name": "a press on the line's detail opens that order",
+   "ok": true
+  },
+  {
+   "name": "keys: Enter opens the focused line, Tab goes to the next line",
+   "ok": true
+  },
+  {
+   "name": "no orders: no lines, the caption 'No orders'",
+   "ok": true
+  },
+  {
+   "name": "a data update brings the lines in and empties the caption",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
    "ok": true
   }
  ],
@@ -33,19 +77,19 @@
    "chars": 617
   },
   "jot": {
-   "claude": 110,
-   "o200k": 84,
-   "chars": 256
+   "claude": 53,
+   "o200k": 35,
+   "chars": 134
   },
   "jotWire": {
-   "claude": 513,
-   "o200k": 335,
-   "chars": 1089
+   "claude": 264,
+   "o200k": 166,
+   "chars": 558
   },
   "data": {
-   "claude": 353,
-   "o200k": 227,
-   "chars": 652
+   "claude": 310,
+   "o200k": 193,
+   "chars": 600
   }
  }
 }

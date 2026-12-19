@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 5,
+  "jotComponents": 2,
   "origComponents": 2
  },
  "shot": {
@@ -27,19 +27,49 @@
    "chars": 443
   },
   "jot": {
-   "claude": 51,
-   "o200k": 40,
-   "chars": 115
+   "claude": 33,
+   "o200k": 21,
+   "chars": 80
   },
   "jotWire": {
-   "claude": 263,
-   "o200k": 171,
-   "chars": 556
+   "claude": 184,
+   "o200k": 114,
+   "chars": 386
   },
   "data": {
-   "claude": 201,
-   "o200k": 112,
-   "chars": 408
+   "claude": 195,
+   "o200k": 108,
+   "chars": 398
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "one line per reading: its label, and its figures at the end",
+   "ok": true
+  },
+  {
+   "name": "nothing wrong: no mark (and no room for one), no detail, no alert",
+   "ok": true
+  },
+  {
+   "name": "a wrong reading gets the warn mark; a right one none",
+   "ok": true
+  },
+  {
+   "name": "alert inks the detail (the blind source's reason in red)",
+   "ok": true
+  },
+  {
+   "name": "figures stay at the end ('timeout'), none when the list is empty",
+   "ok": true
+  },
+  {
+   "name": "a data update redraws the lines (marks gone, five readings)",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }

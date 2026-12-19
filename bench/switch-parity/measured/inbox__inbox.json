@@ -2,7 +2,7 @@
  "compile": {
   "warnings": [],
   "info": [],
-  "jotComponents": 4,
+  "jotComponents": 5,
   "origComponents": 2
  },
  "shot": {
@@ -27,19 +27,37 @@
    "chars": 469
   },
   "jot": {
-   "claude": 44,
-   "o200k": 35,
-   "chars": 95
+   "claude": 43,
+   "o200k": 31,
+   "chars": 105
   },
   "jotWire": {
-   "claude": 229,
-   "o200k": 149,
-   "chars": 481
+   "claude": 244,
+   "o200k": 158,
+   "chars": 521
   },
   "data": {
-   "claude": 1024,
-   "o200k": 731,
-   "chars": 2360
+   "claude": 1018,
+   "o200k": 727,
+   "chars": 2350
   }
- }
+ },
+ "behaviors": [
+  {
+   "name": "a line per conversation: the time column (68px), then who and what",
+   "ok": true
+  },
+  {
+   "name": "the hand exactly on the unread ones (5 of 8), no room taken on the rest",
+   "ok": true
+  },
+  {
+   "name": "read one, a new message on another: the hands follow the data",
+   "ok": true
+  },
+  {
+   "name": "no escape errors",
+   "ok": true
+  }
+ ]
 }
