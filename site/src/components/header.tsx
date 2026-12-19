@@ -11,6 +11,7 @@ export const PAGES = [
   { to: "/", label: "Overview" },
   { to: "/gallery", label: "Gallery" },
   { to: "/bench", label: "Bench" },
+  { to: "/model", label: "Model" },
   { to: "/integrate", label: "Integrate" },
   { to: "/spec", label: "Spec" },
 ] as const

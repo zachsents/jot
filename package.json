@@ -49,6 +49,7 @@
     "@ui-sdk/web": "^0.1.0-beta.26",
     "@vitejs/plugin-react": "^6.3.1",
     "@webgpu/types": "^0.1.74",
+    "@wllama/wllama": "^4.1.0",
     "axe-core": "^4.14.1",
     "bun-types": "^1.5.0",
     "js-tiktoken": "^1.0.21",

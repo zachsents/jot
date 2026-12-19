@@ -14,6 +14,7 @@ import { Route as SplatRouteImport } from './routes/$'
 import { Route as BenchRouteImport } from './routes/bench'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as IntegrateRouteImport } from './routes/integrate'
+import { Route as ModelRouteImport } from './routes/model'
 import { Route as SpecRouteImport } from './routes/spec'
 import { Route as WhyRouteImport } from './routes/why'
 
@@ -42,6 +43,11 @@ const IntegrateRoute = IntegrateRouteImport.update({
   path: '/integrate',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelRoute = ModelRouteImport.update({
+  id: '/model',
+  path: '/model',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SpecRoute = SpecRouteImport.update({
   id: '/spec',
   path: '/spec',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/bench': typeof BenchRoute
   '/gallery': typeof GalleryRoute
   '/integrate': typeof IntegrateRoute
+  '/model': typeof ModelRoute
   '/spec': typeof SpecRoute
   '/why': typeof WhyRoute
 }
@@ -68,6 +75,7 @@ export interface FileRoutesByTo {
   '/bench': typeof BenchRoute
   '/gallery': typeof GalleryRoute
   '/integrate': typeof IntegrateRoute
+  '/model': typeof ModelRoute
   '/spec': typeof SpecRoute
   '/why': typeof WhyRoute
 }
@@ -78,15 +86,31 @@ export interface FileRoutesById {
   '/bench': typeof BenchRoute
   '/gallery': typeof GalleryRoute
   '/integrate': typeof IntegrateRoute
+  '/model': typeof ModelRoute
   '/spec': typeof SpecRoute
   '/why': typeof WhyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/$' | '/bench' | '/gallery' | '/integrate' | '/spec' | '/why'
+    | '/'
+    | '/$'
+    | '/bench'
+    | '/gallery'
+    | '/integrate'
+    | '/model'
+    | '/spec'
+    | '/why'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/bench' | '/gallery' | '/integrate' | '/spec' | '/why'
+  to:
+    | '/'
+    | '/$'
+    | '/bench'
+    | '/gallery'
+    | '/integrate'
+    | '/model'
+    | '/spec'
+    | '/why'
   id:
     | '__root__'
     | '/'
@@ -94,6 +118,7 @@ export interface FileRouteTypes {
     | '/bench'
     | '/gallery'
     | '/integrate'
+    | '/model'
     | '/spec'
     | '/why'
   fileRoutesById: FileRoutesById
@@ -104,6 +129,7 @@ export interface RootRouteChildren {
   BenchRoute: typeof BenchRoute
   GalleryRoute: typeof GalleryRoute
   IntegrateRoute: typeof IntegrateRoute
+  ModelRoute: typeof ModelRoute
   SpecRoute: typeof SpecRoute
   WhyRoute: typeof WhyRoute
 }
@@ -145,6 +171,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IntegrateRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/model': {
+      id: '/model'
+      path: '/model'
+      fullPath: '/model'
+      preLoaderRoute: typeof ModelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/spec': {
       id: '/spec'
       path: '/spec'
@@ -168,6 +201,7 @@ const rootRouteChildren: RootRouteChildren = {
   BenchRoute: BenchRoute,
   GalleryRoute: GalleryRoute,
   IntegrateRoute: IntegrateRoute,
+  ModelRoute: ModelRoute,
   SpecRoute: SpecRoute,
   WhyRoute: WhyRoute,
 }
