@@ -6,12 +6,27 @@
  "crop": 150,
  "source": "cdn.openai.com/ctf-cdn/intelligent-ui/roth-calculator-v5-55435c8f.html, the 'Retirement savings calculator' tab",
  "match": "close",
- "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. The two-color bar is a small canvas, and the sliders keep Jot's look.",
+ "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. The two-color bar is a small canvas, the tick rows a def, and the sliders keep Jot's look.",
  "gaps": [
-  {"gap": "two-part bar", "kind": "vocab", "detail": "A `meter` with a second segment (`meter #a + #b`, or `split` of two values and tones) would replace the canvas."},
-  {"gap": "slider value format", "kind": "vocab", "detail": "Their readout is $500; `unit:` is only a suffix. A `prefix:\"$\"` prop (or `fmt:usd`) would match."},
-  {"gap": "slider tick labels", "kind": "vocab", "detail": "Drawn as a row of captions; a `ticks:` prop on slider would do it."},
-  {"gap": "slider look and value placement", "kind": "limit", "detail": "Jot's filled track and small mono readout beside the label are the house look."},
-  {"gap": "number formatting in logic", "kind": "limit", "detail": "No Intl in logic blocks, so dollars are grouped by a regex."}
+  {
+   "gap": "two-part bar",
+   "kind": "vocab",
+   "detail": "A `meter` with a second segment (`meter #a + #b`, or `split` of two values and tones) would replace the canvas."
+  },
+  {
+   "gap": "slider value format",
+   "kind": "vocab",
+   "detail": "Their readout is $500; `unit:` is only a suffix. A `prefix:\"$\"` prop (or `fmt:usd`) would match."
+  },
+  {
+   "gap": "slider tick labels",
+   "kind": "vocab",
+   "detail": "Drawn by a three-caption def; a `ticks:` prop on slider would do it."
+  },
+  {
+   "gap": "slider look and value placement",
+   "kind": "limit",
+   "detail": "Jot's filled track and small mono readout beside the label are the house look."
+  }
  ]
 }

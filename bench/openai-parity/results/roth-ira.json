@@ -4,23 +4,23 @@
  "source": "cdn.openai.com/ctf-cdn/intelligent-ui/roth-calculator-v5-55435c8f.html, the 'Retirement savings calculator' tab",
  "compile": {
   "warnings": [],
-  "lines": 55
+  "lines": 42
  },
  "tokens": {
   "iui": {
-   "claude": 686,
-   "o200k": 498,
-   "chars": 1643
+   "claude": 724,
+   "o200k": 531,
+   "chars": 1723
   },
   "jot": {
-   "claude": 1044,
-   "o200k": 768,
-   "chars": 2227
+   "claude": 734,
+   "o200k": 527,
+   "chars": 1594
   },
   "jotWire": {
-   "claude": 2148,
-   "o200k": 1457,
-   "chars": 4478
+   "claude": 1902,
+   "o200k": 1297,
+   "chars": 3984
   },
   "data": {
    "claude": 0,
@@ -36,7 +36,7 @@
  },
  "side": "side/roth-ira.png",
  "match": "close",
- "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. The two-color bar is a small canvas, and the sliders keep Jot's look.",
+ "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. The two-color bar is a small canvas, the tick rows a def, and the sliders keep Jot's look.",
  "gaps": [
   {
    "gap": "two-part bar",
@@ -51,17 +51,12 @@
   {
    "gap": "slider tick labels",
    "kind": "vocab",
-   "detail": "Drawn as a row of captions; a `ticks:` prop on slider would do it."
+   "detail": "Drawn by a three-caption def; a `ticks:` prop on slider would do it."
   },
   {
    "gap": "slider look and value placement",
    "kind": "limit",
    "detail": "Jot's filled track and small mono readout beside the label are the house look."
-  },
-  {
-   "gap": "number formatting in logic",
-   "kind": "limit",
-   "detail": "No Intl in logic blocks, so dollars are grouped by a regex."
   }
  ]
 }

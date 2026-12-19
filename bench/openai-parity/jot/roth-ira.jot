@@ -1,55 +1,42 @@
+def ticks a:"" b:"" c:""
+  row align:between size:xs tone:muted
+    text ^a
+    text ^b
+    text ^c
 card
   caption "Illustrative Roth IRA growth calculator"
-  text "{#total}" size:2xl weight:semibold tone:positive
+  text "${#total}" size:2xl weight:semibold tone:positive
   caption "Projected balance after {#years} years"
   canvas h:[22px]
     ```js
     frame(() => {
+      const x = w * state.monthly * state.years * 12 / state.total
       clear("transparent")
-      const x = Math.max(0, w * state.share / 100 - 4)
       rect(0, 0, w, h, "#3a9b74", 6)
       rect(0, 0, x, h, "#4f91ca", 6)
-      rect(x - 8, 0, 12, h, "#4f91ca", 0)
-      rect(x + 4, 0, 8, h, "#2b2b2b", 0)
+      rect(x - 6, 0, 6, h, "#4f91ca")
+      rect(x, 0, 4, h, "#2b2b2b")
     })
     ```
   row align:between
-    col gap:1
-      row gap:1 align:center
-        text "" bg:[#4f91ca] w:[10px] h:[10px] radius:1
+    col
+      row gap:1
+        text "■" fg:[#4f91ca]
         caption "Your contributions"
-      text "{#contrib}" size:lg weight:semibold
-    col gap:1 align:end
-      row gap:1 align:center
-        text "" bg:[#3a9b74] w:[10px] h:[10px] radius:1
+      text "${#monthly * #years * 12}" size:lg weight:semibold
+    col align:end
+      row gap:1
+        text "■" fg:[#3a9b74]
         caption "Investment growth"
-      text "{#growth}" size:lg weight:semibold
+      text "${#total - #monthly * #years * 12}" size:lg weight:semibold
   divider
   slider #monthly 0..625 =500 step:25 "Monthly contribution"
-  row align:between
-    caption "$0" size:xs tone:muted
-    caption "$300" size:xs tone:muted
-    caption "$625" size:xs tone:muted
+  ticks a:"$0" b:"$300" c:"$625"
   slider #years 5..45 =30 step:5 "Years invested" unit:" years"
-  row align:between
-    caption "5" size:xs tone:muted
-    caption "25" size:xs tone:muted
-    caption "45" size:xs tone:muted
-  slider #rate 0..12 =5 step:1 "Annual return (assumed)" unit:"%"
-  row align:between
-    caption "0%" size:xs tone:muted
-    caption "6%" size:xs tone:muted
-    caption "12%" size:xs tone:muted
-  caption "Assumes monthly deposits at the end of each month and a constant return compounded monthly. Actual investments fluctuate, and this illustration excludes fees and inflation. Contributions must remain within your applicable annual limit." size:sm tone:muted
+  ticks a:"5" b:"25" c:"45"
+  slider #rate 0..12 =5 "Annual return (assumed)" unit:"%"
+  ticks a:"0%" b:"6%" c:"12%"
+  caption "Assumes monthly deposits at the end of each month and a constant return compounded monthly. Actual investments fluctuate, and this illustration excludes fees and inflation. Contributions must remain within your applicable annual limit."
 ```js
-const usd = (n) => "$" + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",")
-const calc = (s) => {
-  const m = s.years * 12, r = s.rate / 1200, c = s.monthly * m
-  const t = r === 0 ? c : s.monthly * (Math.pow(1 + r, m) - 1) / r
-  return { c, t, g: Math.max(0, t - c) }
-}
-derive("total", (s) => usd(calc(s).t))
-derive("contrib", (s) => usd(calc(s).c))
-derive("growth", (s) => usd(calc(s).g))
-derive("share", (s) => { const k = calc(s); return k.t > 0 ? +(k.c / k.t * 100).toFixed(2) : 0 })
+derive("total", (s) => { const m = s.years * 12, r = s.rate / 1200; return r ? s.monthly * (Math.pow(1 + r, m) - 1) / r : s.monthly * m })
 ```
