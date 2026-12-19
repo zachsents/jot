@@ -3,6 +3,7 @@
 import { useEffect, useRef, type ReactNode } from "react"
 import type { AgentEvent, EscapeError, FeedFrame, WebRenderer } from "../../../src/render/web"
 import { timedCompile } from "../lib/compile-time"
+import { loaded } from "../lib/embeds"
 import { Icon } from "./ui"
 
 // ------------------------------------------------------------------ the demo picture source
@@ -567,9 +568,9 @@ export function Widget({ source, data, final, className = "tile-widget", ...hook
               box.dataset.embed = req.name
               let inner: { destroy(): void } | null = null
               let off = false
-              void import("../lib/gallery").then(({ allBlocks }) => {
+              const draw = (blocks: () => { name: string; source: string }[]) => {
                 if (off) return
-                const block = allBlocks().find((b) => b.name === req.name)
+                const block = blocks().find((b) => b.name === req.name)
                 if (!block) return void (box.textContent = `No gallery block named ${req.name}`)
                 const drawn = new WebRenderer(box, {
                   emit: (ev) => {
@@ -582,7 +583,10 @@ export function Widget({ source, data, final, className = "tile-widget", ...hook
                 })
                 drawn.render(compile(block.source, { final: true }).ir)
                 inner = drawn
-              })
+              }
+              // drawn in the same frame where the page has the blocks already, so the tile doesn't grow as it lands
+              if (loaded.blocks) draw(loaded.blocks)
+              else void import("../lib/gallery").then(({ allBlocks }) => draw(allBlocks))
               return () => {
                 off = true
                 inner?.destroy()

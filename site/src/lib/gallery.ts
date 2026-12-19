@@ -1,5 +1,6 @@
 // The gallery's blocks: one per block of src/gallery/*.jot. A file is blocks separated by
 // `// --- name: one-line caption` lines. New files show up on their own (a glob import).
+import { loaded } from "./embeds"
 
 export interface Block {
   family: string
@@ -50,3 +51,5 @@ export function allBlocks(): Block[] {
 
 /** A family's file name as words: element-traits → Element traits */
 export const label = (f: string) => f.replace(/[-_]+/g, " ").replace(/^\w/, (c) => c.toUpperCase())
+
+loaded.blocks = allBlocks
