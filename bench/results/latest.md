@@ -1,6 +1,6 @@
 # Jot benchmark results
 
-Measured 2026-12-19T06:11:08.727Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
+Measured 2026-12-19T06:36:14.045Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
 
 The JSX/MDX baselines are hand-written (idiomatic React with a headless component library), so they're a fair guess at what a model writes, not a measurement of one. The A2UI column is the same widget as the A2UI v1.0 JSON Jot compiles to, which is what an agent writes for Switch today. The Intelligent UI column is OpenAI's ChatGPT format (Markdown + JSX primitives + JS), reconstructed from their article; bench/iui/FORMAT.md marks every rule as stated or guessed, and guesses lean toward fewer tokens. Host data is passed to every form the same way and never counted.
 
@@ -35,17 +35,17 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 
 | Test | Passed | Time | Notes |
 |---|---|---:|---|
-| Adversarial and malformed input fails gracefully | 13/13 | 23.0s |  |
-| Deeply nested tree (120 levels) | 5/5 | 1.9s |  |
-| All escape hatches in one widget | 12/12 | 6.1s |  |
-| Streaming: correct render at every token prefix | 2/2 | 5.9s |  |
-| Every group behavior on one 200-row list | 45/45 | 22.8s | 11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer. |
-| Large @data collections (2k list, 20k virtual list, 10k table) | 8/8 | 2.3s |  |
-| Every gallery block on one screen | 6/6 | 3.5s |  |
+| Adversarial and malformed input fails gracefully | 13/13 | 23.2s |  |
+| Deeply nested tree (120 levels) | 5/5 | 1.5s |  |
+| All escape hatches in one widget | 12/12 | 5.9s |  |
+| Streaming: correct render at every token prefix | 2/2 | 6.2s |  |
+| Every group behavior on one 200-row list | 45/45 | 19.5s | 11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer. |
+| Large @data collections (2k list, 20k virtual list, 10k table) | 8/8 | 2.4s |  |
+| Every gallery block on one screen | 6/6 | 3.3s |  |
 
 ## Accessibility
 
-116 of 116 pass: axe-core 4.14.1 (wcag2a, wcag2aa, wcag21a, wcag21aa) on every scenario and gallery block in light and dark, and a keyboard-only Tab sweep on each scenario (gallery blocks aren't swept).
+123 of 123 pass: axe-core 4.14.1 (wcag2a, wcag2aa, wcag21a, wcag21aa) on every scenario and gallery block in light and dark, and a keyboard-only Tab sweep on each scenario (gallery blocks aren't swept).
 
 | Component | Pass | Role | Keyboard | Notes |
 |---|---|---|---|---|
@@ -64,6 +64,9 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | scenario/settings | yes | option, button, switch, radio, combobox, radiogroup +2 | yes | light: clean; dark: clean; keyboard: 10 stops for 12 interactive |
 | scenario/signup | yes | textbox, radio, button, tooltip, meter, radiogroup +1 | yes | light: clean; dark: clean; keyboard: 7 stops for 9 interactive |
 | scenario/todo | yes | listitem, checkbox, radio, button, textbox, tooltip +2 | yes | light: clean; dark: clean; keyboard: 9 stops for 11 interactive |
+| gallery/content/text | yes | link | not swept | light: clean; dark: clean |
+| gallery/content/fmt | yes | group, slider, button | not swept | light: clean; dark: clean |
+| gallery/content/html | yes | group, slider | not swept | light: clean; dark: clean |
 | gallery/data/table | yes | gridcell, checkbox, row, columnheader, rowgroup, textbox +1 | not swept | light: clean; dark: clean |
 | gallery/data/column | yes | gridcell, row, columnheader, rowgroup, grid | not swept | light: clean; dark: clean |
 | gallery/data/bars | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
@@ -79,6 +82,7 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | gallery/data/empty | yes | status, button | not swept | light: clean; dark: clean |
 | gallery/data/avatars | yes | group | not swept | light: clean; dark: clean |
 | gallery/data/kv | yes |  | not swept | light: clean; dark: clean |
+| gallery/data/lines-highlight | yes | graphics-symbol, radio, graphics-object, img, graphics-document, radiogroup | not swept | light: clean; dark: clean |
 | gallery/element-traits/dismissable | yes | button | not swept | light: clean; dark: clean |
 | gallery/element-traits/trap | yes | button, dialog, textbox | not swept | light: clean; dark: clean |
 | gallery/element-traits/float | yes | button, textbox | not swept | light: clean; dark: clean |
@@ -101,6 +105,7 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | gallery/element-traits/findable | yes | button | not swept | light: clean; dark: clean |
 | gallery/element-traits/collapse | yes | button | not swept | light: clean; dark: clean |
 | gallery/element-traits/avoidkeyboard | yes | textbox, button, tooltip | not swept | light: clean; dark: clean |
+| gallery/element-traits/spans-readonly | yes | listitem, list, group, slider | not swept | light: clean; dark: clean |
 | gallery/forms/field | yes | textbox, button, tooltip | not swept | light: clean; dark: clean |
 | gallery/forms/fieldset | yes | textbox | not swept | light: clean; dark: clean |
 | gallery/forms/label | yes | switch | not swept | light: clean; dark: clean |
@@ -121,6 +126,8 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | gallery/forms/dateinput | yes | spinbutton, group | not swept | light: clean; dark: clean |
 | gallery/forms/time | yes | spinbutton, group | not swept | light: clean; dark: clean |
 | gallery/forms/calendar | yes | gridcell, row, columnheader, rowgroup, button, grid +2 | not swept | light: clean; dark: clean |
+| gallery/forms/slider-ticks | yes | group, slider | not swept | light: clean; dark: clean |
+| gallery/forms/checks-strike | yes | checkbox, group | not swept | light: clean; dark: clean |
 | gallery/group-traits/roving | yes | option, listbox | not swept | light: clean; dark: clean |
 | gallery/group-traits/typeahead | yes | option, listbox | not swept | light: clean; dark: clean |
 | gallery/group-traits/sortable | yes | option, listbox | not swept | light: clean; dark: clean |
@@ -170,8 +177,8 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 
 | Run | Model | Outcome | Repair retries | Time |
 |---|---|---|---:|---:|
-| Deliberately broken widget (4 failing blocks), repaired by the model | anthropic/claude-sonnet-5.5 | repaired | 1 | 11.0s |
-| "The most complex widget you can make" | anthropic/claude-opus-5.5 | clean | 0 | 56.5s |
-| Settings panel | anthropic/claude-sonnet-5.5 | clean | 0 | 11.0s |
-| Kanban board | anthropic/claude-sonnet-5.5 | clean | 0 | 11.7s |
-| Shader hero | anthropic/claude-sonnet-5.5 | clean | 0 | 9.3s |
+| Deliberately broken widget (4 failing blocks), repaired by the model | anthropic/claude-sonnet-5.5 | repaired | 1 | 7.1s |
+| "The most complex widget you can make" | anthropic/claude-opus-5.5 | clean | 0 | 50.4s |
+| Settings panel | anthropic/claude-sonnet-5.5 | clean | 0 | 8.8s |
+| Kanban board | anthropic/claude-sonnet-5.5 | clean | 0 | 10.6s |
+| Shader hero | anthropic/claude-sonnet-5.5 | clean | 0 | 9.5s |

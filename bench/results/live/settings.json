@@ -8,16 +8,16 @@
  "attempts": [
   {
    "errors": [],
-   "ms": 10964
+   "ms": 8811
   }
  ],
  "errorsShown": 0,
- "ms": 10964,
+ "ms": 8811,
  "turns": [
   {
-   "text": "card \"Settings\" w:[460px]\n  data @apps\n    ```json\n    [\n      {\"name\": \"Mail\", \"on\": true},\n      {\"name\": \"Calendar\", \"on\": true},\n      {\"name\": \"Messages\", \"on\": true},\n      {\"name\": \"Photos\", \"on\": false},\n      {\"name\": \"App Store\", \"on\": false}\n    ]\n    ```\n  section \"Connectivity\"\n    row gap:3 align:between\n      icon wifi\n      text \"Wi-Fi\" grow\n      select #network =\"Home\" Home | Office | Guest\n      switch #wifi =on\n    row gap:3 align:between\n      icon zap\n      text \"Bluetooth\" grow\n      switch #bt =off\n  divider\n  section \"Appearance\"\n    segmented #theme Light | Dark | Auto =\"Auto\"\n    row gap:3\n      text \"Text size\" grow\n      slider #textsize 12..24 =16 step:1 w:[180px]\n      badge \"{#textsize} pt\" tone:muted\n  divider\n  section \"Notifications\"\n    list @apps +roving +typeahead\n      row gap:3\n        icon bell\n        text ^name grow\n        switch ^on\n  divider\n  card \"Danger zone\" tone:danger variant:outline\n    row gap:3 align:between\n      text \"Erase all content and settings\" size:sm grow\n      button \"Erase everything\" tone:danger icon:trash ?erase !erased",
+   "text": "card \"Settings\" \"This laptop\" w:[480px]\n  section \"Network\"\n    switch #wifi \"Wi-Fi\" =on\n    select #network \"Network\" Home-5G | Office | Cafe Guest | Hotspot placeholder:\"Choose a network\"\n    switch #bt \"Bluetooth\" =on\n    text \"Bluetooth is off, so nearby devices can't connect.\" size:sm tone:muted\n  divider\n  section \"Appearance\"\n    segmented #theme light | dark | auto =auto\n    slider #textsize 10..24 =14 step:1 suffix:\"pt\" \"Text size\"\n    text \"The quick brown fox jumps over the lazy dog\" size:sm\n  divider\n  section \"Notifications\"\n  data @apps\n    ```json\n    [\n      {\"name\": \"Mail\", \"notify\": true},\n      {\"name\": \"Calendar\", \"notify\": true},\n      {\"name\": \"Messages\", \"notify\": true},\n      {\"name\": \"Slack\", \"notify\": false},\n      {\"name\": \"Software Update\", \"notify\": true}\n    ]\n    ```\n  list @apps +roving +typeahead\n    row gap:2 align:center\n      avatar ^name\n      text ^name grow\n      checkbox ^notify\n  divider\n  section \"Danger zone\"\n    row gap:2 align:between\n      col grow\n        text \"Erase all content and settings\" weight:600\n        text \"Removes every file, app and account from this laptop.\" size:sm tone:muted\n      button \"Erase everything\" tone:danger toggles:#confirm\n  alert #confirm \"Erase this laptop?\" \"Everything will be permanently deleted. This can't be undone.\" confirm:\"Erase\" tone:danger ?erase",
    "errors": [],
-   "ms": 10964
+   "ms": 8811
   }
  ]
 }

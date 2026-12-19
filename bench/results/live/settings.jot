@@ -1,40 +1,36 @@
-card "Settings" w:[460px]
+card "Settings" "This laptop" w:[480px]
+  section "Network"
+    switch #wifi "Wi-Fi" =on
+    select #network "Network" Home-5G | Office | Cafe Guest | Hotspot placeholder:"Choose a network"
+    switch #bt "Bluetooth" =on
+    text "Bluetooth is off, so nearby devices can't connect." size:sm tone:muted
+  divider
+  section "Appearance"
+    segmented #theme light | dark | auto =auto
+    slider #textsize 10..24 =14 step:1 suffix:"pt" "Text size"
+    text "The quick brown fox jumps over the lazy dog" size:sm
+  divider
+  section "Notifications"
   data @apps
     ```json
     [
-      {"name": "Mail", "on": true},
-      {"name": "Calendar", "on": true},
-      {"name": "Messages", "on": true},
-      {"name": "Photos", "on": false},
-      {"name": "App Store", "on": false}
+      {"name": "Mail", "notify": true},
+      {"name": "Calendar", "notify": true},
+      {"name": "Messages", "notify": true},
+      {"name": "Slack", "notify": false},
+      {"name": "Software Update", "notify": true}
     ]
     ```
-  section "Connectivity"
-    row gap:3 align:between
-      icon wifi
-      text "Wi-Fi" grow
-      select #network ="Home" Home | Office | Guest
-      switch #wifi =on
-    row gap:3 align:between
-      icon zap
-      text "Bluetooth" grow
-      switch #bt =off
+  list @apps +roving +typeahead
+    row gap:2 align:center
+      avatar ^name
+      text ^name grow
+      checkbox ^notify
   divider
-  section "Appearance"
-    segmented #theme Light | Dark | Auto ="Auto"
-    row gap:3
-      text "Text size" grow
-      slider #textsize 12..24 =16 step:1 w:[180px]
-      badge "{#textsize} pt" tone:muted
-  divider
-  section "Notifications"
-    list @apps +roving +typeahead
-      row gap:3
-        icon bell
-        text ^name grow
-        switch ^on
-  divider
-  card "Danger zone" tone:danger variant:outline
-    row gap:3 align:between
-      text "Erase all content and settings" size:sm grow
-      button "Erase everything" tone:danger icon:trash ?erase !erased
+  section "Danger zone"
+    row gap:2 align:between
+      col grow
+        text "Erase all content and settings" weight:600
+        text "Removes every file, app and account from this laptop." size:sm tone:muted
+      button "Erase everything" tone:danger toggles:#confirm
+  alert #confirm "Erase this laptop?" "Everything will be permanently deleted. This can't be undone." confirm:"Erase" tone:danger ?erase

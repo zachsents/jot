@@ -1,58 +1,57 @@
 data @todo
   ```json
   [
-    {"title": "Design onboarding", "tag": "design", "tone": "info"},
-    {"title": "Write release notes", "tag": "docs", "tone": "muted"},
-    {"title": "Fix login redirect", "tag": "bug", "tone": "danger"}
+    {"id":"t1","title":"Write launch post","tag":"docs","tone":"info"},
+    {"id":"t2","title":"Fix login redirect","tag":"bug","tone":"danger"},
+    {"id":"t3","title":"Design empty states","tag":"design","tone":"accent"}
   ]
   ```
 data @doing
   ```json
   [
-    {"title": "Build search page", "tag": "feature", "tone": "accent"},
-    {"title": "Upgrade dependencies", "tag": "chore", "tone": "warning"}
+    {"id":"d1","title":"Build billing page","tag":"feature","tone":"positive"},
+    {"id":"d2","title":"Review pull requests","tag":"review","tone":"warning"}
   ]
   ```
 data @done
   ```json
   [
-    {"title": "Set up CI", "tag": "chore", "tone": "warning"},
-    {"title": "Pick a color palette", "tag": "design", "tone": "info"}
+    {"id":"x1","title":"Set up CI","tag":"infra","tone":"muted"},
+    {"id":"x2","title":"Ship v1.0","tag":"release","tone":"positive"}
   ]
   ```
-card "Project board" w:[760px]
+card "Project board" "Drag cards between columns, or Space then arrows" w:[720px]
   row gap:2
-    input #draft "New card title…" grow !add
-    button "Add card" icon:plus tone:accent !add
-  row gap:3 align:start
-    col grow gap:2
+    input #draft placeholder:"Add a card to To do…" grow !add
+    button icon:plus label:"Add card" tone:accent !add
+  grid cols:3 gap:3
+    col gap:2
       row align:between
-        title "To do" size:sm
+        heading "To do"
         badge "{#nTodo}" tone:muted
-      list @todo +sortable +roving group:board minh:[120px]
-        row gap:2 pad:2
-          text ^title grow
-          badge ^tag tone:^tone
-        > item :dragging tone:accent
-    col grow gap:2
+      list @todo +transfer +roving group:board !move minh:[160px]
+        card pad:3
+          col gap:1
+            text ^title size:sm
+            badge ^tag tone:^tone size:xs
+    col gap:2
       row align:between
-        title "Doing" size:sm
-        badge "{#nDoing}" tone:accent
-      list @doing +sortable +roving group:board minh:[120px]
-        row gap:2 pad:2
-          text ^title grow
-          badge ^tag tone:^tone
-        > item :dragging tone:accent
-    col grow gap:2
+        heading "Doing"
+        badge "{#nDoing}" tone:muted
+      list @doing +transfer +roving group:board !move minh:[160px]
+        card pad:3
+          col gap:1
+            text ^title size:sm
+            badge ^tag tone:^tone size:xs
+    col gap:2
       row align:between
-        title "Done" size:sm
-        badge "{#nDone}" tone:positive
-      list @done +sortable +roving group:board minh:[120px]
-        row gap:2 pad:2
-          text ^title grow
-          badge ^tag tone:^tone
-        > item :dragging tone:accent
-  text "Drag cards between columns, or Space then arrows · Esc cancels" size:sm tone:muted
+        heading "Done"
+        badge "{#nDone}" tone:muted
+      list @done +transfer +roving group:board !move minh:[160px]
+        card pad:3
+          col gap:1
+            text ^title size:sm
+            badge ^tag tone:^tone size:xs
   ```js
   derive("nTodo", s => s.todo.length)
   derive("nDoing", s => s.doing.length)

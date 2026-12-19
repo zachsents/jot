@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-19T06:11:08.727Z",
+ "measuredAt": "2026-12-19T06:36:14.045Z",
  "tokenizers": {
   "claude": {
    "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
@@ -15,7 +15,7 @@
    "title": "Adversarial and malformed input fails gracefully",
    "passed": 13,
    "total": 13,
-   "ms": 23014,
+   "ms": 23208,
    "notes": "",
    "checks": [
     {
@@ -45,22 +45,22 @@
     {
      "name": "logic stuck in a loop: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797660653248}"
+     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797662392441}"
     },
     {
      "name": "canvas that throws every frame: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.01619999998807907\",\"at\":1797660657008}"
+     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.012200000047683715\",\"at\":1797662396357}"
     },
     {
      "name": "shader that doesn't compile: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797660660595}"
+     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797662399953}"
     },
     {
      "name": "chart that isn't JSON: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797660664407}"
+     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797662403597}"
     },
     {
      "name": "nothing escaped the HTML sandbox",
@@ -86,7 +86,7 @@
    "title": "Deeply nested tree (120 levels)",
    "passed": 5,
    "total": 5,
-   "ms": 1905,
+   "ms": 1457,
    "notes": "",
    "checks": [
     {
@@ -101,7 +101,7 @@
     {
      "name": "renders in under 1.5s",
      "ok": true,
-     "detail": "151ms"
+     "detail": "96ms"
     },
     {
      "name": "streams in line by line without throwing",
@@ -119,7 +119,7 @@
    "title": "All escape hatches in one widget",
    "passed": 12,
    "total": 12,
-   "ms": 6089,
+   "ms": 5920,
    "notes": "",
    "checks": [
     {
@@ -130,17 +130,17 @@
     {
      "name": "the planted <script> is reported back to the agent",
      "ok": true,
-     "detail": "[{\"block\":\"html\",\"nodeId\":\"n39\",\"line\":1,\"nodeLine\":39,\"message\":\"line 1: html blocks don't run scripts (the <script> is removed); put behavior in a ```js logic block or use +traits; line 1: inline handlers like onerror= are removed; use !actions or a js logic block\",\"at\":1797660604075}]"
+     "detail": "[{\"block\":\"html\",\"nodeId\":\"n39\",\"line\":1,\"nodeLine\":39,\"message\":\"line 1: html blocks don't run scripts (the <script> is removed); put behavior in a ```js logic block or use +traits; line 1: inline handlers like onerror= are removed; use !actions or a js logic block\",\"at\":1797662346853}]"
     },
     {
      "name": "shader draws a real frame",
      "ok": true,
-     "detail": "763 colors, spread 765"
+     "detail": "728 colors, spread 765"
     },
     {
      "name": "canvas draws",
      "ok": true,
-     "detail": "153 colors"
+     "detail": "162 colors"
     },
     {
      "name": "chart draws",
@@ -149,7 +149,7 @@
     {
      "name": "logic ticks state",
      "ok": true,
-     "detail": "ticks 17"
+     "detail": "ticks 15"
     },
     {
      "name": "scoped CSS applies inside the widget",
@@ -183,11 +183,11 @@
    "title": "Streaming: correct render at every token prefix",
    "passed": 2,
    "total": 2,
-   "ms": 5947,
+   "ms": 6210,
    "notes": "",
    "checks": [
     {
-     "name": "122 documents, 23485 token prefixes, all render and stay consistent",
+     "name": "129 documents, 24254 token prefixes, all render and stay consistent",
      "ok": true,
      "detail": "0 documents failed"
     },
@@ -203,7 +203,7 @@
    "title": "Every group behavior on one 200-row list",
    "passed": 45,
    "total": 45,
-   "ms": 22813,
+   "ms": 19486,
    "notes": "11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer.",
    "checks": [
     {
@@ -376,7 +376,7 @@
     {
      "name": "transfer: the move is reported to the agent",
      "ok": true,
-     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797660629126,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
+     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797662368302,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
     },
     {
      "name": "transfer: the drag preview is gone",
@@ -385,12 +385,12 @@
     {
      "name": "autoscroll: holding a drag at the bottom edge scrolls the virtual list",
      "ok": true,
-     "detail": "scrollTop 165"
+     "detail": "scrollTop 293"
     },
     {
      "name": "autoscroll: the drop lands past the first screen",
      "ok": true,
-     "detail": "index 189"
+     "detail": "index 190"
     },
     {
      "name": "virtual: End reaches the last row",
@@ -428,7 +428,7 @@
    "title": "Large @data collections (2k list, 20k virtual list, 10k table)",
    "passed": 8,
    "total": 8,
-   "ms": 2251,
+   "ms": 2355,
    "notes": "",
    "checks": [
     {
@@ -439,7 +439,7 @@
     {
      "name": "2,000-row list renders in under 3s",
      "ok": true,
-     "detail": "659ms"
+     "detail": "805ms"
     },
     {
      "name": "End reaches the last of 2,000",
@@ -454,12 +454,12 @@
     {
      "name": "20,000-row +virtual list renders in under 1.5s",
      "ok": true,
-     "detail": "181ms"
+     "detail": "239ms"
     },
     {
      "name": "10,000-row table renders in under 1.5s",
      "ok": true,
-     "detail": "152ms"
+     "detail": "131ms"
     },
     {
      "name": "10,000-row table virtualizes its cells",
@@ -478,22 +478,22 @@
    "title": "Every gallery block on one screen",
    "passed": 6,
    "total": 6,
-   "ms": 3522,
+   "ms": 3328,
    "notes": "",
    "checks": [
     {
-     "name": "101 blocks compile",
+     "name": "108 blocks compile",
      "ok": true
     },
     {
      "name": "dozens of component types on screen",
      "ok": true,
-     "detail": "85 types"
+     "detail": "86 types"
     },
     {
      "name": "renders in under 4s",
      "ok": true,
-     "detail": "400ms"
+     "detail": "458ms"
     },
     {
      "name": "no component broke",
@@ -571,7 +571,7 @@
      "passed": 12,
      "total": 12
     },
-    "ms": 5522
+    "ms": 5284
    },
    "checks": [
     {
@@ -683,7 +683,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 10698
+    "ms": 9673
    },
    "checks": [
     {
@@ -792,7 +792,7 @@
      "passed": 12,
      "total": 12
     },
-    "ms": 5224
+    "ms": 4838
    },
    "checks": [
     {
@@ -902,7 +902,7 @@
      "passed": 14,
      "total": 14
     },
-    "ms": 8780
+    "ms": 9495
    },
    "checks": [
     {
@@ -1011,7 +1011,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 7840
+    "ms": 7169
    },
    "checks": [
     {
@@ -1124,7 +1124,7 @@
      "passed": 14,
      "total": 14
     },
-    "ms": 5567
+    "ms": 6015
    },
    "checks": [
     {
@@ -1238,7 +1238,7 @@
      "passed": 11,
      "total": 11
     },
-    "ms": 6614
+    "ms": 8200
    },
    "checks": [
     {
@@ -1342,7 +1342,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 6547
+    "ms": 12029
    },
    "checks": [
     {
@@ -1362,7 +1362,7 @@
     {
      "name": "add: typing and Enter appends a todo, clears the field and keeps focus there",
      "ok": true,
-     "detail": "{\"viaEnter\":{\"id\":\"imxu0s61epesy\",\"title\":\"Buy balloons\",\"done\":false},\"draft\":\"\"}"
+     "detail": "{\"viaEnter\":{\"id\":\"imxu1pn6n6lox\",\"title\":\"Buy balloons\",\"done\":false},\"draft\":\"\"}"
     },
     {
      "name": "add: blank Enter adds nothing; the + button adds the typed todo",
@@ -1382,7 +1382,7 @@
     {
      "name": "reorder by keyboard: Space, ArrowDown twice, Space moves the first todo to third and reports !reorder",
      "ok": true,
-     "detail": "t2,t3,t1,t4,imxu0s61epesy,imxu0s6pj5qza"
+     "detail": "t2,t3,t1,t4,imxu1pn6n6lox,imxu1po7js9gn"
     },
     {
      "name": "reorder by keyboard: focus stays on the moved todo",
@@ -1392,17 +1392,17 @@
     {
      "name": "reorder by keyboard: Escape cancels a move",
      "ok": true,
-     "detail": "t2,t3,t1,t4,imxu0s61epesy,imxu0s6pj5qza"
+     "detail": "t2,t3,t1,t4,imxu1pn6n6lox,imxu1po7js9gn"
     },
     {
      "name": "reorder by drag: dragging the fourth row onto the first moves it to the top",
      "ok": true,
-     "detail": "t4,t2,t3,t1,imxu0s61epesy,imxu0s6pj5qza"
+     "detail": "t4,t2,t3,t1,imxu1pn6n6lox,imxu1po7js9gn"
     },
     {
      "name": "filter: active (click) shows only open todos, done (ArrowRight) only finished ones, all (arrows) everything",
      "ok": true,
-     "detail": "t4,imxu0s61epesy,imxu0s6pj5qza | t1,t2,t3 | t4,t2,t3,t1,imxu0s61epesy,imxu0s6pj5qza"
+     "detail": "t4,imxu1pn6n6lox,imxu1po7js9gn | t1,t2,t3 | t4,t2,t3,t1,imxu1pn6n6lox,imxu1po7js9gn"
     },
     {
      "name": "?clear waits for approval: the request goes out and nothing is removed yet",
@@ -1416,7 +1416,7 @@
     {
      "name": "?clear approved: the done todos are gone, counts read 3 left · 0 done, the button disables",
      "ok": true,
-     "detail": "t4,imxu0s61epesy,imxu0s6pj5qza 3 left · 0 done"
+     "detail": "t4,imxu1pn6n6lox,imxu1po7js9gn 3 left · 0 done"
     },
     {
      "name": "no console errors",
@@ -1458,7 +1458,7 @@
      "passed": 11,
      "total": 11
     },
-    "ms": 4164
+    "ms": 4156
    },
    "checks": [
     {
@@ -1564,7 +1564,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 6565
+    "ms": 5547
    },
    "checks": [
     {
@@ -1673,7 +1673,7 @@
      "passed": 16,
      "total": 16
     },
-    "ms": 8731
+    "ms": 8652
    },
    "checks": [
     {
@@ -1796,7 +1796,7 @@
      "passed": 12,
      "total": 12
     },
-    "ms": 3628
+    "ms": 3019
    },
    "checks": [
     {
@@ -1908,7 +1908,7 @@
      "passed": 9,
      "total": 9
     },
-    "ms": 4565
+    "ms": 6060
    },
    "checks": [
     {
@@ -2005,7 +2005,7 @@
      "passed": 11,
      "total": 11
     },
-    "ms": 9444
+    "ms": 9210
    },
    "checks": [
     {
@@ -2021,7 +2021,7 @@
     {
      "name": "shader 0 draws a real frame",
      "ok": true,
-     "detail": "1170 colors, spread 719"
+     "detail": "1156 colors, spread 719"
     },
     {
      "name": "logic derives a 24-month forecast (12 actual, 12 projected)",
@@ -2050,7 +2050,7 @@
     {
      "name": "the shader is bound to the slider: 0% growth dims the hero",
      "ok": true,
-     "detail": "106.5 -> 70.2"
+     "detail": "106.5 -> 70.3"
     },
     {
      "name": "the chart redraws the projection",
@@ -2116,7 +2116,7 @@
      "passed": 14,
      "total": 14
     },
-    "ms": 5445
+    "ms": 6052
    },
    "checks": [
     {
@@ -2240,15 +2240,15 @@
        "message": "TypeError: cannot read property 'toFixed' of undefined"
       }
      ],
-     "ms": 1644
+     "ms": 1841
     },
     {
      "errors": [],
-     "ms": 9352
+     "ms": 5217
     }
    ],
    "errorsShown": 0,
-   "ms": 10996
+   "ms": 7058
   },
   {
    "id": "complex",
@@ -2260,11 +2260,11 @@
    "attempts": [
     {
      "errors": [],
-     "ms": 56473
+     "ms": 50386
     }
    ],
    "errorsShown": 0,
-   "ms": 56473
+   "ms": 50386
   },
   {
    "id": "settings",
@@ -2276,11 +2276,11 @@
    "attempts": [
     {
      "errors": [],
-     "ms": 10964
+     "ms": 8811
     }
    ],
    "errorsShown": 0,
-   "ms": 10964
+   "ms": 8811
   },
   {
    "id": "kanban",
@@ -2292,11 +2292,11 @@
    "attempts": [
     {
      "errors": [],
-     "ms": 11656
+     "ms": 10559
     }
    ],
    "errorsShown": 0,
-   "ms": 11656
+   "ms": 10559
   },
   {
    "id": "aurora",
@@ -2308,11 +2308,11 @@
    "attempts": [
     {
      "errors": [],
-     "ms": 9285
+     "ms": 9540
     }
    ],
    "errorsShown": 0,
-   "ms": 9285
+   "ms": 9540
   }
  ],
  "a11y": [
@@ -3544,6 +3544,104 @@
    }
   },
   {
+   "component": "gallery/content/text",
+   "kind": "gallery",
+   "title": "content: text",
+   "role": "link",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/content/fmt",
+   "kind": "gallery",
+   "title": "content: fmt",
+   "role": "group, slider, button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/content/html",
+   "kind": "gallery",
+   "title": "content: html",
+   "role": "group, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
    "component": "gallery/data/table",
    "kind": "gallery",
    "title": "data: table",
@@ -3982,6 +4080,36 @@
     "dark": {
      "violations": [],
      "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/lines-highlight",
+   "kind": "gallery",
+   "title": "data: lines-highlight",
+   "role": "graphics-symbol, radio, graphics-object, img, graphics-document, radiogroup",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
      "incomplete": [
       {
        "id": "color-contrast",
@@ -4668,6 +4796,44 @@
    }
   },
   {
+   "component": "gallery/element-traits/spans-readonly",
+   "kind": "gallery",
+   "title": "element-traits: spans-readonly",
+   "role": "listitem, list, group, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
    "component": "gallery/forms/field",
    "kind": "gallery",
    "title": "forms: field",
@@ -5186,6 +5352,74 @@
     "dark": {
      "violations": [],
      "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/slider-ticks",
+   "kind": "gallery",
+   "title": "forms: slider-ticks",
+   "role": "group, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/checks-strike",
+   "kind": "gallery",
+   "title": "forms: checks-strike",
+   "role": "checkbox, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
      "incomplete": [
       {
        "id": "color-contrast",
@@ -6498,6 +6732,6 @@
    "light",
    "dark"
   ],
-  "ms": 213601
+  "ms": 266314
  }
 }

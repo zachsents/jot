@@ -1,106 +1,108 @@
-card "Mission Control" "Artemis-7 · pad 39B" w:[720px] pad:0
-  data @telemetry
-    ```json
-    [{"t":0,"alt":0,"vel":0},{"t":1,"alt":0.4,"vel":3.2},{"t":2,"alt":1.6,"vel":7.1},{"t":3,"alt":3.9,"vel":11.8},{"t":4,"alt":7.5,"vel":16.9}]
-    ```
-  data @crew
-    ```json
-    [{"id":"c1","name":"Reid Wiseman","role":"Commander","go":true,"tone":"accent"},{"id":"c2","name":"Victor Glover","role":"Pilot","go":true,"tone":"info"},{"id":"c3","name":"Christina Koch","role":"Specialist","go":false,"tone":"positive"},{"id":"c4","name":"Jeremy Hansen","role":"Specialist","go":true,"tone":"warning"}]
-    ```
-  shader h:[240px]
+data @telemetry
+  ```json
+  [{"t":0,"alt":0,"stage":"S1"},{"t":10,"alt":2,"stage":"S1"},{"t":20,"alt":7,"stage":"S1"},{"t":30,"alt":15,"stage":"S1"},{"t":40,"alt":26,"stage":"S1"},{"t":50,"alt":38,"stage":"S2"},{"t":60,"alt":52,"stage":"S2"},{"t":70,"alt":67,"stage":"S2"},{"t":80,"alt":81,"stage":"S2"},{"t":90,"alt":96,"stage":"S2"}]
+  ```
+data @tasks
+  ```json
+  [{"title":"Fuel load complete","owner":"Ada","tag":"prop","tone":"positive","done":true},{"title":"Range safety go","owner":"Lin","tag":"range","tone":"info","done":false},{"title":"Weather briefing","owner":"Sam","tag":"wx","tone":"warning","done":false},{"title":"Guidance alignment","owner":"Kai","tag":"gnc","tone":"accent","done":false},{"title":"Crew access arm retract","owner":"Ada","tag":"pad","tone":"danger","done":false}]
+  ```
+data @crew
+  ```json
+  [{"name":"Ada Okafor"},{"name":"Lin Park"},{"name":"Sam Reyes"},{"name":"Kai Mori"},{"name":"Noor Haddad"}]
+  ```
+card "Mission Control" "Artemis-7 · Pad 39B" w:[640px] pad:0 +undo
+  shader h:[220px]
     ```wgsl
+    fn hash2(g: vec2f) -> f32 {
+      return fract(sin(dot(g, vec2f(12.9898, 78.233))) * 43758.5453);
+    }
     fn frag(uv: vec2f) -> vec4f {
       let p = centered(uv);
-      var col = vec3f(0.02, 0.03, 0.07);
-      let g = floor(p * 40.0);
-      let h = fract(sin(dot(g, vec2f(12.9898, 78.233))) * 43758.5453);
-      col += vec3f(step(0.985, h)) * (0.5 + 0.5 * sin(u.time * 3.0 + h * 50.0));
-      let d = length(p - vec2f(0.9, -0.9));
-      col = mix(col, palette(d * 0.6 + 0.55) * 0.5, 1.0 - smoothstep(0.8, 0.82, d));
-      let q = p - vec2f(-0.6, 0.15);
-      let len = 0.2 + u.thrust * 0.3;
-      let t = clamp(-q.y / len, 0.0, 1.0);
-      let width = 0.06 * (1.0 - t) + 0.01;
-      let flick = 0.8 + 0.2 * sin(u.time * 30.0 + q.y * 40.0);
-      let flame = (1.0 - smoothstep(0.0, width, abs(q.x))) * step(q.y, 0.0) * (1.0 - t) * flick;
-      col += palette(t * 0.3 + 0.05) * flame * u.glow * 2.0;
-      let body = step(abs(q.x), 0.03) * step(0.0, q.y) * step(q.y, 0.25);
-      col = mix(col, vec3f(0.85), body);
-      let r = abs(length(q - vec2f(0.0, 0.12)) - 0.22);
-      col += vec3f(0.2, 0.6, 1.0) * u.shields * 0.006 / (r + 0.01) * (0.6 + 0.4 * sin(u.time * 4.0));
-      return vec4f(col, 1.0);
+      var col = vec3f(0.02, 0.03, 0.08);
+      let h = hash2(floor(uv * 90.0));
+      col += vec3f(step(0.985, h)) * (0.5 + 0.5 * sin(u.time * 3.0 + h * 40.0));
+      let d = length(p - vec2f(0.9, -1.1));
+      col = mix(col, palette(d * 0.5 + 0.55) * 0.5, smoothstep(0.92, 0.9, d));
+      col += vec3f(0.2, 0.45, 1.0) * 0.015 / (abs(d - 0.91) + 0.01);
+      let wob = 0.04 * sin(p.y * 12.0 - u.time * 9.0);
+      let trail = u.thrust * 0.012 / (abs(p.x + 0.6 - wob) + 0.01);
+      col += vec3f(1.0, 0.55, 0.2) * trail * smoothstep(0.4, -1.0, p.y);
+      return vec4f(col * u.glow, 1.0);
     }
     ```
-  row pad:4 gap:4 align:between
-    stat #tminus =60 "T-minus (s)"
-    stat "{#ready} / 4" "Crew GO" tone:positive
-    slider #thrust 0..3 =1 step:0.1 "Thrust" w:[120px]
-    slider #glow 0..2 =1 step:0.1 "Plume" w:[120px]
-    switch #shields =on "Shields"
-  divider
-  tabs #view =telemetry +roving pad:4
-    tab "Telemetry" icon:zap
-      chart @telemetry h:[160px]
-        ```vega-lite
-        {"transform":[{"fold":["alt","vel"],"as":["metric","value"]}],"mark":{"type":"line","interpolate":"monotone"},"encoding":{"x":{"field":"t","type":"quantitative","title":"T+ s"},"y":{"field":"value","type":"quantitative"},"color":{"field":"metric","type":"nominal"}}}
-        ```
-    tab "Crew" icon:user
-      list @crew +sortable +typeahead +roving
-        row gap:2
-          icon grip tone:muted
-          avatar ^name
-          text ^name grow
-          badge ^role tone:^tone
-          switch ^go
-        > item :dragging tone:accent
-      text "Space picks up · ↑↓ move · Space drops · type a name to jump" size:sm tone:muted
-    tab "Sketch" icon:pencil
-      canvas h:[220px]
-        ```js
-        let strokes = []
-        let cur = null
-        pointer(p => {
-          if (p.type === "down") { cur = [[p.x, p.y]]; strokes.push(cur) }
-          else if (p.type === "move" && cur) cur.push([p.x, p.y])
-          else cur = null
-        })
-        on("wipe", () => { strokes = [] })
-        frame(t => {
-          clear("surface")
-          grid(24, "line")
-          circle(w / 2, h / 2, 40, "accent-soft")
-          text("EARTH", w / 2, h / 2 + 4, "fg-2", 11)
-          const a = t * 0.8
-          circle(w / 2 + Math.cos(a) * 90, h / 2 + Math.sin(a) * 60, 5, "warning")
-          for (const s of strokes) if (s.length > 1) path(s, "accent", 3)
-          text("draw a trajectory", 12, 20, "fg-3", 12, "left")
-        })
-        ```
-      button "Clear sketch" icon:trash variant:ghost size:sm !wipe
-    > tab :selected tone:accent
-  row pad:4 gap:2 align:end
-    button "Abort" icon:x tone:danger variant:outline toggles:#abort
-    popover #abort +dismissable > popup :above
-      title "Abort mission?" size:md
-      text "Engines cut, crew escape system arms. This cannot be undone." size:sm tone:muted
-      row gap:2 align:end
-        button "Cancel" variant:ghost toggles:#abort
-        button "Confirm abort" tone:danger ?approve !abort
-    button "Launch" icon:play tone:accent variant:solid ?approve !launch
-  panel #toast +dismissable > popup :below
-    row gap:2
-      icon bell tone:info
-      text "{#toastMsg}" size:sm
+  col pad:4 gap:3
+    row gap:3 align:between
+      stat "T-minus" #tminus =600 fmt:mmss tip:"Counts down every second"
+      stat "Open items" #open
+      badge "{#phase}" tone:info icon:sparkle
+      avatars @crew max:4
+    row gap:4
+      slider #thrust 0..2 =1 step:0.1 "Thrust" grow
+      slider #glow 0..2 =1 step:0.1 "Glow" grow
+    tabs #view
+      tab "Telemetry" icon:chart
+        chart @telemetry h:[180px]
+          ```vega-lite
+          {"mark":{"type":"line","point":true},"encoding":{"x":{"field":"t","type":"quantitative","title":"seconds"},"y":{"field":"alt","type":"quantitative","title":"altitude km"},"color":{"field":"stage","type":"nominal"}}}
+          ```
+        row gap:4
+          meter #fuel =100 max:100 "Fuel" grow
+          meter #cpu =50 max:100 "Flight computer" grow
+      tab "Trajectory" icon:pen
+        canvas h:[220px]
+          ```js
+          let pts = []
+          let drawing = false
+          pointer(p => {
+            if (p.type === "down") { drawing = true; pts.push([[p.x, p.y]]) }
+            else if (p.type === "move" && drawing) pts[pts.length - 1].push([p.x, p.y])
+            else if (p.type === "up" || p.type === "leave") { if (drawing) set("paths", pts.length); drawing = false }
+          })
+          on("clearPlot", () => { pts = []; set("paths", 0) })
+          frame(t => {
+            clear("surface")
+            grid(24, "line")
+            circle(w / 2, h / 2, 26, "info")
+            circle(w / 2, h / 2, 90, "muted", 1)
+            circle(w / 2 + Math.cos(t) * 90, h / 2 + Math.sin(t) * 90, 5, "warning")
+            for (const s of pts) if (s.length > 1) path(s, "accent", 2)
+            text("draw a burn plan", 70, 18, "fg-3", 12)
+          })
+          ```
+        row gap:2 align:between
+          caption "{#paths} burn paths plotted"
+          button "Clear" icon:trash variant:ghost !clearPlot
+      tab "Checklist" icon:check badge:4
+        list @tasks +sortable +typeahead +roving !reorder
+          row gap:2
+            checkbox ^done
+            text ^title grow
+            caption ^owner
+            badge ^tag tone:^tone
+          > item :checked tone:muted strike
+      tab "Timeline" icon:clock
+        timeline "Countdown"
+          event "Tanking" "LOX and LH2 loaded" time:"T-2:00:00" status:complete
+          event "Final poll" "Go/no-go from all stations" time:"T-0:10:00" status:current
+          event "Liftoff" "Clear the tower" time:"T-0" status:upcoming
+    row gap:2 align:end
+      dialog #brief "Mission brief" "Lunar orbit insertion, 9 days" trigger:"Brief"
+        kv
+          item "Vehicle" "SLS Block 1"
+          item "Crew" "4"
+          item "Window" "2h 14m"
+      alert #abort "Abort countdown?" "Resets the clock to T-10:00" confirm:"Abort" tone:danger !abort trigger:"Abort"
+      spacer
+      button "Launch" icon:rocket tone:accent +hold delay:1200 ?launch
+  toast #launched "Liftoff" "Artemis-7 has cleared the tower" tone:positive
   ```js
-  derive("ready", s => s.crew.filter(c => c.go).length)
-  const toast = msg => { set("toastMsg", msg); set("toast", true); after(3000, () => set("toast", false)) }
-  on("launch", () => { set("launched", true); toast("Liftoff confirmed · T+0") })
-  on("abort", () => { set("launched", false); set("tminus", 60); set("abort", false); toast("Abort executed · crew safe") })
+  set("phase", "terminal count")
+  derive("open", s => s.tasks.filter(t => !t.done).length)
   every(1000, () => {
-    if (!state.launched) { set("tminus", Math.max(0, state.tminus - 1)); return }
-    const rows = state.telemetry
-    const last = rows[rows.length - 1]
-    const next = { t: last.t + 1, alt: +(last.alt + last.vel * 0.9).toFixed(1), vel: +(last.vel + state.thrust * 0.8).toFixed(1) }
-    set("telemetry", rows.slice(-29).concat([next]))
+    if (state.tminus > 0) set("tminus", state.tminus - 1)
+    set("fuel", Math.max(0, (state.fuel ?? 100) - (state.thrust ?? 1) * 0.3))
+    set("cpu", 35 + Math.round(Math.random() * 45))
   })
+  on("launch", () => { set("phase", "ascent"); set("tminus", 0); set("launched", true) })
+  on("abort", () => { set("phase", "hold"); set("tminus", 600); set("fuel", 100) })
   ```

@@ -33,15 +33,15 @@
      "message": "TypeError: cannot read property 'toFixed' of undefined"
     }
    ],
-   "ms": 1644
+   "ms": 1841
   },
   {
    "errors": [],
-   "ms": 9352
+   "ms": 5217
   }
  ],
  "errorsShown": 0,
- "ms": 10996,
+ "ms": 7058,
  "turns": [
   {
    "text": "card \"Broken on purpose\" w:[460px]\n  shader h:[180px]\n    ```wgsl\n    fn frag(uv: vec2f) -> vec4f {\n      let auto = 0.5;\n      let p = centered(uv);\n      return vec4f(palette(p), auto);\n    }\n    ```\n  canvas h:[140px]\n    ```js\n    frame(t => {\n      clear()\n      ellipse(w / 2, h / 2, 40, 20, \"accent\")\n    })\n    ```\n  data @rows\n    ```json\n    [{\"m\": \"Jan\", \"v\": 3}, {\"m\": \"Feb\", \"v\": 5}, {\"m\": \"Mar\", \"v\": 4}]\n    ```\n  chart @rows h:[140px]\n    ```vega-lite\n    {\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"month\", \"type\": \"nominal\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"},}}\n    ```\n  ```js\n  every(500, () => set(\"n\", state.n.toFixed(1) + 1))\n  ```\n",
@@ -52,7 +52,7 @@
      "line": 2,
      "nodeLine": 2,
      "message": "line 2: 'auto' is a reserved keyword",
-     "at": 1797649550881,
+     "at": 1797662675468,
      "source": "fn frag(uv: vec2f) -> vec4f {\n  let auto = 0.5;\n  let p = centered(uv);\n  return vec4f(palette(p), auto);\n}"
     },
     {
@@ -61,7 +61,7 @@
      "line": 3,
      "nodeLine": 10,
      "message": "ReferenceError: 'ellipse' is not defined",
-     "at": 1797649550912,
+     "at": 1797662675566,
      "source": "frame(t => {\n  clear()\n  ellipse(w / 2, h / 2, 40, 20, \"accent\")\n})"
     },
     {
@@ -70,7 +70,7 @@
      "line": 1,
      "nodeLine": 21,
      "message": "not valid JSON: Expected double-quoted property name in JSON at position 117 (line 1 column 118)",
-     "at": 1797649550824,
+     "at": 1797662675456,
      "source": "{\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"month\", \"type\": \"nominal\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"},}}"
     },
     {
@@ -79,16 +79,16 @@
      "line": 1,
      "nodeLine": 25,
      "message": "TypeError: cannot read property 'toFixed' of undefined",
-     "at": 1797649551418,
+     "at": 1797662676055,
      "source": "every(500, () => set(\"n\", state.n.toFixed(1) + 1))"
     }
    ],
-   "ms": 1644
+   "ms": 1841
   },
   {
-   "text": "card \"Broken on purpose\" w:[460px]\n  shader h:[180px]\n    ```wgsl\n    fn frag(uv: vec2f) -> vec4f {\n      let alphaV = 1.0;\n      let p = centered(uv);\n      return vec4f(palette(length(p)), alphaV);\n    }\n    ```\n  canvas h:[140px]\n    ```js\n    frame(t => {\n      clear()\n      circle(w / 2, h / 2, 40, \"accent\")\n    })\n    ```\n  data @rows\n    ```json\n    [{\"m\": \"Jan\", \"v\": 3}, {\"m\": \"Feb\", \"v\": 5}, {\"m\": \"Mar\", \"v\": 4}]\n    ```\n  chart @rows h:[140px]\n    ```vega-lite\n    {\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"m\", \"type\": \"nominal\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"}}}\n    ```\n  ```js\n  every(500, () => set(\"n\", (state.n || 0) + 1))\n  ```",
+   "text": "fix 2\n```wgsl\nfn frag(uv: vec2f) -> vec4f {\n  let p = centered(uv);\n  let a = 1.0;\n  return vec4f(palette(length(p)), a);\n}\n```\n\nfix 10\n```js\nframe(t => {\n  clear()\n  circle(w / 2, h / 2, 20 + 10 * Math.sin(t * 2), \"accent\")\n})\n```\n\nfix 21\n```vega-lite\n{\"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"m\", \"type\": \"nominal\", \"sort\": null}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"}}}\n```\n\nfix 25\n```js\nset(\"n\", 0)\nevery(500, () => set(\"n\", (state.n || 0) + 1))\n```",
    "errors": [],
-   "ms": 9352
+   "ms": 5217
   }
  ]
 }
