@@ -4,23 +4,23 @@
  "source": "their frame theirs/draft-diff.png",
  "compile": {
   "warnings": [],
-  "lines": 13
+  "lines": 12
  },
  "tokens": {
   "iui": {
-   "claude": 265,
-   "o200k": 161,
-   "chars": 604
+   "claude": 238,
+   "o200k": 137,
+   "chars": 527
   },
   "jot": {
-   "claude": 311,
-   "o200k": 204,
-   "chars": 712
+   "claude": 304,
+   "o200k": 196,
+   "chars": 684
   },
   "jotWire": {
-   "claude": 602,
-   "o200k": 379,
-   "chars": 1314
+   "claude": 583,
+   "o200k": 364,
+   "chars": 1274
   },
   "data": {
    "claude": 0,
@@ -36,7 +36,7 @@
  },
  "side": "side/draft-diff.png",
  "match": "partial",
- "notes": "Tabs and the three views match. The inline diff needs an html fence because Jot text has no inline marks.",
+ "notes": "Tabs and the three views match, with the legend's swatch on both sides. The inline diff needs an html fence because Jot text has no inline marks. [guess] Their tabs are `<tabs>` with `<tab label>` children that hold each panel and keep their own state.",
  "gaps": [
   {
    "gap": "inline strike/highlight in text",

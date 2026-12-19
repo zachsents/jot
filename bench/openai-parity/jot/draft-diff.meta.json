@@ -6,7 +6,7 @@
  "crop": 98,
  "source": "their frame theirs/draft-diff.png",
  "match": "partial",
- "notes": "Tabs and the three views match. The inline diff needs an html fence because Jot text has no inline marks.",
+ "notes": "Tabs and the three views match, with the legend's swatch on both sides. The inline diff needs an html fence because Jot text has no inline marks. [guess] Their tabs are `<tabs>` with `<tab label>` children that hold each panel and keep their own state.",
  "gaps": [
   {
    "gap": "inline strike/highlight in text",
