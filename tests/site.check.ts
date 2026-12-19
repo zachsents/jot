@@ -7,7 +7,8 @@
 // - a path with no page shows the not-found page (status 404 from a static host); an old #/x link lands on /x;
 //   the nav moves between pages without a reload; a table-of-contents link is a real #anchor
 // - per page: the split view streams and a ?action waits for Approve; the gallery draws every block; the
-//   bench draws every scenario's widget and handles no data and data; the docs render with copy buttons
+//   bench draws every scenario's widget and handles no data and data; the docs render with copy buttons;
+//   the demo, every tile and the spec's Jot examples say how long their compile took
 // Screenshots (the viewport, and the full page) go to ~/scratch/task-e9ade727d3a3/site/.
 //
 //   JOT_SITE=http://127.0.0.1:3000 bun tests/site.check.ts
@@ -52,6 +53,8 @@ const FIXTURE = {
   parity: [{ widget: "Weather", recreated: "yes", jotTokens: 180, originalTokens: 620, delta: -440, missing: "" }, { widget: "Diff", recreated: "partial", jotTokens: 300, originalTokens: 400, delta: -100, missing: "inline word diff" }],
 }
 
+// how many of these elements say how long a compile took ("compiled in 0.06 ms")
+const TIMED = (sel: string) => `[...document.querySelectorAll(${JSON.stringify(sel)})].filter(s => /^compiled in [\\d.]+ ms$/.test(s.textContent.trim())).length`
 const consoleErrors = (logs: string[]) => logs.filter((l) => l.startsWith("exception") || l.startsWith("console.error"))
 const ready = (p: Page) => `document.documentElement.dataset.ready === "1" && location.pathname === ${JSON.stringify(p.path)} && document.title === ${JSON.stringify(p.title)}`
 
@@ -217,6 +220,7 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
     const ok = await cdp.waitFor(`(async () => (await __jotSite.view())?.done)()`, 60000)
     const info = await cdp.eval<any>(`(async () => { const v = await __jotSite.view(); return { done: v?.done, total: v?.total } })()`)
     check(`${tag}: the split view streams to completion`, ok && info.done, JSON.stringify(info))
+    check(`${tag}: the render pane says how long the compile took`, (await cdp.eval<number>(TIMED(".sv-ms"))) === 1, await cdp.eval<string>(`document.querySelector(".sv-ms")?.textContent`))
     const band = await cdp.eval<any>(`({ stats: [...document.querySelectorAll(".tokens-band .stat-v")].map(s => s.textContent), bars: document.querySelectorAll(".tokens-band .bar-row").length })`)
     check(`${tag}: the token comparison sits above the demo`, band.stats.length >= 2 && band.bars >= 3, JSON.stringify(band))
     if (first) {
@@ -252,6 +256,8 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
     const g = await cdp.eval<any>(`(async () => { const g = await __jotSite.gallery(); return { ...g, dom: document.querySelectorAll(".tile").length, cards: document.querySelectorAll(".err-card").length } })()`)
     check(`${tag}: every block drew (${g.rendered}/${g.blocks})`, g.blocks > 0 && g.tiles === g.blocks && g.dom === g.blocks && g.rendered === g.blocks, JSON.stringify({ blocks: g.blocks, tiles: g.tiles, dom: g.dom, rendered: g.rendered }))
     check(`${tag}: no block threw`, g.thrown.length === 0 && g.cards === 0, g.thrown.map((t: any) => `${t.family}/${t.name}: ${t.error}`).join(" | "))
+    const gTimed = await cdp.waitFor(`${TIMED(".tile .tile-ms")} === ${g.blocks}`, 15000)
+    check(`${tag}: every tile says how long its compile took`, gTimed, await cdp.eval<number>(TIMED(".tile .tile-ms")))
     if (g.escapeErrors.length && first) console.log(`      note: ${g.escapeErrors.length} escaped-block errors in gallery tiles: ${g.escapeErrors.slice(0, 6).map((e: any) => `${e.family}/${e.name}: ${e.message.slice(0, 80)}`).join(" | ")}`)
     if (first) {
       // a family filters, and the URL says which; a tile shows its source
@@ -271,6 +277,8 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
     const b = await cdp.eval<any>(`(async () => { const b = await __jotSite.bench(); return { ...b, dom: document.querySelectorAll(".wtile .tile-widget > .jot-root").length, links: document.querySelectorAll("#b-scen .row-link").length } })()`)
     check(`${tag}: every scenario's widget drew (${b.rendered}/${b.tiles})`, b.tiles > 0 && b.rendered === b.tiles && b.dom === b.tiles && b.thrown.length === 0, JSON.stringify({ tiles: b.tiles, rendered: b.rendered, dom: b.dom, thrown: b.thrown }))
     check(`${tag}: every table row links to its widget`, b.links === b.tiles, b.links)
+    const bTimed = await cdp.waitFor(`${TIMED(".wtile .tile-ms")} === ${b.tiles}`, 15000)
+    check(`${tag}: every widget says how long its compile took`, bTimed, await cdp.eval<number>(TIMED(".wtile .tile-ms")))
     if (b.escapeErrors.length && first) console.log(`      note: escaped-block errors in bench widgets: ${b.escapeErrors.map((e: any) => `${e.id}: ${e.message.slice(0, 80)}`).join(" | ")}`)
     if (first) {
       // a row's link is a real #anchor to its widget
@@ -313,6 +321,8 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
   if (p.name === "spec") {
     const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, tables: document.querySelectorAll(".md table").length, jot: document.querySelectorAll(".md .is-jot .hl-comp").length, copy: document.querySelectorAll(".md .md-code .copy-btn").length })`)
     check(`${tag}: the spec renders (headings, tables, highlighted Jot, copy buttons)`, h.h2 > 2 && h.tables > 0 && h.jot > 0 && h.copy > 0, JSON.stringify(h))
+    const sTimed = await cdp.waitFor(`${TIMED(".md .md-ms")} === document.querySelectorAll(".md pre.is-jot").length`, 15000)
+    check(`${tag}: each Jot example says how long its compile took`, sTimed, await cdp.eval<number>(TIMED(".md .md-ms")))
   }
   if (p.name === "why") {
     const h = await cdp.eval<any>(`({ paras: document.querySelectorAll(".why p").length, next: [...document.querySelectorAll(".why-next a")].map(a => a.getAttribute("href")) })`)

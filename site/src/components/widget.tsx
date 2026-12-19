@@ -2,6 +2,7 @@
 // The renderer needs the DOM, so it loads in the browser only; the server leaves the host empty.
 import { useEffect, useRef, type ReactNode } from "react"
 import type { AgentEvent, EscapeError, WebRenderer } from "../../../src/render/web"
+import { timedCompile } from "../lib/compile-time"
 import { Icon } from "./ui"
 
 export type WidgetHooks = {
@@ -10,6 +11,8 @@ export type WidgetHooks = {
   onEscapeError?: (e: EscapeError) => void
   /** drawn (or failed to): `error` when the renderer threw */
   onDrawn?: (error?: string) => void
+  /** how long the source took to compile, in ms */
+  onCompiled?: (ms: number) => void
 }
 
 // Draws are spread over frames, about 24 ms of work each, so a page of a hundred widgets stays responsive.
@@ -85,7 +88,8 @@ export function Widget({ source, data, final, className = "tile-widget", ...hook
         const el = host.current
         if (!el || gone) return
         try {
-          const c = compile(source, { data, final })
+          const { compiled: c, ms } = timedCompile(compile, source, { data, final })
+          latest.current.onCompiled?.(ms)
           renderer = new WebRenderer(el, {
             emit: (ev) => latest.current.onEvent?.(ev),
             approve: (ev) => latest.current.onApprove?.(ev) ?? Promise.resolve(true),

@@ -2,6 +2,7 @@
 // says what it sent the agent, with the events and the source a press away.
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "@ui-sdk/react/collapsible"
 import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from "react"
+import { COMPILE_TIME_TIP, formatMs } from "../lib/compile-time"
 import { highlightShorthand } from "../lib/highlight"
 import { Outbox, useOutbox } from "./outbox"
 import { Btn, IconBtn } from "./ui"
@@ -26,6 +27,7 @@ export function Tile({
 } & Pick<WidgetHooks, "onEscapeError" | "onDrawn">) {
   const box = useOutbox()
   const [error, setError] = useState<string | null>(null)
+  const [ms, setMs] = useState<number | null>(null)
   const [evOpen, setEvOpen] = useState(false)
   const [srcOpen, setSrcOpen] = useState(false)
   const pend = box.pending[0]
@@ -55,6 +57,7 @@ export function Tile({
             if (err) setError(err)
             onDrawn?.(err)
           }}
+          onCompiled={setMs}
         />
       </div>
       <footer className="tile-foot">
@@ -68,6 +71,9 @@ export function Tile({
           ) : (
             "No events yet"
           )}
+        </span>
+        <span className="tile-ms" title={COMPILE_TIME_TIP}>
+          {ms === null ? null : `compiled in ${formatMs(ms)}`}
         </span>
         <Collapsible className="tile-coll" open={evOpen} onOpenChange={setEvOpen}>
           <IconBtn icon="inbox" label={evOpen ? "Hide the events" : "Show the events"} as={<CollapsibleTrigger render={<Btn size="sm" variant="ghost" icon aria-label={evOpen ? "Hide the events" : "Show the events"} className={evOpen ? "on" : ""} />} />} iconSize={15} />

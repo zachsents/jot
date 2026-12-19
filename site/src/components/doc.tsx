@@ -1,7 +1,8 @@
 // A doc from docs/, as a page: a table of contents beside it, code blocks with a copy button. Links to
 // other pages of the site go through the router; #anchors are plain anchors.
 import { useRouter } from "@tanstack/react-router"
-import { useMemo, type MouseEvent } from "react"
+import { useEffect, useMemo, useState, type MouseEvent } from "react"
+import { COMPILE_TIME_TIP, formatMs, timedCompile } from "../lib/compile-time"
 import { REPO } from "../lib/format"
 import { markdown } from "../lib/markdown"
 import { useReady } from "../lib/ready"
@@ -13,6 +14,24 @@ export function Doc({ source, file, levels = [2], className }: { source: string;
   const { blocks, headings } = useMemo(() => markdown(source), [source])
   const toc = headings.filter((h) => levels.includes(h.level))
   useReady()
+  // each Jot example's compile time, measured here once the compiler (wasm) has loaded
+  const [ms, setMs] = useState<Record<number, number>>({})
+  useEffect(() => {
+    if (!blocks.some((b) => b.kind !== "html" && b.jot)) return
+    let gone = false
+    void import("../../../src/lang/compile").then(async ({ init, compile }) => {
+      await init()
+      if (gone) return
+      const t: Record<number, number> = {}
+      blocks.forEach((b, i) => {
+        if (b.kind !== "html" && b.jot) t[i] = timedCompile(compile, b.code, { final: true }).ms
+      })
+      setMs(t)
+    })
+    return () => {
+      gone = true
+    }
+  }, [blocks])
   // a link to another page of the site, inside the doc's HTML: navigate without a reload
   const onClick = (e: MouseEvent) => {
     const a = (e.target as HTMLElement).closest("a")
@@ -43,6 +62,11 @@ export function Doc({ source, file, levels = [2], className }: { source: string;
             <div key={i} className="md-code">
               <div className="md-code-head">
                 <span className="md-lang">{b.lang}</span>
+                {b.jot ? (
+                  <span className="md-ms" title={COMPILE_TIME_TIP}>
+                    {ms[i] === undefined ? null : `compiled in ${formatMs(ms[i])}`}
+                  </span>
+                ) : null}
                 <CopyButton text={b.code} />
               </div>
               <pre className={b.jot ? "code-block is-jot" : "code-block"} dangerouslySetInnerHTML={{ __html: b.html }} />

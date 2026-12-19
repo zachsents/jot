@@ -11,6 +11,7 @@ import { Toast, ToastRegion, ToastTitle, createToaster } from "@ui-sdk/react/toa
 import { useEffect, useMemo, useReducer, useRef, useState, type ReactNode } from "react"
 import type { Compiled } from "../../../src/lang/compile"
 import type { AgentEvent, EscapeError, WebRenderer } from "../../../src/render/web"
+import { COMPILE_TIME_TIP, formatMs, timedCompile } from "../lib/compile-time"
 import { highlightShorthand } from "../lib/highlight"
 import { live } from "../lib/hooks"
 import { Btn, Icon, IconBtn } from "./ui"
@@ -36,6 +37,8 @@ type Pending = { id: number; ev: AgentEvent; resolve: (ok: boolean) => void }
 export class SplitStream {
   renderer: WebRenderer | null = null
   compiled: Compiled | null = null
+  /** how long the last compile took, in ms: each streamed prefix once, the whole source as the mean of a few */
+  compileMs: number | null = null
   /** ?actions waiting for Approve or Deny, oldest first */
   readonly pending: Pending[] = []
   /** what the widget sent, newest last (checks read it) */
@@ -217,7 +220,9 @@ export class SplitStream {
     this.shown = text
     if (this.libs && this.renderer) {
       try {
-        this.compiled = this.libs[1].compile(text, { data: this.data })
+        const t = timedCompile(this.libs[1].compile, text, { data: this.data }, this.done ? 3 : 0)
+        this.compiled = t.compiled
+        this.compileMs = t.ms
         this.renderer.render(this.compiled.ir)
       } catch (e) {
         console.warn("render failed", e)
@@ -374,7 +379,15 @@ export function SplitView({ example, onDrawn }: { example: Source; onDrawn?: () 
         <div className="pane-head">
           <div className="pane-title">
             <span className="dot dot-view" />
-            Render
+            Render{" "}
+            <span className="pane-meta sv-ms" style={{ minWidth: "19ch" }} title={COMPILE_TIME_TIP}>
+              {stream.compileMs === null ? null : (
+                <>
+                  <span className="meta-word">compiled in </span>
+                  {formatMs(stream.compileMs)}
+                </>
+              )}
+            </span>
           </div>
           <span className="status sv-status" data-state={state}>
             <span className="status-dot" />
