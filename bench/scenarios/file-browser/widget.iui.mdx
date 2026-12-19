@@ -1,0 +1,44 @@
+## Project
+
+```js
+const [list, setList] = useState(files)
+const [sel, setSel] = useState([])
+const [renaming, setRenaming] = useState(false)
+const [name, setName] = useState("")
+const flat = xs => xs.flatMap(x => [x, ...flat(x.children ?? [])])
+const map = (xs, f) => xs.flatMap(x => f(x.children ? { ...x, children: map(x.children, f) } : x))
+const picked = flat(list).filter(x => sel.includes(x.id))
+const newFolder = () => {
+  const id = "f" + Date.now()
+  setList([...list, { id, name: "Untitled folder", kind: "Folder", size: "0 KB", modified: "Now", children: [] }])
+  setSel([id])
+  action("new_folder")
+}
+const rename = () => {
+  if (picked.length && name.trim()) setList(map(list, x => [x.id == picked[0].id ? { ...x, name: name.trim() } : x]))
+  setRenaming(false)
+  action("rename", name)
+}
+```
+
+<toolbar label="File actions">
+  <button icon="plus" onClick={newFolder}>New folder</button>
+  <button icon="pencil" onClick={() => { setName(picked[0]?.name ?? ""); setRenaming(!renaming); action("edit") }}>Rename</button>
+  <button icon="trash" onClick={() => confirm("Delete the selected files?") && (setList(map(list, x => sel.includes(x.id) ? [] : [x])), setSel([]), action("delete", sel))}>Delete</button>
+</toolbar>
+<dialog title="Rename" open={renaming} onChange={setRenaming}>
+  <input label="Name" value={name} onChange={setName} onSubmit={rename}/>
+</dialog>
+<box direction="row">
+  <tree label="Files" data={list} multiple typeahead value={sel} onChange={setSel}/>
+  <box>
+    ### Details
+
+    {picked.length ? `${picked.length} selected` : "Nothing selected"}
+
+    {picked.map(x => <box key={x.id}>
+      <text>{x.name}</text>
+      <text>{x.kind} · {x.size} · {x.modified}</text>
+    </box>)}
+  </box>
+</box>

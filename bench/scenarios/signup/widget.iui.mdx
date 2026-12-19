@@ -1,0 +1,21 @@
+## Create your account
+
+```js
+const [f, setF] = useState({ name: "", email: "", pw: "", plan: "free", terms: false })
+const bind = k => ({ value: f[k], onChange: v => setF({ ...f, [k]: v }) })
+const score = [/.{8}/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter(r => r.test(f.pw)).length
+```
+
+<form onSubmit={() => confirm("Create this account?") && action("submit", f)}>
+  <input label="Name" placeholder="Ada Lovelace" required {...bind("name")}/>
+  <input label="Email" description="We send a confirmation link" type="email" placeholder="you@example.com" required {...bind("email")}/>
+  <input label="Password" description={f.pw ? ["Too short", "Weak", "Fair", "Good", "Strong"][score] : "At least 8 characters"} type="password" reveal minLength={8} required {...bind("pw")}/>
+  <progress label="Password strength" value={score} max={4} tone={["danger", "danger", "warning", "accent", "positive"][score]}/>
+  <radio label="Plan" {...bind("plan")}>
+    <option value="free" description="1 project">Free</option>
+    <option value="pro" description="$12 a month">Pro</option>
+    <option value="team" description="$40 a month">Team</option>
+  </radio>
+  <checkbox label="I agree to the terms and privacy policy" required {...bind("terms")}/>
+  <button type="submit">Create account</button>
+</form>

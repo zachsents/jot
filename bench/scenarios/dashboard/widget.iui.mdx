@@ -1,0 +1,46 @@
+## Sales
+
+```js
+const [range, setRange] = useState("30d")
+const inRange = rows => rows.filter(r => r.range == range)
+```
+
+<box direction="row">
+  Store performance
+  <radio value={range} onChange={setRange}>
+    <option>7d</option>
+    <option>30d</option>
+    <option>90d</option>
+  </radio>
+</box>
+<box direction="row">
+  {inRange(kpis).map(k => <card key={k.id}>
+    <text>{k.label}</text>
+    <text>{k.value}</text>
+    <text>{k.delta}</text>
+  </card>)}
+</box>
+<box direction="row">
+  <card>
+    ### Revenue
+
+    <chart type="area" data={inRange(revenue)} x="day" y="revenue"/>
+  </card>
+  <card>
+    ### Signups by channel
+
+    <chart type="bar" data={inRange(signups)} x="channel" y="signups"/>
+  </card>
+  <card>
+    ### Recent activity
+
+    {activity.map(a => <box key={a.id} direction="row">
+      <icon name={a.icon ?? (a.status == "complete" ? "check" : "circle")} tone={a.tone}/>
+      <box>
+        <text>{a.title}</text>
+        <text>{a.detail}</text>
+      </box>
+      <text>{a.time}</text>
+    </box>)}
+  </card>
+</box>

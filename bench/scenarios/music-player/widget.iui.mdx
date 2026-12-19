@@ -1,0 +1,63 @@
+```js
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`
+const [now, setNow] = useState(queue[0])
+const [next, setNext] = useState(queue.slice(1))
+const [played, setPlayed] = useState([])
+const [pos, setPos] = useState(0)
+const [playing, setPlaying] = useState(false)
+const [volume, setVolume] = useState(70)
+const at = pos / 100 * now.length
+const load = t => { setNow(t); setPos(0) }
+const skip = () => {
+  if (!next.length) return setPlaying(false)
+  setPlayed([...played, now])
+  load(next[0])
+  setNext(next.slice(1))
+}
+const back = () => {
+  if (pos > 2 || !played.length) return setPos(0)
+  setNext([now, ...next])
+  load(played.at(-1))
+  setPlayed(played.slice(0, -1))
+}
+useEffect(() => {
+  if (!playing) return
+  const id = setTimeout(() => pos >= 100 ? skip() : setPos(Math.min(100, pos + 100 / now.length)), 1000)
+  return () => clearTimeout(id)
+}, [playing, pos])
+```
+
+<box direction="row">
+  <image src={now.art} alt="Album art" width={88}/>
+  <box>
+    Now playing
+
+    ### {now.title}
+
+    {now.artist}
+  </box>
+</box>
+<slider label="Seek" min={0} max={100} step={0.1} value={pos} onChange={setPos}/>
+<box direction="row">
+  <text>{clock(at)}</text>
+  <text>-{clock(now.length - at)}</text>
+</box>
+<box direction="row">
+  <button icon="previous" label="Previous" onClick={() => { back(); action("prev") }}/>
+  <button icon={playing ? "pause" : "play"} label="Play" onClick={() => { setPlaying(!playing); action("play", !playing) }}/>
+  <button icon="next" label="Next" onClick={() => { skip(); action("next") }}/>
+  <slider label="Volume" value={volume} onChange={setVolume}/>
+</box>
+
+### Up next
+
+<list sortable value={next} onChange={v => { setNext(v); action("reorder", v) }}>
+  {next.map(t => <box key={t.id} direction="row">
+    <avatar src={t.art}/>
+    <box>
+      <text>{t.title}</text>
+      <text>{t.artist}</text>
+    </box>
+    <text>{t.time}</text>
+  </box>)}
+</list>

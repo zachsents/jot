@@ -1,0 +1,37 @@
+## Pricing
+
+```js
+const [yearly, setYearly] = useState(false)
+```
+
+<box direction="row">
+  Simple plans for teams of every size
+  <switch label="Bill yearly" description="Save 20%" value={yearly} onChange={setYearly}/>
+</box>
+<box direction="row">
+  {tiers.map(t => <card key={t.id} tone={t.tone}>
+    <box direction="row">
+      <text>{t.name}</text>
+      <text>{t.tag}</text>
+    </box>
+    <text>{t.blurb}</text>
+    <text>${yearly ? t.price * 0.8 : t.price} / seat / month</text>
+    {[t.f1, t.f2, t.f3, t.f4].map(x => <box key={x} direction="row"><icon name="check"/>{x}</box>)}
+    <button onClick={() => action("choose", { plan: t.id, yearly })}>Choose {t.name}</button>
+  </card>)}
+</box>
+
+### Questions
+
+<details name="faq">
+  <summary>Can I switch plans later?</summary>
+  Yes. Upgrades apply right away and downgrades at the end of the billing period.
+</details>
+<details name="faq">
+  <summary>What counts as a seat?</summary>
+  Anyone who can sign in to your workspace. Guests with view-only links are free.
+</details>
+<details name="faq">
+  <summary>Do you offer refunds?</summary>
+  Yearly plans are refundable within 30 days, no questions asked.
+</details>

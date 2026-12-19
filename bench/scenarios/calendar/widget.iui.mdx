@@ -1,0 +1,33 @@
+## Team calendar
+
+```js
+const [list, setList] = useState(events)
+const [day, setDay] = useState("2026-12-18")
+const [name, setName] = useState("")
+const [at, setAt] = useState("09:00")
+```
+
+<box direction="row">
+  <calendar value={day} onChange={setDay}/>
+  <box>
+    <box direction="row">
+      ### {day}
+
+      <dialog title="New event" description={`On ${day}`} trigger="Add event">
+        <input label="Title" value={name} onChange={setName}/>
+        <input type="time" label="Starts" value={at} onChange={setAt}/>
+        <box direction="row">
+          <button close>Cancel</button>
+          <button close onClick={() => confirm("Add this event?") && (setList([...list, { id: Date.now(), date: day, time: at, title: name, where: "" }]), setName(""), action("add", { day, at, name }))}>Add</button>
+        </box>
+      </dialog>
+    </box>
+    {list.filter(e => e.date == day).map(e => <box key={e.id} direction="row">
+      <text>{e.time}</text>
+      <box>
+        <text>{e.title}</text>
+        <text>{e.where}</text>
+      </box>
+    </box>)}
+  </box>
+</box>

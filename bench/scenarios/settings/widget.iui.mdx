@@ -1,0 +1,55 @@
+## Settings
+
+```js
+const D = { digest: true, mentions: true, news: false, lang: "English", theme: "system", scale: 100 }
+const [s, setS] = useState(D)
+const [saved, setSaved] = useState(D)
+const bind = k => ({ value: s[k], onChange: v => setS({ ...s, [k]: v }) })
+```
+
+### Notifications
+
+<switch label="Weekly digest" description="A summary every Monday" {...bind("digest")}/>
+<switch label="Mentions" description="When someone mentions you" {...bind("mentions")}/>
+<switch label="Product news" {...bind("news")}/>
+
+### Preferences
+
+<select label="Language" {...bind("lang")}>
+  <option>English</option>
+  <option>Français</option>
+  <option>Deutsch</option>
+  <option>Español</option>
+</select>
+<radio label="Theme" {...bind("theme")}>
+  <option>system</option>
+  <option>light</option>
+  <option>dark</option>
+</radio>
+<slider label="Text size" min={80} max={140} step={10} unit="%" {...bind("scale")}/>
+
+### Danger zone
+
+<box direction="row">
+  <box>
+    **Restore defaults**
+
+    Every setting goes back to how it shipped
+  </box>
+  <button tone="danger" onClick={() => confirm("Restore defaults?") && (setS(D), action("restore"))}>Restore</button>
+</box>
+<box direction="row">
+  <box>
+    **Delete account**
+
+    Your data is removed for good
+  </box>
+  <button tone="danger" onClick={() => confirm("Delete your account?") && action("delete_account")}>Delete</button>
+</box>
+
+---
+
+<box direction="row">
+  <button onClick={() => { setS(saved); action("reset", saved) }}>Reset</button>
+  <button onClick={() => { setSaved(s); action("save", s) }}>Save</button>
+</box>

@@ -1,0 +1,39 @@
+## Welcome aboard
+
+Four quick steps to set up your workspace
+
+```js
+const [f, setF] = useState({ name: "", role: "Engineer", size: "solo", invites: [], topics: ["Design"], digest: true, quiet: 21 })
+const bind = k => ({ value: f[k], onChange: v => setF({ ...f, [k]: v }) })
+```
+
+<stepper finish="Get started" onChange={i => action("onboard", i)} onFinish={() => action("onboard", f)}>
+  <step title="Profile" description="About you">
+    <input label="Display name" placeholder="Ada Lovelace" {...bind("name")}/>
+    <select label="Role" {...bind("role")}>
+      <option>Engineer</option>
+      <option>Designer</option>
+      <option>Product</option>
+      <option>Other</option>
+    </select>
+  </step>
+  <step title="Team" description="Your people">
+    <radio label="Team size" {...bind("size")}>
+      <option value="solo">Just me</option>
+      <option value="small">2 to 10</option>
+      <option value="large">11 or more</option>
+    </radio>
+    <input tags label="Invite by email" description="Enter or a comma adds one" placeholder="name@company.com" {...bind("invites")}/>
+  </step>
+  <step title="Interests" description="Your topics">
+    ### Topics
+
+    {["Design", "Engineering", "Research", "Marketing"].map(t =>
+      <checkbox key={t} label={t} value={f.topics.includes(t)} onChange={on => setF({ ...f, topics: on ? [...f.topics, t] : f.topics.filter(x => x != t) })}/>
+    )}
+  </step>
+  <step title="Notifications" description="Staying in touch">
+    <switch label="Weekly digest" description="A summary every Monday" {...bind("digest")}/>
+    <slider label="Quiet hours start" min={18} max={23} unit=":00" {...bind("quiet")}/>
+  </step>
+</stepper>

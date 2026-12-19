@@ -1,0 +1,58 @@
+## Checkout
+
+```js
+const [cart, setCart] = useState(items)
+const [f, setF] = useState({ delivery: "standard" })
+const bind = k => ({ value: f[k], onChange: v => setF({ ...f, [k]: v }) })
+const subtotal = cart.reduce((t, i) => t + i.price * i.qty, 0)
+const shipping = f.delivery == "express" ? 9 : 0
+```
+
+<form onSubmit={() => confirm("Place this order?") && action("place_order", { ...f, cart, subtotal, shipping })}>
+  <box direction="row">
+    <box>
+      ### Shipping address
+
+      <input label="Full name" required {...bind("name")}/>
+      <input label="Street" required {...bind("street")}/>
+      <box direction="row">
+        <input label="City" required {...bind("city")}/>
+        <input label="Postal code" required {...bind("zip")}/>
+      </box>
+      <radio label="Delivery" {...bind("delivery")}>
+        <option value="standard" description="3 to 5 business days · free">Standard</option>
+        <option value="express" description="Tomorrow · $9">Express</option>
+      </radio>
+
+      ### Payment
+
+      <input label="Card number" placeholder="4242 4242 4242 4242" pattern="[0-9 ]{15,19}" required {...bind("card")}/>
+      <box direction="row">
+        <input label="Expiry" placeholder="MM/YY" pattern="[0-9]{2}/[0-9]{2}" required {...bind("exp")}/>
+        <input label="CVC" placeholder="123" pattern="[0-9]{3,4}" required {...bind("cvc")}/>
+      </box>
+    </box>
+    <box>
+      ### Order summary
+
+      {cart.map(i => <box key={i.id} direction="row">
+        <box>
+          <text>{i.name}</text>
+          <text>${i.price} each</text>
+        </box>
+        <input type="number" label={i.name} min={1} max={9} value={i.qty} onChange={qty => setCart(cart.map(x => x.id == i.id ? { ...x, qty } : x))}/>
+        <text>${i.price * i.qty}</text>
+      </box>)}
+
+      Subtotal ${subtotal}
+
+      Delivery ${shipping}
+
+      ---
+
+      **Total ${subtotal + shipping}**
+
+      <button type="submit">Place order</button>
+    </box>
+  </box>
+</form>

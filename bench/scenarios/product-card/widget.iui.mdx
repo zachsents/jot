@@ -1,0 +1,35 @@
+```js
+const [color, setColor] = useState("crimson")
+const [size, setSize] = useState(9)
+const [qty, setQty] = useState(1)
+```
+
+<image query="Ridgeline trail running shoe"/>
+
+## Ridgeline Trail Runner
+
+★★★★☆ 4.6 · 212 reviews
+
+**$128**
+
+<radio label="Color" swatch value={color} onChange={setColor}>
+  <option>crimson</option>
+  <option>teal</option>
+  <option>seagreen</option>
+  <option>dimgray</option>
+</radio>
+<box direction="row">
+  <select label="Size" value={size} onChange={setSize}>
+    {[7, 8, 9, 10, 11, 12].map(s => <option key={s}>{s}</option>)}
+  </select>
+  <input type="number" label="Quantity" min={1} max={10} value={qty} onChange={setQty}/>
+</box>
+<button icon="plus" onClick={() => action("add_to_cart", { color, size, qty })}>Add to cart · ${qty * 128}</button>
+<details>
+  <summary>Details</summary>
+
+  - Upper: Recycled ripstop mesh
+  - Drop: 6 mm
+  - Weight: 268 g (size 9)
+  - Returns: Free within 30 days
+</details>

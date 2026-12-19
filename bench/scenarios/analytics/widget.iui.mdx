@@ -1,0 +1,67 @@
+```js
+const [growth, setGrowth] = useState(4)
+const add = (m, k) => { const [y, mo] = m.split("-").map(Number); const d = new Date(y, mo - 1 + k); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") }
+const last = actuals[actuals.length - 1]
+const ahead = Array.from({ length: 12 }, (_, i) => ({ id: "p" + i, month: add(last.month, i + 1), revenue: Math.round(last.revenue * (1 + growth / 100) ** (i + 1)), kind: "Projected" }))
+const rows = [...actuals.map(a => ({ ...a, kind: "Actual" })), ...ahead]
+const arr = "$" + (ahead.reduce((t, r) => t + r.revenue, 0) / 1e6).toFixed(2) + "M"
+```
+
+<canvas id="banner" data-g={growth} style="width:100%;height:180px"></canvas>
+<script type="module">
+const c = document.getElementById("banner")
+const dev = await (await navigator.gpu.requestAdapter()).requestDevice()
+const ctx = c.getContext("webgpu")
+const format = navigator.gpu.getPreferredCanvasFormat()
+c.width = c.clientWidth * devicePixelRatio
+c.height = c.clientHeight * devicePixelRatio
+ctx.configure({ device: dev, format })
+const mod = dev.createShaderModule({ code: `
+struct U { res: vec2f, time: f32, growth: f32 }
+@group(0) @binding(0) var<uniform> u: U;
+fn centered(uv: vec2f) -> vec2f { return (uv - 0.5) * vec2f(u.res.x / u.res.y, 1.0) * 2.0; }
+fn palette(t: f32) -> vec3f { return 0.5 + 0.5 * cos(6.28318 * (t + vec3f(0.0, 0.33, 0.67))); }
+@vertex fn vs(@builtin(vertex_index) i: u32) -> @builtin(position) vec4f {
+  return vec4f(f32(i % 2u) * 4.0 - 1.0, f32(i / 2u) * 4.0 - 1.0, 0.0, 1.0);
+}
+@fragment fn fs(@builtin(position) pos: vec4f) -> @location(0) vec4f {
+  let uv = vec2f(pos.x / u.res.x, 1.0 - pos.y / u.res.y);
+  let g = u.growth / 15.0;
+  let p = centered(uv);
+  var col = palette(0.6 + 0.25 * uv.x - 0.15 * uv.y + 0.08 * u.time) * (0.08 + 0.3 * g * uv.x + 0.1 * uv.y);
+  for (var i = 0.0; i < 4.0; i += 1.0) {
+    let y = p.y + 0.6 - (0.3 + g) * 1.2 * uv.x - 0.1 * i + 0.05 * sin(p.x * 4.0 - u.time * (0.5 + 2.0 * g) + i * 1.7);
+    col += palette(0.55 + 0.12 * i + 0.3 * g) * 0.01 / (abs(y) + 0.006) * (0.25 + g);
+  }
+  return vec4f(col, 1.0);
+}` })
+const pipe = dev.createRenderPipeline({ layout: "auto", vertex: { module: mod }, fragment: { module: mod, targets: [{ format }] } })
+const buf = dev.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
+const group = dev.createBindGroup({ layout: pipe.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: buf } }] })
+const frame = ms => {
+  dev.queue.writeBuffer(buf, 0, new Float32Array([c.width, c.height, ms / 1000, +c.dataset.g]))
+  const enc = dev.createCommandEncoder()
+  const pass = enc.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: "clear", storeOp: "store" }] })
+  pass.setPipeline(pipe)
+  pass.setBindGroup(0, group)
+  pass.draw(3)
+  pass.end()
+  dev.queue.submit([enc.finish()])
+  requestAnimationFrame(frame)
+}
+requestAnimationFrame(frame)
+</script>
+
+## Growth model
+
+Actuals for 2026, projected 12 months at the chosen rate
+
+Projected ARR **{arr}**
+
+<slider label="Monthly growth" min={0} max={15} step={0.5} unit="%" value={growth} onChange={setGrowth}/>
+<chart type="line" data={rows} x="month" y="revenue" series="kind"/>
+<table data={rows} sortable>
+  <column label="Month" field="month"/>
+  <column label="Revenue" field="revenue"/>
+  <column label="Kind" field="kind">{r => <badge>{r.kind}</badge>}</column>
+</table>

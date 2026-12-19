@@ -1,0 +1,34 @@
+## Todos
+
+```js
+const [list, setList] = useState(todos)
+const [draft, setDraft] = useState("")
+const [show, setShow] = useState("all")
+const left = list.filter(t => !t.done).length
+const add = () => {
+  const title = draft.trim()
+  if (!title) return
+  setList([...list, { id: Date.now(), title, done: false }])
+  setDraft("")
+  action("add", title)
+}
+```
+
+<box direction="row">
+  <input placeholder="What needs doing?" value={draft} onChange={setDraft} onSubmit={add}/>
+  <button icon="plus" label="Add todo" onClick={add}/>
+</box>
+<radio value={show} onChange={setShow}>
+  <option>all</option>
+  <option>active</option>
+  <option>done</option>
+</radio>
+<list sortable value={list} onChange={l => { setList(l); action("reorder", l) }}>
+  {list.filter(t => show == "all" || t.done == (show == "done")).map(t =>
+    <checkbox key={t.id} label={t.title} value={t.done} onChange={done => setList(list.map(x => x.id == t.id ? { ...x, done } : x))}/>
+  )}
+</list>
+<box direction="row">
+  {left} left · {list.length - left} done
+  <button disabled={left == list.length} onClick={() => confirm("Clear done todos?") && (setList(list.filter(t => !t.done)), action("clear"))}>Clear done</button>
+</box>

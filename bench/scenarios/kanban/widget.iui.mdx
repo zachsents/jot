@@ -1,0 +1,28 @@
+```js
+const [a, setA] = useState(todo)
+const [b, setB] = useState(doing)
+const [c, setC] = useState(done)
+const [draft, setDraft] = useState("")
+const add = () => {
+  if (!draft.trim()) return
+  setA([...a, { id: Date.now(), title: draft.trim(), tag: "new", tone: "neutral" }])
+  setDraft("")
+  action("add", draft)
+}
+```
+
+<box direction="row">
+  {[["To do", a, setA], ["Doing", b, setB], ["Done", c, setC]].map(([name, cards, set]) => <card key={name}>
+    <box direction="row">
+      <text>{name}</text>
+      <badge>{cards.length}</badge>
+    </box>
+    <list sortable group="board" label={name} value={cards} onChange={v => { set(v); action("move", { [name]: v }) }}>
+      {cards.map(k => <box key={k.id} direction="row">
+        <text>{k.title}</text>
+        <badge tone={k.tone}>{k.tag}</badge>
+      </box>)}
+    </list>
+    {cards == a && <input placeholder="Add a card…" value={draft} onChange={setDraft} onSubmit={add}/>}
+  </card>)}
+</box>

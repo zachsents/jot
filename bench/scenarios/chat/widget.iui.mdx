@@ -1,0 +1,30 @@
+## # design
+
+```js
+const [list, setList] = useState(messages)
+const [draft, setDraft] = useState("")
+const send = () => {
+  action("send", draft)
+  if (!draft.trim()) return
+  setList([...list, { id: Date.now(), name: "You", time: "now", text: draft }])
+  setDraft("")
+}
+```
+
+<list stick>
+  {list.map(m => <box key={m.id} direction="row">
+    <avatar name={m.name}/>
+    <box>
+      <text>{m.name} {m.time}</text>
+      <text>{m.text}</text>
+    </box>
+    <menu label="Message actions">
+      <button icon="copy" onClick={() => action("copy", m)}>Copy</button>
+      <button icon="trash" tone="danger" onClick={() => confirm("Delete this message?") && (setList(list.filter(x => x != m)), action("delete", m))}>Delete</button>
+    </menu>
+  </box>)}
+</list>
+<box direction="row">
+  <input placeholder="Message #design" value={draft} onChange={setDraft} onSubmit={send}/>
+  <button icon="send" onClick={send}>Send</button>
+</box>

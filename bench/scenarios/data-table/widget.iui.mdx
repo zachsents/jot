@@ -1,0 +1,18 @@
+## Orders, last 7 days
+
+```js
+const [q, setQ] = useState("")
+const [sel, setSel] = useState([])
+```
+
+<box direction="row">
+  <input placeholder="Search orders…" value={q} onChange={setQ}/>
+  <button icon="minus" tone="danger" onClick={() => confirm("Refund the selected orders?") && action("refund", sel)}>Refund selected</button>
+</box>
+<table data={orders} filter={q} sortable selectable value={sel} onChange={s => { setSel(s); action("select", s) }}>
+  <column label="Order" field="id"/>
+  <column label="Customer" field="customer">{o => <box><text>{o.customer}</text><text>{o.email}</text></box>}</column>
+  <column label="Date" field="date"/>
+  <column label="Total" field="total">{o => `$${o.total}`}</column>
+  <column label="Status" field="status">{o => <badge tone={o.tone}>{o.status}</badge>}</column>
+</table>
