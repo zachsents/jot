@@ -11,17 +11,21 @@ import { h } from "./dom"
 
 // an interpolation's place in the template while its marks are parsed (private use: no string has them)
 const SLOT = 0xe000
-const SLOT_RE = /[-]/g
+const SLOT_RE = /[\ue000-\uf8ff]/g
 
 /** Does this node's text need the rich path (marks in its string, or `fmt:` on its values)? */
 export function isRich(n: IRNode): boolean {
   if (n.props.fmt !== undefined) return true
   const e = n.text ?? n.value
   if (!e) return false
-  if (e.k === "str") return hasMarkdown(e.v)
-  if (e.k === "tpl") return hasMarkdown(e.parts.map((p) => (typeof p === "string" ? p : "")).join(""))
+  const lists = listsIn(n)
+  if (e.k === "str") return hasMarkdown(e.v, lists)
+  if (e.k === "tpl") return hasMarkdown(e.parts.map((p) => (typeof p === "string" ? p : "\ue000")).join(""), lists)
   return false
 }
+
+/** Only body text makes list items: a heading or title that starts `1. ` is numbered, not a list. */
+const listsIn = (n: IRNode) => n.type === "text" || n.type === "caption"
 
 /** A value as the text shows it: formatted by the i-th format, else the house way. */
 export const shown = (v: unknown, formats: string[], i: number) => {
@@ -81,7 +85,8 @@ export function richText(r: WebRenderer, el: HTMLElement, n: IRNode, ctx: Ctx, f
         return String.fromCharCode(SLOT + exprs.length - 1)
       })
       .join("")
-  const md = template !== undefined && hasMarkdown(template) ? parseMarkdownLine(template) : undefined
+  const lists = listsIn(n)
+  const md = template !== undefined && hasMarkdown(template, lists) ? parseMarkdownLine(template, lists) : undefined
   if (md?.marker) {
     el.classList.add("jot-md-item")
     el.dataset.marker = md.marker.kind === "bullet" ? "•" : md.marker.n

@@ -24,6 +24,8 @@ import {
 import { createParts } from "@ui-sdk/web"
 import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
+import { formatsOf } from "../../../lang/format"
+import { shown } from "../components/rich"
 import { TONES } from "../../../lang/vocab"
 import { arbitrary, cssKey } from "../core/style"
 import { registerComponent, type Ctx } from "../core/registry"
@@ -1447,7 +1449,12 @@ registerComponent("kv", {
         r.text(dt, { ...c, value: undefined }, ctx, c.type === "item" ? "" : c.type)
         const dd = h("dd", "jot-kv-value")
         const val = h("span", "jot-kv-text")
-        if (c.props.sub !== undefined) r.bindText(val, c.props.sub, ctx)
+        // `fmt:` (and `prefix:`/`suffix:`) on an item formats its value: `item "Tax" #tax fmt:usd`
+        const shownBy = c.props.sub ?? c.value ?? (c.id ? ({ k: "state", id: c.id } as const) : undefined)
+        if (shownBy !== undefined && (c.props.fmt !== undefined || c.props.prefix !== undefined || c.props.suffix !== undefined)) {
+          const formats = formatsOf(c.props.fmt)
+          r.watch(val, () => (val.textContent = `${c.props.prefix ?? ""}${shown(evalValue(shownBy, r.scope(ctx)), formats, 0)}${c.props.suffix ?? ""}`))
+        } else if (c.props.sub !== undefined) r.bindText(val, c.props.sub, ctx)
         else if (c.value) r.bindText(val, c.value, ctx)
         else if (c.id) r.bindText(val, { k: "state", id: c.id }, ctx)
         else if (c.options?.length) val.textContent = c.options.join(" ")

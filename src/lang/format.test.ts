@@ -75,6 +75,8 @@ describe("inline Markdown", () => {
     expect(parseMarkdownLine("- **Warmer:** Portland").marker).toEqual({ kind: "bullet" })
     expect(parseMarkdownLine("2. Knead").marker).toEqual({ kind: "number", n: "2." })
     expect(parseMarkdownLine("-5 degrees").marker).toBeUndefined()
+    expect(parseMarkdownLine("1. The menu", false).marker).toBeUndefined()
+    expect(hasMarkdown("1. The menu", false)).toBe(false)
     expect(plainOf(parseMarkdownLine("- **Warmer:** Portland").body)).toBe("Warmer: Portland")
   })
   test("only safe links", () => {

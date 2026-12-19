@@ -52,6 +52,10 @@ try {
   check("slider: ticks sit under their values, the end ones inside", Math.abs(tk.l - tk.tl) < 2 && Math.abs(tk.r - tk.tr) < 2 && Math.abs(tk.m - (tk.tl + tk.tr) / 2) < 3, JSON.stringify(tk))
   check("slider: suffix: and ticks:4 (evenly, no suffix on ticks)", (await text(".jot-col > :nth-child(8) .jot-slider-value")) === "5 people" && JSON.stringify(await ev<string[]>(`[...document.querySelectorAll(".jot-col > :nth-child(8) .jot-slider-tick")].map(e => e.textContent)`)) === JSON.stringify(["1", "34", "67", "100"]))
   check("slider: a glued suffix labels the ticks too", JSON.stringify(await ev<string[]>(`[...document.querySelectorAll(".jot-col > :nth-child(9) .jot-slider-tick")].map(e => e.textContent)`)) === JSON.stringify(["0%", "6%", "12%"]))
+  await d.render(`kv\n  item "Tax" #tax fmt:usd\n  item "Rate" "{#tax}" prefix:"~" fmt:int\nnumber #tax =8.78`, { final: true })
+  check("kv: an item's value takes fmt: and prefix:", JSON.stringify(await ev<string[]>(`[...document.querySelectorAll(".jot-kv-text")].map(e => e.textContent)`)) === JSON.stringify(["$8.78", "~9"]), JSON.stringify(await ev(`[...document.querySelectorAll(".jot-kv-text")].map(e => e.textContent)`)))
+  await d.render(`col w:[600px]\n  text "{#a} raised" fmt:usd\n  heading "1. The menu"\n  number #a =5`, { final: true })
+  check("a heading that starts `1. ` is not a list item", !(await ev<boolean>(`document.querySelector(".jot-heading").classList.contains("jot-md-item")`)) && (await text(".jot-heading")) === "1. The menu")
   await set("a", 20)
   check("fmt: live, and whole dollars drop the cents", (await t(1)) === "$20 raised")
 

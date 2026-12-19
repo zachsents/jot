@@ -207,7 +207,7 @@ card "Stays"
 - `audio`: an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio "Episode 12" "The data issue" src:"/media/ep12.mp3"`
 - `empty`: an empty state: a title, a description, `icon:`; children are its actions. `empty "No results" "Try another search" icon:search`
 - `avatars`: an overlapping group of avatars from `@people` (each row's `avatar`/`photo`/`image` or its `name` initials), `max:4` then +N. `avatars @team max:4`
-- `kv`: a key/value list: children `item "Label" "value"` (or `item "Label" ^field`, or the item's own children as the value). `kv` + `item "Plan" "Pro"`
+- `kv`: a key/value list: children `item "Label" "value"` (or `item "Label" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it). `kv` + `item "Plan" "Pro"`
 
 ### Fenced blocks
 

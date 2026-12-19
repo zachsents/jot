@@ -607,7 +607,7 @@
     },
     "kv": {
       "family": "data",
-      "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value). `kv` + `item \"Plan\" \"Pro\"`",
+      "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it). `kv` + `item \"Plan\" \"Pro\"`",
       "a2ui": "Kv",
       "impl": "self",
       "platforms": {

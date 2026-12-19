@@ -148,12 +148,16 @@ export interface MdLine {
 // only these can start a mark, so ordinary text (a lone *, a == b, 3 - 2) never misfires
 const MARKS = /\*\*|~~|==|`|\[|\*/
 /** Does this string use any inline Markdown or a list marker? (The fast path: most text doesn't.) */
-export function hasMarkdown(s: string): boolean {
-  return /^\s*(- |\d{1,3}[.)] )/.test(s) || /\*\*\S|~~\S|==\S|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|(^|[^\w*])\*[^\s*]/.test(s)
+export function hasMarkdown(s: string, lists = true): boolean {
+  return (lists && /^\s*(- |\d{1,3}[.)] )/.test(s)) || /\*\*\S|~~\S|==\S|`[^`]+`|\[[^\]]+\]\([^)\s]+\)|(^|[^\w*])\*[^\s*]/.test(s)
 }
 
-export function parseMarkdownLine(s: string): MdLine {
+export function parseMarkdownLine(s: string, lists = true): MdLine {
   const out: MdLine = { body: [] }
+  if (!lists) {
+    out.body = parseInline(s)
+    return out
+  }
   let m = /^\s*- +/.exec(s)
   if (m) {
     out.marker = { kind: "bullet" }
