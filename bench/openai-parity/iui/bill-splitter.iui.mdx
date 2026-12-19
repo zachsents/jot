@@ -93,7 +93,7 @@ Tip
 <radio value={tipMode} onChange={setTipMode}><option>Percentage</option><option>Custom $</option></radio>
 {tipMode === "Custom $" ? <input type="number" value={tipAmt} onChange={setTipAmt}/> : <>
   <box direction="row">{[15, 18, 20, 25].map((p) => <button key={p} onClick={() => setTip(p)}>{p}%</button>)}</box>
-  <slider label="Adjust tip" min={0} max={40} step={1} unit="%" value={tip} onChange={setTip}/>
+  <slider label="Adjust tip" max={40} unit="%" value={tip} onChange={setTip}/>
 </>}
 
 No tip is included on the receipt. Add one above; it is calculated on the pretax subtotal.

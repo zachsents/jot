@@ -4,23 +4,23 @@
  "source": "cdn.openai.com/ctf-cdn/intelligent-ui/bill-splitter-v5.html, the 'Bill splitter' tab, first screen",
  "compile": {
   "warnings": [],
-  "lines": 147
+  "lines": 137
  },
  "tokens": {
   "iui": {
-   "claude": 2579,
-   "o200k": 1820,
-   "chars": 5218
+   "claude": 2571,
+   "o200k": 1812,
+   "chars": 5201
   },
   "jot": {
-   "claude": 3359,
-   "o200k": 2386,
-   "chars": 7041
+   "claude": 3041,
+   "o200k": 2155,
+   "chars": 6406
   },
   "jotWire": {
-   "claude": 6400,
-   "o200k": 4284,
-   "chars": 13054
+   "claude": 5878,
+   "o200k": 3918,
+   "chars": 11995
   },
   "data": {
    "claude": 0,
@@ -36,7 +36,7 @@
  },
  "side": "side/bill-splitter.png",
  "match": "partial",
- "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and a copy block. Only the first screen of theirs is shown, so the side-by-side squeezes the whole Jot page; the clipboard look is only a tan board with a dark sheet.",
+ "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and a copy block. Only the first screen of theirs is shown, so the side-by-side compares first screens; the clipboard look is only a tan board with a dark sheet. [guess] Their board color is a `style` background on an outer `card`, the tip slider takes `max` (min 0 and step 1 are its defaults), and the copied text shows in a `textarea readOnly`.",
  "gaps": [
   {
    "gap": "clipboard clip and paper look",

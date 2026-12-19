@@ -6,7 +6,7 @@
  "crop": 540,
  "source": "cdn.openai.com/ctf-cdn/intelligent-ui/bill-splitter-v5.html, the 'Bill splitter' tab, first screen",
  "match": "partial",
- "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and a copy block. Only the first screen of theirs is shown, so the side-by-side squeezes the whole Jot page; the clipboard look is only a tan board with a dark sheet.",
+ "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and a copy block. Only the first screen of theirs is shown, so the side-by-side compares first screens; the clipboard look is only a tan board with a dark sheet. [guess] Their board color is a `style` background on an outer `card`, the tip slider takes `max` (min 0 and step 1 are its defaults), and the copied text shows in a `textarea readOnly`.",
  "gaps": [
   {
    "gap": "clipboard clip and paper look",
