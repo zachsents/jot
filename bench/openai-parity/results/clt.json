@@ -4,23 +4,23 @@
  "source": "frame at 0:34 of the 'Central limit theorem' learning video (vimeo 1233627618), light mode",
  "compile": {
   "warnings": [],
-  "lines": 33
+  "lines": 26
  },
  "tokens": {
   "iui": {
-   "claude": 333,
-   "o200k": 266,
-   "chars": 698
+   "claude": 328,
+   "o200k": 261,
+   "chars": 686
   },
   "jot": {
-   "claude": 652,
-   "o200k": 492,
-   "chars": 1281
+   "claude": 558,
+   "o200k": 390,
+   "chars": 1089
   },
   "jotWire": {
-   "claude": 1096,
-   "o200k": 741,
-   "chars": 2062
+   "claude": 998,
+   "o200k": 619,
+   "chars": 1879
   },
   "data": {
    "claude": 0,

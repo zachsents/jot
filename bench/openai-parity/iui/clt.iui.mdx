@@ -2,10 +2,9 @@
 
 ```js
 const [n, setN] = useState(5)
-const k = n
 const bins = Array.from({ length: 31 }, (_, i) => {
   const a = i * 0.8, x = a + 0.4
-  return { a, b: a + 0.8, p: Math.exp((k - 1) * Math.log(x) - (x * k) / 8) }
+  return { a, b: a + 0.8, p: Math.exp((n - 1) * Math.log(x) - (x * n) / 8) }
 })
 const top = Math.max(...bins.map((r) => r.p))
 const rows = bins.map((r) => ({ ...r, p: r.p / top }))
