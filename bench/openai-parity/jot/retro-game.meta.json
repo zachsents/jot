@@ -14,9 +14,9 @@
    "detail": "Their tabs are separate outlined pills with a filled yellow selected one. Jot's segmented draws one joined bar; a `variant:chips` on segmented would match."
   },
   {
-   "gap": "round, tilted buttons",
+   "gap": "tilted buttons",
    "kind": "vocab",
-   "detail": "Their A/B are circles and the A/B pair and SELECT/START pills are tilted. A button ignores `radius:` (its CSS doesn't read --radius), so A/B stay rounded squares, and Jot has no rotate token; honoring `radius:full` on button and a `rotate:` token would close it."
+   "detail": "Their A/B pair and SELECT/START pills are tilted. `radius:full` makes A/B circles and SELECT/START pills, but Jot has no rotate token; a `rotate:` token would close it."
   },
   {
    "gap": "shortcut hints",

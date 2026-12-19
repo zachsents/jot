@@ -92,9 +92,17 @@ function nav(g: GroupSetup, event: KeyboardEvent, el: HTMLElement, key: string):
   return moved && typeof moved === "object" ? { key: moved.key, from: moved.from ?? key } : null
 }
 
-/** The value an item stands for: a row's id, or a static child's `value:`, else its label, else its key. */
-function valueOfKey(j: Jot | undefined, key: string): string {
-  if (!j || j.n.bind) return key
+/**
+ * The value an item stands for: a row's id (a number stays a number, so `#step` keeps the type the logic
+ * gave it), or a static child's `value:`, else its label, else its key.
+ */
+function valueOfKey(j: Jot | undefined, key: string): string | number {
+  if (j?.n.bind) {
+    const rows = j.r.store.get(j.n.bind)
+    const row = Array.isArray(rows) ? rows.find((x) => x && typeof x === "object" && String((x as any).id) === key) : undefined
+    return typeof (row as any)?.id === "number" ? (row as any).id : key
+  }
+  if (!j) return key
   const child = j.n.children.find((c) => c.key === key)
   if (!child) return key
   const v = child.props.value !== undefined ? evalValue(child.props.value, j.r.scope(j.ctx)) : child.text ? j.r.label(child, j.ctx) : undefined
@@ -150,7 +158,7 @@ registerGroupTrait({
         const have = new Set(order)
         return arr.map(String).filter((k) => have.has(k))
       }
-      const byValue = new Map(order.map((k) => [valueOfKey(j, k), k]))
+      const byValue = new Map(order.map((k) => [String(valueOfKey(j, k)), k]))
       return arr.map((x) => byValue.get(String(x)) ?? (order.includes(String(x)) ? String(x) : undefined)).filter((k): k is string => !!k)
     }
     let approved = false

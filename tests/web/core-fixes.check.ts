@@ -225,6 +225,71 @@ try {
   await d.frames(2)
   check("+resizable: a resize survives a state change", w1 > 285 && Math.abs((await box("[data-type=card]"))!.w - w1) < 1, `${w1} -> ${(await box("[data-type=card]"))!.w}`)
   check("+resizable: its handles stay through a re-render", await ev<boolean>(`!!document.querySelector("[data-type=card] > .jot-resize-handles")`))
+  const F = "\`\`\`"
+  // ------------------------------------------------------------------ 12. steppers clamp (roast, bagels)
+  await render(`button icon:minus label:"Fewer" dec:#n min:1 radius:full\ntext "{#n}" #n =2\nbutton icon:plus label:"More" inc:#n max:4 variant:outline`)
+  for (let i = 0; i < 4; i++) await d.click('.jot-btn[aria-label="Fewer"]')
+  check("stepper: dec stops at min:1", (await d.state()).n === 1, JSON.stringify(await d.state()))
+  check("stepper: the button at its bound says so (aria-disabled, focus stays)", (await ev<string | null>(`document.querySelector('.jot-btn[aria-label="Fewer"]').getAttribute("aria-disabled")`)) === "true" && !(await ev<boolean>(`document.querySelector('.jot-btn[aria-label="Fewer"]').disabled`)))
+  for (let i = 0; i < 5; i++) await d.click('.jot-btn[aria-label="More"]')
+  check("stepper: inc stops at max:4, and Fewer is live again", (await d.state()).n === 4 && (await ev<string | null>(`document.querySelector('.jot-btn[aria-label="Fewer"]').getAttribute("aria-disabled")`)) === null)
+  check("icon button: its look tokens reach the button inside the tooltip (radius, variant)", (await css('.jot-btn[aria-label="Fewer"]', "border-top-left-radius")) === "999px" && (await ev<string | null>(`document.querySelector('.jot-btn[aria-label="More"]').dataset.variant ?? null`)) === "outline")
+
+  // ------------------------------------------------------------------ 13. heading and caption
+  await render(`title "Plan"\nheading "1. The menu"\ntext "Body"\ncaption "Small print"\ncaption "Warn" tone:danger`)
+  const fsz = async (sel: string) => parseFloat(await css(sel, "font-size"))
+  check("heading: a section title (between text and title, bold)", (await fsz(".jot-heading")) > (await fsz(".jot-text")) && (await fsz(".jot-heading")) < (await fsz(".jot-title")) && Number(await css(".jot-heading", "font-weight")) >= 600 && (await css(".jot-heading", "margin-top")) === "0px")
+  const fg3 = await ev<string>(`(() => { const p = document.createElement("span"); p.style.color = "var(--fg-3)"; document.querySelector(".jot-root").append(p); const c = getComputedStyle(p).color; p.remove(); return c })()`)
+  check("caption: small and muted (the AA --fg-3 ink)", (await fsz(".jot-caption")) < (await fsz(".jot-text")) && (await css(".jot-caption", "color")) === fg3, `${await css(".jot-caption", "color")} vs ${fg3}`)
+  check("caption: a tone still colors it", (await ev<string>(`getComputedStyle(document.querySelectorAll(".jot-caption")[1]).color`)) !== fg3)
+
+  // ------------------------------------------------------------------ 14. radius on buttons, boxes and controls
+  await render(`card radius:xl\n  button "Pill" radius:full\n  button "Plain"\n  col radius:3 bg:neutral pad:2\n    text "Box"\n  segmented #s a | b radius:full\n  checkbox #c "Round" radius:full\n  checks #k a | b radius:full\n  tabs #t radius:full\n    tab "One"\n      text "1"\n    tab "Two"\n      text "2"`)
+  const rad = (sel: string) => css(sel, "border-top-left-radius")
+  check("radius: radius:full makes a pill button", (await rad(".jot-btn")) === "999px")
+  check("radius: a card's radius doesn't round the buttons inside it", (await ev<string>(`getComputedStyle(document.querySelectorAll(".jot-btn")[1]).borderTopLeftRadius`)) === "8px")
+  check("radius: a col rounds", (await rad("[data-type=col]")) === "12px")
+  check("radius: a pill segmented control (and its items)", (await rad("ui-segmented-control")) === "999px" && parseFloat(await rad("ui-segmented-control-item")) > 100)
+  check("radius: a round checkbox and round checks", (await rad(".jot-checkbox-field ui-checkbox")) === "999px" && (await rad(".jot-checks-group ui-checkbox")) === "999px")
+  check("radius: pill tabs (a track with a lit pill, no underline)", (await rad("ui-tabs-list")) === "999px" && (await css("ui-tabs-list", "border-bottom-width")) === "0px" && (await css("ui-tabs-indicator", "top")) === "2px")
+
+  // ------------------------------------------------------------------ 15. an event follows its state into the logic
+  await render("segmented #s Winter | Spring | Summer =Summer !pick\nbutton \"Up\" inc:#n !go\ntext \"{#got} {#seen}\" #n =1\n" + `${F}js\non("pick", (e) => set("got", state.s + "/" + e.value))\non("go", () => set("seen", state.n))\n${F}`)
+  await d.settledErrors(8000, 300)
+  await d.click("ui-segmented-control-item[value=Winter]")
+  await d.click(".jot-btn")
+  await Bun.sleep(300)
+  check("on(pick): a segmented pick reaches the logic, which reads the new value", (await d.state()).got === "Winter/Winter", JSON.stringify(await d.state()))
+  check("on(action): a press's inc: is in state when its action runs", (await d.state()).seen === 2, JSON.stringify(await d.state()))
+
+  // ------------------------------------------------------------------ 16. numeric row ids on a select group (clapping)
+  await render("text \"Step {#step}\"\ngrid @steps #step =1 +select cols:3\n  text ^id\nbutton \"Next\" !next\n" + `${F}js\nset("steps", [1, 2, 3].map((i) => ({ id: i })))\non("next", () => set("step", (state.step % 3) + 1))\n${F}`)
+  await d.settledErrors(8000, 300)
+  await d.click("[data-selects] > :nth-child(3)")
+  await Bun.sleep(100)
+  check("select: a numeric row id stays a number in #step", (await d.state()).step === 3, JSON.stringify((await d.state()).step))
+  await d.click(".jot-btn")
+  await Bun.sleep(300)
+  check("select: the logic moves it on and the grid follows", (await d.state()).step === 1 && (await ev<string>(`document.querySelector("[data-selected]")?.textContent ?? ""`)) === "1")
+
+  // ------------------------------------------------------------------ 17. an image whose src the logic fills (music-player)
+  const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+  await render(`image src:#art alt:"Art" w:[40px]\nimage src:#never alt:"Never" w:[40px]\n${F}js\nset("art", "${png}")\n${F}`)
+  errs = await d.settledErrors(8000, 3200)
+  check("image: a src the logic fills isn't reported missing", !errs.some((e: any) => e.block === "image" && e.nodeLine === 1) && (await ev<string>(`document.querySelector(".jot-image").getAttribute("src")`)) === png, JSON.stringify(errs))
+  check("image: a state src nothing fills is still reported (after the grace)", errs.filter((e: any) => e.block === "image").length === 1 && errs.find((e: any) => e.block === "image").nodeLine === 2, JSON.stringify(errs))
+
+  // ------------------------------------------------------------------ 18. a checks default reaches the logic as a list
+  await render(`checks #c a | b | c ="a,b"\ntext "{#kind}"\n${F}js\nderive("kind", (s) => (Array.isArray(s.c) ? "list:" + s.c.length : typeof s.c))\n${F}`)
+  await d.settledErrors(8000, 300)
+  check("checks: a default of =\"a,b\" is a list in state and in the logic", JSON.stringify((await d.state()).c) === '["a","b"]' && (await d.state()).kind === "list:2", JSON.stringify(await d.state()))
+  check("checks: both boxes start checked", (await ev<number>(`document.querySelectorAll(".jot-checks-group ui-checkbox[data-checked]").length`)) === 2)
+
+  // ------------------------------------------------------------------ 19. tabs with no default, beside a logic fence
+  await render(`card "T" w:[400px]\n  tabs #view\n    tab "A"\n      text "panel A"\n    tab "B"\n      text "panel B"\n  ${F}js\n  derive("n", (s) => 1)\n  ${F}`)
+  await d.settledErrors(8000, 300)
+  check("tabs: with no default the first tab is picked, and #view says so, even once the logic starts", (await d.state()).view === "A" && (await ev<string>(`[...document.querySelectorAll("ui-tabs-tab button")].map((b) => b.getAttribute("aria-selected")).join()`)) === "true,false", JSON.stringify(await d.state()))
+
   check("no console errors", d.logs().filter((l: any) => /error/i.test(JSON.stringify(l))).length === 0, JSON.stringify(d.logs().slice(0, 3)))
 } finally {
   await d.close()

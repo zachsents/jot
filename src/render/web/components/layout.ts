@@ -4,7 +4,7 @@
 import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent } from "../core/registry"
 import { h, icon } from "./dom"
-import { componentReporter } from "../escapes/components"
+import { componentReporter, deferredReporter } from "../escapes/components"
 
 registerComponent("card", {
   build({ n, ctx, r }) {
@@ -150,11 +150,13 @@ registerComponent("image", {
     el.loading = "lazy"
     if (n.props.fit) el.style.objectFit = String(n.props.fit)
     // a finished line with no src is the image's error (the agent hears it like a failed block)
-    const noSrc = n.partial ? null : componentReporter(r, n, ctx, cleanups, (m) => el.toggleAttribute("data-missing", !!m))
+    // a src bound to state or a field may be filled a moment later (by the logic as it starts): that waits
+    const noSrc = deferredReporter(n.partial ? null : componentReporter(r, n, ctx, cleanups, (m) => el.toggleAttribute("data-missing", !!m)), cleanups)
     r.watch(el, () => {
+      const bound = isExpr(n.props.src ?? n.props.url ?? n.value)
       const v = String(evalValue(n.props.src ?? n.props.url ?? n.value, r.scope(ctx)) ?? "")
-      if (!v) noSrc?.fail(`the image has no src: give it src:"https://.../photo.jpg"${isExpr(n.props.src ?? n.props.url ?? n.value) ? " (its value is empty)" : ""}`)
-      else noSrc?.clear()
+      if (!v) noSrc.fail(`the image has no src: give it src:"https://.../photo.jpg"${bound ? " (its value is empty)" : ""}`, !bound)
+      else noSrc.clear()
       if (v && el.getAttribute("src") !== v) el.src = v
     })
     return { el }

@@ -1,9 +1,9 @@
 text "For 7 bagels, multiply the 3-bagel recipe by 7/3."
 row gap:3
   title "🥯 Bagel Recipe" grow
-  button icon:minus label:"Fewer" dec:#n min:1
+  button icon:minus label:"Fewer" dec:#n min:1 radius:full variant:outline
   text "{#n}" #n =7 size:lg w:[32px] center
-  button icon:plus label:"More" inc:#n
+  button icon:plus label:"More" inc:#n radius:full variant:outline
 col
   row align:between
     text "Bread flour"

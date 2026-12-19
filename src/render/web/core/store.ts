@@ -21,6 +21,10 @@ export class Store {
       })
     }
   }
+  /** ids changed since the listeners last heard (they hear on the next microtask) */
+  pendingIds(): ReadonlySet<string> {
+    return this.pending
+  }
   subscribe(fn: (changed: Set<string>) => void) {
     this.listeners.add(fn)
     return () => this.listeners.delete(fn)

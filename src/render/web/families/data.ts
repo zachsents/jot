@@ -29,7 +29,7 @@ import { arbitrary, cssKey } from "../core/style"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { mountChart } from "../escapes/chart"
-import { componentReporter } from "../escapes/components"
+import { componentReporter, deferredReporter } from "../escapes/components"
 import { btn, h, icon, partClass, withTooltip } from "../components/dom"
 
 // ================================================================== helpers
@@ -1138,16 +1138,22 @@ registerComponent("video", {
     fail.append(icon("film", 20), failText)
     el.append(v, fail)
     // a finished line with no src is the video's error (the agent hears it like a failed block)
-    const noSrc = n.partial ? null : componentReporter(r, n, ctx, cleanups, (m) => {
-      failText.textContent = m ? "No video source" : "This video can't be played"
-      fail.hidden = !m
-    })
+    const noSrc = deferredReporter(
+      n.partial
+        ? null
+        : componentReporter(r, n, ctx, cleanups, (m) => {
+            failText.textContent = m ? "No video source" : "This video can't be played"
+            fail.hidden = !m
+          }),
+      cleanups,
+    )
     r.watch(v, () => {
       const src = safeUrl(String(evalValue(n.props.src ?? n.value, r.scope(ctx)) ?? ""))
       const poster = safeUrl(String(evalValue(n.props.poster, r.scope(ctx)) ?? ""))
       if (poster && v.getAttribute("poster") !== poster) settle(n, cleanups, () => (v.poster = poster))
-      if (!src) noSrc?.fail(`the video has no src: give it src:"https://.../clip.mp4"${isExpr(n.props.src ?? n.value) ? " (its value is empty)" : ""}`)
-      else noSrc?.clear()
+      const bound = isExpr(n.props.src ?? n.value)
+      if (!src) noSrc.fail(`the video has no src: give it src:"https://.../clip.mp4"${bound ? " (its value is empty)" : ""}`, !bound)
+      else noSrc.clear()
       if (src && v.getAttribute("src") !== src)
         settle(n, cleanups, () => {
           fail.hidden = true

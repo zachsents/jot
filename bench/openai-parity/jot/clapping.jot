@@ -10,11 +10,11 @@ grid @hands gap:3
     text ^icon size:2xl
     text ^id size:lg
     text ^say size:lg fg:^c
-button "Next pulse" trailing:chevron-right variant:outline !next
+button "Next pulse" trailing:chevron-right variant:outline radius:full w:full !next
 ```js
 const L = "100100", R = "101010"
-set("steps", [...L].map((l, i) => ({ id: String(i + 1), l: +l, r: +R[i] })))
+set("steps", [...L].map((l, i) => ({ id: i + 1, l: +l, r: +R[i] })))
 const hand = (id, icon, c, bg, on) => ({ id, icon, c: on ? c : "#777", b: `2px solid ${on ? c : "#333"}`, bg: on ? bg : "transparent", say: on ? "Clap" : "Rest" })
 derive("hands", (s) => [hand("Left hand", "🤚", "#69a5f8", "#0c2749", +L[s.step - 1]), hand("Right hand", "✋", "#efa27a", "#43260b", +R[s.step - 1])])
-on("next", () => set("step", String((state.step % 6) + 1)))
+on("next", () => set("step", (state.step % 6) + 1))
 ```

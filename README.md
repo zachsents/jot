@@ -47,8 +47,8 @@ We also rebuilt the 23 widgets OpenAI shows in its [GPT-6](https://openai.com/in
 
 | | Their format | Jot | |
 |---|---:|---:|---:|
-| Claude tokens | 31,664 | 33,151 | Jot 5% larger |
-| o200k tokens | 22,255 | 23,441 | Jot 5% larger |
+| Claude tokens | 31,664 | 33,185 | Jot 5% larger |
+| o200k tokens | 22,255 | 23,464 | Jot 5% larger |
 
 Their demos are mostly prose answers with a widget inside, and Markdown is already the cheapest way to write prose. Jot text has no inline bold or lists yet, and formatting a value takes a logic block. [bench/openai-parity/RESULTS.md](bench/openai-parity/RESULTS.md) has the side-by-sides, the per-widget table and every gap, ranked.
 

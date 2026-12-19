@@ -1,9 +1,9 @@
 def key "▲" "up"
   button ^text bg:[#30354e] fg:[#fff] border:[0] w:[51px] h:[51px] size:xl mono +repeat +shortcut key:^sub
 def round "A"
-  button ^text bg:[#b84b6a] fg:[#fff] border:[0] w:[59px] h:[59px] weight:bold mono
+  button ^text bg:[#b84b6a] fg:[#fff] border:[0] w:[59px] h:[59px] radius:full weight:bold mono
 def pill "START" "space"
-  button ^text bg:[#79748a] fg:[#fff] border:[0] size:xs weight:bold mono +shortcut key:^sub
+  button ^text bg:[#79748a] fg:[#fff] border:[0] size:xs radius:full weight:bold mono +shortcut key:^sub
 card bg:[#181c31] fg:[#f9e7b6] border:[0] mono
   col gap:5 align:center
     row gap:3

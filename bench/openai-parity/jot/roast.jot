@@ -81,7 +81,7 @@ card
     ```
   list @steps
     row gap:3
-      checkbox ^done
+      checkbox ^done radius:full
       col gap:1 grow
         caption ^time
         text ^title weight:bold

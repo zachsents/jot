@@ -620,7 +620,16 @@ export class WebRenderer {
       if (n.partial) built.el.classList.add("jot-partial")
       const ent = entry
       this.within(cleanups, () => {
-        this.applyBaseStyle(built.el, n, ctx)
+        if (built.styleEl && built.styleEl !== built.el) {
+          const outer: typeof n.style.base = {}
+          const inner: typeof n.style.base = {}
+          for (const [k, v] of Object.entries(n.style.base)) {
+            inner[k] = v
+            if (SIZE_TOKENS.has(k)) outer[k] = v
+          }
+          this.applyBaseStyle(built.el, n, ctx, outer)
+          this.applyBaseStyle(built.styleEl, n, ctx, inner)
+        } else this.applyBaseStyle(built.el, n, ctx)
         this.wrapProps(ent, n, ctx)
         this.attachTraits(ent, n, ctx)
       })
@@ -941,6 +950,15 @@ export class WebRenderer {
 
   /** Deliver an action to the logic and canvas sandboxes (`on(action, fn)`). */
   local(action: string, ev: { value?: unknown; item?: unknown; node?: string }) {
+    // the change that fired this (a pick, a press's inc:) reaches the sandboxes before its event does, so
+    // `on("pick", () => state.season)` reads the new value; the page's own updaters still run on the microtask
+    const pending = this.store.pendingIds()
+    if (pending.size) {
+      const snapshot: Record<string, unknown> = {}
+      for (const k of pending) snapshot[k] = this.store.values[k]
+      this.logic?.worker.postMessage({ t: "state", state: this.plain(snapshot) })
+      this.sinks.forEach((s) => s.state?.(snapshot))
+    }
     const payload = this.plain({ action, value: ev.value, item: ev.item, node: ev.node })
     this.logic?.worker.postMessage({ t: "event", action, event: payload })
     this.sinks.forEach((s) => s.event?.(action, payload))
@@ -1029,6 +1047,9 @@ export class WebRenderer {
     return this.cache
   }
 }
+
+/** Tokens that size an element: with a look element inside a wrapper (Built.styleEl), both get them. */
+const SIZE_TOKENS = new Set(["w", "h", "minw", "maxw", "minh", "maxh", "grow"])
 
 function findBoundToggle(nodes: IRNode[]): string | undefined {
   for (const n of nodes) {

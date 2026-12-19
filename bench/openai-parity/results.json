@@ -12,15 +12,15 @@
  "totals": {
   "claude": {
    "iui": 31664,
-   "jot": 33151,
-   "jotWire": 57504,
-   "saved": -0.047
+   "jot": 33185,
+   "jotWire": 57586,
+   "saved": -0.048
   },
   "o200k": {
    "iui": 22255,
-   "jot": 23441,
-   "jotWire": 37868,
-   "saved": -0.053
+   "jot": 23464,
+   "jotWire": 37919,
+   "saved": -0.054
   }
  },
  "results": {
@@ -101,14 +101,14 @@
      "chars": 562
     },
     "jot": {
-     "claude": 232,
-     "o200k": 177,
-     "chars": 483
+     "claude": 251,
+     "o200k": 187,
+     "chars": 539
     },
     "jotWire": {
-     "claude": 909,
-     "o200k": 599,
-     "chars": 1867
+     "claude": 948,
+     "o200k": 621,
+     "chars": 1959
     },
     "data": {
      "claude": 0,
@@ -124,14 +124,8 @@
    },
    "side": "side/bagels.png",
    "match": "close",
-   "notes": "Stepper, emoji title and three scaled rows with dividers between them match. Jot's buttons are squarer and its type a step smaller. [guess] Their divider inside a .map() is HTML `<hr/>`, the JSX form of Markdown's `---`.",
-   "gaps": [
-    {
-     "gap": "circle icon buttons",
-     "kind": "vocab",
-     "detail": "Their −/+ are outlined circles. `radius:full` on button would match."
-    }
-   ]
+   "notes": "Stepper, emoji title and three scaled rows with dividers between them match. Jot's type is a step smaller. [guess] Their divider inside a .map() is HTML `<hr/>`, the JSX form of Markdown's `---`.",
+   "gaps": []
   },
   "bake-sale": {
    "page": "iui",
@@ -331,14 +325,14 @@
      "chars": 838
     },
     "jot": {
-     "claude": 476,
-     "o200k": 362,
-     "chars": 945
+     "claude": 479,
+     "o200k": 366,
+     "chars": 948
     },
     "jotWire": {
-     "claude": 1160,
-     "o200k": 764,
-     "chars": 2308
+     "claude": 1167,
+     "o200k": 770,
+     "chars": 2319
     },
     "data": {
      "claude": 0,
@@ -368,11 +362,6 @@
      "gap": "tile padding",
      "kind": "limit",
      "detail": "Jot's grid items pad 12 px, so the beat bars in each 36 px tile are shorter than theirs."
-    },
-    {
-     "gap": "pill button",
-     "kind": "vocab",
-     "detail": "Their Next pulse is a full-width pill. `radius:full` on button would match."
     }
    ]
   },
@@ -720,14 +709,14 @@
      "chars": 8130
     },
     "jot": {
-     "claude": 4188,
-     "o200k": 3069,
-     "chars": 8792
+     "claude": 4196,
+     "o200k": 3075,
+     "chars": 8816
     },
     "jotWire": {
-     "claude": 6594,
-     "o200k": 4592,
-     "chars": 12206
+     "claude": 6618,
+     "o200k": 4608,
+     "chars": 12270
     },
     "data": {
      "claude": 0,
@@ -744,9 +733,9 @@
      "detail": "Their tabs are separate outlined pills with a filled yellow selected one. Jot's segmented draws one joined bar; a `variant:chips` on segmented would match."
     },
     {
-     "gap": "round, tilted buttons",
+     "gap": "tilted buttons",
      "kind": "vocab",
-     "detail": "Their A/B are circles and the A/B pair and SELECT/START pills are tilted. A button ignores `radius:` (its CSS doesn't read --radius), so A/B stay rounded squares, and Jot has no rotate token; honoring `radius:full` on button and a `rotate:` token would close it."
+     "detail": "Their A/B pair and SELECT/START pills are tilted. `radius:full` makes A/B circles and SELECT/START pills, but Jot has no rotate token; a `rotate:` token would close it."
     },
     {
      "gap": "shortcut hints",
@@ -847,14 +836,14 @@
      "chars": 7391
     },
     "jot": {
-     "claude": 3992,
-     "o200k": 2671,
-     "chars": 7733
+     "claude": 3996,
+     "o200k": 2674,
+     "chars": 7745
     },
     "jotWire": {
-     "claude": 6821,
-     "o200k": 4507,
-     "chars": 13691
+     "claude": 6833,
+     "o200k": 4514,
+     "chars": 13717
     },
     "data": {
      "claude": 0,
@@ -886,11 +875,6 @@
      "gap": "rounding and number format in expressions",
      "kind": "vocab",
      "detail": "Expressions have no ceil/round or `toFixed`, so the quantities need a logic block. `round()`/`ceil()` and a `fmt:` would remove it."
-    },
-    {
-     "gap": "circle check and filled stepper buttons",
-     "kind": "vocab",
-     "detail": "Their checklist uses round check circles and a white check; Jot's checkbox is square. A `shape:circle` on checkbox would match."
     },
     {
      "gap": "copy to clipboard",

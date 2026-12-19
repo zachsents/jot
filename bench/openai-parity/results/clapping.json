@@ -20,14 +20,14 @@
    "chars": 838
   },
   "jot": {
-   "claude": 476,
-   "o200k": 362,
-   "chars": 945
+   "claude": 479,
+   "o200k": 366,
+   "chars": 948
   },
   "jotWire": {
-   "claude": 1160,
-   "o200k": 764,
-   "chars": 2308
+   "claude": 1167,
+   "o200k": 770,
+   "chars": 2319
   },
   "data": {
    "claude": 0,
@@ -57,11 +57,6 @@
    "gap": "tile padding",
    "kind": "limit",
    "detail": "Jot's grid items pad 12 px, so the beat bars in each 36 px tile are shorter than theirs."
-  },
-  {
-   "gap": "pill button",
-   "kind": "vocab",
-   "detail": "Their Next pulse is a full-width pill. `radius:full` on button would match."
   }
  ]
 }

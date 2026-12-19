@@ -13,14 +13,14 @@
    "chars": 562
   },
   "jot": {
-   "claude": 232,
-   "o200k": 177,
-   "chars": 483
+   "claude": 251,
+   "o200k": 187,
+   "chars": 539
   },
   "jotWire": {
-   "claude": 909,
-   "o200k": 599,
-   "chars": 1867
+   "claude": 948,
+   "o200k": 621,
+   "chars": 1959
   },
   "data": {
    "claude": 0,
@@ -36,12 +36,6 @@
  },
  "side": "side/bagels.png",
  "match": "close",
- "notes": "Stepper, emoji title and three scaled rows with dividers between them match. Jot's buttons are squarer and its type a step smaller. [guess] Their divider inside a .map() is HTML `<hr/>`, the JSX form of Markdown's `---`.",
- "gaps": [
-  {
-   "gap": "circle icon buttons",
-   "kind": "vocab",
-   "detail": "Their −/+ are outlined circles. `radius:full` on button would match."
-  }
- ]
+ "notes": "Stepper, emoji title and three scaled rows with dividers between them match. Jot's type is a step smaller. [guess] Their divider inside a .map() is HTML `<hr/>`, the JSX form of Markdown's `---`.",
+ "gaps": []
 }

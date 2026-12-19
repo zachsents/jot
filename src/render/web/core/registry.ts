@@ -38,6 +38,11 @@ export interface Built {
   el: HTMLElement
   /** where the node's children are reconciled (omit for a leaf) */
   host?: HTMLElement
+  /**
+   * where its look tokens land when `el` only wraps it (an icon button inside its tooltip): radius, variant,
+   * tone, colors go here; size tokens (w h min/max grow) go on both, so the wrapper takes the space too
+   */
+  styleEl?: HTMLElement
 }
 
 export interface WebComponent {

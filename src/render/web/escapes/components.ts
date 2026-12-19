@@ -121,6 +121,38 @@ export function componentReporter(r: WebRenderer, n: IRNode, ctx: Ctx, cleanups:
   }
 }
 
+/**
+ * A component error about a value that may still arrive (an image's `src:#art` that the logic sets once it
+ * starts): `fail` waits `ms` and goes out only if nothing cleared it meanwhile; `now` reports at once (a value
+ * the source spells out, which nothing will fill). A pending failure isn't restarted by a later `fail`.
+ */
+export function deferredReporter(rep: ReturnType<typeof componentReporter> | null, cleanups: (() => void)[], ms = 2500) {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const stop = () => {
+    clearTimeout(timer)
+    timer = undefined
+  }
+  cleanups.push(stop)
+  return {
+    fail(message: string, now = false) {
+      if (!rep) return
+      if (now) {
+        stop()
+        return rep.fail(message)
+      }
+      if (timer) return
+      timer = setTimeout(() => {
+        timer = undefined
+        rep.fail(message)
+      }, ms)
+    },
+    clear() {
+      stop()
+      rep?.clear()
+    },
+  }
+}
+
 registerComponent("shader", {
   sig: (n, r) => (n.escape ? uniformFields(r.ir?.state ?? {}, n.escape.source) : null),
   build({ n, r, cleanups }) {

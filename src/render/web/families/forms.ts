@@ -261,11 +261,14 @@ registerComponent("checks", {
   },
 })
 
-/** A list-valued control's #id starts as a list (the compiler leaves list state null). */
+/**
+ * A list-valued control's #id starts as a list: the compiler leaves list state null, and a default it gives
+ * (`checks #c a | b | c ="a,b"`) arrives as one string, which the logic would read as a string. `list` is the
+ * control's reading of its current value, so anything not already a list is replaced by it.
+ */
 function seedList(r: WebRenderer, n: IRNode, ctx: Ctx, list: unknown[]) {
   if (!n.id) return
-  const v = r.store.get(n.id)
-  if (v === undefined || v === null) r.seedDefault(n, ctx, list)
+  if (!Array.isArray(r.store.get(n.id))) r.seedDefault(n, ctx, list)
 }
 
 registerComponent("toggles", {

@@ -27,11 +27,6 @@
    "gap": "tile padding",
    "kind": "limit",
    "detail": "Jot's grid items pad 12 px, so the beat bars in each 36 px tile are shorter than theirs."
-  },
-  {
-   "gap": "pill button",
-   "kind": "vocab",
-   "detail": "Their Next pulse is a full-width pill. `radius:full` on button would match."
   }
  ]
 }

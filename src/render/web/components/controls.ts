@@ -68,9 +68,34 @@ function wireSetters(r: WebRenderer, n: IRNode, ctx: Ctx, b: HTMLElement) {
   b.addEventListener("click", () => {
     if (set) r.setState(set, evalValue(n.props.to ?? n.props.value ?? true, r.scope(ctx)))
     const step = Number(evalValue(n.props.step, r.scope(ctx)) ?? 1) || 1
-    if (inc) r.setState(inc, Number(r.store.get(inc) ?? 0) + step)
-    if (dec) r.setState(dec, Number(r.store.get(dec) ?? 0) - step)
+    if (inc) r.setState(inc, clampStep(r, n, ctx, Number(r.store.get(inc) ?? 0) + step))
+    if (dec) r.setState(dec, clampStep(r, n, ctx, Number(r.store.get(dec) ?? 0) - step))
   })
+  // a stepper at its bound says so (aria-disabled, so a keyboard user's focus stays on it), unless `disabled:` decides
+  if ((inc || dec) && n.props.disabled === undefined && (n.props.min !== undefined || n.props.max !== undefined))
+    r.watch(b, () => {
+      const id = (inc ?? dec)!
+      const v = Number(r.store.get(id) ?? 0)
+      const { lo, hi } = bounds(r, n, ctx)
+      const stuck = (inc && v >= hi) || (dec && v <= lo)
+      if (stuck) b.setAttribute("aria-disabled", "true")
+      else b.removeAttribute("aria-disabled")
+    })
+}
+
+/** A button's `min:` / `max:` (either may be absent). */
+function bounds(r: WebRenderer, n: IRNode, ctx: Ctx) {
+  const num = (k: string) => {
+    const v = n.props[k] === undefined ? undefined : Number(evalValue(n.props[k], r.scope(ctx)))
+    return v === undefined || !Number.isFinite(v) ? undefined : v
+  }
+  return { lo: num("min") ?? -Infinity, hi: num("max") ?? Infinity }
+}
+
+/** `inc:` / `dec:` stay within the button's `min:` and `max:`. */
+export function clampStep(r: WebRenderer, n: IRNode, ctx: Ctx, v: number) {
+  const { lo, hi } = bounds(r, n, ctx)
+  return Math.min(hi, Math.max(lo, v))
 }
 
 registerComponent("button", {
@@ -94,7 +119,7 @@ registerComponent("button", {
     wireSetters(r, n, ctx, b)
     let busy = false
     b.addEventListener("click", () => {
-      if (busy) return
+      if (busy || b.getAttribute("aria-disabled") === "true") return
       busy = true
       b.toggleAttribute("data-pending", r.hasBefore(n))
       void r.fire(n, ctx).finally(() => {
@@ -104,7 +129,7 @@ registerComponent("button", {
     })
     // icon-only buttons always get a tooltip
     if (!iconOnly) return { el: b }
-    return { el: withTooltip(b, b.getAttribute("aria-label") ?? "") }
+    return { el: withTooltip(b, b.getAttribute("aria-label") ?? ""), styleEl: b }
   },
 })
 
@@ -289,10 +314,14 @@ registerComponent("tabs", {
     const el = h("ui-tabs", "jot-tabs")
     const tabs = n.children.filter((c) => c.type === "tab" || !!c.text)
     const valueOf = (c: IRNode) => (c.id ?? (c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.key))
+    // `tabs #view =telemetry` over `tab "Telemetry"`: a value matches its tab whatever the case
+    const match = (v: unknown) => (v == null || v === "" ? undefined : tabs.map(valueOf).find((t) => t.toLowerCase() === String(v).toLowerCase()))
     const raw = r.valueOf(n, ctx)
-    // `tabs #view =telemetry` over `tab "Telemetry"`: a default matches its tab whatever the case
-    const cur = raw == null ? raw : (tabs.map(valueOf).find((v) => v.toLowerCase() === String(raw).toLowerCase()) ?? raw)
-    el.setAttribute("default-value", String(cur ?? (tabs[0] ? valueOf(tabs[0]) : "")))
+    // no default (the compiler gives `tabs #view` an empty one) or none that matches: the first tab, and #view
+    // says so, so a later state change (the logic starting) doesn't write the empty value back over it
+    const cur = match(raw) ?? (tabs[0] ? valueOf(tabs[0]) : "")
+    el.setAttribute("default-value", cur)
+    if (cur && raw !== cur) r.seedDefault(n, ctx, cur)
     if (n.options?.includes("vertical")) el.setAttribute("orientation", "vertical")
     const list = h("ui-tabs-list", `jot-tabs-list ${partClass(n, "list")}`)
     list.setAttribute("aria-label", r.ariaName(n, ctx))
@@ -313,7 +342,10 @@ registerComponent("tabs", {
       p.setAttribute("value", valueOf(c))
       el.append(p)
     }
-    r.bindValue(n, ctx, el, "valuechange", () => (el as any).value, (v) => ((el as any).value = v))
+    r.bindValue(n, ctx, el, "valuechange", () => (el as any).value, (v) => {
+      const t = match(v)
+      if (t !== undefined && (el as any).value !== t) (el as any).value = t
+    })
     return { el }
   },
   sig: (n) => n.children.map((c) => [c.key, c.id, JSON.stringify(c.text), c.props.icon, c.props.badge]),

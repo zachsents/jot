@@ -13,14 +13,14 @@
    "chars": 7391
   },
   "jot": {
-   "claude": 3992,
-   "o200k": 2671,
-   "chars": 7733
+   "claude": 3996,
+   "o200k": 2674,
+   "chars": 7745
   },
   "jotWire": {
-   "claude": 6821,
-   "o200k": 4507,
-   "chars": 13691
+   "claude": 6833,
+   "o200k": 4514,
+   "chars": 13717
   },
   "data": {
    "claude": 0,
@@ -52,11 +52,6 @@
    "gap": "rounding and number format in expressions",
    "kind": "vocab",
    "detail": "Expressions have no ceil/round or `toFixed`, so the quantities need a logic block. `round()`/`ceil()` and a `fmt:` would remove it."
-  },
-  {
-   "gap": "circle check and filled stepper buttons",
-   "kind": "vocab",
-   "detail": "Their checklist uses round check circles and a white check; Jot's checkbox is square. A `shape:circle` on checkbox would match."
   },
   {
    "gap": "copy to clipboard",
