@@ -1,8 +1,37 @@
 {
  "page": "iui",
  "theirs": "watch-sizes.png",
- "width": 370,
+ "width": 360,
  "bg": "#000000",
  "crop": 185,
- "source": "their frame theirs/watch-sizes.png"
+ "source": "their frame theirs/watch-sizes.png",
+ "match": "partial",
+ "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences. Jot text has no inline bold, and the wrist photos are neutral gray placeholders since their image URLs aren't known.",
+ "gaps": [
+  {
+   "gap": "inline bold in prose",
+   "kind": "vocab",
+   "detail": "Their lead and closing sentences bold a phrase mid-paragraph. Jot text is one run; inline marks (Markdown `**` inside text) would match."
+  },
+  {
+   "gap": "plain table",
+   "kind": "vocab",
+   "detail": "Theirs is a plain Markdown table with hairlines that wraps every cell. Jot's table is a bordered surface with sort controls, plain-text cells ellipsize, and column widths had to be set; a `variant:plain` table that wraps its cells would match."
+  },
+  {
+   "gap": "photos",
+   "kind": "limit",
+   "detail": "The wrist photos are gray tiles: their URLs aren't known and Jot doesn't search for images, while their format writes an image query."
+  },
+  {
+   "gap": "radius on a box",
+   "kind": "vocab",
+   "detail": "`radius:` on a plain col sets a variable nothing reads, so the placeholder tiles are square; radius on layout boxes would round them."
+  },
+  {
+   "gap": "card title bar",
+   "kind": "limit",
+   "detail": "Jot's card puts its title in a header strip on a surface fill; theirs is a bordered black card with the title inline."
+  }
+ ]
 }
