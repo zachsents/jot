@@ -1,0 +1,48 @@
+```js
+const [monthly, setMonthly] = useState(500)
+const [years, setYears] = useState(30)
+const [rate, setRate] = useState(5)
+const usd = (n) => "$" + Math.round(n).toLocaleString("en-US")
+const m = years * 12, r = rate / 1200, c = monthly * m
+const total = r === 0 ? c : monthly * (Math.pow(1 + r, m) - 1) / r
+const growth = Math.max(0, total - c)
+```
+
+Illustrative Roth IRA growth calculator
+
+## {usd(total)}
+
+Projected balance after {years} years
+
+<box direction="row">
+  <box style={{width: `${c / total * 100}%`, background: "#4f91ca", height: 22}}/>
+  <box style={{flex: 1, background: "#3a9b74", height: 22}}/>
+</box>
+<box direction="row" align="between">
+  <box>
+    ■ Your contributions
+
+    **{usd(c)}**
+  </box>
+  <box align="end">
+    ■ Investment growth
+
+    **{usd(growth)}**
+  </box>
+</box>
+
+---
+
+Monthly contribution **{usd(monthly)}**
+<slider min={0} max={625} step={25} value={monthly} onChange={setMonthly}/>
+<box direction="row" align="between"><text>$0</text><text>$300</text><text>$625</text></box>
+
+Years invested **{years} years**
+<slider min={5} max={45} step={5} value={years} onChange={setYears}/>
+<box direction="row" align="between"><text>5</text><text>25</text><text>45</text></box>
+
+Annual return (assumed) **{rate}%**
+<slider min={0} max={12} step={1} value={rate} onChange={setRate}/>
+<box direction="row" align="between"><text>0%</text><text>6%</text><text>12%</text></box>
+
+Assumes monthly deposits at the end of each month and a constant return compounded monthly. Actual investments fluctuate, and this illustration excludes fees and inflation. Contributions must remain within your applicable annual limit.

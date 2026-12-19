@@ -1,0 +1,67 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/roth-ira.png",
+ "source": "cdn.openai.com/ctf-cdn/intelligent-ui/roth-calculator-v5-55435c8f.html, the 'Retirement savings calculator' tab",
+ "compile": {
+  "warnings": [],
+  "lines": 55
+ },
+ "tokens": {
+  "iui": {
+   "claude": 686,
+   "o200k": 498,
+   "chars": 1643
+  },
+  "jot": {
+   "claude": 1044,
+   "o200k": 768,
+   "chars": 2227
+  },
+  "jotWire": {
+   "claude": 2148,
+   "o200k": 1457,
+   "chars": 4478
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/roth-ira.png",
+  "width": 560,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/roth-ira.png",
+ "match": "close",
+ "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. The two-color bar is a small canvas, and the sliders keep Jot's look.",
+ "gaps": [
+  {
+   "gap": "two-part bar",
+   "kind": "vocab",
+   "detail": "A `meter` with a second segment (`meter #a + #b`, or `split` of two values and tones) would replace the canvas."
+  },
+  {
+   "gap": "slider value format",
+   "kind": "vocab",
+   "detail": "Their readout is $500; `unit:` is only a suffix. A `prefix:\"$\"` prop (or `fmt:usd`) would match."
+  },
+  {
+   "gap": "slider tick labels",
+   "kind": "vocab",
+   "detail": "Drawn as a row of captions; a `ticks:` prop on slider would do it."
+  },
+  {
+   "gap": "slider look and value placement",
+   "kind": "limit",
+   "detail": "Jot's filled track and small mono readout beside the label are the house look."
+  },
+  {
+   "gap": "number formatting in logic",
+   "kind": "limit",
+   "detail": "No Intl in logic blocks, so dollars are grouped by a regex."
+  }
+ ]
+}
