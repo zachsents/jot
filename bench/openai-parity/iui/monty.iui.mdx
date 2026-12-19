@@ -13,21 +13,21 @@ const swap = car === "3"
   <option value="3">The car is behind Door 3</option>
 </radio>
 <box direction="row">
-  <card>
+  <card tone="accent">
     🚪
 
     **Door 1**
 
     Your pick
   </card>
-  <card>
+  <card tone="positive">
     🚪
 
     **Door {swap ? 3 : 2}**
 
     Stays closed
   </card>
-  <card>
+  <card tone="danger">
     🐐
 
     **Door {swap ? 2 : 3}**

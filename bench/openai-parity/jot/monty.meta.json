@@ -7,7 +7,7 @@
  "source": "frame at 0:16 of the 'Monty Hall problem' learning video (vimeo 1233623228), light mode",
  "crop": 0,
  "match": "close",
- "notes": "Title, hint, radio, three tinted door tiles and the verdict all draw, and the radio drives the verdict and which door the host opens. The goat and door are emoji in both. Jot's card has a header rule and a blue radio, theirs is plain with a black one.",
+ "notes": "Title, hint, radio, three tinted door tiles and the verdict all draw, and the radio drives the verdict and which door the host opens. Both forms tint the tiles by tone, and the goat and door are emoji in both. Jot's card has a header rule and a blue radio, theirs is plain with a black one.",
  "gaps": [
   {
    "gap": "card without a header band, black radio dot",

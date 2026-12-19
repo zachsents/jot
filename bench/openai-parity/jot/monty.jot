@@ -3,25 +3,16 @@ card "Try all three possibilities" "Suppose you always choose Door 1. Select whe
     item "The car is behind Door 1" value:1
     item "The car is behind Door 2" value:2
     item "The car is behind Door 3" value:3
-  grid cols:3 gap:3
-    col align:center gap:1 bg:[#e3ecfd] radius:3 pad:4
-      text "🚪" size:2xl
-      text "Door 1" weight:semibold
-      caption "Your pick"
-    col align:center gap:1 bg:[#e1f6e8] radius:3 pad:4
-      text "🚪" size:2xl
-      text "{#d2}" weight:semibold
-      caption "Stays closed"
-    col align:center gap:1 bg:[#fde6e4] radius:3 pad:4
-      text "🐐" size:2xl
-      text "{#d3}" weight:semibold
-      caption "Host opens"
+  grid @doors cols:3 gap:3
+    col align:center gap:1 bg:^bg radius:3 pad:4
+      text ^e size:2xl
+      text "Door {^n}" weight:semibold
+      caption ^c
   col gap:1
     text "{#head}" weight:semibold
     text "{#body}"
 ```js
-derive("d2", (s) => (s.car == 3 ? "Door 3" : "Door 2"))
-derive("d3", (s) => (s.car == 3 ? "Door 2" : "Door 3"))
+derive("doors", (s) => [["🚪", 1, "Your pick", "accent"], ["🚪", s.car == 3 ? 3 : 2, "Stays closed", "positive"], ["🐐", s.car == 3 ? 2 : 3, "Host opens", "danger"]].map(([e, n, c, bg]) => ({ e, n, c, bg })))
 derive("head", (s) => (s.car == 1 ? "Staying wins this time." : "Switching wins this time."))
 derive("body", (s) => (s.car == 1 ? "You picked the car on your first try, so switching loses." : `The car was behind Door ${s.car}. The host opened the other goat door, so switching wins.`))
 ```
