@@ -1,0 +1,136 @@
+```js
+const [names, setNames] = useState(["Person 1", "Person 2", "Person 3", "Person 4", "Person 5"])
+const [items, setItems] = useState([
+  { id: 1, name: "Margherita", price: 14, who: [0] },
+  { id: 2, name: "Margherita", price: 14, who: [1] },
+  { id: 3, name: "Cacio e Pepe", price: 16, who: [2] },
+  { id: 4, name: "Rigatoni Vodka", price: 17, who: [3] },
+  { id: 5, name: "Insalata", price: 14, who: [4] },
+  { id: 6, name: "House Red (L)", price: 24, who: [0, 1, 2, 3, 4] }
+])
+const [taxMode, setTaxMode] = useState("Amount $")
+const [tax, setTax] = useState(8.78)
+const [tipMode, setTipMode] = useState("Percentage")
+const [tip, setTip] = useState(0)
+const [tipAmt, setTipAmt] = useState(0)
+const [done, setDone] = useState(false)
+const [copied, setCopied] = useState("")
+const usd = (c) => "$" + (c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const cents = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0 }
+const nm = (i) => names[i].trim() || "Person " + (i + 1)
+const alloc = (total, w) => {
+  const sum = w.reduce((a, b) => a + b, 0)
+  if (!sum || !total) return w.map(() => 0)
+  const ex = w.map((x) => total * x / sum), out = ex.map(Math.floor)
+  const left = total - out.reduce((a, b) => a + b, 0)
+  const order = ex.map((v, i) => [i, v - out[i]]).sort((a, b) => b[1] - a[1] || a[0] - b[0])
+  for (let j = 0; j < left; j++) out[order[j % 5][0]]++
+  return out
+}
+const w = [0, 0, 0, 0, 0]
+let sub = 0, bad = 0
+items.forEach((it) => {
+  const c = cents(it.price)
+  sub += c
+  if (c && !it.who.length) bad++
+  it.who.forEach((i) => w[i] += c / it.who.length)
+})
+const taxC = taxMode === "Percent %" ? Math.round(sub * tax / 100) : cents(tax)
+const tipC = tipMode === "Custom $" ? cents(tipAmt) : Math.round(sub * tip / 100)
+const food = alloc(sub, w), tx = alloc(taxC, w), tp = alloc(tipC, w)
+const shares = food.map((v, i) => v + tx[i] + tp[i])
+const text = ["THE CHECK, PLEASE.", "Everyone's share", "", ...shares.map((a, i) => `${nm(i)}: ${usd(a)}\n  Food ${usd(food[i])} · Tax ${usd(tx[i])} · Tip ${usd(tp[i])}`), "", `Food & drinks: ${usd(sub)}`, `Tax: ${usd(taxC)}`, `Tip: ${usd(tipC)}`, `TOTAL: ${usd(sub + taxC + tipC)}`].join("\n")
+const upd = (id, k, v) => setItems(items.map((it) => it.id === id ? { ...it, [k]: v } : it))
+```
+
+<card style={{background: "#4b443b"}}>
+
+THE DINNER LEDGER
+
+# The Check, Please.
+
+TABLE OF FIVE · ITEMIZED BILL
+
+---
+
+### 01 / Who's at the table?
+
+Give everyone a name.
+
+<box direction="row">
+  {names.map((n, i) => <input key={i} label={`GUEST 0${i + 1}`} value={n} onChange={(v) => setNames(names.map((x, j) => j === i ? v : x))}/>)}
+</box>
+
+---
+
+### 02 / What did you order?
+
+Enter each dish and check everyone who shared it. The cost is divided equally among selected guests.
+
+{items.map((it, k) => <card key={it.id}>
+  <box direction="row" align="between">
+    <text>**ITEM 0{k + 1}**</text>
+    <button icon="trash" label="Remove item" onClick={() => setItems(items.filter((x) => x.id !== it.id))}/>
+  </box>
+  <box direction="row">
+    <input label="Dish or drink" placeholder="e.g. Truffle pasta" value={it.name} onChange={(v) => upd(it.id, "name", v)}/>
+    <input type="number" label="Price ($)" value={it.price} onChange={(v) => upd(it.id, "price", v)}/>
+  </box>
+  WHO HAD IT?
+  {names.map((n, i) => <checkbox key={i} label={nm(i)} value={it.who.includes(i)} onChange={(on) => upd(it.id, "who", on ? [...it.who, i] : it.who.filter((x) => x !== i))}/>)}
+</card>)}
+<button icon="plus" onClick={() => setItems([...items, { id: Date.now(), name: "", price: "", who: [0] }])}>Add another item</button>
+
+---
+
+### 03 / Tax & gratuity
+
+Tax
+<radio value={taxMode} onChange={setTaxMode}><option>Amount $</option><option>Percent %</option></radio>
+<input type="number" value={tax} onChange={setTax}/>
+
+Tip
+<radio value={tipMode} onChange={setTipMode}><option>Percentage</option><option>Custom $</option></radio>
+{tipMode === "Custom $" ? <input type="number" value={tipAmt} onChange={setTipAmt}/> : <>
+  <box direction="row">{[15, 18, 20, 25].map((p) => <button key={p} onClick={() => setTip(p)}>{p}%</button>)}</box>
+  <slider label="Adjust tip" min={0} max={40} step={1} unit="%" value={tip} onChange={setTip}/>
+</>}
+
+No tip is included on the receipt. Add one above; it is calculated on the pretax subtotal.
+
+<card>
+
+BILL SUMMARY
+
+Food & drinks {usd(sub)}
+
+Tax {usd(taxC)}
+
+Tip {usd(tipC)}
+
+---
+
+**TOTAL {usd(sub + taxC + tipC)}**
+</card>
+
+{bad ? <text>Choose who had each priced item before splitting.</text> : null}
+<button icon="arrow-right" disabled={sub <= 0 || bad > 0} onClick={() => setDone(true)}>Split the check</button>
+
+{done && sub > 0 && !bad ? <>
+
+FINAL RECEIPT
+
+### Everyone's share
+
+{shares.map((a, i) => <box key={i}>
+  <text>**{nm(i)}** {usd(a)}</text>
+  <text>Food {usd(food[i])} · Tax {usd(tx[i])} · Tip {usd(tp[i])}</text>
+</box>)}
+<button icon="copy" onClick={() => setCopied(text)}>Copy split</button>
+{copied ? <textarea readOnly value={copied}/> : null}
+
+Tax and tip are allocated proportionally to each person's food and drinks. Rounding is balanced to the cent so all shares add up to the bill.
+</> : null}
+
+GOOD FOOD. FAIR SPLITS. NO MATH.
+</card>

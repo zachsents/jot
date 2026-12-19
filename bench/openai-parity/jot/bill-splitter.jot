@@ -1,0 +1,147 @@
+card bg:[#4b443b] pad:3
+  card bg:[#2a2b27] pad:4 gap:2
+    col align:center gap:1
+      caption "THE DINNER LEDGER" weight:bold tone:warning
+      title "The Check, Please." size:2xl
+      caption "TABLE OF FIVE · ITEMIZED BILL"
+    divider
+    title "01 / Who's at the table?" size:lg
+    caption "Give everyone a name."
+    grid cols:2 gap:2
+      field "GUEST 01"
+        input #n0 ="Person 1"
+      field "GUEST 02"
+        input #n1 ="Person 2"
+      field "GUEST 03"
+        input #n2 ="Person 3"
+      field "GUEST 04"
+        input #n3 ="Person 4"
+      field "GUEST 05"
+        input #n4 ="Person 5"
+    divider
+    title "02 / What did you order?" size:lg
+    caption "Enter each dish and check everyone who shared it. The cost is divided equally among selected guests."
+    list @items
+      col pad:3 gap:2 border:[#4a4a42] radius:2
+        row align:between
+          caption "ITEM {^no}" weight:bold tone:warning
+          button icon:trash label:"Remove item" variant:ghost !remove
+        row gap:2
+          field "Dish or drink" grow
+            input ^name placeholder:"e.g. Truffle pasta"
+          field "Price ($)" w:[140px]
+            number ^price 0..1000000 step:0.01
+        caption "WHO HAD IT?" weight:medium
+        grid cols:3 gap:1
+          checkbox ^g0 "{#nm0}"
+          checkbox ^g1 "{#nm1}"
+          checkbox ^g2 "{#nm2}"
+          checkbox ^g3 "{#nm3}"
+          checkbox ^g4 "{#nm4}"
+    button "Add another item" icon:plus !add
+    divider
+    title "03 / Tax & gratuity" size:lg
+    text "Tax" weight:medium
+    segmented #taxmode "Amount $" | "Percent %"
+    number #tax 0..1000000 step:0.01 =8.78
+    text "Tip" weight:medium
+    segmented #tipmode "Percentage" | "Custom $"
+    col #pctMode +collapse gap:2
+      row gap:2
+        button "15%" set:#tip to:15 grow
+        button "18%" set:#tip to:18 grow
+        button "20%" set:#tip to:20 grow
+        button "25%" set:#tip to:25 grow
+      slider #tip 0..40 =0 step:1 unit:"%" "Adjust tip"
+    col #amtMode +collapse gap:2
+      number #tipamt 0..1000000 step:0.01 =0
+    caption "No tip is included on the receipt. Add one above; it is calculated on the pretax subtotal."
+    card bg:[#34352f] pad:3 gap:2
+      caption "BILL SUMMARY" weight:bold tone:muted
+      row align:between
+        text "Food & drinks"
+        text "{#fmtSub}"
+      row align:between
+        text "Tax"
+        text "{#fmtTax}"
+      row align:between
+        text "Tip"
+        text "{#fmtTip}"
+      divider
+      row align:between
+        title "TOTAL" size:lg
+        title "{#fmtTotal}" size:lg
+    text "{#problem}" tone:danger size:sm
+    button "Split the check" icon:arrow-right tone:accent disabled:#cant !split
+    col #showReceipt =off +collapse gap:2
+      caption "FINAL RECEIPT" weight:bold tone:positive
+      title "Everyone's share" size:lg
+      list @shares
+        col gap:0
+          row align:between
+            text ^name weight:semibold
+            text ^total size:lg weight:semibold
+          caption ^breakdown
+      button "Copy split" icon:copy !copy
+      caption "{#hint}"
+      text "{#copied}" mono size:sm
+      caption "Tax and tip are allocated proportionally to each person's food and drinks. Rounding is balanced to the cent so all shares add up to the bill."
+    caption "GOOD FOOD. FAIR SPLITS. NO MATH." align:center
+  data @items
+    ```json
+    [
+      {"id":1,"no":"01","name":"Margherita","price":14,"g0":true,"g1":false,"g2":false,"g3":false,"g4":false},
+      {"id":2,"no":"02","name":"Margherita","price":14,"g0":false,"g1":true,"g2":false,"g3":false,"g4":false},
+      {"id":3,"no":"03","name":"Cacio e Pepe","price":16,"g0":false,"g1":false,"g2":true,"g3":false,"g4":false},
+      {"id":4,"no":"04","name":"Rigatoni Vodka","price":17,"g0":false,"g1":false,"g2":false,"g3":true,"g4":false},
+      {"id":5,"no":"05","name":"Insalata","price":14,"g0":false,"g1":false,"g2":false,"g3":false,"g4":true},
+      {"id":6,"no":"06","name":"House Red (L)","price":24,"g0":true,"g1":true,"g2":true,"g3":true,"g4":true}
+    ]
+    ```
+  ```js
+  const usd = (c) => "$" + (c / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")
+  const cents = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : 0 }
+  const guests = (it) => [0, 1, 2, 3, 4].filter((i) => it["g" + i])
+  const alloc = (total, w) => {
+    const sum = w.reduce((a, b) => a + b, 0)
+    if (!sum || !total) return w.map(() => 0)
+    const ex = w.map((x) => (total * x) / sum), out = ex.map(Math.floor)
+    let left = total - out.reduce((a, b) => a + b, 0)
+    const order = ex.map((v, i) => [i, v - out[i]]).sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    for (let j = 0; j < left; j++) out[order[j % 5][0]]++
+    return out
+  }
+  const calc = (s) => {
+    const w = [0, 0, 0, 0, 0]
+    let sub = 0, bad = 0
+    for (const it of s.items) {
+      const c = cents(it.price), g = guests(it)
+      sub += c
+      if (c && !g.length) bad++
+      g.forEach((i) => (w[i] += c / g.length))
+    }
+    const tax = s.taxmode === "Percent %" ? Math.round((sub * (Number(s.tax) || 0)) / 100) : cents(s.tax)
+    const tip = s.tipmode === "Custom $" ? cents(s.tipamt) : Math.round((sub * s.tip) / 100)
+    const food = alloc(sub, w), tx = alloc(tax, w), tp = alloc(tip, w)
+    return { sub, tax, tip, bad, food, tx, tp, total: sub + tax + tip, shares: food.map((v, i) => v + tx[i] + tp[i]) }
+  }
+  const nm = (s, i) => (String(s["n" + i] || "").trim() || "Person " + (i + 1))
+  const text = (s) => {
+    const r = calc(s)
+    return ["THE CHECK, PLEASE.", "Everyone's share", "", ...r.shares.map((a, i) => nm(s, i) + ": " + usd(a) + "\n  Food " + usd(r.food[i]) + " · Tax " + usd(r.tx[i]) + " · Tip " + usd(r.tp[i])), "", "Food & drinks: " + usd(r.sub), "Tax: " + usd(r.tax), "Tip: " + usd(r.tip), "TOTAL: " + usd(r.total)].join("\n")
+  }
+  for (let i = 0; i < 5; i++) derive("nm" + i, (s) => nm(s, i))
+  derive("fmtSub", (s) => usd(calc(s).sub))
+  derive("fmtTax", (s) => usd(calc(s).tax))
+  derive("fmtTip", (s) => usd(calc(s).tip))
+  derive("fmtTotal", (s) => usd(calc(s).total))
+  derive("pctMode", (s) => s.tipmode !== "Custom $")
+  derive("amtMode", (s) => s.tipmode === "Custom $")
+  derive("problem", (s) => (calc(s).bad ? "Choose who had each priced item before splitting." : ""))
+  derive("cant", (s) => { const r = calc(s); return !(r.sub > 0 && !r.bad) })
+  derive("shares", (s) => { const r = calc(s); return r.shares.map((a, i) => ({ id: i, name: nm(s, i), total: usd(a), breakdown: "Food " + usd(r.food[i]) + " · Tax " + usd(r.tx[i]) + " · Tip " + usd(r.tp[i]) })) })
+  on("add", () => push("items", { no: String(state.items.length + 1).padStart(2, "0"), name: "", price: "", g0: true, g1: false, g2: false, g3: false, g4: false }))
+  on("remove", (ev) => set("items", state.items.filter((i) => i.id !== ev.item.id).map((i, k) => ({ ...i, no: String(k + 1).padStart(2, "0") }))))
+  on("split", () => set("showReceipt", true))
+  on("copy", () => { set("hint", "Select and copy your split:"); set("copied", text(state)) })
+  ```
