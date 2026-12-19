@@ -18,79 +18,25 @@
 // relative inside a template), or `{"@call": "formatString", "args": {"value": "Hi ${/name}"}}`. Arithmetic
 // is the Jot catalog's one function, `{"@call": "math", "args": {"op": "*", "a": …, "b": …}}`, and an
 // interpolation holding arithmetic is `{"@call": "concat", "args": {"values": [...]}}`.
+//
+// IR → A2UI (toA2UI, toSurface) is the compiler's (compiler/src/a2ui.rs, called through the wasm), so gpui and
+// Swift write the same wire form natively; A2UI → IR (fromA2UI) is read here, for the renderers.
 
 import type { Expr, IR, IRNode, PartSpec, StateEntity, Style, Value } from "./ir"
 import { COMPONENTS } from "./vocab"
+import vocab from "./vocab/vocab.json"
+import { call } from "./wasm"
 
-export const JOT_CATALOG = "https://jotui.sents.dev/catalog/v1.json"
-export const BASIC_CATALOG = "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+export const JOT_CATALOG: string = vocab.a2ui.catalog
+export const BASIC_CATALOG: string = vocab.a2ui.basicCatalog
 
 type J = Record<string, unknown>
 
-/** Jot types drawn as A2UI basic components, and how. */
-const BASIC: Record<string, string> = {
-  text: "Text",
-  image: "Image",
-  icon: "Icon",
-  row: "Row",
-  col: "Column",
-  list: "List",
-  card: "Card",
-  tabs: "Tabs",
-  divider: "Divider",
-  button: "Button",
-  input: "TextField",
-  textarea: "TextField",
-  password: "TextField",
-  checkbox: "CheckBox",
-  slider: "Slider",
-  radio: "ChoicePicker",
-  checks: "ChoicePicker",
-  date: "DateTimeInput",
-  video: "Video",
-  audio: "AudioPlayer",
-}
-
 const pascal = (s: string) => s.replace(/(^|[-_])([a-z0-9])/g, (_, __, c: string) => c.toUpperCase())
 
+/** The A2UI component a Jot type is drawn as. */
 export function a2uiName(type: string): string {
-  return BASIC[type] ?? COMPONENTS[type]?.a2ui ?? pascal(type)
-}
-
-// ------------------------------------------------------------------ values
-
-function tplPart(e: Expr): string | null {
-  if (e.k === "state") return `\${/${e.id}}`
-  if (e.k === "field") return `\${${e.name}}`
-  return null
-}
-
-export function dyn(v: Value | undefined): unknown {
-  if (v === undefined) return undefined
-  if (typeof v !== "object" || v === null) return v
-  const e = v as Expr
-  switch (e.k) {
-    case "num":
-    case "str":
-    case "bool":
-      return e.v
-    case "state":
-      return { "@path": `/${e.id}` }
-    case "field":
-      return { "@path": e.name }
-    case "bin":
-      return { "@call": "math", args: { op: e.op, a: dyn(e.a), b: dyn(e.b) } }
-    case "tpl": {
-      if (e.parts.every((p) => typeof p === "string")) return e.parts.join("")
-      const simple = e.parts.every((p) => typeof p === "string" || tplPart(p) !== null)
-      if (simple)
-        return {
-          "@call": "formatString",
-          args: { value: e.parts.map((p) => (typeof p === "string" ? p.replace(/\$\{/g, "\\${") : tplPart(p))).join("") },
-        }
-      return { "@call": "concat", args: { values: e.parts.map((p) => (typeof p === "string" ? p : dyn(p))) } }
-    }
-  }
+  return COMPONENTS[type]?.a2ui ?? pascal(type)
 }
 
 /** A2UI dynamic value → Jot expression (or a plain value). */
@@ -145,17 +91,6 @@ function parseFormatString(s: string): Expr {
   return { k: "tpl", parts }
 }
 
-function styleOut(s: Style): J | undefined {
-  const o: J = {}
-  for (const [k, v] of Object.entries(s.base)) o[k] = dyn(v)
-  for (const [st, m] of Object.entries(s.states)) {
-    const x: J = {}
-    for (const [k, v] of Object.entries(m)) x[k] = dyn(v)
-    o[`:${st}`] = x
-  }
-  return Object.keys(o).length ? o : undefined
-}
-
 function styleIn(o: unknown): Style {
   const s: Style = { base: {}, states: {} }
   if (!o || typeof o !== "object") return s
@@ -180,137 +115,18 @@ export interface Surface {
 
 /** The compiled widget as A2UI messages: one createSurface carrying its components and data model. */
 export function toA2UI(ir: IR, opts: { surfaceId?: string } = {}): unknown[] {
-  const s = toSurface(ir, opts)
-  return [{ version: "1.0", createSurface: s }]
+  return [{ version: "1.0", createSurface: toSurface(ir, opts) }]
 }
 
 export function toSurface(ir: IR, opts: { surfaceId?: string } = {}): Surface {
-  const comps: J[] = []
-  const used = new Set<string>()
-  const idFor = (n: IRNode) => {
-    let id = n.key
-    while (used.has(id)) id += "_"
-    used.add(id)
-    return id
-  }
-  const dataModel: J = {}
-  // state in a stable order (by id), so a round trip writes the same bytes
-  for (const [id, st] of Object.entries(ir.state).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))) if (st.default !== null && st.default !== undefined) dataModel[id] = st.default
-  for (const [name, rows] of Object.entries(ir.data)) dataModel[name] = rows
-
-  const emit = (n: IRNode, forcedId?: string): string => {
-    const id = forcedId ?? idFor(n)
-    const c: J = { id, component: a2uiName(n.type) }
-    comps.push(c) // parent before children: reads top-down like the source
-    const basic = BASIC[n.type]
-    const text = dyn(n.text)
-    const kids = n.children.filter((k) => k.type !== "data")
-    // the label: basic components each name it their own way
-    if (text !== undefined) {
-      if (n.type === "button") {
-        const lid = `${id}.label`
-        used.add(lid)
-        c.child = lid
-        comps.push({ id: lid, component: "Text", text })
-      } else if (basic && basic !== "Text" && basic !== "Card" && basic !== "Image" && basic !== "Icon") c.label = text
-      else c.text = text
-    }
-    if (n.props.sub !== undefined) c.sub = dyn(n.props.sub)
-    // the value: a #id is a binding to its place in the data model
-    if (n.id && !n.value) c.value = { "@path": `/${n.id}` }
-    else if (n.value) c.value = dyn(n.value)
-    if (n.id && n.value) c.state = n.id
-    if (n.type === "textarea") c.variant = "longText"
-    if (n.type === "password") c.variant = "obscured"
-    if (n.type === "radio") c.variant = "mutuallyExclusive"
-    if (n.type === "checks") c.variant = "multipleSelection"
-    if (n.type === "date") c.enableDate = true
-    if (n.type === "image" && n.props.src !== undefined) c.url = dyn(n.props.src)
-    if (n.type === "icon" && n.options?.[0]) c.name = n.options[0]
-    if (n.options) c.options = basic === "ChoicePicker" ? n.options.map((o) => ({ label: o, value: o })) : n.options
-    if (n.range) {
-      c.min = n.range[0]
-      c.max = n.range[1]
-    }
-    for (const [k, v] of Object.entries(n.props)) {
-      if (k === "sub" || (n.type === "image" && k === "src")) continue
-      // Jot's label: is the accessible name; A2UI's label is visible text
-      const key = k === "label" ? "ariaLabel" : HANDLED.has(k) ? `prop_${k}` : k
-      c[key] = dyn(v)
-    }
-    if (n.traits.length) c.traits = n.traits
-    // events: a button's first !after is basic's action; the rest (and every ?before) go in events
-    const evs = [...n.events]
-    if (n.type === "button") {
-      const i = evs.findIndex((e) => e.kind === "after")
-      if (i >= 0) {
-        c.action = { event: { name: evs[i].action } }
-        evs.splice(i, 1)
-      }
-    }
-    if (evs.length) c.events = evs.map((e) => (e.kind === "before" ? { name: e.action, approve: true } : { name: e.action }))
-    const st = styleOut(n.style)
-    if (st) c.style = st
-    if (Object.keys(n.parts).length) {
-      const p: J = {}
-      for (const [name, spec] of Object.entries(n.parts)) {
-        const x: J = { ...(styleOut(spec.style) ?? {}) }
-        if (spec.placement) x.placement = spec.placement
-        p[name] = x
-      }
-      c.parts = p
-    }
-    if (n.escape) {
-      c.lang = n.escape.lang
-      c.code = n.escape.source
-    }
-    if (n.type === "json") return id // spliced IR is its children
-    // children
-    if (n.bind && kids.length) {
-      let tpl: string
-      if (kids.length === 1) tpl = emit(kids[0])
-      else {
-        tpl = `${id}.item`
-        used.add(tpl)
-        const col: J = { id: tpl, component: "Column" }
-        comps.push(col)
-        col.children = kids.map((k) => emit(k))
-      }
-      c.children = { componentId: tpl, path: `/${n.bind}` }
-    } else if (n.bind) c.data = { "@path": `/${n.bind}` }
-    else if (n.type === "tabs") {
-      c.tabs = kids.map((t) => {
-        const tid = idFor(t)
-        const col: J = { id: tid, component: "Column", children: [] as string[] }
-        comps.push(col)
-        if (t.id) col.tabValue = t.id
-        if (t.props.icon) col.icon = t.props.icon
-        ;(col.children as string[]).push(...t.children.map((k) => emit(k)))
-        return { title: dyn(t.text) ?? "", child: tid }
-      })
-    } else if (n.type === "card" && kids.length) {
-      if (kids.length === 1) c.child = emit(kids[0])
-      else {
-        const bid = `${id}.body`
-        used.add(bid)
-        const col: J = { id: bid, component: "Column" }
-        comps.push(col)
-        c.child = bid
-        col.children = kids.map((k) => emit(k))
-      }
-    } else if (kids.length) c.children = kids.map((k) => emit(k))
-    return id
-  }
-
-  const tops = ir.nodes.filter((n) => n.type !== "data")
-  if (tops.length === 1) emit(tops[0], "root")
-  else if (tops.length > 1) {
-    const root: J = { id: "root", component: "Column" }
-    used.add("root")
-    comps.push(root)
-    root.children = tops.map((n) => emit(n))
-  }
-  return { surfaceId: opts.surfaceId ?? "jot", catalogId: JOT_CATALOG, dataModel, components: comps }
+  // the rows stay here: the compiler places each collection in the data model, and the rows go back in as they were
+  const data = ir.data ?? {}
+  const names = Object.keys(data)
+  const held: Record<string, null> = {}
+  for (const k of names) Object.defineProperty(held, k, { value: null, enumerable: true, writable: true, configurable: true })
+  const s = call<Surface>("jot_to_surface", JSON.stringify({ nodes: ir.nodes, state: ir.state, data: held }), JSON.stringify(opts))
+  for (const k of names) s.dataModel[k] = data[k]
+  return s
 }
 
 // ------------------------------------------------------------------ A2UI → IR
@@ -344,7 +160,8 @@ function typeOf(c: J): string {
   return name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase()
 }
 
-const HANDLED = new Set(["id", "component", "catalogId", "text", "label", "sub", "value", "state", "options", "min", "max", "traits", "action", "events", "style", "parts", "lang", "code", "children", "child", "tabs", "data", "variant", "enableDate", "url", "name", "tabValue"])
+/** fields the wire form gives a meaning; a prop of the same name goes as `prop_<name>` */
+const HANDLED = new Set(vocab.a2ui.fields)
 
 /** A2UI messages (or one surface) → the Jot IR the renderers draw. Unknown components keep their props. */
 export function fromA2UI(input: unknown[] | Surface): IR {

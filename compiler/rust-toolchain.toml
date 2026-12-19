@@ -1,0 +1,5 @@
+[toolchain]
+# pinned, so the .wasm CI builds is byte for byte the one committed
+channel = "1.92.0"
+targets = ["wasm32v1-none"]
+profile = "minimal"

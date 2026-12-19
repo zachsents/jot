@@ -1,0 +1,57 @@
+# The Jot compiler (compiler/, Rust): the .wasm every JS consumer loads (uploaded as an artifact first, so a
+# change's new .wasm is there to commit even while its goldens still differ), the tests and the golden corpus,
+# natively and through the JS loader, wasmtime and wasm3. The .wasm is committed (src/lang/jot.wasm, and
+# src/lang/jot-wasm.ts, which inlines it), so a deploy needs no Rust: the last step checks it's exactly what
+# this source builds.
+name: compiler
+
+on:
+  push:
+    paths: ["compiler/**", "src/lang/**", "scripts/wasm.ts", ".github/workflows/compiler.yml"]
+  pull_request:
+    paths: ["compiler/**", "src/lang/**", "scripts/wasm.ts", ".github/workflows/compiler.yml"]
+  workflow_dispatch:
+
+jobs:
+  compiler:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: compiler
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (compiler/rust-toolchain.toml)
+        run: rustup show && rustc --version && cargo --version
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            compiler/target
+          key: cargo-${{ hashFiles('compiler/rust-toolchain.toml', 'compiler/Cargo.toml', 'compiler/Cargo.lock') }}
+          restore-keys: cargo-
+      - name: Build the .wasm (into src/lang/jot.wasm)
+        run: sh build-wasm.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: jot-wasm
+          path: |
+            src/lang/jot.wasm
+            compiler/Cargo.lock
+      - name: Tests and the golden corpus
+        run: cargo test --locked --release --no-fail-fast -- --nocapture
+      - uses: oven-sh/setup-bun@v2
+      - name: Inline it (src/lang/jot-wasm.ts) as the JS loader reads it
+        working-directory: .
+        run: bun scripts/wasm.ts
+      - name: Through the JS loader it matches the golden corpus too
+        working-directory: .
+        run: bun scripts/golden.ts
+      - name: The same .wasm runs in wasmtime and wasm3
+        working-directory: .
+        run: |
+          python3 -m pip install --quiet wasmtime pywasm3
+          python3 compiler/tests/engines.py src/lang/jot.wasm
+      - name: What's committed is what this source builds
+        working-directory: .
+        run: git diff --exit-code --stat -- src/lang/jot.wasm src/lang/jot-wasm.ts

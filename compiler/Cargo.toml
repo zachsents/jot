@@ -1,0 +1,34 @@
+[package]
+name = "jot-compiler"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "The Jot compiler: Jot source to the widget IR (and A2UI), natively in Rust, as wasm, or over a C ABI."
+repository = "https://github.com/zachsents/jot"
+publish = false
+
+[lib]
+name = "jot"
+path = "src/lib.rs"
+# rlib: Rust (gpui). cdylib: the .wasm, and a shared library for Swift/C. staticlib: Swift/C, linked in.
+crate-type = ["rlib", "cdylib", "staticlib"]
+
+[features]
+default = ["std"]
+# std: off for the wasm build (core + alloc only, so it targets wasm32v1-none and loads in wasm3 too)
+std = []
+# serde: Serialize/Deserialize for Value and Compiled
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", default-features = false, features = ["alloc"], optional = true }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+dlmalloc = { version = "0.2", features = ["global"] }
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

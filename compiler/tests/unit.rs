@@ -1,0 +1,132 @@
+// The compiler's own unit tests (ported from the TypeScript compiler's src/lang/test.test.ts and a2ui.test.ts).
+
+use jot::{compile, js, to_a2ui, to_wire, Obj, Options, Value};
+
+fn stream(src: &str) -> jot::Compiled {
+    compile(src, &Options::default())
+}
+
+fn done(src: &str) -> jot::Compiled {
+    compile(src, &Options { final_: true, ..Default::default() })
+}
+
+fn node<'a>(c: &'a jot::Compiled, path: &[usize]) -> &'a Value {
+    let mut n = &c.ir.at("nodes").as_arr().unwrap()[path[0]];
+    for &i in &path[1..] {
+        n = &n.at("children").as_arr().unwrap()[i];
+    }
+    n
+}
+
+#[test]
+fn a_last_line_with_no_newline_is_partial_while_streaming_whole_once_final() {
+    let src = "card \"x\"\n  bar @rows x:month y:sales";
+    assert_eq!(node(&stream(src), &[0, 0]).at("partial"), &Value::Bool(true));
+    let d = done(src);
+    assert!(node(&d, &[0, 0]).at("partial").is_undefined());
+    assert!(node(&d, &[0]).at("partial").is_undefined());
+    // a document that ends inside a fence: final runs the fence to the end
+    let fenced = done("chart @rows\n  ```vega-lite\n  {}\n");
+    assert_eq!(node(&fenced, &[0]).at("escape").at("complete"), &Value::Bool(true));
+    assert!(node(&fenced, &[0]).at("partial").is_undefined());
+    assert_eq!(node(&stream("chart @rows\n  ```vega-lite\n  {}\n"), &[0]).at("escape").at("complete"), &Value::Bool(false));
+}
+
+#[test]
+fn every_prefix_compiles() {
+    let src = "def plan price:0\n  card ^text\n    stat \"{^price}\"\n    slot\nplan \"Pro\" price:20 tone:accent\n  button \"Go\" !go\nselect #g \"1\" | \"2\" > popup :above\n```json\n{\"type\": \"text\", \"text\": \"hi\"}\n```\n";
+    for (at, ch) in src.char_indices() {
+        let c = stream(&src[..at + ch.len_utf8()]);
+        assert!(c.ir.at("nodes").as_arr().is_some());
+    }
+}
+
+#[test]
+fn basic_components_keep_a2ui_basic_props() {
+    let c = stream("card \"Hi\"\n  text \"Hello {#name}\"\n  slider #n 1..10 =3 \"Count\"\n  button \"Go\" tone:accent !go\n");
+    let msgs = to_a2ui(&c.ir, None);
+    let s = msgs.as_arr().unwrap()[0].at("createSurface");
+    let comps = s.at("components").as_arr().unwrap();
+    let by = |t: &str| comps.iter().find(|c| c.at("component").as_str() == Some(t)).unwrap();
+    assert!(!by("Card").at("child").is_undefined());
+    let slider = by("Slider");
+    assert_eq!(slider.at("label"), &Value::str("Count"));
+    assert_eq!(slider.at("min"), &Value::Num(1.0));
+    assert_eq!(slider.at("max"), &Value::Num(10.0));
+    assert_eq!(slider.at("value").to_json(), r#"{"@path":"/n"}"#);
+    assert_eq!(by("Button").at("action").to_json(), r#"{"event":{"name":"go"}}"#);
+    let label = by("Button").at("child").as_str().unwrap();
+    assert_eq!(comps.iter().find(|c| c.at("id").as_str() == Some(label)).unwrap().at("text"), &Value::str("Go"));
+    assert_eq!(by("Text").at("text").to_json(), r#"{"@call":"formatString","args":{"value":"Hello ${/name}"}}"#);
+    assert_eq!(s.at("dataModel").at("n"), &Value::Num(3.0));
+}
+
+#[test]
+fn defs_expand_with_params_slots_and_local_ids() {
+    let c = done("def counter\n  row\n    slider #n 0..10\n    text \"{#n}\"\ncounter\ncounter #b\ncounter\n");
+    let ids: Vec<String> = c.ir.at("state").as_obj().unwrap().keys().cloned().collect();
+    assert_eq!(ids, ["counter1_n", "b", "b_n", "counter2_n"]);
+    let p = done("def plan price:0 per:\"mo\"\n  card ^text\n    stat \"{^price}\" \"per {^per}\"\n    slot\nplan \"Pro\" price:20 tone:accent\n  button \"Choose\"\n");
+    let card = node(&p, &[0]);
+    assert_eq!(card.at("def"), &Value::str("plan"));
+    assert_eq!(card.at("text").to_json(), r#"{"k":"str","v":"Pro"}"#);
+    assert_eq!(card.at("style").at("base").at("tone"), &Value::str("accent"));
+    assert_eq!(node(&p, &[0, 0]).at("text").to_json(), r#"{"k":"str","v":"20"}"#);
+    assert_eq!(node(&p, &[0, 1]).at("type"), &Value::str("button"));
+}
+
+#[test]
+fn to_wire_drops_keys_lines_and_empty_fields() {
+    let c = done("card \"Hi\"\n  text \"a\"\n");
+    assert_eq!(to_wire(&c.ir).to_json(), r#"{"type":"card","text":{"k":"str","v":"Hi"},"children":[{"type":"text","text":{"k":"str","v":"a"}}]}"#);
+}
+
+#[test]
+fn diagnostics_say_what_was_skipped() {
+    let c = done("card ~\n  blink\n  text \"x\" +nope :sideways\n");
+    let msgs: Vec<String> = c.report.at("diagnostics").as_arr().unwrap().iter().map(|d| d.at("message").text()).collect();
+    assert_eq!(msgs, ["unexpected '~' ignored", "unknown component 'blink', drawn as a box", "unknown behavior +nope", "unknown state :sideways"]);
+}
+
+#[test]
+fn host_data_and_data_fences() {
+    let mut data = Obj::new();
+    data.define("rows", Value::Arr(vec![Value::Num(1.0)]));
+    data.define("other", Value::Arr(vec![]));
+    let c = compile("data @rows\n  ```json\n  [{\"a\": 1}]\n  ```\nlist @rows\n  text ^a\n", &Options { data: Some(data), final_: true });
+    assert_eq!(c.ir.at("data").to_json(), r#"{"rows":[{"a":1}],"other":[]}"#);
+}
+
+#[test]
+fn javascript_numbers() {
+    for (x, s) in [
+        (0.0, "0"),
+        (-0.0, "0"),
+        (1.0, "1"),
+        (0.1, "0.1"),
+        (2.5, "2.5"),
+        (1e21, "1e+21"),
+        (1e20, "100000000000000000000"),
+        (123456789012345680000.0, "123456789012345680000"),
+        (1e-7, "1e-7"),
+        (0.000001, "0.000001"),
+        (1.5e-10, "1.5e-10"),
+        (333333333333333300000.0, "333333333333333300000"),
+        (f64::NAN, "NaN"),
+    ] {
+        assert_eq!(js::num_to_string(x), s);
+    }
+}
+
+#[test]
+fn javascript_object_key_order() {
+    let mut o = Obj::new();
+    for k in ["b", "2", "a", "1", "01", "__proto__"] {
+        o.set(k, Value::Num(1.0));
+    }
+    o.define("__proto__", Value::Num(2.0));
+    let keys: Vec<&String> = o.keys().collect();
+    assert_eq!(keys, ["1", "2", "b", "a", "01", "__proto__"]);
+    let parsed = jot::json::parse(r#"{"b":1,"2":2,"a":3,"1":4,"__proto__":5,"b":6}"#).unwrap();
+    assert_eq!(parsed.to_json(), r#"{"1":4,"2":2,"b":6,"a":3,"__proto__":5}"#);
+}

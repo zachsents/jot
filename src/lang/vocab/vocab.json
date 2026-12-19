@@ -15,6 +15,7 @@
     "section": {
       "family": "layout",
       "doc": "a titled group inside a card: `section \"Network\"`",
+      "a2ui": "Section",
       "parts": ["title"],
       "platforms": {
         "gpui": ["native", "div + title"],
@@ -44,6 +45,7 @@
     "grid": {
       "family": "layout",
       "doc": "a grid: `grid cols:3 gap:2`",
+      "a2ui": "Grid",
       "platforms": {
         "gpui": ["native", "taffy grid"],
         "swiftui": ["native", "LazyVGrid / Grid"]
@@ -63,6 +65,7 @@
     "spacer": {
       "family": "layout",
       "doc": "pushes siblings apart: `row` → `text \"a\"`, `spacer`, `text \"b\"`",
+      "a2ui": "Spacer",
       "platforms": {
         "gpui": ["native", "flex_grow div"],
         "swiftui": ["native", "Spacer"]
@@ -81,6 +84,7 @@
     "title": {
       "family": "content",
       "doc": "a heading: `title \"Aurora\"`",
+      "a2ui": "Title",
       "platforms": {
         "gpui": ["native", "text_xl"],
         "swiftui": ["native", "Text .font(.title3)"]
@@ -89,6 +93,7 @@
     "badge": {
       "family": "content",
       "doc": "a small label: `badge \"New\" tone:accent icon:sparkle`",
+      "a2ui": "Badge",
       "platforms": {
         "gpui": ["native", "div pill"],
         "swiftui": ["native", "Text in a Capsule"]
@@ -107,6 +112,7 @@
     "avatar": {
       "family": "content",
       "doc": "an image url, emoji or initials: `avatar ^photo` / `avatar \"Zach Sents\"`",
+      "a2ui": "Avatar",
       "sdk": "avatar",
       "platforms": {
         "gpui": ["native", "ui-sdk-gpui Avatar"],
@@ -126,6 +132,7 @@
     "stat": {
       "family": "content",
       "doc": "a label over a big value: `stat \"Revenue\" \"$12.4k\" delta:4.2`",
+      "a2ui": "Stat",
       "platforms": {
         "gpui": ["native", "two texts"],
         "swiftui": ["native", "VStack of Texts"]
@@ -134,6 +141,7 @@
     "kbd": {
       "family": "content",
       "doc": "a key cap: `kbd \"⌘K\"`",
+      "a2ui": "Kbd",
       "platforms": {
         "gpui": ["native", "bordered mono text"],
         "swiftui": ["native", "Text in a bordered RoundedRectangle"]
@@ -142,6 +150,7 @@
     "link": {
       "family": "content",
       "doc": "a link; external links open in a new tab: `link \"Docs\" href:\"https://ui-sdk.dev\"`",
+      "a2ui": "Link",
       "platforms": {
         "gpui": ["native", "a pressable text that opens the URL"],
         "swiftui": ["native", "Link"]
@@ -163,6 +172,7 @@
       "family": "forms",
       "state": "boolean",
       "doc": "a button that stays pressed; `icon:` for an icon-only one: `toggle #pin \"Pin\" icon:star`",
+      "a2ui": "Toggle",
       "sdk": "toggle",
       "platforms": {
         "web": ["native", "@ui-sdk/web ui-toggle"],
@@ -173,6 +183,7 @@
       "family": "forms",
       "state": "boolean",
       "doc": "an on/off switch beside its label: `switch #wifi \"Wi-Fi\" =on`",
+      "a2ui": "Switch",
       "parts": ["thumb"],
       "sdk": "switch",
       "platforms": {
@@ -210,6 +221,7 @@
       "family": "forms",
       "state": "string",
       "doc": "a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`",
+      "a2ui": "Segmented",
       "parts": ["item", "indicator"],
       "sdk": "segmented-control",
       "platforms": {
@@ -221,6 +233,7 @@
       "family": "forms",
       "state": "string",
       "doc": "a select from options, children `item`s or a bound `@collection`; `multiple`, `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
+      "a2ui": "Select",
       "parts": ["trigger", "popup", "item"],
       "sdk": "select",
       "platforms": {
@@ -244,6 +257,7 @@
     "tab": {
       "family": "controls",
       "doc": "one tab and its panel: `tab \"Activity\" icon:bell badge:3`",
+      "a2ui": "Tab",
       "platforms": {
         "gpui": ["native", "ui-sdk-gpui Tabs tab"],
         "swiftui": ["native", "a tab item"]
@@ -266,6 +280,7 @@
       "family": "forms",
       "state": "number",
       "doc": "stars; `max:` (5), `readonly`, or a value expression to show one: `rating #stars =4`",
+      "a2ui": "Rating",
       "parts": ["star"],
       "sdk": "rating",
       "platforms": {
@@ -276,6 +291,7 @@
     "meter": {
       "family": "controls",
       "doc": "a meter, 0..1 or `max:`: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"`",
+      "a2ui": "Meter",
       "parts": ["track", "indicator"],
       "sdk": "meter",
       "platforms": {
@@ -286,6 +302,7 @@
     "progress": {
       "family": "controls",
       "doc": "progress, 0..1 (or a percentage); no value is indeterminate: `progress #pct / 100 tone:accent`",
+      "a2ui": "Progress",
       "parts": ["track", "indicator"],
       "sdk": "progress",
       "platforms": {
@@ -297,6 +314,7 @@
       "family": "controls",
       "state": "boolean",
       "doc": "a trigger and a popup of any content: `popover \"Filters\" icon:settings > popup :below`",
+      "a2ui": "Popover",
       "parts": ["trigger", "popup"],
       "sdk": "popover",
       "platforms": {
@@ -308,6 +326,7 @@
       "family": "controls",
       "state": "boolean",
       "doc": "a menu button; children are `item`s (nested items are submenus), `divider`s, `checkbox` items: `menu icon:more label:\"Actions\"`",
+      "a2ui": "Menu",
       "parts": ["trigger", "popup", "item"],
       "sdk": "menu",
       "platforms": {
@@ -318,6 +337,7 @@
     "item": {
       "family": "content",
       "doc": "an item in a menu, list, accordion or tree: `item \"Copy\" icon:copy !copy`",
+      "a2ui": "Item",
       "platforms": {
         "gpui": ["native", "a row"],
         "swiftui": ["native", "a row / Button"]
@@ -327,6 +347,7 @@
       "family": "controls",
       "state": "boolean",
       "doc": "a panel shown while its #id is true; pair with `+dismissable` and a `button toggles:#id`: `panel #help +dismissable > popup :below`",
+      "a2ui": "Panel",
       "platforms": {
         "gpui": ["native", "a deferred overlay"],
         "swiftui": ["native", "an overlay / popover"]
@@ -348,6 +369,7 @@
     "shader": {
       "escape": ["wgsl"],
       "doc": "a WGSL fragment shader: `fn frag(uv: vec2f) -> vec4f`; uniforms u.time u.mouse u.res + every numeric #id",
+      "a2ui": "Shader",
       "platforms": {
         "web": ["native", "WebGPU; a poster when WebGPU is unavailable"],
         "swiftui": ["degraded", "WGSL must be translated to MSL (naga/tint) and drawn in an MTKView"],
@@ -357,6 +379,7 @@
     "canvas": {
       "escape": ["js", "javascript"],
       "doc": "a sandboxed draw script with a tiny draw API",
+      "a2ui": "Canvas",
       "platforms": {
         "web": ["native", "OffscreenCanvas in a sandboxed Worker"],
         "swiftui": ["degraded", "Canvas view; the script runs in JavaScriptCore"],
@@ -366,6 +389,7 @@
     "chart": {
       "escape": ["vega-lite", "vegalite", "json"],
       "doc": "a Vega-Lite spec; `@collection` fills its data",
+      "a2ui": "Chart",
       "platforms": {
         "web": ["native", "Vega-Lite via vega-embed"],
         "swiftui": ["degraded", "Swift Charts covers line/bar/area/point marks; other specs need Vega in a web view"],
@@ -374,11 +398,13 @@
     },
     "data": {
       "escape": ["json"],
-      "doc": "`data @name` + a JSON fence: a collection"
+      "doc": "`data @name` + a JSON fence: a collection",
+      "a2ui": "Data"
     },
     "html": {
       "escape": ["html"],
       "doc": "raw HTML",
+      "a2ui": "Html",
       "platforms": {
         "web": ["native", "sanitized HTML"],
         "swiftui": ["degraded", "a WKWebView island"],
@@ -387,11 +413,13 @@
     },
     "json": {
       "escape": ["json"],
-      "doc": "a raw widget-IR node in JSON"
+      "doc": "a raw widget-IR node in JSON",
+      "a2ui": "Json"
     },
     "style": {
       "escape": ["css"],
       "doc": "CSS scoped to this widget",
+      "a2ui": "Style",
       "platforms": {
         "web": ["native", "scoped stylesheet"],
         "swiftui": ["degraded", "only declarations that map to tokens (color, padding, radius, gap) apply"],
@@ -401,6 +429,7 @@
     "logic": {
       "escape": ["js", "javascript"],
       "doc": "sandboxed JS that may only read and write this widget's state",
+      "a2ui": "Logic",
       "platforms": {
         "web": ["native", "a Worker with no DOM and no network"],
         "swiftui": ["degraded", "JavaScriptCore context with the same API"],
@@ -410,6 +439,7 @@
     "table": {
       "family": "data",
       "doc": "a data grid over `@rows`; children `column \"Name\" ^field` (a column's own children are its cell template). Flags: `select` (checkbox column), props `sort:#s` `filter:#q` `limit:`, `h:` for a scrolling height; `!sort` `!select` `!activate` `!copy`. `table @people #picked select sort:#by filter:#q h:[360px]`",
+      "a2ui": "Table",
       "impl": "self",
       "behaviors": ["createGridFocus", "byCell", "createCellRange", "byCellRange", "cellsToText", "createSelection", "createVirtualizer"],
       "collection": true,
@@ -434,6 +464,7 @@
     "bars": {
       "family": "data",
       "doc": "a bar chart: `x:` category, `y:` value; `color:field` groups (add `stack` to stack), `horizontal` flips it; `h:` height. `bars @sales x:month y:revenue color:region stack h:[220px]`",
+      "a2ui": "Bars",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -445,6 +476,7 @@
     "lines": {
       "family": "data",
       "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series. `lines @visits x:day y:count color:source`",
+      "a2ui": "Lines",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -456,6 +488,7 @@
     "area": {
       "family": "data",
       "doc": "an area chart, like `lines`; `stack` stacks the series. `area @usage x:day y:gb color:plan stack`",
+      "a2ui": "Area",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -467,6 +500,7 @@
     "scatter": {
       "family": "data",
       "doc": "a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size. `scatter @cars x:hp y:mpg color:origin`",
+      "a2ui": "Scatter",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -478,6 +512,7 @@
     "donut": {
       "family": "data",
       "doc": "a donut chart: `theta:` the value, `color:` the category (or `y:` / `x:`). `donut @share theta:value color:browser`",
+      "a2ui": "Donut",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -489,6 +524,7 @@
     "histogram": {
       "family": "data",
       "doc": "a histogram of one numeric field: `x:` the field, `bins:` how many. `histogram @orders x:total bins:20`",
+      "a2ui": "Histogram",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -500,6 +536,7 @@
     "sparkline": {
       "family": "data",
       "doc": "a tiny line with no axes for a trend inline: `y:` the value (`x:` optional, else the row order); `area` fills under it. `sparkline @trend y:v tone:positive`",
+      "a2ui": "Sparkline",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -511,6 +548,7 @@
     "heatmap": {
       "family": "data",
       "doc": "a calendar heatmap: one square per day by week (columns) and weekday (rows), shaded by `y:`. `heatmap @days x:date y:count tone:positive`",
+      "a2ui": "Heatmap",
       "impl": "self",
       "behaviors": ["vega-lite"],
       "platforms": {
@@ -547,6 +585,7 @@
     "empty": {
       "family": "data",
       "doc": "an empty state: a title, a description, `icon:`; children are its actions. `empty \"No results\" \"Try another search\" icon:search`",
+      "a2ui": "Empty",
       "impl": "self",
       "platforms": {
         "web": ["native", "a status region with an icon, title and actions"],
@@ -557,6 +596,7 @@
     "avatars": {
       "family": "data",
       "doc": "an overlapping group of avatars from `@people` (each row's `avatar`/`photo`/`image` or its `name` initials), `max:4` then +N. `avatars @team max:4`",
+      "a2ui": "Avatars",
       "impl": "self",
       "collection": true,
       "platforms": {
@@ -568,6 +608,7 @@
     "kv": {
       "family": "data",
       "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value). `kv` + `item \"Plan\" \"Pro\"`",
+      "a2ui": "Kv",
       "impl": "self",
       "platforms": {
         "web": ["native", "a <dl> of <dt>/<dd> pairs in two columns"],
@@ -581,6 +622,7 @@
       "collection": true,
       "parts": ["input", "popup", "item", "chip"],
       "doc": "type to filter, then choose: options from `a | b`, `item` children, `section \"Group\"` children or `@rows` (`^label`/`^name`); `multiple` shows chips, `creatable` offers the query; `!action` on choose. `combobox #fruit \"Fruit\" apple | banana | cherry !pick`",
+      "a2ui": "Combobox",
       "platforms": {
         "swiftui": ["degraded", "no combobox: a TextField with a filtered List in a popover (iPhone: a sheet); `multiple` chips are a custom flow layout"]
       }
@@ -591,6 +633,7 @@
       "collection": true,
       "parts": ["input", "popup", "item"],
       "doc": "free text with suggestions (`a | b`, `item` children or `@rows`); the value is the text, `!action` on choosing a suggestion or Enter. `autocomplete #city \"City\" Lisbon | Porto | Faro !go`",
+      "a2ui": "Autocomplete",
       "platforms": {
         "swiftui": ["degraded", "TextField + textInputSuggestions on macOS 15+; on iPhone a List under the field"]
       }
@@ -601,6 +644,7 @@
       "collection": true,
       "parts": ["item", "group"],
       "doc": "an inline list to choose one (or several with `multiple`); type to jump, `section \"Group\"` children group options. `listbox #size \"Size\" small | medium | large !pick`",
+      "a2ui": "Listbox",
       "platforms": {
         "swiftui": ["native", "List(selection:) with Section; macOS has typeahead, iPhone has none"]
       }
@@ -610,6 +654,7 @@
       "sdk": "command",
       "parts": ["input", "item", "group"],
       "doc": "a command palette: a search field over `item \"Label\" icon:x shortcut:\"mod+k\" !action` children, grouped by `section \"Group\"`; running an item fires its `!action` (and the palette's). Works inline or in a dialog. `command \"Search commands…\"`",
+      "a2ui": "Command",
       "platforms": {
         "swiftui": ["degraded", "a .searchable List in a sheet; shortcuts via .keyboardShortcut; no fuzzy ranking"]
       }
@@ -620,6 +665,7 @@
       "collection": true,
       "parts": ["item", "label"],
       "doc": "a tree: nested `item \"Label\"` children (`open` starts expanded) or `@rows` with a `children` field; arrows expand and collapse, `#id` holds the selection (or the checked values with `checks`); `+sortable` drags rows and nests them (createTreeReorder). `tree #file @files checks +sortable !open`",
+      "a2ui": "Tree",
       "platforms": {
         "swiftui": ["degraded", "OutlineGroup / List(children:) draws it; tri-state checks are custom Toggles; onMove can't nest, so +sortable only reorders siblings"]
       }
@@ -630,6 +676,7 @@
       "collection": true,
       "parts": ["input", "popup", "item"],
       "doc": "a message field where typing the trigger (`trigger:@`, default `@`) opens a menu of `@rows` or `item` children; a `section \"/\"` child adds a trigger of its own. `!action` on choose. `mention #msg \"Message\" trigger:@ @people !mention`",
+      "a2ui": "Mention",
       "platforms": {
         "swiftui": ["degraded", "TextEditor with a custom popover anchored at the caret (no caret-rect API on iOS: placed under the field)"]
       }
@@ -640,6 +687,7 @@
       "collection": true,
       "parts": ["row", "bar", "axis"],
       "doc": "a timing waterfall over `@spans` rows with `^start` `^end` (ms) and `^label` (`^parent` nests); arrows move, Enter selects a span into `#id` and fires `!action`. `waterfall #span @spans !inspect`",
+      "a2ui": "Waterfall",
       "platforms": {
         "swiftui": ["degraded", "Swift Charts BarMark(xStart:xEnd:y:) draws it; no treegrid keyboard, rows don't collapse"]
       }
@@ -649,6 +697,7 @@
       "sdk": "pagination",
       "parts": ["item", "current"],
       "doc": "page links with previous and next; `#id` holds the page (from 1), `pages:` the count (or `total:` and `size:`). `pagination #page pages:12 !page`",
+      "a2ui": "Pagination",
       "platforms": {
         "swiftui": ["degraded", "no pagination control: an HStack of Buttons with the same range"]
       }
@@ -659,30 +708,35 @@
       "collection": true,
       "parts": ["item", "marker"],
       "doc": "events on a line: `event \"Title\" \"detail\" time:\"9:41\" status:current icon:check` children, or `@rows` (`^title` `^detail` `^time` `^status`); `horizontal` runs it sideways. `timeline \"Activity\"`",
+      "a2ui": "Timeline",
       "platforms": {
         "swiftui": ["degraded", "a VStack with drawn markers and connectors; no roving focus between events"]
       }
     },
     "event": {
       "family": "lists",
-      "doc": "an event on a timeline: `event \"Deployed\" \"v2.4.1 is live\" time:\"2:32 PM\" status:complete`"
+      "doc": "an event on a timeline: `event \"Deployed\" \"v2.4.1 is live\" time:\"2:32 PM\" status:complete`",
+      "a2ui": "Event"
     },
     "stepper": {
       "family": "lists",
       "sdk": "stepper",
       "parts": ["item", "panel", "indicator"],
       "doc": "steps in order: `step \"Title\" \"desc\"` children whose children are each step's panel, with Back and Next (`finish:\"Place order\"` on the last); `#id` holds the current step, `!action` on each change. `stepper #step`",
+      "a2ui": "Stepper",
       "platforms": {
         "swiftui": ["degraded", "SwiftUI's Stepper is a +/- number control: a custom step header over a paged TabView"]
       }
     },
     "step": {
       "family": "lists",
-      "doc": "a step of a stepper; its children are its panel: `step \"Payment\" \"Card or wallet\"`"
+      "doc": "a step of a stepper; its children are its panel: `step \"Payment\" \"Card or wallet\"`",
+      "a2ui": "Step"
     },
     "stack": {
       "family": "layout",
       "doc": "children layered on top of each other (the last on top): `stack h:[200px]`",
+      "a2ui": "Stack",
       "platforms": {
         "gpui": ["native", "absolute children in a relative div"],
         "swiftui": ["native", "ZStack"]
@@ -691,6 +745,7 @@
     "wrap": {
       "family": "layout",
       "doc": "a row that wraps: `wrap gap:1` (tags, chips)",
+      "a2ui": "Wrap",
       "platforms": {
         "gpui": ["native", "flex_wrap"],
         "swiftui": ["degraded", "no wrapping HStack: a custom Layout (FlowLayout)"]
@@ -699,6 +754,7 @@
     "heading": {
       "family": "content",
       "doc": "a section heading: `heading \"Recent\"`",
+      "a2ui": "Heading",
       "platforms": {
         "gpui": ["native", "text_lg"],
         "swiftui": ["native", "Text .font(.headline)"]
@@ -707,6 +763,7 @@
     "caption": {
       "family": "content",
       "doc": "small secondary text: `caption \"Updated 2m ago\"`",
+      "a2ui": "Caption",
       "platforms": {
         "gpui": ["native", "text_xs muted"],
         "swiftui": ["native", "Text .font(.caption)"]
@@ -715,6 +772,7 @@
     "code": {
       "family": "content",
       "doc": "inline code: `code \"npm i jot\"`",
+      "a2ui": "Code",
       "platforms": {
         "gpui": ["native", "mono text"],
         "swiftui": ["native", "Text .monospaced()"]
@@ -754,7 +812,8 @@
         "web": ["native", "@ui-sdk/web ui-number-input"],
         "swiftui": ["degraded", "TextField(value:format:) beside a Stepper; no scrub gesture (a DragGesture on the label can add one)"]
       },
-      "doc": "a number field with − and + buttons, arrow keys and a drag-to-scrub label; a range clamps it, `step:`, `unit:`: `number #qty \"Quantity\" 0..99 =1 step:1`"
+      "doc": "a number field with − and + buttons, arrow keys and a drag-to-scrub label; a range clamps it, `step:`, `unit:`: `number #qty \"Quantity\" 0..99 =1 step:1`",
+      "a2ui": "Number"
     },
     "otp": {
       "family": "forms",
@@ -765,7 +824,8 @@
         "web": ["native", "@ui-sdk/web ui-otp-input"],
         "swiftui": ["degraded", "no OTP control: one TextField with .textContentType(.oneTimeCode) drawn as boxes; autofill from Messages still works"]
       },
-      "doc": "a one-time code in boxes; `length:` (6), `letters` or `alphanumeric`; filling every box fires its events: `otp #code length:6 !verify`"
+      "doc": "a one-time code in boxes; `length:` (6), `letters` or `alphanumeric`; filling every box fires its events: `otp #code length:6 !verify`",
+      "a2ui": "Otp"
     },
     "tokens": {
       "family": "forms",
@@ -776,7 +836,8 @@
         "web": ["native", "@ui-sdk/web ui-token-input"],
         "swiftui": ["degraded", "no token field on iOS (macOS has NSTokenField via NSViewRepresentable): chips in a flow layout before a TextField"]
       },
-      "doc": "tag entry: type and press Enter or a comma to add a tag, Backspace or × removes one; its value is a list; options are the starting tags: `tokens #tags \"Tags\" design | research`"
+      "doc": "tag entry: type and press Enter or a comma to add a tag, Backspace or × removes one; its value is a list; options are the starting tags: `tokens #tags \"Tags\" design | research`",
+      "a2ui": "Tokens"
     },
     "file": {
       "family": "forms",
@@ -786,7 +847,8 @@
         "web": ["native", "@ui-sdk/web ui-file-input"],
         "swiftui": ["degraded", "fileImporter(isPresented:allowedContentTypes:) behind a button, and dropDestination on iPad and Mac; iPhone has no drop zone"]
       },
-      "doc": "files from a drop zone, a paste or the picker, listed with remove buttons; `accept:\"image/*,.pdf\"`, `multiple`, `max:` files, `size:` max bytes; its value is a list of { name size type }: `file #docs \"Attachments\" accept:\".pdf,image/*\" multiple`"
+      "doc": "files from a drop zone, a paste or the picker, listed with remove buttons; `accept:\"image/*,.pdf\"`, `multiple`, `max:` files, `size:` max bytes; its value is a list of { name size type }: `file #docs \"Attachments\" accept:\".pdf,image/*\" multiple`",
+      "a2ui": "File"
     },
     "color": {
       "family": "forms",
@@ -797,7 +859,8 @@
         "web": ["native", "@ui-sdk/web ui-color-picker"],
         "swiftui": ["degraded", "ColorPicker opens the system color panel; no inline area, hue slider or preset row"]
       },
-      "doc": "a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex: `color #brand \"Brand\" =\"#3a63f0\"`"
+      "doc": "a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex: `color #brand \"Brand\" =\"#3a63f0\"`",
+      "a2ui": "Color"
     },
     "cropper": {
       "family": "forms",
@@ -807,7 +870,8 @@
         "web": ["native", "@ui-sdk/web ui-image-cropper"],
         "swiftui": ["degraded", "no cropper view: the image under a draggable, resizable overlay built from gestures; keyboard nudging needs focusable() + onKeyPress"]
       },
-      "doc": "crop an image: drag or arrow-key the selection, resize from its handles, zoom, rotate and flip; `src:`, `aspect:1`, `circle`, `frame` (pan the image under a fixed frame); its value is the crop { x y width height rotation flipX flipY }: `cropper #crop src:\"https://…/photo.jpg\" aspect:1 circle`"
+      "doc": "crop an image: drag or arrow-key the selection, resize from its handles, zoom, rotate and flip; `src:`, `aspect:1`, `circle`, `frame` (pan the image under a fixed frame); its value is the crop { x y width height rotation flipX flipY }: `cropper #crop src:\"https://…/photo.jpg\" aspect:1 circle`",
+      "a2ui": "Cropper"
     },
     "field": {
       "family": "forms",
@@ -817,7 +881,8 @@
         "web": ["native", "@ui-sdk/web ui-field"],
         "swiftui": ["degraded", "LabeledContent in a Form, with the message as a Text below; no native constraint validation, so `required`/`kind:email` checks run in Swift"]
       },
-      "doc": "labels, describes and validates the control inside it: errors show after a submit attempt or when you leave a filled field, from the browser's checks (`required`, `kind:email`) or from `error:\"…\"` / `error:#id`; a `?submit`/`!submit` button waits until every field is valid: `field \"Email\" \"We never share it\"` with `input #email kind:email required` inside"
+      "doc": "labels, describes and validates the control inside it: errors show after a submit attempt or when you leave a filled field, from the browser's checks (`required`, `kind:email`) or from `error:\"…\"` / `error:#id`; a `?submit`/`!submit` button waits until every field is valid: `field \"Email\" \"We never share it\"` with `input #email kind:email required` inside",
+      "a2ui": "Field"
     },
     "fieldset": {
       "family": "forms",
@@ -837,7 +902,8 @@
         "web": ["native", "@ui-sdk/web ui-label"],
         "swiftui": ["native", "Text, or the title of a LabeledContent"]
       },
-      "doc": "a form label; `for:#id` names that control and a press on it reaches it: `label \"Plan\" for:#plan`"
+      "doc": "a form label; `for:#id` names that control and a press on it reaches it: `label \"Plan\" for:#plan`",
+      "a2ui": "Label"
     },
     "radio": {
       "family": "forms",
@@ -874,7 +940,8 @@
         "web": ["native", "@ui-sdk/web ui-toggle-group"],
         "swiftui": ["degraded", "an HStack of Toggle(.button)s sharing one value; no single tab stop or arrow keys"]
       },
-      "doc": "a row of toggle buttons with one tab stop; an option that names an icon draws it (named by its tooltip); one pressed (its value) or `multiple` (a list): `toggles #fmt bold | italic | underline multiple`"
+      "doc": "a row of toggle buttons with one tab stop; an option that names an icon draws it (named by its tooltip); one pressed (its value) or `multiple` (a list): `toggles #fmt bold | italic | underline multiple`",
+      "a2ui": "Toggles"
     },
     "date": {
       "family": "forms",
@@ -922,7 +989,8 @@
         "web": ["native", "@ui-sdk/web ui-calendar"],
         "swiftui": ["degraded", "DatePicker(.graphical) for one date, MultiDatePicker for `mode:multiple`; a range has no native control (custom grid)"]
       },
-      "doc": "a month grid; `mode:range` (a [start, end] list) or `mode:multiple` (a list), `months:2`, `min:` `max:`: `calendar #stay mode:range months:2`"
+      "doc": "a month grid; `mode:range` (a [start, end] list) or `mode:multiple` (a list), `months:2`, `min:` `max:`: `calendar #stay mode:range months:2`",
+      "a2ui": "Calendar"
     },
     "dialog": {
       "family": "overlays",
@@ -930,6 +998,7 @@
       "state": "boolean",
       "parts": ["trigger", "backdrop", "popup", "title", "body"],
       "doc": "a modal dialog: title, description, children are its body; opened by `trigger:\"…\"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it. `dialog #edit \"Edit profile\" \"Saved to your account\" trigger:\"Edit\"`",
+      "a2ui": "Dialog",
       "platforms": {
         "swiftui": ["native", ".sheet / .alert presentation; the body is a VStack, focus trapping is the system's"]
       }
@@ -940,6 +1009,7 @@
       "state": "boolean",
       "parts": ["trigger", "backdrop", "popup", "title", "confirm", "cancel"],
       "doc": "a confirm/cancel alert dialog; confirming fires its events (`?x` waits for approval). `alert #del \"Delete file?\" \"This can't be undone\" confirm:\"Delete\" tone:danger ?delete`",
+      "a2ui": "Alert",
       "platforms": {
         "swiftui": ["native", ".confirmationDialog / .alert with a destructive Button role"]
       }
@@ -950,6 +1020,7 @@
       "state": "boolean",
       "parts": ["trigger", "backdrop", "popup", "handle", "title", "body"],
       "doc": "a sheet from an edge (`side:bottom|right|left|top`), drag to dismiss, `snap:[0.5,1]` snap points; children are its body. `drawer #cart \"Cart\" side:right trigger:\"Cart\"`",
+      "a2ui": "Drawer",
       "platforms": {
         "swiftui": ["degraded", "bottom: .sheet with .presentationDetents for snap points; side drawers have no system sheet and slide in as an overlay"]
       }
@@ -959,6 +1030,7 @@
       "sdk": "tooltip",
       "parts": ["popup"],
       "doc": "a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip \"Copy link\"` + child `button icon:copy !copy`; or `tip:\"…\"` on any element: `stat \"Revenue\" \"$12.4k\" tip:\"Last 30 days\"`",
+      "a2ui": "Tooltip",
       "platforms": {
         "swiftui": ["degraded", ".help() on macOS; iOS has no hover tooltip, it shows on long press via .contextMenu preview"]
       }
@@ -968,6 +1040,7 @@
       "sdk": "hover-card",
       "parts": ["trigger", "popup"],
       "doc": "a link that previews its children in a card while the pointer rests on it. `hovercard \"Ada Lovelace\" href:\"/people/ada\"`",
+      "a2ui": "Hovercard",
       "platforms": {
         "swiftui": ["degraded", "macOS: .popover on hover via onHover; iOS has no hover, the link just follows"]
       }
@@ -978,6 +1051,7 @@
       "state": "boolean",
       "parts": ["popup", "title", "action"],
       "doc": "a notification that shows when its #id turns true (then resets it); `action:\"Undo\"` + `!undo`, `sticky`, `duration:6000`. `toast #saved \"Saved\" \"Your changes are live\" tone:positive`",
+      "a2ui": "Toast",
       "platforms": {
         "swiftui": ["degraded", "no system toast: an overlay banner with a timer and an accessibility announcement"]
       }
@@ -987,6 +1061,7 @@
       "sdk": "accordion",
       "parts": ["item", "trigger", "panel"],
       "doc": "stacked disclosures: `item \"Title\"` children whose own children are the panel; `multiple`; `#open` holds the open titles. `accordion #open multiple =Shipping`",
+      "a2ui": "Accordion",
       "platforms": {
         "swiftui": ["native", "DisclosureGroup per item (a Bool per item; single-open is managed by Jot)"]
       }
@@ -997,6 +1072,7 @@
       "state": "boolean",
       "parts": ["trigger", "panel"],
       "doc": "one disclosure: a trigger and a body that shows while #id is true. `collapsible #more \"Show details\"`",
+      "a2ui": "Collapsible",
       "platforms": {
         "swiftui": ["native", "DisclosureGroup(isExpanded:)"]
       }
@@ -1008,6 +1084,7 @@
       "collection": true,
       "parts": ["slide", "prev", "next", "indicator"],
       "doc": "slides with previous/next, indicators and autoplay (`play:5` seconds, `loop`, `per:2`); children are slides, or one slide per row of `@collection`; `#page` from 1. `carousel @photos \"Featured\" play:5`",
+      "a2ui": "Carousel",
       "platforms": {
         "swiftui": ["degraded", "TabView(.page) or a paging ScrollView; autoplay is a timer, indicators are the page dots"]
       }
@@ -1017,6 +1094,7 @@
       "sdk": "navigation-menu",
       "parts": ["trigger", "popup", "link"],
       "doc": "site navigation: `item \"Products\"` children whose `link \"Title\" \"Blurb\" href:\"…\"` children open in a flyout; `link` children are top-level links. `nav \"Main\"`",
+      "a2ui": "Nav",
       "platforms": {
         "swiftui": ["degraded", "no flyout navigation bar: a Menu per item, or NavigationSplitView's sidebar"]
       }
@@ -1026,6 +1104,7 @@
       "sdk": "menubar",
       "parts": ["trigger", "popup", "item"],
       "doc": "an app menu bar: `menu \"File\"` children each holding `item \"New\" shortcut:\"⌘N\" !new`, `divider`, nested items (submenus), `checkbox` items. `menubar \"App\"`",
+      "a2ui": "Menubar",
       "platforms": {
         "swiftui": ["degraded", "macOS: CommandMenu in the system menu bar; iOS: a row of Menu buttons"]
       }
@@ -1035,6 +1114,7 @@
       "sdk": "toolbar",
       "parts": ["separator"],
       "doc": "a row of buttons, toggles, menus and `divider`s with one Tab stop and arrow keys between them (`vertical`). `toolbar \"Formatting\"`",
+      "a2ui": "Toolbar",
       "platforms": {
         "swiftui": ["degraded", "an HStack in .toolbar; one-tab-stop arrow navigation needs focusable() + onMoveCommand"]
       }
@@ -1044,6 +1124,7 @@
       "sdk": "scroll-area",
       "parts": ["scrollbar", "thumb"],
       "doc": "a scrolling region with slim custom scrollbars; give it `h:`; `stick` keeps the end in view as content grows. `scroll h:[240px]`",
+      "a2ui": "Scroll",
       "platforms": {
         "swiftui": ["native", "ScrollView (system scrollbars); `stick` is defaultScrollAnchor(.bottom)"]
       }
@@ -1054,13 +1135,15 @@
       "state": "order",
       "parts": ["pane", "handle"],
       "doc": "resizable panes: `pane` children with `size:30` (percent) `min:20` `collapse`; drag or arrow-key the handles (`vertical`); `!resize` on release, `#layout` holds the sizes. `split h:[280px]`",
+      "a2ui": "Split",
       "platforms": {
         "swiftui": ["degraded", "HSplitView/VSplitView on macOS; iOS has no resizable split (NavigationSplitView columns are fixed)"]
       }
     },
     "pane": {
       "family": "overlays",
-      "doc": "one pane of a `split`: `pane \"Files\" size:30 min:20`; its children are the pane"
+      "doc": "one pane of a `split`: `pane \"Files\" size:30 min:20`; its children are the pane",
+      "a2ui": "Pane"
     }
   },
   "traits": {
@@ -1507,5 +1590,10 @@
   "styleKeys": ["tone", "size", "weight", "variant", "w", "h", "minw", "maxw", "minh", "maxh", "gap", "pad", "padx", "pady", "radius", "align", "justify", "cols", "bg", "fg", "grow", "wrap", "mono", "border", "shadow", "aspect", "opacity", "center"],
   "tones": ["neutral", "accent", "positive", "warning", "danger", "info", "muted"],
   "flags": ["grow", "wrap", "mono", "center"],
-  "globalFlags": ["multiple", "required", "disabled", "readonly", "vertical", "horizontal"]
+  "globalFlags": ["multiple", "required", "disabled", "readonly", "vertical", "horizontal"],
+  "a2ui": {
+    "catalog": "https://jotui.sents.dev/catalog/v1.json",
+    "basicCatalog": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+    "fields": ["id", "component", "catalogId", "text", "label", "sub", "value", "state", "options", "min", "max", "traits", "action", "events", "style", "parts", "lang", "code", "children", "child", "tabs", "data", "variant", "enableDate", "url", "name", "tabValue"]
+  }
 }
