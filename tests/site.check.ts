@@ -269,6 +269,16 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
       await cdp.eval(`[...document.querySelectorAll(".tile-foot button")].find(b => /source/i.test(b.getAttribute("aria-label") || ""))?.click()`)
       await Bun.sleep(300)
       check(`${tag}: a tile shows its highlighted source`, await cdp.eval<boolean>(`!!document.querySelector(".tile-src .hl-comp")`))
+      // a host theme draws the tiles under its variables (Poster: square corners), and Default puts Jot's own back
+      const look = `(() => { const c = document.querySelector(".tiles .jot-card"); return { radius: c && getComputedStyle(c).borderTopLeftRadius, host: new URLSearchParams(location.search).get("host") } })()`
+      const before = await cdp.eval<any>(look)
+      await cdp.eval(`[...document.querySelectorAll(".host-seg .seg-item")].find(b => /poster/i.test(b.textContent))?.click()`)
+      await Bun.sleep(300)
+      const poster = await cdp.eval<any>(look)
+      await cdp.eval(`[...document.querySelectorAll(".host-seg .seg-item")].find(b => /default/i.test(b.textContent))?.click()`)
+      await Bun.sleep(300)
+      const after = await cdp.eval<any>(look)
+      check(`${tag}: a host theme restyles the tiles, and the URL names it`, poster.radius === "0px" && poster.host === "poster" && before.radius !== "0px" && after.radius === before.radius && !after.host, JSON.stringify({ before, poster, after }))
     }
   }
   if (p.name === "bench") {
