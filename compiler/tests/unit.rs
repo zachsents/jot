@@ -255,3 +255,47 @@ fn an_option_with_a_leading_zero_keeps_its_digits() {
     assert_eq!(opts, ["000000", "FFFFFF", "1E5AC8", "0077CC"]);
     assert_eq!(node(&c, &[1]).at("range").to_json(), "[0,10]");
 }
+
+#[test]
+fn a_control_with_its_id_reads_an_at_name_as_its_options() {
+    let c = done("select #pick @fruits \"Fruit\"\nselect @fruits #pick2\nselect @size\n");
+    assert_eq!(node(&c, &[0]).at("id"), &Value::str("pick"));
+    assert_eq!(node(&c, &[0]).at("bind"), &Value::str("fruits"));
+    assert_eq!(node(&c, &[1]).at("id"), &Value::str("pick2"));
+    assert_eq!(node(&c, &[1]).at("bind"), &Value::str("fruits"));
+    // alone, @size is still the control's own value (and says so)
+    assert_eq!(node(&c, &[2]).at("id"), &Value::str("size"));
+    assert!(node(&c, &[2]).at("bind").is_undefined());
+    let msgs: Vec<String> = c.report.at("diagnostics").as_arr().unwrap().iter().map(|d| d.at("message").text()).collect();
+    assert_eq!(msgs, vec!["@size on a select read as #size".to_string()]);
+}
+
+#[test]
+fn two_lone_reads_are_the_label_then_the_value() {
+    let a = done("kv @facts\n  item ^label ^value\n");
+    let b = done("kv @facts\n  item \"{^label}\" ^value\n");
+    assert_eq!(node(&a, &[0, 0]).at("text").to_json(), node(&b, &[0, 0]).at("text").to_json());
+    assert_eq!(node(&a, &[0, 0]).at("value").to_json(), node(&b, &[0, 0]).at("value").to_json());
+    // a read in math, or after a label, is still the one value
+    let m = done("item \"Used\" ^used\nmeter ^used / ^total\n");
+    assert_eq!(node(&m, &[0]).at("text").to_json(), r#"{"k":"str","v":"Used"}"#);
+    assert!(node(&m, &[1]).at("text").is_undefined());
+}
+
+#[test]
+fn a_multiple_combobox_holds_a_list() {
+    let c = done("combobox #langs multiple =Rust \"Languages\"\ncombobox #one =Go\n");
+    assert_eq!(c.ir.at("state").at("langs").at("kind"), &Value::str("list"));
+    assert_eq!(c.ir.at("state").at("langs").at("default").to_json(), r#"["Rust"]"#);
+    assert_eq!(c.ir.at("state").at("one").at("default"), &Value::str("Go"));
+}
+
+#[test]
+fn an_id_named_like_a_collection_warns() {
+    let c = done("select #fruits a | b\nlist @fruits\n  text ^name\n");
+    let warns: Vec<String> = c.report.at("diagnostics").as_arr().unwrap().iter().filter(|d| d.at("level").as_str() == Some("warn")).map(|d| d.at("message").text()).collect();
+    assert_eq!(warns.len(), 1);
+    assert!(warns[0].starts_with("#fruits shares its name with the collection @fruits"));
+    let ok = done("select #pick a | b\nlist @fruits\n  text ^name\n");
+    assert!(ok.report.at("diagnostics").as_arr().unwrap().iter().all(|d| d.at("level").as_str() != Some("warn")));
+}

@@ -13,7 +13,7 @@ use core::cell::RefCell;
 use crate::defs::{collect_defs, expand_defs, Ctx};
 use crate::js;
 use crate::json;
-use crate::parser::{parse, parse_template, read_expr, Diagnostic, Expr, NodeRef, PartAst, Tok};
+use crate::parser::{parse, parse_template, read_expr, Diagnostic, Expr, NodeRef, PartAst, Tok, TplPart};
 use crate::value::{obj, Obj, Value};
 use crate::vocab;
 
@@ -273,6 +273,9 @@ struct Builder<'a> {
     host: Vec<String>,
     targets: Vec<Target>,
     by_id: BTreeMap<String, Rc<RefCell<BNode>>>,
+    /// every `@name` a node binds rows from, and every control's `#id` with its line (an #id named like one warns)
+    binds: Vec<String>,
+    ids: Vec<(String, usize)>,
 }
 
 impl Builder<'_> {
@@ -324,6 +327,10 @@ impl Builder<'_> {
         let flag_words: &[&str] = comp.map(|c| c.flags).unwrap_or(&[]);
         let mut placement: Option<&'static str> = None;
         let mut scope: Scope = Scope::Base;
+        // an @name a control first read as its #id (a #id after it makes it the options instead)
+        let mut bind_as_id: Option<String> = None;
+        // the last lone ^field read (a second one makes it the label)
+        let mut lone_read: Option<Expr> = None;
         let mut i = 0;
         while i < toks.len() {
             let tok = &toks[i];
@@ -370,12 +377,24 @@ impl Builder<'_> {
                     }
                     if let Tok::Id(v) = tok {
                         if !matches!(toks.get(i + 1), Some(Tok::Op(_))) {
+                            // `select @fruits #pick`: the @name first read as its #id is where its options come from
+                            if let Some(b) = bind_as_id.take() {
+                                node.opt.set("bind", Value::Str(b));
+                            }
                             node.opt.set("id", Value::Str(v.clone()));
                             i += 1;
                             continue;
                         }
                     }
                     if let Some((e, next)) = read_expr(toks, i) {
+                        // `item ^label ^value`: a second lone ^field makes the first the label, as a string before it would be
+                        let lone = matches!(tok, Tok::Field(_)) && next == i + 1;
+                        if lone && !node.opt.contains("text") {
+                            if let Some(first) = lone_read.take() {
+                                node.opt.set("text", Expr::Tpl(alloc::vec![TplPart::Expr(first)]).to_value());
+                            }
+                        }
+                        lone_read = if lone { Some(e.clone()) } else { None };
                         node.opt.set("value", e.to_value());
                         i = next;
                         continue;
@@ -400,8 +419,13 @@ impl Builder<'_> {
                     } else if comp.map_or(false, |c| c.collection) || ty == "chart" || ty == "data" {
                         node.opt.set("bind", Value::Str(v.clone()));
                     } else if comp.map_or(false, |c| c.state.is_some()) {
-                        node.opt.set("id", Value::Str(v.clone()));
-                        self.diagnostics.push(Diagnostic::info(a.line, format!("@{} on a {} read as #{}", v, ty, v)));
+                        if node.opt.contains("id") {
+                            // `select #pick @fruits`: it has its #id, so @fruits is where its options come from
+                            node.opt.set("bind", Value::Str(v.clone()));
+                        } else {
+                            node.opt.set("id", Value::Str(v.clone()));
+                            bind_as_id = Some(v.clone());
+                        }
                     } else {
                         node.opt.set("bind", Value::Str(v.clone()));
                     }
@@ -436,6 +460,12 @@ impl Builder<'_> {
                 Tok::Range(lo, hi) => node.opt.set("range", Value::Arr(alloc::vec![Value::Num(*lo), Value::Num(*hi)])),
             }
             i += 1;
+        }
+        if let Some(v) = &bind_as_id {
+            self.diagnostics.push(Diagnostic::info(a.line, format!("@{} on a {} read as #{}", v, ty, v)));
+        }
+        if let Some(b) = node.opt.get("bind").and_then(|b| b.as_str()) {
+            self.binds.push(String::from(b));
         }
         if !options.is_empty() {
             node.opt.set("options", Value::Arr(options.iter().map(|o| Value::Str(o.clone())).collect()));
@@ -495,14 +525,26 @@ impl Builder<'_> {
                     }
                     let entity = obj([("id", Value::Str(id.clone())), ("kind", Value::str(kind)), ("default", d), ("node", Value::Str(node.key.clone()))]);
                     self.state.set(&id, entity);
+                    self.ids.push((id.clone(), a.line));
                 }
                 None => {
                     if !self.state.truthy_at(&id) {
-                        let d = match node.opt.get("default") {
+                        let mut d = match node.opt.get("default") {
                             Some(v) if !v.is_nullish() => v.clone(),
                             _ => Value::Null,
                         };
-                        let entity = obj([("id", Value::Str(id.clone())), ("kind", "any".into()), ("default", d), ("node", Value::Str(node.key.clone()))]);
+                        // `combobox multiple =Rust` holds a list, as a multiple select does
+                        let list = ty == "combobox" && matches!(node.props.at("multiple"), Value::Bool(true));
+                        if list {
+                            d = match d {
+                                Value::Str(s) => Value::Arr(s.split(',').map(js::trim).filter(|x| !x.is_empty()).map(Value::str).collect()),
+                                Value::Null => Value::Arr(Vec::new()),
+                                Value::Arr(xs) => Value::Arr(xs),
+                                other => Value::Arr(alloc::vec![other]),
+                            };
+                            self.ids.push((id.clone(), a.line));
+                        }
+                        let entity = obj([("id", Value::Str(id.clone())), ("kind", Value::str(if list { "list" } else { "any" })), ("default", d), ("node", Value::Str(node.key.clone()))]);
                         self.state.set(&id, entity);
                     }
                 }
@@ -596,7 +638,7 @@ pub fn compile_with_host(source: &str, opts: &Options) -> (Compiled, Vec<String>
             host.push(k.clone());
         }
     }
-    let mut b = Builder { diagnostics: &mut diagnostics, state: Obj::new(), data, host, targets: Vec::new(), by_id: BTreeMap::new() };
+    let mut b = Builder { diagnostics: &mut diagnostics, state: Obj::new(), data, host, targets: Vec::new(), by_id: BTreeMap::new(), binds: Vec::new(), ids: Vec::new() };
     let mut built: Vec<Rc<RefCell<BNode>>> = Vec::new();
     for a in &nodes {
         {
@@ -627,6 +669,12 @@ pub fn compile_with_host(source: &str, opts: &Options) -> (Compiled, Vec<String>
                     part.placement = pl;
                 }
             }
+        }
+    }
+    // a control's #id named like a collection shares its one slot: picking would replace the rows
+    for (id, line) in &b.ids {
+        if b.binds.iter().any(|x| x == id) {
+            b.diagnostics.push(Diagnostic::warn(*line, format!("#{} shares its name with the collection @{}: one slot holds both, so its value would replace those rows", id, id)));
         }
     }
     let Builder { state, data, host, .. } = b;

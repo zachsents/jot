@@ -105,7 +105,7 @@
     },
     "icon": {
       "family": "content",
-      "doc": "an icon from the uniform set: `icon bed` (or `icon ^kind`)",
+      "doc": "an icon from the uniform set: `icon bed` (or `icon ^kind`; a name that comes empty draws nothing)",
       "a2ui": "Icon",
       "basic": true,
       "platforms": {
@@ -230,7 +230,7 @@
     "segmented": {
       "family": "forms",
       "state": "string",
-      "doc": "a segmented control; tone names as options draw swatches; `options:^choices` takes them from a row (strings or `{label, value}`), and a value that came as a list stays one: `segmented #sort price | rating | distance` / `segmented ^value options:^options \"{^label}\"`",
+      "doc": "a segmented control; tone names as options draw swatches; `options:^choices` (or `options:@name`) takes them from data (strings, or `{label, value}`: it shows the label and writes the value), and a value that came as a list shows its first and stays a list: `segmented #sort price | rating | distance` / `segmented ^value options:^options \"{^label}\"`",
       "a2ui": "Segmented",
       "parts": ["item", "indicator"],
       "sdk": "segmented-control",
@@ -300,7 +300,7 @@
     },
     "meter": {
       "family": "controls",
-      "doc": "a meter, 0..1 or `max:` (a number, `^field` or `@name`); `segments:20` draws it as cells (any value above zero lights one); options name its levels in order (`meter @pressure normal | warn | critical segments:3`); `figure:` is the number it shows when that isn't the value, `fmt:` `suffix:` format it, `alert:` turns it red: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"` / `meter @load max:@cores \"Load\" segments:20 fmt:short alert:@alerting.load`",
+      "doc": "a meter, 0..1 or `max:` (a number, `^field`, `@name` or `#id`); its label and figure sit in a head above the bar; `segments:20` draws it as cells (any value above zero lights one); options name its levels in order (`meter @pressure normal | warn | critical segments:3`); `figure:` is the number it shows when that isn't the value, `fmt:` `prefix:` `suffix:` show it (the suffix smaller), `alert:` lights it red with a triangle: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"` / `meter @load max:@cores \"Load\" segments:20 fmt:short alert:@alerting.load`",
       "a2ui": "Meter",
       "parts": ["track", "indicator"],
       "sdk": "meter",
@@ -312,7 +312,7 @@
     },
     "progress": {
       "family": "controls",
-      "doc": "progress, 0..1 (or a percentage); no value is indeterminate; live: `at:` ms of `of:` ms from `asof:` (ms since epoch), moving while `running:` is true: `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`",
+      "doc": "progress, 0..1 (or a percentage), or of `max:` (a number or from data); no value is indeterminate; live: `at:` ms of `of:` ms from `asof:` (ms since epoch; without it, from when it was first drawn), moving each second while `running:` is true: `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`",
       "a2ui": "Progress",
       "parts": ["track", "indicator"],
       "sdk": "progress",
@@ -390,7 +390,7 @@
     },
     "canvas": {
       "escape": ["js", "javascript"],
-      "doc": "a sandboxed draw script with a tiny draw API",
+      "doc": "a sandboxed draw script in a `js` fence (ESCAPES.md): shapes filled and stroked, SVG paths, gradients, transforms, stretched and rotated text, a `still` layer under `frame(fn, { fps })`; `h:[280px]` tall, or `ratio:1` so its height follows its width (`ratio:16/9`); transparent where it doesn't paint: `canvas ratio:1`",
       "a2ui": "Canvas",
       "platforms": {
         "web": ["native", "OffscreenCanvas in a sandboxed Worker"],
@@ -1163,20 +1163,20 @@
     },
     "status": {
       "family": "live",
-      "doc": "a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage), `alert:` inks the detail, `href:` makes the whole line a link, `note:` a hover note; children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
+      "doc": "a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage), `alert:` inks the detail, `href:` makes the whole line one link (a new tab), `note:` a hover note; flags draw marks as on `mark` (`running:^running needs:^needsYou`), and an object as its value gives every piece (`status @line`); children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
       "a2ui": "Status",
       "impl": "self",
       "parts": ["mark", "label", "detail", "values", "rule", "cells"],
       "scalar": true,
       "platforms": {
-        "web": ["native", "a flex line with a 2px progress rule; the countdown ticks every 30 s"],
+        "web": ["native", "a flex line with a 2px progress rule; the countdown redraws as its minute turns"],
         "gpui": ["native", "a div line with a quad as its progress rule and a 30 s timer for the countdown"],
         "swiftui": ["native", "an HStack over a thin ProgressView(.linear); TimelineView ticks the countdown"]
       }
     },
     "mark": {
       "family": "live",
-      "doc": "a status glyph: `running` (a runner that moves), `needs` (a hand: it needs you), `ringing`, `stop`, `warn`, `conflict`, `done`; named (`mark warn`), from data (`mark ^mark`, empty draws nothing), or one per flag, each drawn while true (`mark running:^running needs:^needsYou conflict:^conflict`); it has a tooltip and an accessible name: `mark ^mark` / `mark running:^running ringing:^ringing`",
+      "doc": "a status glyph: `running` (a runner that moves), `needs` (a hand: it needs you; or `needsYou`), `ringing`, `stop`, `warn` (or `alert`), `conflict`, `done`; named (`mark warn`), from data (`mark ^mark`, empty draws nothing), or one per flag, each drawn while true (`mark running:^running needs:^needsYou conflict:^conflict`); it has a tooltip and an accessible name: `mark ^mark` / `mark running:^running ringing:^ringing`",
       "a2ui": "Mark",
       "impl": "self",
       "scalar": true,
@@ -1188,12 +1188,12 @@
     },
     "timer": {
       "family": "live",
-      "doc": "a live time: `left:` ms counting down or `elapsed:` ms counting up from `asof:` (ms since epoch) while `running:` is true, as m:ss or h:mm:ss; `ends:` (ms since epoch, or ISO) counts down to a moment as h:mm; past zero it stays at 0:00: `timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running` / `timer ends:^endsAt`",
+      "doc": "a live time: `left:` ms counting down or `elapsed:` ms counting up from `asof:` (ms since epoch; without it, from when it was first drawn) while `running:` is true, as m:ss or h:mm:ss; `ends:` (ms since epoch, or ISO) counts down to a moment as h:mm; past zero it stays at 0:00: `timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running` / `timer ends:^endsAt`",
       "a2ui": "Timer",
       "impl": "self",
       "scalar": true,
       "platforms": {
-        "web": ["native", "tabular figures re-drawn each second (each 30 s for `ends:`) from the clock, never from a counter"],
+        "web": ["native", "tabular figures re-drawn from the clock as the shown second turns (the minute for `ends:`), never from a counter"],
         "gpui": ["native", "a text re-drawn on a gpui timer"],
         "swiftui": ["native", "Text(timerInterval:) or a TimelineView(.periodic)"]
       }
@@ -1214,21 +1214,21 @@
     },
     "model": {
       "family": "live",
-      "doc": "a 3D model to turn and zoom: `src:` a glTF, GLB or STL file; drag, or the arrow keys, turn it; the wheel, a pinch, or + and − zoom; 0 resets; `autorotate` spins it while nobody touches it; `up:z` for Z-up files (STL's default); `color:` and `material:` (matte, silk, glossy, metal, resin); `live` re-runs its `!action` (80 ms after its `args:` change, one call at a time, always with the newest values) and takes `src:`, `name:` and `error:` back from the result; a file that fails to load says why, on the model and to the agent: `model src:^src up:z autorotate` / `model src:@src color:@color live !part_build args:script,params,sliders`",
+      "doc": "a 3D model to turn and zoom: `src:` a glTF, GLB or STL file (`name:` names it); drag, a finger, or the arrow keys turn it; Ctrl/⌘ with the wheel, a pinch, or + and − zoom (a plain wheel scrolls the page); 0 resets; `autorotate` spins it while nobody touches it; `up:z` for Z-up files (STL's default); `color:` (a hex) and `material:` (matte, silk, glossy, metal, resin, or Switch's names like pla_matte); a 4:3 box unless `h:` or `aspect:`; `live` re-runs its `!action` (80 ms after its `args:` change, one call at a time, always with the newest values) and takes `src:`, `name:` and `error:` back from the result; a file that fails to load says why, on the model and to the agent: `model src:^src up:z autorotate` / `model src:@src color:@color live !part_build args:script,params,sliders`",
       "a2ui": "Model",
       "impl": "self",
       "flags": ["autorotate", "live"],
       "parts": ["view", "error"],
       "scalar": true,
       "platforms": {
-        "web": ["native", "three.js (WebGLRenderer, STLLoader, GLTFLoader), loaded only when a model is on the page; Jot's own orbit, pinch and keyboard controls"],
+        "web": ["native", "three.js (WebGLRenderer, STLLoader, GLTFLoader), loaded only when a model is on the page; one WebGL context shared by every model on it; Jot's own orbit, pinch and keyboard controls"],
         "gpui": ["degraded", "a wgpu surface in a gpui canvas() drawing meshes from the gltf and stl_io crates; until it lands, a still the core renders"],
         "swiftui": ["native", "SceneKit SCNView with allowsCameraControl (RealityKit Model3D on iOS 18+); STL through ModelIO"]
       }
     },
     "pick": {
       "family": "live",
-      "doc": "a key cell that opens a popover of choice groups and calls its action with `args:` plus the picks: Set waits until every group has a pick, shows a spinner while the call runs, closes when it succeeds and shows the error when it fails; groups are its children (a `segmented #type PLA | PETG` for words, a `color #color swatches custom 000000 | FFFFFF` for swatches) or `groups:^groups` from data (`{key, choices, swatches, custom}`); `swatch:` `title:` and `current:` (the picks it opens on), `strong`; `press:` true makes it a plain key that calls at once: `pick ^label swatch:^swatch title:^title current:^current args:^args !set_filament`",
+      "doc": "a key cell that opens a popover of choice groups and calls its action with `args:` plus the picks: Set waits until every group has a pick, shows a spinner while the call runs, closes when it succeeds and shows the error when it fails; groups are its children (a `segmented #type PLA | PETG` for words, a `color #color swatches custom 000000 | FFFFFF` for swatches) or `groups:^groups` from data (`{key, choices, swatches, custom}`); `swatch:` `title:` and `current:` (the picks it opens on), `strong`; the picks stay in the pick (never in the data); with no groups the key is a reading that opens nothing; `press:` true draws it as an outlined key (an action), which calls at once when it has no groups: `pick ^label swatch:^swatch title:^title current:^current args:^args !set_filament`",
       "a2ui": "Pick",
       "impl": "self",
       "flags": ["strong", "press"],
