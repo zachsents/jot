@@ -6,7 +6,7 @@
  "crop": 125,
  "source": "their frame theirs/bagels.png",
  "match": "close",
- "notes": "Stepper, emoji title and three scaled rows match. Jot's buttons are squarer and its type a step smaller.",
+ "notes": "Stepper, emoji title and three scaled rows with dividers between them match. Jot's buttons are squarer and its type a step smaller. [guess] Their divider inside a .map() is HTML `<hr/>`, the JSX form of Markdown's `---`.",
  "gaps": [
   {
    "gap": "circle icon buttons",

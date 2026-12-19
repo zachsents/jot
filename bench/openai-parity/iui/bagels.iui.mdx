@@ -12,7 +12,10 @@ const rows = [["Bread flour", 75], ["Water", 45], ["Salt", 2]]
   <text>{n}</text>
   <button icon="plus" label="More" onClick={() => setN(n + 1)}/>
 </box>
-{rows.map(([name, g]) => <box key={name} direction="row" align="between">
-  <text>{name}</text>
-  <text>**{n * g} g**</text>
+{rows.map(([name, g], i) => <box key={name}>
+  {i > 0 && <hr/>}
+  <box direction="row" align="between">
+    <text>{name}</text>
+    <text>**{n * g} g**</text>
+  </box>
 </box>)}
