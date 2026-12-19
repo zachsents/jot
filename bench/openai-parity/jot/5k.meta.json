@@ -10,8 +10,8 @@
  "gaps": [
   {
    "gap": "round chips",
-   "kind": "limit",
-   "detail": "Their chips are separate circles with the pick filled white; `radius:full` on `segmented` gives one rounded pill bar with the pick marked."
+   "kind": "vocab",
+   "detail": "Their chips are separate circles with the pick filled white; `radius:full` on `segmented` gives one rounded pill bar. A `variant:chips` on segmented would match."
   },
   {
    "gap": "chart look",

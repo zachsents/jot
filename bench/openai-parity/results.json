@@ -6,21 +6,21 @@
  "widgets": 23,
  "counted": 23,
  "match": {
-  "close": 13,
-  "partial": 10
+  "close": 14,
+  "partial": 9
  },
  "totals": {
   "claude": {
-   "iui": 31664,
-   "jot": 33185,
-   "jotWire": 57586,
-   "saved": -0.048
+   "iui": 31696,
+   "jot": 31791,
+   "jotWire": 54668,
+   "saved": -0.003
   },
   "o200k": {
-   "iui": 22255,
-   "jot": 23464,
-   "jotWire": 37919,
-   "saved": -0.054
+   "iui": 22268,
+   "jot": 22405,
+   "jotWire": 35895,
+   "saved": -0.006
   }
  },
  "results": {
@@ -30,7 +30,7 @@
    "source": "their frame theirs/5k.png",
    "compile": {
     "warnings": [],
-    "lines": 24
+    "lines": 19
    },
    "tokens": {
     "iui": {
@@ -39,14 +39,14 @@
      "chars": 692
     },
     "jot": {
-     "claude": 629,
-     "o200k": 443,
-     "chars": 1175
+     "claude": 398,
+     "o200k": 297,
+     "chars": 720
     },
     "jotWire": {
-     "claude": 1110,
-     "o200k": 698,
-     "chars": 2104
+     "claude": 805,
+     "o200k": 555,
+     "chars": 1596
     },
     "data": {
      "claude": 0,
@@ -62,22 +62,17 @@
    },
    "side": "side/5k.png",
    "match": "close",
-   "notes": "Line chart with the selected run circled, the two readouts with the green delta and the 1 to 8 chips all work, and a chip changes the selection. The chart is a Vega-Lite block and a logic block formats the times; chips are a segmented bar, not circles. [guess] `highlight` on their chart circles the point at that x, and `format` formats its y-axis labels.",
+   "notes": "Line chart with the selected run circled, the two readouts with the green delta and the 1 to 8 chips all work, and a chip changes the selection. Uses `lines @runs x:run y:s highlight:#run fmt:mmss` on a data fence (axis in mm:ss, ring follows the chip), `fmt:_,mmss` / `fmt:mmss` on the readouts (a derive only looks up run N's time and returns numbers) and `segmented … radius:full variant:outline`. [guess] `highlight` on their chart circles the point at that x, and `format` formats its y-axis labels.",
    "gaps": [
     {
-     "gap": "chart with a highlighted point",
-     "kind": "vocab",
-     "detail": "Needs a Vega-Lite block fed by a derived collection. A `highlight:#run` prop on `lines` would replace it and the derive."
-    },
-    {
-     "gap": "mm:ss formatting",
-     "kind": "vocab",
-     "detail": "Time text and the axis labels need a logic block and a Vega-Lite labelExpr; a `fmt:mmss` on text and on `lines` would drop both."
-    },
-    {
      "gap": "round chips",
-     "kind": "vocab",
-     "detail": "Their chips are circles with the pick filled white. `segmented` with `radius:full` and `variant:outline` would match."
+     "kind": "limit",
+     "detail": "Their chips are separate circles with the pick filled white; `radius:full` on `segmented` gives one rounded pill bar with the pick marked."
+    },
+    {
+     "gap": "chart look",
+     "kind": "limit",
+     "detail": "Jot draws a smooth blue line with axis titles (run, s) and a different tick set; theirs is a straight mint line, no axis titles, dotted gridlines and a 26:00 to 28:00 range."
     },
     {
      "gap": "readout colors and size",
@@ -142,14 +137,14 @@
      "chars": 134
     },
     "jot": {
-     "claude": 76,
-     "o200k": 55,
-     "chars": 133
+     "claude": 80,
+     "o200k": 58,
+     "chars": 145
     },
     "jotWire": {
-     "claude": 357,
-     "o200k": 228,
-     "chars": 718
+     "claude": 363,
+     "o200k": 232,
+     "chars": 734
     },
     "data": {
      "claude": 0,
@@ -237,23 +232,23 @@
    "source": "cdn.openai.com/ctf-cdn/intelligent-ui/bill-splitter-v5.html, the 'Bill splitter' tab, first screen",
    "compile": {
     "warnings": [],
-    "lines": 137
+    "lines": 136
    },
    "tokens": {
     "iui": {
-     "claude": 2571,
-     "o200k": 1812,
-     "chars": 5201
+     "claude": 2539,
+     "o200k": 1787,
+     "chars": 5126
     },
     "jot": {
-     "claude": 3041,
-     "o200k": 2155,
-     "chars": 6406
+     "claude": 3076,
+     "o200k": 2184,
+     "chars": 6435
     },
     "jotWire": {
-     "claude": 5878,
-     "o200k": 3918,
-     "chars": 11995
+     "claude": 5886,
+     "o200k": 3937,
+     "chars": 11981
     },
     "data": {
      "claude": 0,
@@ -269,17 +264,12 @@
    },
    "side": "side/bill-splitter.png",
    "match": "partial",
-   "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and a copy block. Only the first screen of theirs is shown, so the side-by-side compares first screens; the clipboard look is only a tan board with a dark sheet. [guess] Their board color is a `style` background on an outer `card`, the tip slider takes `max` (min 0 and step 1 are its defaults), and the copied text shows in a `textarea readOnly`.",
+   "notes": "All three sections work: names, itemized dishes with who shared them, tax and tip, the summary, split with per-person shares, and Copy split, which puts the receipt text on the clipboard (`copy:#split`). The logic block derives plain numbers and the texts that show them format them (`item \"Tax\" #ftax prefix:\"$\" fmt:2`, `caption \"Food ${^food} · Tax ${^tax} · Tip ${^tip}\" fmt:2`), so dollars always show cents as theirs do; only the clipboard text still formats dollars in JS. Only the first screen of theirs is shown, so the side-by-side compares first screens; the clipboard look is only a tan board with a dark sheet. [guess] Their board color is a `style` background on an outer `card`, the tip slider takes `max` (min 0 and step 1 are its defaults), and Copy split writes `navigator.clipboard.writeText`.",
    "gaps": [
     {
      "gap": "clipboard clip and paper look",
      "kind": "limit",
      "detail": "House look: no clip, paper texture, rounded board or uppercase eyebrow styling beyond a nested card with bg colors."
-    },
-    {
-     "gap": "copy to clipboard",
-     "kind": "vocab",
-     "detail": "Logic blocks have no clipboard access, so Copy split shows the text to select. A `copy:` prop or `!copy` host action on button would do it."
     },
     {
      "gap": "per-row editors in lists",
@@ -299,7 +289,7 @@
     {
      "gap": "currency and number format",
      "kind": "vocab",
-     "detail": "Dollar text, fixed 2 decimals and grouping are hand-written in the logic block (no Intl); a `fmt:usd` on text and number would drop it."
+     "detail": "Shown dollars use `fmt:2` (with `prefix:\"$\"` on the summary items). The copied receipt is a `copy:` string, which has no `fmt:`, so the logic block still keeps a usd helper to build it."
     }
    ]
   },
@@ -371,7 +361,7 @@
    "source": "frame at 0:34 of the 'Central limit theorem' learning video (vimeo 1233627618), light mode",
    "compile": {
     "warnings": [],
-    "lines": 26
+    "lines": 21
    },
    "tokens": {
     "iui": {
@@ -380,14 +370,14 @@
      "chars": 686
     },
     "jot": {
-     "claude": 558,
-     "o200k": 390,
-     "chars": 1089
+     "claude": 532,
+     "o200k": 366,
+     "chars": 1014
     },
     "jotWire": {
-     "claude": 998,
-     "o200k": 619,
-     "chars": 1879
+     "claude": 874,
+     "o200k": 534,
+     "chars": 1606
     },
     "data": {
      "claude": 0,
@@ -403,12 +393,12 @@
    },
    "side": "side/clt.png",
    "match": "partial",
-   "notes": "Slider card, tick labels, green bars, dashed orange mean line and axes draw, and the bars change with the slider. The bars are the exact sampling distribution, not a random draw, and the slider is Jot's house slider. [guess] their chart takes x2, xTitle and mean props for the bin ends, the axis title and the dashed mean line.",
+   "notes": "Slider card, tick labels, green bars, dashed orange mean line and axes draw, and the bars change with the slider. The slider's 1/30/60/100 labels now come from `ticks:1,30,60,100` and its value from `suffix:\" people\"`. The bars are the exact sampling distribution, not a random draw, and the slider is Jot's house slider. The histogram is still a Vega-Lite layer fed by a derive. [guess] their chart takes x2, xTitle and mean props for the bin ends, the axis title and the dashed mean line.",
    "gaps": [
     {
-     "gap": "pill slider and tick marks",
+     "gap": "pill slider",
      "kind": "vocab",
-     "detail": "Their slider is a flat grey pill with 1/30/60/100 labels under it. A `ticks:1|30|60|100` prop and `variant:pill` on slider would match."
+     "detail": "Their slider is a flat grey pill; a `variant:pill` on slider would match. The tick labels are closed by `ticks:`."
     },
     {
      "gap": "value label font",
@@ -418,7 +408,7 @@
     {
      "gap": "histogram of random samples and y gridlines",
      "kind": "limit",
-     "detail": "Theirs is a noisy simulated draw with faint gridlines; ours is the exact gamma density, via a Vega-Lite layer, and carries a Vega-Lite badge."
+     "detail": "Theirs is a noisy simulated draw with faint gridlines; ours is the exact gamma density, via a Vega-Lite layer (no bin-edge `bars` with a mean rule), and carries a Vega-Lite badge."
     }
    ]
   },
@@ -428,7 +418,7 @@
    "source": "their frame theirs/draft-diff.png",
    "compile": {
     "warnings": [],
-    "lines": 12
+    "lines": 9
    },
    "tokens": {
     "iui": {
@@ -437,14 +427,14 @@
      "chars": 527
     },
     "jot": {
-     "claude": 304,
-     "o200k": 196,
-     "chars": 684
+     "claude": 213,
+     "o200k": 127,
+     "chars": 500
     },
     "jotWire": {
-     "claude": 583,
-     "o200k": 364,
-     "chars": 1274
+     "claude": 518,
+     "o200k": 315,
+     "chars": 1147
     },
     "data": {
      "claude": 0,
@@ -460,17 +450,17 @@
    },
    "side": "side/draft-diff.png",
    "match": "partial",
-   "notes": "Tabs and the three views match, with the legend's swatch on both sides. The inline diff needs an html fence because Jot text has no inline marks. [guess] Their tabs are `<tabs>` with `<tab label>` children that hold each panel and keep their own state.",
+   "notes": "Tabs and the three views match. The inline diff is one Markdown text with `~~Tuesday~~ ==Thursday==` marks, no html fence. Approximated: the highlight is a faint amber, not their green, and the legend's Added swatch is the highlighted word because a whitespace-only `==  ==` mark doesn't parse. [guess] Their tabs are `<tabs>` with `<tab label>` children that hold each panel and keep their own state.",
    "gaps": [
-    {
-     "gap": "inline strike/highlight in text",
-     "kind": "vocab",
-     "detail": "Their diff strikes and highlights words inside a sentence. Jot text is one run; inline `del`/`ins` marks (or Markdown inside text) would replace the html fence."
-    },
     {
      "gap": "pill tabs",
      "kind": "vocab",
      "detail": "Their tabs are a pill segmented style; Jot's tabs underline. A `variant:pill` on tabs would match."
+    },
+    {
+     "gap": "highlight color",
+     "kind": "vocab",
+     "detail": "`==mark==` draws a dim amber; their added text is green. A tone on marks would match."
     }
    ]
   },
@@ -532,7 +522,7 @@
    "source": "frame at 0:46 of the 'GDP explained simply' learning video (vimeo 1233622912), light mode",
    "compile": {
     "warnings": [],
-    "lines": 24
+    "lines": 16
    },
    "tokens": {
     "iui": {
@@ -541,14 +531,14 @@
      "chars": 968
     },
     "jot": {
-     "claude": 415,
-     "o200k": 313,
-     "chars": 844
+     "claude": 408,
+     "o200k": 295,
+     "chars": 821
     },
     "jotWire": {
-     "claude": 1348,
-     "o200k": 915,
-     "chars": 2789
+     "claude": 972,
+     "o200k": 635,
+     "chars": 1995
     },
     "data": {
      "claude": 0,
@@ -564,22 +554,17 @@
    },
    "side": "side/gdp.png",
    "match": "close",
-   "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Jot's sliders are blue-filled, and their $710B readouts are a def row over a bare slider. Start values (600/200/170/30) and slider ranges are guessed.",
+   "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Each slider is one line: `slider … \"Consumer spending\" prefix:\"$\" suffix:\"B\"` draws label and $710B, and the total/percent are numbers shown with `fmt:2`/`fmt:1`. Jot's sliders are blue-filled; `radius:full` makes the reset button their pill. Start values (600/200/170/30) and slider ranges are guessed.",
    "gaps": [
-    {
-     "gap": "dollar prefix on the slider value",
-     "kind": "vocab",
-     "detail": "Theirs reads $710B, which Jot draws as a def row of label and value over a slider with no head. A `prefix:\"$\"` prop beside `unit:` on slider would make each one line."
-    },
     {
      "gap": "trend icon",
      "kind": "vocab",
      "detail": "There is no trending-up icon; we use the ↗ character. `icon trend` would match."
     },
     {
-     "gap": "flat grey pill sliders, uppercase caption, pill reset button",
+     "gap": "flat grey pill sliders, uppercase caption",
      "kind": "limit",
-     "detail": "House look: Jot's slider is a blue-filled line, and the button is a squarer outline."
+     "detail": "House look: Jot's slider is a blue-filled line on a thin track, and the caption isn't letter-spaced like theirs."
     }
    ]
   },
@@ -598,14 +583,14 @@
      "chars": 251
     },
     "jot": {
-     "claude": 75,
-     "o200k": 47,
-     "chars": 143
+     "claude": 93,
+     "o200k": 61,
+     "chars": 199
     },
     "jotWire": {
-     "claude": 369,
-     "o200k": 230,
-     "chars": 754
+     "claude": 415,
+     "o200k": 258,
+     "chars": 860
     },
     "data": {
      "claude": 0,
@@ -621,18 +606,8 @@
    },
    "side": "side/launch-tasks.png",
    "match": "partial",
-   "notes": "Checkboxes, count and divider match. The frame's bordered box is their widget frame (the article's bake-sale example gets the same box with no card), so their form has none and Jot draws it with a card. At their 127 px column Jot's card padding wraps the labels.",
+   "notes": "Checkboxes, count and divider match, including the struck label when checked (`:checked strike`) and the round check (`radius:full`). The frame's bordered box is their widget frame (the article's bake-sale example gets the same box with no card), so their form has none and Jot draws it with a card. At their 127 px column Jot's card padding wraps the labels.",
    "gaps": [
-    {
-     "gap": "strike-through when checked",
-     "kind": "vocab",
-     "detail": "Their checked label is struck through. Jot has no text decoration token; a `strike` flag usable after `:checked` would do it."
-    },
-    {
-     "gap": "round check",
-     "kind": "vocab",
-     "detail": "Their check is a circle. A `variant:round` on checkbox would match."
-    },
     {
      "gap": "card padding at tiny widths",
      "kind": "limit",
@@ -755,7 +730,7 @@
    "source": "the GPT-6 side of 'Planning a road trip' (everyday questions tabs), whole response",
    "compile": {
     "warnings": [],
-    "lines": 87
+    "lines": 81
    },
    "tokens": {
     "iui": {
@@ -764,14 +739,14 @@
      "chars": 9482
     },
     "jot": {
-     "claude": 5268,
-     "o200k": 3517,
-     "chars": 9547
+     "claude": 5240,
+     "o200k": 3487,
+     "chars": 9494
     },
     "jotWire": {
-     "claude": 7079,
-     "o200k": 4551,
-     "chars": 13508
+     "claude": 6918,
+     "o200k": 4433,
+     "chars": 13156
     },
     "data": {
      "claude": 0,
@@ -787,7 +762,7 @@
    },
    "side": "side/road-trip.png",
    "match": "partial",
-   "notes": "Same text, the photo collage, chips, ten day rows, budget table, three bullets and the three radio groups; the region filter really filters the days and Expand adds map height. Their Mapbox map with route, pins and place cards has nothing in Jot, so it is a neutral placeholder; images are the public ones from images.openai.com and cdn.openai.com. [guess] In their format the map is `<image query>`, the region filter is a `select` over `days.filter(...)`, and the budget `table` takes `<column field>` indexes into row arrays.",
+   "notes": "Same text, the photo collage, chips, ten day rows, budget table, three bullets and the three radio groups; the region filter really filters the days and Expand adds map height. The two bold runs are `**…**` inside their paragraphs and the three bullets are `- ` Markdown items, so both draw as in their frame; the radios take `tone:neutral` for their white checked ring and the button is a light pill (`variant:solid radius:full`). Their Mapbox map with route, pins and place cards has nothing in Jot, so it is a neutral placeholder; images are the public ones from images.openai.com and cdn.openai.com. [guess] In their format the map is `<image query>`, the region filter is a `select` over `days.filter(...)`, and the budget `table` takes `<column field>` indexes into row arrays.",
    "gaps": [
     {
      "gap": "map with route, pins and place cards",
@@ -800,24 +775,9 @@
      "detail": "`filter:#id` is a substring over every value of the row, so the region is a marker field (`~or~`) and the All option is an empty value. `filter:#zone field:zone` would match one field."
     },
     {
-     "gap": "inline bold in text",
-     "kind": "vocab",
-     "detail": "'10-day adventure through Oregon and Washington' and 'Best time:' are bold runs inside a paragraph. Jot text is one run, so they are plain. Markdown or `**bold**` inside text would match."
-    },
-    {
-     "gap": "bullet list",
-     "kind": "vocab",
-     "detail": "Each bullet is a row of a dot and a text. A `bullets` component or `list` marker would say it once."
-    },
-    {
-     "gap": "circle radios and filled pill button",
-     "kind": "limit",
-     "detail": "Round dark radios and the white pill button are their house look."
-    },
-    {
      "gap": "house look",
      "kind": "limit",
-     "detail": "Type scale, card fills, the table style and the dividers are Jot's."
+     "detail": "Type scale, card fills, the table style and the dividers are Jot's; the button's icon sits before its label (theirs trails an arrow) and the bullet list is spaced like paragraphs."
     }
    ]
   },
@@ -827,23 +787,23 @@
    "source": "the GPT-6 side of 'Planning a Sunday roast' (everyday questions tabs), whole response",
    "compile": {
     "warnings": [],
-    "lines": 103
+    "lines": 98
    },
    "tokens": {
     "iui": {
-     "claude": 3841,
-     "o200k": 2556,
-     "chars": 7391
+     "claude": 3905,
+     "o200k": 2594,
+     "chars": 7493
     },
     "jot": {
-     "claude": 3996,
-     "o200k": 2674,
-     "chars": 7745
+     "claude": 4050,
+     "o200k": 2693,
+     "chars": 7835
     },
     "jotWire": {
-     "claude": 6833,
-     "o200k": 4514,
-     "chars": 13717
+     "claude": 6258,
+     "o200k": 4080,
+     "chars": 12492
     },
     "data": {
      "claude": 0,
@@ -859,27 +819,17 @@
    },
    "side": "side/roast.png",
    "match": "close",
-   "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets with bold lead-ins and the quantity rows are two small defs. [guess] Their checklist `checkbox` takes `label`, `description` and its time as children.",
+   "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com). The dinner-plan and hosting-tip bullets are Markdown lines (`\"- **Style:** Cozy…\"`) with a hanging indent, '**5 PM.**' is bold, the quantities are derived numbers shown through one small def with `fmt:1` on the lamb, and Copy shopping list puts the six quantities on the clipboard with `copy:\"…{#lamb} kg, …\"`. Jot groups 1,500 g where theirs shows 1500 g, and the copied lamb weight reads '2 kg' (a `copy:` string has no `fmt:`). [guess] Their checklist `checkbox` takes `label`, `description` and its time as children, and Copy writes `navigator.clipboard.writeText`.",
    "gaps": [
-    {
-     "gap": "inline bold and bullet lists in text",
-     "kind": "vocab",
-     "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so a def draws each as a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace it."
-    },
     {
      "gap": "computed lists",
      "kind": "vocab",
      "detail": "A `derive` that returns rows doesn't update a bound `list`, so the quantities are a def over five derived values and #n. A derived collection that re-binds would let one `list @shop` do it."
     },
     {
-     "gap": "rounding and number format in expressions",
+     "gap": "rounding in expressions",
      "kind": "vocab",
-     "detail": "Expressions have no ceil/round or `toFixed`, so the quantities need a logic block. `round()`/`ceil()` and a `fmt:` would remove it."
-    },
-    {
-     "gap": "copy to clipboard",
-     "kind": "vocab",
-     "detail": "Copy shopping list fires !copy but Jot has no clipboard action; a `copy:` prop on button would do it."
+     "detail": "`fmt:1` shows the lamb weight now, but expressions have no ceil/round, so carrots and apples (and the ids the copy text reads) still come from a small logic block. `round()`/`ceil()` would remove it."
     },
     {
      "gap": "house look",
@@ -894,7 +844,7 @@
    "source": "cdn.openai.com/ctf-cdn/intelligent-ui/roth-calculator-v5-55435c8f.html, the 'Retirement savings calculator' tab",
    "compile": {
     "warnings": [],
-    "lines": 42
+    "lines": 34
    },
    "tokens": {
     "iui": {
@@ -903,14 +853,14 @@
      "chars": 1723
     },
     "jot": {
-     "claude": 734,
-     "o200k": 527,
-     "chars": 1594
+     "claude": 682,
+     "o200k": 480,
+     "chars": 1494
     },
     "jotWire": {
-     "claude": 1902,
-     "o200k": 1297,
-     "chars": 3984
+     "claude": 1572,
+     "o200k": 1046,
+     "chars": 3276
     },
     "data": {
      "claude": 0,
@@ -926,22 +876,12 @@
    },
    "side": "side/roth-ira.png",
    "match": "close",
-   "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. The two-color bar is a small canvas, the tick rows a def, and the sliders keep Jot's look.",
+   "notes": "Same numbers, three sliders with ticks, legend and footnote, all live. Slider values and ticks use `prefix:\"$\"`, `suffix:` and `ticks:`; the dollar readouts use `fmt:usd` (the total is rounded in its derive, since fmt:usd keeps cents on non-whole numbers). The two-color bar is still a small canvas (marked JS); the sliders keep Jot's look.",
    "gaps": [
     {
      "gap": "two-part bar",
      "kind": "vocab",
      "detail": "A `meter` with a second segment (`meter #a + #b`, or `split` of two values and tones) would replace the canvas."
-    },
-    {
-     "gap": "slider value format",
-     "kind": "vocab",
-     "detail": "Their readout is $500; `unit:` is only a suffix. A `prefix:\"$\"` prop (or `fmt:usd`) would match."
-    },
-    {
-     "gap": "slider tick labels",
-     "kind": "vocab",
-     "detail": "Drawn by a three-caption def; a `ticks:` prop on slider would do it."
     },
     {
      "gap": "slider look and value placement",
@@ -1008,7 +948,7 @@
    "source": "their frame theirs/sunset.png",
    "compile": {
     "warnings": [],
-    "lines": 102
+    "lines": 82
    },
    "tokens": {
     "iui": {
@@ -1017,14 +957,14 @@
      "chars": 5941
     },
     "jot": {
-     "claude": 3131,
-     "o200k": 2360,
-     "chars": 6480
+     "claude": 2877,
+     "o200k": 2145,
+     "chars": 5953
     },
     "jotWire": {
-     "claude": 4761,
-     "o200k": 3152,
-     "chars": 9157
+     "claude": 4580,
+     "o200k": 2935,
+     "chars": 8801
     },
     "data": {
      "claude": 0,
@@ -1039,38 +979,18 @@
     "warnings": 0
    },
    "side": "side/sunset.png",
-   "match": "partial",
-   "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
+   "match": "close",
+   "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. The bold phrases and the bold-led bullets are Markdown in text strings; the date is `{#day + 1}` with `fmt:date` (no month list); the dial is their SVG in an html fence, its sun and ray turned by `rotate({#tilt} 165 155)` from one derived number. The season control is a pill (`radius:full`) but one joined group, not three separate outlined pills. [guess] The month slider has no label, and we take it to show no value without a prop. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
    "gaps": [
-    {
-     "gap": "inline bold in prose",
-     "kind": "vocab",
-     "detail": "Their prose bolds phrases mid-sentence (23.4° axial tilt, 60°). Jot text is one run; inline marks (Markdown `**` inside text) would match."
-    },
-    {
-     "gap": "bulleted list",
-     "kind": "vocab",
-     "detail": "Their bullets have a hanging indent and a bold lead. Jot writes them as text lines starting with a dot; a `bullets` component (or Markdown lists in text) would match."
-    },
-    {
-     "gap": "state in html fences",
-     "kind": "vocab",
-     "detail": "Their dial is SVG with live {expr} attributes. Jot's html fence can't read state, so the dial is a canvas script; `{#id}` interpolation in html attributes would let it stay SVG."
-    },
     {
      "gap": "full-width pill segmented",
      "kind": "vocab",
-     "detail": "Their Winter/Spring/Summer are three wide outlined pills. Jot's segmented is a compact inline group; `w:full` stretching its items (or `variant:pill`) would match."
-    },
-    {
-     "gap": "date formatting",
-     "kind": "vocab",
-     "detail": "Day of year to \"June 21\" needs a month list and a derive in logic; a `fmt:date` on text would drop them."
+     "detail": "Their Winter/Spring/Summer are three wide, separate outlined pills. `radius:full w:full` gives Jot's segmented a pill shape and the full width, but it stays one filled group with items at their natural width; `variant:outline` items that stretch (or `variant:chips`) would match."
     },
     {
      "gap": "house look",
      "kind": "limit",
-     "detail": "Jot's slider has an accent fill and thin track, cards have a surface fill, and code blocks carry a JS badge."
+     "detail": "Jot's slider has an accent fill and thin track, cards have a surface fill, and list bullets are small muted dots where theirs are white."
     }
    ]
   },
@@ -1080,7 +1000,7 @@
    "source": "their frame theirs/time-zones.png",
    "compile": {
     "warnings": [],
-    "lines": 29
+    "lines": 16
    },
    "tokens": {
     "iui": {
@@ -1089,14 +1009,14 @@
      "chars": 1401
     },
     "jot": {
-     "claude": 753,
-     "o200k": 568,
-     "chars": 1342
+     "claude": 370,
+     "o200k": 264,
+     "chars": 738
     },
     "jotWire": {
-     "claude": 1156,
-     "o200k": 812,
-     "chars": 2084
+     "claude": 742,
+     "o200k": 491,
+     "chars": 1496
     },
     "data": {
      "claude": 0,
@@ -1112,17 +1032,17 @@
    },
    "side": "side/time-zones.png",
    "match": "partial",
-   "notes": "Clocks, states, the three tracks and the scrubber work. The timeline is a canvas, and the slider shows its value where theirs doesn't.",
+   "notes": "Clocks, states, the three tracks, the hour mark and the scrubber work. The tracks are a read-only `+spans` (`readonly mark:#hour fmt:time`, the overlap row `\"tone\":\"positive\"`) instead of a canvas, and the clock text is `fmt:time` on a derived hour (10 AM, not 10:00 am); the awake/asleep words still come from a derive. At this 268px width the read-only spans draw rough: each bar writes its times inside (clipped in short bars), the scale's 12 AM/6 AM and 6 PM/12 AM labels overlap, and London's one-hour 11 PM–12 AM bar runs past the track's end. The slider shows its value where theirs doesn't.",
    "gaps": [
     {
-     "gap": "read-only range bars",
+     "gap": "plain range bars",
      "kind": "vocab",
-     "detail": "The day tracks are spans on a 24 h axis. Jot's `+spans` is an editor; a read-only `spans` view (tracks of {start,end}) would replace the canvas."
+     "detail": "Their tracks are solid bars with no text and the scale under them. Read-only `+spans` draws soft tinted ranges that write their times inside, with the scale on top; a flag to hide the span text (and put the scale below) would match."
     },
     {
-     "gap": "time formatting",
-     "kind": "vocab",
-     "detail": "12-hour clock text needs a logic block with derive; a `fmt:time` on text would drop it."
+     "gap": "house look",
+     "kind": "limit",
+     "detail": "`fmt:time` writes 10 AM where theirs writes 10:00 am, and Jot's slider shows its value with an accent fill."
     }
    ]
   },
@@ -1141,14 +1061,14 @@
      "chars": 5334
     },
     "jot": {
-     "claude": 2153,
-     "o200k": 1370,
-     "chars": 4785
+     "claude": 2181,
+     "o200k": 1392,
+     "chars": 4863
     },
     "jotWire": {
-     "claude": 3790,
-     "o200k": 2259,
-     "chars": 8412
+     "claude": 3858,
+     "o200k": 2297,
+     "chars": 8554
     },
     "data": {
      "claude": 0,
@@ -1164,17 +1084,12 @@
    },
    "side": "side/wardrobe.png",
    "match": "close",
-   "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. The checklist is two `checks` groups. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot. Their format has no grid, so its four looks are one row of four, not two by two.",
+   "notes": "Same text, the four inspiration photos, seven day cards, a packing checklist with three packed and a live 3/14 bar, and the three radio groups with their picks. The checklist is two `checks` groups. Images are the public ones from cdn.openai.com; their Day 7 photo is blank in the frame but loads in Jot. Their format has no grid, so its four looks are one row of four, not two by two. Checks and the pill button use `radius:full` (round checks), and packed items are struck through and muted with `:checked strike tone:muted`.",
    "gaps": [
     {
-     "gap": "circle checks and radios in their style",
+     "gap": "check and radio colors, button fill",
      "kind": "limit",
-     "detail": "Round dark check circles with a white tick, and the filled pill button, are their house look."
-    },
-    {
-     "gap": "checked items struck through",
-     "kind": "vocab",
-     "detail": "Their packed items are struck through and faded. `checks` draws no mark on a checked option's label; a `:checked` state on its `label` part (`> label :checked strike`) would match."
+     "detail": "Their round checks are dark with a white tick and the pill button is filled; Jot's round checks (`radius:full`) take its accent and the button is outline-neutral."
     },
     {
      "gap": "progress bar thickness",
@@ -1208,14 +1123,14 @@
      "chars": 4759
     },
     "jot": {
-     "claude": 2557,
-     "o200k": 1926,
-     "chars": 5131
+     "claude": 2565,
+     "o200k": 1935,
+     "chars": 5149
     },
     "jotWire": {
-     "claude": 4021,
-     "o200k": 2520,
-     "chars": 7295
+     "claude": 4043,
+     "o200k": 2536,
+     "chars": 7345
     },
     "data": {
      "claude": 0,
@@ -1231,13 +1146,8 @@
    },
    "side": "side/watch-sizes.png",
    "match": "partial",
-   "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences and the tiles a def. Jot text has no inline bold, and the wrist photos are neutral gray placeholders since their image URLs aren't known. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
+   "notes": "Both diagrams, the callouts, the table, the three size tiles and the prose all draw; the diagrams are SVG in html fences and the tiles a def. The lead and closing sentences bold their phrases with `**…**` inside the text, and the placeholder tiles take `radius:md`. The wrist photos are neutral gray placeholders since their image URLs aren't known. [guess] Inline HTML sits in an `<html>` element, as in time-zones.",
    "gaps": [
-    {
-     "gap": "inline bold in prose",
-     "kind": "vocab",
-     "detail": "Their lead and closing sentences bold a phrase mid-paragraph. Jot text is one run; inline marks (Markdown `**` inside text) would match."
-    },
     {
      "gap": "plain table",
      "kind": "vocab",
@@ -1247,11 +1157,6 @@
      "gap": "photos",
      "kind": "limit",
      "detail": "The wrist photos are gray tiles: their URLs aren't known and Jot doesn't search for images, while their format writes an image query."
-    },
-    {
-     "gap": "radius on a box",
-     "kind": "vocab",
-     "detail": "`radius:` on a plain col sets a variable nothing reads, so the placeholder tiles are square; radius on layout boxes would round them."
     },
     {
      "gap": "card title bar",
@@ -1266,7 +1171,7 @@
    "source": "their frame theirs/weather-before.png",
    "compile": {
     "warnings": [],
-    "lines": 34
+    "lines": 28
    },
    "tokens": {
     "iui": {
@@ -1275,14 +1180,14 @@
      "chars": 869
     },
     "jot": {
-     "claude": 851,
-     "o200k": 555,
-     "chars": 1704
+     "claude": 433,
+     "o200k": 299,
+     "chars": 904
     },
     "jotWire": {
-     "claude": 2080,
-     "o200k": 1250,
-     "chars": 4040
+     "claude": 1508,
+     "o200k": 994,
+     "chars": 3122
     },
     "data": {
      "claude": 685,
@@ -1298,17 +1203,12 @@
    },
    "side": "side/weather-before.png",
    "match": "partial",
-   "notes": "Both cards, the six-day strips with Sunday highlighted, the Temperature picker and the labelled hourly line draw. The big temperature is smaller, icons are emoji and the chart is a Vega-Lite block. [guess] in the iui form: select, and a chart labels prop.",
+   "notes": "Both cards, the six-day strips with Sunday highlighted, the Temperature picker and the labelled hourly line draw. The hero temperature uses `size:4xl` and the hourly chart is `lines ... labels` (point labels), no Vega-Lite block. Approximated: icons are emoji, the line has axes and no gradient fade under it. [guess] in the iui form: select, and a chart labels prop.",
    "gaps": [
     {
-     "gap": "hero number size",
+     "gap": "hourly line fade and bare axes",
      "kind": "vocab",
-     "detail": "Their 53° is about 4x body text. `size:3xl` or `size:4xl` on text would match; 2xl is the largest."
-    },
-    {
-     "gap": "hourly line with point labels and fade",
-     "kind": "vocab",
-     "detail": "Needed a Vega-Lite block. A `lines` option for `labels`, `points` and `area` with a gradient would replace it."
+     "detail": "Their hourly line fades into a gradient and has no axes; `lines labels` draws the points and labels with axes and no fill. A gradient `area` fade and an `axis:none` option would match."
     },
     {
      "gap": "weather icons",
@@ -1333,7 +1233,7 @@
    "source": "their frame theirs/weather.png",
    "compile": {
     "warnings": [],
-    "lines": 27
+    "lines": 24
    },
    "tokens": {
     "iui": {
@@ -1342,14 +1242,14 @@
      "chars": 1082
     },
     "jot": {
-     "claude": 613,
-     "o200k": 377,
-     "chars": 1322
+     "claude": 562,
+     "o200k": 331,
+     "chars": 1258
     },
     "jotWire": {
-     "claude": 1330,
-     "o200k": 860,
-     "chars": 2841
+     "claude": 1365,
+     "o200k": 885,
+     "chars": 2980
     },
     "data": {
      "claude": 0,
@@ -1365,13 +1265,8 @@
    },
    "side": "side/weather.png",
    "match": "close",
-   "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Jot's cards are one def and theirs two cards of Markdown; the differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
+   "notes": "Two city cards side by side with every figure, then the sections and bullets, all present in both forms. Bold runs, the bullet list and the paragraphs are Markdown text lines (`**bold**`, `\"- \"` items), no html fences. Jot's cards are one def and theirs two cards of Markdown; the differences are house look: boxed stats, smaller type, looser bullet spacing.",
    "gaps": [
-    {
-     "gap": "inline bold and bullets in prose",
-     "kind": "vocab",
-     "detail": "Text has no Markdown, so bold runs and the bullet list are html blocks. A `md` component, or `**bold**` in text, would drop them."
-    },
     {
      "gap": "section heading size",
      "kind": "vocab",
