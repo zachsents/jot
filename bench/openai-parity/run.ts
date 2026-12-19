@@ -33,7 +33,7 @@ type D = Awaited<ReturnType<typeof Driver.open>>
  * prep: clicks that bring the Jot to the state of the frame ([{ click: selector, times?: n }]). The rest of the meta
  * (match, gaps, notes, source) is the rating, copied into results/<id>.json.
  */
-type Meta = { page: "gpt-6" | "iui"; theirs: string; width: number; bg: string; light?: boolean; crop?: number; prep?: { click: string; times?: number }[]; [k: string]: unknown }
+type Meta = { page: "gpt-6" | "iui"; theirs: string; width: number; bg: string; light?: boolean; crop?: number; jotCrop?: number; prep?: { click: string; times?: number }[]; [k: string]: unknown }
 const metaOf = (id: string): Meta => JSON.parse(readFileSync(join(here, "jot", `${id}.meta.json`), "utf8"))
 const allIds = () => readdirSync(join(here, "jot")).filter((f) => f.endsWith(".meta.json")).map((f) => f.slice(0, -10)).sort()
 
@@ -47,7 +47,7 @@ function W(id: string) {
     const p = join(here, "results", `${id}.json`)
     cache[id] = existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : {}
   }
-  const { page, theirs, width, bg, light, crop, prep, ...rating } = metaOf(id)
+  const { page, theirs, width, bg, light, crop, jotCrop, prep, ...rating } = metaOf(id)
   Object.assign(cache[id], { page, theirs: `theirs/${theirs}`, ...rating })
   return cache[id]
 }
@@ -158,13 +158,16 @@ async function stageSide() {
       const ts = await size(theirs)
       const js = await size(jot)
       const crop = cfg.crop ?? 0
-      const H = Math.min(1400, ts.h - crop)
+      // their frame at most 600 px wide (never enlarged), so a long response stays readable; Jot at the same height.
+      // jotCrop (CSS px) shows only the top of the Jot when their frame shows only the widget's first screen
+      const H = Math.round((ts.h - crop) * Math.min(1, 600 / ts.w))
       const tw = Math.round((ts.w * H) / (ts.h - crop))
-      const jw = Math.round((js.w * H) / js.h)
-      await d.cdp.send("Emulation.setDeviceMetricsOverride", { width: 3000, height: 2000, deviceScaleFactor: 1, mobile: false })
+      const jh = cfg.jotCrop ? Math.min(js.h, cfg.jotCrop * 2) : js.h
+      const jw = Math.round((js.w * H) / jh)
+      await d.cdp.send("Emulation.setDeviceMetricsOverride", { width: 3000, height: Math.max(2000, H + 100), deviceScaleFactor: 1, mobile: false })
       const html = `<div id="side" style="display:inline-flex;gap:24px;padding:20px;background:#111;font:600 15px system-ui;color:#bbb;align-items:flex-start">
         <div><div style="margin-bottom:10px">OpenAI (their frame)</div><div style="width:${tw}px;height:${H}px;overflow:hidden;border-radius:8px"><img src="${b64(theirs)}" style="display:block;width:${tw}px;margin-top:-${Math.round((crop * H) / (ts.h - crop))}px"></div></div>
-        <div><div style="margin-bottom:10px">Jot</div><img src="${b64(jot)}" style="display:block;width:${jw}px;height:${H}px;border-radius:8px"></div></div>`
+        <div><div style="margin-bottom:10px">Jot${cfg.jotCrop ? " (its first screen)" : ""}</div><div style="width:${jw}px;height:${H}px;overflow:hidden;border-radius:8px"><img src="${b64(jot)}" style="display:block;width:${jw}px"></div></div></div>`
       await d.eval(`(async () => { document.body.innerHTML = ${JSON.stringify(html)}; document.body.style.margin = "0"; await Promise.all([...document.images].map((i) => i.decode())) })()`)
       const box = await d.eval(`(() => { const b = document.getElementById("side").getBoundingClientRect(); return { x: 0, y: 0, width: b.width, height: b.height } })()`)
       await d.cdp.send("Emulation.setDeviceMetricsOverride", { width: Math.ceil(box.width), height: Math.ceil(box.height), deviceScaleFactor: 1, mobile: false })

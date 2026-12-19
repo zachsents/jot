@@ -38,5 +38,6 @@
    "kind": "vocab",
    "detail": "Dollar text, fixed 2 decimals and grouping are hand-written in the logic block (no Intl); a `fmt:usd` on text and number would drop it."
   }
- ]
+ ],
+ "jotCrop": 640
 }
