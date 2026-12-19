@@ -1,0 +1,112 @@
+## The ultimate 10-day Pacific Northwest road trip
+
+```js
+const days = [
+  {"img": "https://images.openai.com/static-rsc-4/C16NHSHq1iJNU2_HWqD5CQOecMmnV1g7JCHd_wOBNZRXFzui-AF20Ugw8hYWDohnepG9v58oU1i175KzNm_SXWOuagjwOo-tH8veJaL6-vruwpgyIUIkx7kknFRqKIvOtWdf0ShnwtiauyekcNPJA-CA5_a5RBPWFB1asPUq-7w?purpose=inline", "alt": "7 Garden Trends That Will Be Huge This Year - Garden Trends 2023", "title": "Arrive in Portland", "text": "Explore Powell's Books, Washington Park and the food-cart scene. Finish with a great dinner in the Pearl District.", "sleep": "Sleep: Portland", "zone": "~or~"},
+  {"img": "https://images.openai.com/static-rsc-4/MljZq2TC75tILxl_xmqzEaX5CIIIX-idgxkBiV_D-1G1CVdlZu7W-_yYD90WTDL0LqdE3oGMyDlcun1XzY3A3I6k8Dmy7bcIgjUDEA1nh1X_Ieg8AOFH_VnfWrogOC9kk8ipoR9Bn0BKUBkRN162gRkZ4nZhEjTTQIgZnLETNjmtdwEFvO67bvZHvMKPY0UM?purpose=inline", "alt": "Famous Multnomah falls in Columbia river gorge, Oregon", "title": "Columbia River Gorge", "text": "Chase waterfalls at Multnomah Falls and Latourell Falls, then visit Hood River for lunch and river views. Return to Portland.", "sleep": "Sleep: Portland", "zone": "~or~"},
+  {"img": "https://images.openai.com/static-rsc-4/3K8ew7p-c7ZupaaXcMdVq3icQeYAJbO6q77IlxhwHflQpBqAs1cY5NTR_kcT_G3-YUzJRS3jDB66oU3_9pmkI7IqQyae32Vp_R7uf6TfcrZRPl4Y1IxEshV6yNr9yAuCOYD2ea1nWtnb3Lr2zCUKiHtSrLJCnP5R9em0uOpLsBEsa2ADRseZ5gdxlQ6uQ51b?purpose=inline", "alt": "Haystack Rock Reflects in Shallow Tide Pool", "title": "Cannon Beach", "text": "Head to the Pacific. Explore tide pools at Haystack Rock, walk the beach and watch the sunset over the ocean.", "sleep": "Sleep: Cannon Beach", "zone": "~or~"},
+  {"img": "https://images.openai.com/static-rsc-4/OMVHrz-RE6MYZh2rbskLRDo3MkmRGRDd1ZeuAjUGPPURtNVLJzgMf7_9bfEUBYUdLR-mZbyBl2UzTVb1IJCXUL0B8rzvQBUtCEuDfbbB-vDtsXxt1boVU4klJdH2JGcLML03_o4xXMHpvrPESg3JUNfFv5sJ-jyjRTcNcfpQu04?purpose=inline", "alt": "143 Washington St, Astoria, OR 97103", "title": "Astoria and the coast", "text": "Explore Ecola State Park, then drive north to Astoria for maritime history, waterfront views and seafood.", "sleep": "Sleep: Astoria", "zone": "~or~"},
+  {"img": "https://cdn.openai.com/gpt-6/intelligent-ui/images-d0a089d35421/road-trip-day-5-cabin.webp", "alt": "A timber cabin in the forest at golden hour", "title": "Journey to Mount Rainier", "text": "Drive inland into Washington. Make this your longer travel day and settle into a mountain cabin near Ashford.", "sleep": "Sleep: Ashford", "zone": "~mt~"},
+  {"img": "https://images.openai.com/static-rsc-4/wkTFqKqOoZbsr2vTpMBM8xTi6whiqN2neZfmzklE64hdytoirAMDGWbQa5gb7E8JT5-r42hBq9ljDibdbUbHASEX7Rr3qekHuexTBHgw15AVie3vBSk7Wh_3EqVdnPnDDeCDPV1wzb5tHMsWRakGCfW4TYBIBoO6qzLrtqfk3Ms?purpose=inline", "alt": "8 Best Hikes For Wildflower Lovers", "title": "Mount Rainier National Park", "text": "Explore Paradise, walk part of the Skyline Trail and photograph waterfalls and glacier-covered peaks.", "sleep": "Sleep: Ashford", "zone": "~mt~"},
+  {"img": "https://images.openai.com/static-rsc-4/SKSJVg_sIi0pnYMVUatw_OZ6Ce4FHRfQZvd_vArMcgFoH-5yQN-B_sK43cjSJMtqtqRO5Tlmer2F5e9xfQdKwIYfLNCT1m28rG4JmNR4JusOE8o1L5VbioRh4Pf_82EihPcXEVl1xC_2Cq7Eva2UUJdiZgMyQt1p3OI78hTAOCM?purpose=inline", "alt": "Lake Quinault Lodge, Quinault (updated prices 2026)", "title": "Lake Quinault", "text": "Drive toward the Olympic Peninsula. Walk among enormous old-growth trees and relax beside Lake Quinault.", "sleep": "Sleep: Lake Quinault", "zone": "~op~"},
+  {"img": "https://images.openai.com/static-rsc-4/c0AdO45OfB-BPSqGUk4HvSBvfsKhQMSPIssHIFyExZmJDliMLJzixRhb0Lmk_H4gG7q0y41VAkXBUainDuBJ-c7OP0lhmbzL0ftd4KnvLQ8p8PKBft4wvu61Ucgo1eGLGCq21gWdykleu5c6zWNYjRDox5alswkUaMTK7VEl9mg?purpose=inline", "alt": "Hall of Mosses", "title": "Rainforest and wild beaches", "text": "Explore the Hall of Mosses in the Hoh Rain Forest, then visit Ruby Beach for driftwood, sea stacks and ocean views.", "sleep": "Sleep: Forks or La Push", "zone": "~op~"},
+  {"img": "https://images.openai.com/static-rsc-4/6SqiLnLIxSySwSFI3rIrX2xB4eqaViw4W0jjYd4OSIrsl3z1haLv1kYfFyEcLr3sa7e9yQ8Um8gq5OmVFcl0c0qRLTVcRnOpTxdyUM-WAuQpahAjxZsGvJy4kVphNFUOWRog2DJK2v0bLoOLYeDgqo4ZcycIMYMCl-oq-FBuPc7kOdi3fhzSWwwuw3XGh7qt?purpose=inline", "alt": "Lake Crescent in the Beautiful Olympic National Park in Western Washington State USA.", "title": "Lake Crescent and Hurricane Ridge", "text": "Enjoy the brilliant blue waters of Lake Crescent, hike to Marymere Falls, then visit Hurricane Ridge if weather permits.", "sleep": "Sleep: Port Angeles", "zone": "~op~"},
+  {"img": "https://images.openai.com/static-rsc-4/H3wnEIz8JbkOPKxtLt6DlvwZGPr2sSPp8oSk5D_dvGL6EehHphBBINqWTSIG5V15A7Z5qJZguDYQmrMS3Q7Sy6D96yeVg2jL9DINZM5ypeSDYCLTYADgq249L3KNX4kb4NlXDpoG63p-j043k-uw7QN4qTqc_2OMv8sldU0Ojuc?purpose=inline", "alt": "USA West - Der Nordwesten: Der Online-Reiseführer von MARCO…", "title": "Finish in Seattle", "text": "Drive to Seattle, explore Pike Place Market, enjoy the waterfront and finish with dinner overlooking Elliott Bay.", "sleep": "Depart Seattle, or stay an extra night", "zone": "~se~"},
+]
+const zones = [["All locations", ""], ["Days 1–4: Oregon", "~or~"], ["Days 5–6: Mountains", "~mt~"], ["Days 7–9: Olympic Peninsula", "~op~"], ["Day 10: Seattle", "~se~"]]
+const [zone, setZone] = useState("")
+const [big, setBig] = useState(false)
+const costs = [["Hotels and cabins", "$1,800–$2,800"], ["Rental car and fuel", "$750–$1,200"], ["Food and coffee", "$800–$1,200"], ["Activities and park fees", "$150–$350"], ["Total", "$3,500–$5,550"]]
+const [when, setWhen] = useState("Summer (June–August)")
+const [style, setStyle] = useState("A mix of adventure and downtime")
+const [who, setWho] = useState("Family with kids")
+```
+
+Think misty coastlines, towering evergreens, turquoise lakes, mountain hikes, charming seaside towns, and some of the best coffee and food in America.
+
+I'd plan this as a **10-day adventure through Oregon and Washington**, starting in Portland and finishing in Seattle, with a mix of iconic national parks, scenic drives, memorable places to stay, and time to explore.
+
+<box direction="row">
+  <image src="https://images.openai.com/static-rsc-4/CHnHZdXagJeIO5-XR7kVb2UWMcpN2kjX4iiCz8Zu7lBXv8cH0kus8E6mYMtCXR1HNpqmRNOu46iw46JJMi8mcggpJio7k2hqJVZIbnxu_4souY2WIXUwbPnhcpb7ormV9kcwZcEfUadrjcrT7K4fpZHjgGtJbjgI2_xFpWP3e34?purpose=inline" alt="Why You Should Make Time For Astoria, Oregon"/>
+  <box>
+    <image src="https://images.openai.com/static-rsc-4/ZosEghjgW4xwgt1z8ZCOre9rkBLD-CwJ8lXMDfpY5Q1bYwZVmLeZj3nz99QsTrMxwDqN4pMBetZSJ88AguvEGK7ZXr7x4TcyuFWv_9xkLyVcICiRVCHrFviqKdy4Z83UcQ0eCeyMOhJshsxrfCWWF3BMlB396HA0tVf74nDQSrV6A7pfo9eLw3s73dpDfnNX?purpose=inline" alt="Summer in Paradise area, Mount Rainier, Washington st"/>
+    <image src="https://images.openai.com/static-rsc-4/K-tgRn0jIIMQlwEqzutvo2ATuCw40ISsxYOX7rgDkNzWxfCRpZJJ3kTAsZbTdwyR1UWhMMAzyuaKDY7I2e0nSuba93_L5QIGazxaadbiS1mQ_qAnuaASEWB09m15mOHqdTEG35uv_pEamLF3YQywSDuE9xvEzB5ZKBKQREIRCP7TZVZJf6gQE28OgeMJ6zNZ?purpose=inline" alt="Fairy forest is filled with old temperate trees covered in green and brown mosses."/>
+  </box>
+</box>
+
+<box direction="row">
+  <badge>10 days</badge>
+  <badge>Road trip</badge>
+  <badge>Nature + cities</badge>
+</box>
+
+**Best time:** July through September for generally better mountain access and hiking conditions. October offers beautiful fall atmosphere, but mountain weather becomes less predictable.
+
+### Your 10-day itinerary
+
+<card>
+<box direction="row">
+  <select value={zone} onChange={setZone}>
+    {zones.map(([l, v]) => <option key={v} value={v}>{l}</option>)}
+  </select>
+  <button onClick={() => setBig(!big)}>Expand</button>
+</box>
+<image query="map of Pacific Northwest road trip route"/>
+</card>
+
+{days.filter(d => !zone || d.zone == zone).map(d => <box key={d.title} direction="row">
+  <image src={d.img} alt={d.alt}/>
+  <box>
+    **{d.day}: {d.title}**
+
+    {d.text}
+
+    {d.sleep}
+  </box>
+</box>)}
+
+### Estimated budget
+
+For two people sharing a room, assuming a rental car and midrange accommodations:
+
+<table data={costs}>
+  <column label="Expense" field="0"/>
+  <column label="10-day estimate" field="1"/>
+</table>
+
+Planning estimates in USD, excluding flights. One-way rental fees, travel dates and lodging availability can change costs significantly.
+
+### Three things to know before booking
+
+- Book Mount Rainier and Olympic lodging early. Cabins and park-area rooms can fill during peak summer.
+- Check park access. Mount Rainier did not require timed-entry reservations in 2026, but future rules may change. Hurricane Ridge access is weather-dependent.
+- Check waterfall permits. Multnomah Falls required timed-use permits for its I-84 parking access during the summer 2026 season.
+
+### Make this trip yours
+
+<card>
+<radio label="When are you going?" value={when} onChange={setWhen}>
+  <option>Summer (June–August)</option>
+  <option>Fall (September–October)</option>
+  <option>Spring (April–May)</option>
+</radio>
+
+---
+
+<radio label="Your travel style" value={style} onChange={setStyle}>
+  <option>A mix of adventure and downtime</option>
+  <option>Big hikes and outdoor adventures</option>
+  <option>Scenic stops, great food and beautiful hotels</option>
+</radio>
+
+---
+
+<radio label="Who's coming?" value={who} onChange={setWho}>
+  <option>Family with kids</option>
+  <option>Couple</option>
+  <option>Friends</option>
+  <option>Solo</option>
+</radio>
+
+<button icon="external" onClick={() => action("personalize", {when, style, who})}>Personalize my road trip</button>
+</card>
