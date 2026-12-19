@@ -1,0 +1,170 @@
+{
+  "_source": "real: GET /widgets/analysis/part on the Switch core, 2026-12-18; scrubbed: fetched with no input: the tool needs {script}, so the data model is {} (see analysis__part.built.json for a populated reconstruction)",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "analysis",
+  "_widget": "part",
+  "_title": "Part",
+  "_declared": "extensions/3d-analysis/part.py:712",
+  "_size": null,
+  "_refresh": [
+    "analysis.part"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "part",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "part",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "view",
+              "sliders",
+              "toggles",
+              "choices"
+            ]
+          },
+          {
+            "id": "view",
+            "component": "Model",
+            "src": {
+              "@path": "/src"
+            },
+            "name": {
+              "@path": "/name"
+            },
+            "material": {
+              "@path": "/material"
+            },
+            "color": {
+              "@path": "/color"
+            },
+            "layer": {
+              "@path": "/layer"
+            },
+            "error": {
+              "@path": "/error"
+            },
+            "action": {
+              "event": {
+                "name": "part_build",
+                "context": {
+                  "script": {
+                    "@path": "/script"
+                  },
+                  "params": {
+                    "@path": "/params"
+                  },
+                  "sliders": {
+                    "@path": "/sliders"
+                  },
+                  "toggles": {
+                    "@path": "/toggles"
+                  },
+                  "choices": {
+                    "@path": "/choices"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "sliders",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "slider",
+              "path": "/sliders"
+            }
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            },
+            "min": {
+              "@path": "min"
+            },
+            "max": {
+              "@path": "max"
+            },
+            "steps": {
+              "@path": "steps"
+            },
+            "unit": {
+              "@path": "unit"
+            }
+          },
+          {
+            "id": "toggles",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "toggle",
+              "path": "/toggles"
+            }
+          },
+          {
+            "id": "toggle",
+            "component": "CheckBox",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            }
+          },
+          {
+            "id": "choices",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "choice",
+              "path": "/choices"
+            }
+          },
+          {
+            "id": "choice",
+            "component": "ChoicePicker",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            },
+            "options": {
+              "@path": "options"
+            },
+            "variant": "mutuallyExclusive",
+            "displayStyle": "chips"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "part",
+        "value": {}
+      }
+    }
+  ]
+}

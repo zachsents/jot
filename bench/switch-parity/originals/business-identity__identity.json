@@ -1,0 +1,188 @@
+{
+  "_source": "real: GET /widgets/business-identity/identity on the Switch core, 2026-12-18; scrubbed: business name, numbers, address, email, owner replaced with fakes",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "business-identity",
+  "_widget": "identity",
+  "_title": "Business",
+  "_declared": "~/code/switch-extensions/business-identity/identity.py:1160",
+  "_size": null,
+  "_refresh": [
+    "business-identity.identity"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "identity",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "identity",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "title",
+              "fields",
+              "due",
+              "warnings",
+              "none"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Title",
+            "label": {
+              "@path": "title"
+            }
+          },
+          {
+            "id": "fields",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "field",
+              "path": "/fields"
+            }
+          },
+          {
+            "id": "field",
+            "component": "Field",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            },
+            "alert": {
+              "@path": "alert"
+            }
+          },
+          {
+            "id": "due",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "dueRow",
+              "path": "/due"
+            }
+          },
+          {
+            "id": "dueRow",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "detail": {
+              "@path": "detail"
+            }
+          },
+          {
+            "id": "warnings",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "warning",
+              "path": "/warnings"
+            }
+          },
+          {
+            "id": "warning",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "alert": {
+              "@path": "alert"
+            }
+          },
+          {
+            "id": "none",
+            "component": "Text",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "text": {
+              "@path": "none"
+            },
+            "variant": "caption"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "identity",
+        "value": {
+          "title": "Example Studio LLC",
+          "fields": [
+            {
+              "label": "Standing",
+              "value": "Good Standing"
+            },
+            {
+              "label": "State entity / registration number",
+              "value": "20220000001"
+            },
+            {
+              "label": "Date of formation",
+              "value": "03/07/2022"
+            },
+            {
+              "label": "Washington UBI number",
+              "value": "B20220000001"
+            },
+            {
+              "label": "EIN",
+              "value": "••-•••1234",
+              "alert": false
+            },
+            {
+              "label": "Business address (legal)",
+              "value": "100 Main St Suite 1, Spokane, WA 99201"
+            },
+            {
+              "label": "Business email",
+              "value": "hello@example.com"
+            },
+            {
+              "label": "Website",
+              "value": "https://example.com"
+            },
+            {
+              "label": "Owner / authorized representative",
+              "value": "Alex Example"
+            }
+          ],
+          "due": [
+            {
+              "label": "Oregon annual report",
+              "detail": "Mar 31, 2027"
+            },
+            {
+              "label": "Washington initial report, within 120 days of registering",
+              "detail": "May 5, 2027"
+            },
+            {
+              "label": "Washington annual renewal, first year",
+              "detail": "Jun 1, 2027"
+            }
+          ],
+          "warnings": [
+            {
+              "label": "No trade name on file in Washington for the DBA as far as the profile says",
+              "alert": true
+            }
+          ],
+          "none": ""
+        }
+      }
+    }
+  ]
+}

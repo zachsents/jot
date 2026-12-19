@@ -1,0 +1,128 @@
+{
+  "_source": "reconstructed from code: real components (GET /widgets/shop/orders) + rows built as ~/code/northwind/spur/widgets.py:121-134 Board.orders",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "shop",
+  "_widget": "orders",
+  "_title": "Orders",
+  "_declared": "~/code/northwind/spur/widgets.py:210",
+  "_size": null,
+  "_refresh": [
+    "shop.orders.order"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "orders",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "orders",
+        "components": [
+          {
+            "id": "root",
+            "component": "Stack",
+            "children": [
+              "lines",
+              "empty"
+            ]
+          },
+          {
+            "id": "lines",
+            "component": "Lines",
+            "children": {
+              "componentId": "item",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "mark": {
+              "@path": "mark"
+            },
+            "detail": {
+              "@path": "detail"
+            },
+            "alert": {
+              "@path": "alert"
+            },
+            "values": {
+              "@path": "values"
+            },
+            "progress": {
+              "@path": "progress"
+            },
+            "url": {
+              "@path": "url"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Empty",
+            "label": {
+              "@path": "/empty"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "orders",
+        "value": {
+          "rows": [
+            {
+              "label": "NW-1042 · Riverside Cafe",
+              "mark": "warn",
+              "detail": "12 coasters, walnut",
+              "alert": true,
+              "values": [
+                "$184.00",
+                "Tue 5:00 PM"
+              ],
+              "progress": 0.4,
+              "url": "https://shop.example.com/admin/orders/NW-1042"
+            },
+            {
+              "label": "NW-1047 · J. Alvarez",
+              "mark": "needsYou",
+              "detail": "Sign, 24″ birch",
+              "alert": false,
+              "values": [
+                "$96.00",
+                "Dec 22"
+              ],
+              "progress": 0.0,
+              "url": "https://shop.example.com/admin/orders/NW-1047"
+            },
+            {
+              "label": "NW-1045 · Hill Studio",
+              "mark": "",
+              "detail": "Ornaments × 40",
+              "alert": false,
+              "values": [
+                "$312.50",
+                "Dec 23"
+              ],
+              "progress": 0.6,
+              "url": "https://shop.example.com/admin/orders/NW-1045"
+            }
+          ],
+          "late": 1,
+          "empty": ""
+        }
+      }
+    }
+  ],
+  "_note": "progress is 0..0.8 here (status/5) though Row.progress is 0..100 in the catalog: a real bug in northwind's widget, kept as the code emits it"
+}

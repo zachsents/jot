@@ -1,0 +1,136 @@
+{
+  "_source": "reconstructed from code: real components (GET /widgets/reader/diff) + extensions/reader/src/app.ts:401-427 changes tool (rows {k,t?,p?,s?,a?,b?,m?})",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "reader",
+  "_widget": "diff",
+  "_title": "Changes",
+  "_declared": "extensions/reader/src/app.ts:1580",
+  "_size": null,
+  "_refresh": [],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "diff",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "diff",
+        "components": [
+          {
+            "id": "root",
+            "component": "Diff",
+            "diff": {
+              "@path": "/diff"
+            },
+            "title": {
+              "@path": "/title"
+            },
+            "before": {
+              "@path": "/before"
+            },
+            "after": {
+              "@path": "/after"
+            },
+            "added": {
+              "@path": "/added"
+            },
+            "removed": {
+              "@path": "/removed"
+            },
+            "prose": {
+              "@path": "/prose"
+            },
+            "rows": {
+              "@path": "/rows"
+            },
+            "widget": "diff"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "diff",
+        "value": {
+          "diff": "d-7c1e",
+          "title": "Launch plan",
+          "before": "v3",
+          "after": "v4",
+          "prose": true,
+          "added": 14,
+          "removed": 6,
+          "rows": [
+            {
+              "k": "=",
+              "t": "Launch plan",
+              "s": "h1",
+              "a": 1,
+              "b": 1
+            },
+            {
+              "k": "=",
+              "t": "We ship the beta to the waitlist first.",
+              "a": 2,
+              "b": 2
+            },
+            {
+              "k": "~",
+              "p": [
+                [
+                  "We open signups on ",
+                  0
+                ],
+                [
+                  "Monday",
+                  -1
+                ],
+                [
+                  "Thursday, after the load test",
+                  1
+                ],
+                [
+                  ".",
+                  0
+                ]
+              ],
+              "m": true,
+              "a": 3,
+              "b": 3
+            },
+            {
+              "k": "-",
+              "t": "Press goes out the same day.",
+              "a": 4
+            },
+            {
+              "k": "+",
+              "t": "Press goes out a week later, once the first numbers are in.",
+              "b": 4
+            },
+            {
+              "k": "=",
+              "t": "Risks",
+              "s": "h2",
+              "a": 5,
+              "b": 5
+            },
+            {
+              "k": "+",
+              "t": "Support load in the first 48 hours.",
+              "s": "li",
+              "b": 6
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "_source": "reconstructed: legacy part names as ~/code/northwind/spur/widgets.py:60-67 and northwind.example/spur/src/app.ts:113-134 still emit them (Stack, Lines, Empty) plus Head/Picture; clients map them in apps/desktop/src/a2ui/mod.rs:385-432 and apps/iphone/Switchboard/Widgets/WidgetHost.swift:192-221; the web page renderer draws nothing for them",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "brain",
+  "_widget": "legacy",
+  "_title": "Legacy part names",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "view",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "view",
+        "components": [
+          {
+            "id": "root",
+            "component": "Stack",
+            "children": [
+              "head",
+              "pic",
+              "lines",
+              "empty"
+            ]
+          },
+          {
+            "id": "head",
+            "component": "Head",
+            "label": {
+              "@path": "/title"
+            }
+          },
+          {
+            "id": "pic",
+            "component": "Picture",
+            "src": "https://example.com/plate.jpg"
+          },
+          {
+            "id": "lines",
+            "component": "Lines",
+            "children": {
+              "componentId": "row",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "row",
+            "component": "Row",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "values": {
+              "@path": "values"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Empty",
+            "label": {
+              "@path": "/empty"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "view",
+        "path": "/",
+        "value": {
+          "title": "Plates",
+          "rows": [
+            {
+              "label": "Plate 1",
+              "values": [
+                "2h 10m"
+              ]
+            }
+          ],
+          "empty": ""
+        }
+      }
+    }
+  ]
+}

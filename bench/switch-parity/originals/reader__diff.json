@@ -1,0 +1,66 @@
+{
+  "_source": "real: GET /widgets/reader/diff on the Switch core, 2026-12-18; scrubbed: fetched with no input: data model {} (see reader__diff.rows.json for a populated reconstruction)",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "reader",
+  "_widget": "diff",
+  "_title": "Changes",
+  "_declared": "extensions/reader/src/app.ts:1580",
+  "_size": null,
+  "_refresh": [],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "diff",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "diff",
+        "components": [
+          {
+            "id": "root",
+            "component": "Diff",
+            "diff": {
+              "@path": "/diff"
+            },
+            "title": {
+              "@path": "/title"
+            },
+            "before": {
+              "@path": "/before"
+            },
+            "after": {
+              "@path": "/after"
+            },
+            "added": {
+              "@path": "/added"
+            },
+            "removed": {
+              "@path": "/removed"
+            },
+            "prose": {
+              "@path": "/prose"
+            },
+            "rows": {
+              "@path": "/rows"
+            },
+            "widget": "diff"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "diff",
+        "value": {}
+      }
+    }
+  ]
+}

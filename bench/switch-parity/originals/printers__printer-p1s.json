@@ -1,0 +1,368 @@
+{
+  "_source": "real: GET /widgets/printers/printer-p1s on the Switch core, 2026-12-18; scrubbed: personal strings (hostnames, emails) replaced",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "printers",
+  "_widget": "printer-p1s",
+  "_title": "Charlie",
+  "_declared": "extensions/3d-printing/src/app.ts:2862",
+  "_size": {
+    "aspect": "wide",
+    "ratio": 1.7777777777777777,
+    "min": {
+      "cols": 3,
+      "rows": 2
+    },
+    "preferred": {
+      "cols": 4,
+      "rows": 3
+    },
+    "max": {
+      "cols": 6,
+      "rows": 4
+    }
+  },
+  "_refresh": [
+    "printers.state_changed",
+    "printers.renamed",
+    "printers.job_started",
+    "printers.job_progress",
+    "printers.job_finished",
+    "printers.job_failed",
+    "printers.filament_ran_out",
+    "printers.error",
+    "printers.slots_changed",
+    "printers.vitals"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "printer",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "printer",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "camera",
+              "lines"
+            ]
+          },
+          {
+            "id": "camera",
+            "component": "Feed",
+            "action": "camera",
+            "args": {
+              "@path": "/camera"
+            },
+            "every": 1000,
+            "ratio": 1.7777777777777777
+          },
+          {
+            "id": "lines",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "line",
+              "heat"
+            ]
+          },
+          {
+            "id": "line",
+            "component": "Row",
+            "label": {
+              "@path": "/line/label"
+            },
+            "mark": {
+              "@path": "/line/mark"
+            },
+            "detail": {
+              "@path": "/line/detail"
+            },
+            "note": {
+              "@path": "/line/note"
+            },
+            "alert": {
+              "@path": "/line/alert"
+            },
+            "children": {
+              "componentId": "cell",
+              "path": "/line/cells"
+            }
+          },
+          {
+            "id": "cell",
+            "component": "Pick",
+            "label": {
+              "@path": "label"
+            },
+            "swatch": {
+              "@path": "swatch"
+            },
+            "strong": {
+              "@path": "strong"
+            },
+            "title": {
+              "@path": "title"
+            },
+            "current": {
+              "@path": "current"
+            },
+            "args": {
+              "@path": "args"
+            },
+            "groups": [
+              {
+                "key": "type",
+                "choices": [
+                  "PLA",
+                  "PETG",
+                  "ASA",
+                  "TPU",
+                  "PVA",
+                  "PA-CF",
+                  "ABS",
+                  "PA",
+                  "PC",
+                  "PLA-CF",
+                  "PETG-CF"
+                ]
+              },
+              {
+                "key": "color",
+                "swatches": true,
+                "custom": true,
+                "choices": [
+                  "000000",
+                  "FFFFFF",
+                  "8E8E8E",
+                  "289646",
+                  "F0E6D2",
+                  "C0C0C0",
+                  "C81E23",
+                  "F0781E",
+                  "F0D228",
+                  "009696",
+                  "1E5AC8",
+                  "14235A",
+                  "783CAA",
+                  "F08CB4",
+                  "6E4628",
+                  "E1CDA5",
+                  "C8A03C"
+                ]
+              }
+            ],
+            "action": "set_filament"
+          },
+          {
+            "id": "heat",
+            "component": "Row",
+            "label": "",
+            "children": {
+              "componentId": "control",
+              "path": "/heat/cells"
+            }
+          },
+          {
+            "id": "control",
+            "component": "Pick",
+            "label": {
+              "@path": "label"
+            },
+            "strong": {
+              "@path": "strong"
+            },
+            "title": {
+              "@path": "title"
+            },
+            "current": {
+              "@path": "current"
+            },
+            "args": {
+              "@path": "args"
+            },
+            "groups": {
+              "@path": "groups"
+            },
+            "action": {
+              "@path": "action"
+            },
+            "press": {
+              "@path": "press"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "printer",
+        "value": {
+          "line": {
+            "id": "p1s",
+            "label": "Charlie",
+            "mark": "",
+            "detail": "Printing 73% · 1h 2m left",
+            "note": "",
+            "alert": false,
+            "values": [],
+            "progress": 73,
+            "endsAt": 1797648085044,
+            "cells": [
+              {
+                "label": "ASA",
+                "swatch": "000000",
+                "strong": true,
+                "title": "A1",
+                "current": {
+                  "type": "ASA",
+                  "color": "000000"
+                },
+                "args": {
+                  "printer": "p1s",
+                  "slot": "A1"
+                }
+              },
+              {
+                "label": "",
+                "swatch": "",
+                "strong": false,
+                "title": "A2",
+                "current": {
+                  "type": "PLA",
+                  "color": "FFFFFF"
+                },
+                "args": {
+                  "printer": "p1s",
+                  "slot": "A2"
+                }
+              },
+              {
+                "label": "",
+                "swatch": "",
+                "strong": false,
+                "title": "A3",
+                "current": {
+                  "type": "PLA",
+                  "color": "FFFFFF"
+                },
+                "args": {
+                  "printer": "p1s",
+                  "slot": "A3"
+                }
+              },
+              {
+                "label": "",
+                "swatch": "",
+                "strong": false,
+                "title": "A4",
+                "current": {
+                  "type": "PLA",
+                  "color": "FFFFFF"
+                },
+                "args": {
+                  "printer": "p1s",
+                  "slot": "A4"
+                }
+              },
+              {
+                "label": "",
+                "swatch": "",
+                "strong": false,
+                "title": "Ext",
+                "current": {
+                  "type": "PLA",
+                  "color": "FFFFFF"
+                },
+                "args": {
+                  "printer": "p1s",
+                  "slot": "ext"
+                }
+              }
+            ]
+          },
+          "heat": {
+            "cells": [
+              {
+                "title": "Nozzle",
+                "label": "260°C (500°F)",
+                "strong": true,
+                "current": {
+                  "nozzle": "260"
+                },
+                "args": {
+                  "printer": "p1s"
+                },
+                "action": "heat",
+                "groups": [
+                  {
+                    "key": "nozzle",
+                    "choices": [
+                      "Off",
+                      "190",
+                      "200",
+                      "210",
+                      "220",
+                      "230",
+                      "240",
+                      "250",
+                      "260",
+                      "270",
+                      "280",
+                      "300"
+                    ]
+                  }
+                ]
+              },
+              {
+                "title": "Bed",
+                "label": "100°C (212°F)",
+                "strong": true,
+                "current": {
+                  "bed": "100"
+                },
+                "args": {
+                  "printer": "p1s"
+                },
+                "action": "heat",
+                "groups": [
+                  {
+                    "key": "bed",
+                    "choices": [
+                      "Off",
+                      "35",
+                      "45",
+                      "55",
+                      "60",
+                      "65",
+                      "70",
+                      "80",
+                      "90",
+                      "100",
+                      "110"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "camera": {
+            "printer": "p1s",
+            "fresh": true
+          }
+        }
+      }
+    }
+  ]
+}

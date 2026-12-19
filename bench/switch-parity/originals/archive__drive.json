@@ -1,0 +1,174 @@
+{
+  "_source": "real: GET /widgets/archive/drive on the Switch core, 2026-12-18; scrubbed: personal strings (hostnames, emails) replaced",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "archive",
+  "_widget": "drive",
+  "_title": "Archive",
+  "_declared": "extensions/archive/main.py:1500",
+  "_size": null,
+  "_refresh": [
+    "archive.job",
+    "archive.ended",
+    "archive.drive",
+    "archive.backup",
+    "archive.backup_stale"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "drive",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "drive",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "lines",
+              "empty"
+            ]
+          },
+          {
+            "id": "lines",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "line",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "text": {
+              "@path": "/empty"
+            },
+            "variant": "caption"
+          },
+          {
+            "id": "line",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "mark": {
+              "@path": "mark"
+            },
+            "detail": {
+              "@path": "detail"
+            },
+            "alert": {
+              "@path": "alert"
+            },
+            "values": {
+              "@path": "values"
+            },
+            "progress": {
+              "@path": "progress"
+            },
+            "endsAt": {
+              "@path": "endsAt"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "drive",
+        "value": {
+          "mac": "mac-a",
+          "free_here": "24.8 GB",
+          "drive": {
+            "name": "Archive SSD",
+            "volume": "/Volumes/Archive SSD",
+            "plugged_into": "mac-a",
+            "mounted": true,
+            "free": "12.5 GB",
+            "size": "510.5 GB",
+            "archived": "136.3 GB",
+            "by_mac": {
+              "mac-a": {
+                "files": 122813,
+                "size": "84.7 GB",
+                "last_moved": "2026-12-17T01:11:39Z"
+              },
+              "mac-b": {
+                "files": 58712,
+                "size": "37.9 GB",
+                "last_moved": "2026-12-09T03:20:14Z"
+              },
+              "box-a": {
+                "files": 4,
+                "size": "13.6 GB",
+                "last_moved": "2026-12-09T08:40:00Z"
+              }
+            }
+          },
+          "started_at": 1797480345112,
+          "calls": 1,
+          "failed": 0,
+          "last_error": null,
+          "backups": [],
+          "jobs": [
+            {
+              "job": "20261214-005444-2b3a",
+              "op": "move",
+              "state": "done",
+              "summary": "Moved 8.6 GB to Archive SSD, every file checked (2 items). mac-a has 29.1 GB free now."
+            },
+            {
+              "job": "20261201-232819-c205",
+              "op": "move",
+              "state": "done",
+              "summary": "Moved 1.2 GB to Archive SSD, every file checked (4 items). mac-a has 13.7 GB free now."
+            },
+            {
+              "job": "20261201-083019-8a3d",
+              "op": "move",
+              "state": "done",
+              "summary": "Moved 5.1 GB to Archive SSD, every file checked (2 items). mac-a has 9.7 GB free now."
+            },
+            {
+              "job": "20261130-210237-8283",
+              "op": "move",
+              "state": "done",
+              "summary": "Moved 6.1 GB to Archive SSD, every file checked (4 items). mac-a has 12.7 GB free now."
+            },
+            {
+              "job": "20261125-080204-7169",
+              "op": "move",
+              "state": "done",
+              "summary": "Moved 2.6 GB to Archive SSD, every file checked (9 items). mac-a has 16.2 GB free now."
+            }
+          ],
+          "rows": [
+            {
+              "label": "Archive SSD",
+              "mark": "",
+              "detail": "mac-a",
+              "alert": false,
+              "values": [
+                "12.5 GB free"
+              ],
+              "progress": null,
+              "endsAt": null
+            }
+          ],
+          "empty": ""
+        }
+      }
+    }
+  ]
+}

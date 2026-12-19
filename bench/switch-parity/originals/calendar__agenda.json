@@ -1,0 +1,126 @@
+{
+  "_source": "real: GET /widgets/calendar/agenda on the Switch core, 2026-12-18; scrubbed: event id/calendar email faked",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "calendar",
+  "_widget": "agenda",
+  "_title": "Agenda",
+  "_declared": "extensions/calendar/src/app.ts:532",
+  "_size": {
+    "aspect": "tall",
+    "min": {
+      "cols": 3,
+      "rows": 4
+    },
+    "preferred": {
+      "cols": 4,
+      "rows": 6
+    },
+    "grows": true
+  },
+  "_refresh": [
+    "calendar.event.created",
+    "calendar.event.changed",
+    "calendar.event.cancelled",
+    "calendar.next",
+    "calendar.starting_soon"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "agenda",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "agenda",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "head",
+              "rows",
+              "empty"
+            ]
+          },
+          {
+            "id": "head",
+            "component": "Text",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "text": {
+              "@call": "formatString",
+              "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+              "args": {
+                "value": "# ${/day}"
+              }
+            }
+          },
+          {
+            "id": "rows",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "row",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "row",
+            "component": "Slot",
+            "time": {
+              "@path": "time"
+            },
+            "title": {
+              "@path": "title"
+            },
+            "running": {
+              "@path": "running"
+            },
+            "needsYou": {
+              "@path": "needsYou"
+            },
+            "conflict": {
+              "@path": "conflict"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "text": {
+              "@path": "/empty"
+            },
+            "variant": "caption"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "agenda",
+        "value": {
+          "day": "Next",
+          "rows": [
+            {
+              "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z",
+              "time": "Sat 7:30 AM",
+              "title": "Pottery",
+              "running": false,
+              "needsYou": false,
+              "conflict": true
+            }
+          ],
+          "empty": "",
+          "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z"
+        }
+      }
+    }
+  ]
+}

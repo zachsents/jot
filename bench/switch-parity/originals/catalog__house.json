@@ -1,0 +1,289 @@
+{
+  "_source": "reconstructed from catalog schema: packages/kit/src/catalog.ts (SWITCH_PARTS :424-640, BASIC_PARTS :790-902); no live widget uses these parts, so this is shaped as the agent's own components view would be (packages/gateway/src/views.ts surfaceOf: surface on the basic catalog, catalogId stamped on each Switch part, data at path '/')",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "brain",
+  "_widget": "house",
+  "_title": "House parts",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "view",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "view",
+        "components": [
+          {
+            "id": "root",
+            "component": "Tabs",
+            "tabs": [
+              {
+                "title": "Today",
+                "child": "today"
+              },
+              {
+                "title": "Photos",
+                "child": "photos"
+              },
+              {
+                "title": "Board",
+                "child": "board"
+              }
+            ]
+          },
+          {
+            "id": "today",
+            "component": "Column",
+            "children": [
+              "title",
+              "checks",
+              "entry",
+              "slot",
+              "field",
+              "line"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Title",
+            "label": "Move-in checklist",
+            "needsYou": true,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "checks",
+            "component": "List",
+            "children": {
+              "componentId": "check",
+              "path": "/todo"
+            }
+          },
+          {
+            "id": "check",
+            "component": "Check",
+            "label": {
+              "@path": "label"
+            },
+            "detail": {
+              "@path": "detail"
+            },
+            "done": {
+              "@path": "done"
+            },
+            "action": "todo_toggle",
+            "args": {
+              "id": {
+                "@path": "id"
+              }
+            },
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "entry",
+            "component": "Entry",
+            "placeholder": "Add a step",
+            "action": "todo_add",
+            "args": {
+              "list": "move-in"
+            },
+            "field": "label",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "slot",
+            "component": "Slot",
+            "time": "2:00 PM",
+            "title": "Keys handover",
+            "running": false,
+            "needsYou": false,
+            "conflict": true,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "field",
+            "component": "Field",
+            "label": "Deposit",
+            "value": "$1,800",
+            "alert": true,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "line",
+            "component": "Line",
+            "label": "Movers ETA",
+            "running": true,
+            "left": 1500000,
+            "asOf": 1797645600000,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "photos",
+            "component": "Column",
+            "children": [
+              "strip",
+              "slider"
+            ]
+          },
+          {
+            "id": "strip",
+            "component": "Gallery",
+            "mode": "strip",
+            "children": {
+              "componentId": "pic",
+              "path": "/photos"
+            },
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "slider",
+            "component": "Gallery",
+            "mode": "slider",
+            "children": {
+              "componentId": "pic",
+              "path": "/layers"
+            },
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "pic",
+            "component": "Image",
+            "url": {
+              "@path": "url"
+            },
+            "description": {
+              "@path": "caption"
+            }
+          },
+          {
+            "id": "board",
+            "component": "Column",
+            "children": [
+              "grid"
+            ]
+          },
+          {
+            "id": "grid",
+            "component": "Grid",
+            "columns": 3,
+            "min": 220,
+            "children": [
+              "w1",
+              "w2",
+              "w3"
+            ],
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "w1",
+            "component": "Widget",
+            "app": "printers",
+            "name": "printer-p1p",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "w2",
+            "component": "Widget",
+            "app": "spotify",
+            "name": "playing",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "w3",
+            "component": "Widget",
+            "app": "browser",
+            "name": "preview",
+            "input": {
+              "url": "https://example.com",
+              "every": "30m"
+            },
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "view",
+        "path": "/",
+        "value": {
+          "todo": [
+            {
+              "id": "t1",
+              "label": "Book movers",
+              "detail": "Sat 9 AM",
+              "done": true
+            },
+            {
+              "id": "t2",
+              "label": "Transfer internet",
+              "detail": "",
+              "done": false
+            },
+            {
+              "id": "t3",
+              "label": "Change address",
+              "detail": "USPS",
+              "done": false
+            }
+          ],
+          "photos": [
+            {
+              "url": "https://example.com/p1.jpg",
+              "caption": "Living room"
+            },
+            {
+              "url": "https://example.com/p2.jpg",
+              "caption": "Kitchen"
+            },
+            {
+              "url": "https://example.com/p3.jpg",
+              "caption": "Bedroom"
+            }
+          ],
+          "layers": [
+            {
+              "url": "https://example.com/z01.jpg",
+              "caption": "Layer 1"
+            },
+            {
+              "url": "https://example.com/z02.jpg",
+              "caption": "Layer 2"
+            },
+            {
+              "url": "https://example.com/z03.jpg",
+              "caption": "Layer 3"
+            },
+            {
+              "url": "https://example.com/z04.jpg",
+              "caption": "Layer 4"
+            },
+            {
+              "url": "https://example.com/z05.jpg",
+              "caption": "Layer 5"
+            },
+            {
+              "url": "https://example.com/z06.jpg",
+              "caption": "Layer 6"
+            },
+            {
+              "url": "https://example.com/z07.jpg",
+              "caption": "Layer 7"
+            },
+            {
+              "url": "https://example.com/z08.jpg",
+              "caption": "Layer 8"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

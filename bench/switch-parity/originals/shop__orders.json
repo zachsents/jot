@@ -1,0 +1,90 @@
+{
+  "_source": "real: GET /widgets/shop/orders on the Switch core, 2026-12-18; scrubbed: no open orders: the empty state (see shop__orders.rows.json)",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "shop",
+  "_widget": "orders",
+  "_title": "Orders",
+  "_declared": "~/code/northwind/spur/widgets.py:210",
+  "_size": null,
+  "_refresh": [
+    "shop.orders.order"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "orders",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "orders",
+        "components": [
+          {
+            "id": "root",
+            "component": "Stack",
+            "children": [
+              "lines",
+              "empty"
+            ]
+          },
+          {
+            "id": "lines",
+            "component": "Lines",
+            "children": {
+              "componentId": "item",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "item",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "mark": {
+              "@path": "mark"
+            },
+            "detail": {
+              "@path": "detail"
+            },
+            "alert": {
+              "@path": "alert"
+            },
+            "values": {
+              "@path": "values"
+            },
+            "progress": {
+              "@path": "progress"
+            },
+            "url": {
+              "@path": "url"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Empty",
+            "label": {
+              "@path": "/empty"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "orders",
+        "value": {
+          "rows": [],
+          "late": 0,
+          "empty": "No orders"
+        }
+      }
+    }
+  ]
+}

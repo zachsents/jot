@@ -1,0 +1,244 @@
+{
+  "_source": "reconstructed from code: real components (GET /widgets/analysis/part) + data model of extensions/3d-analysis/part.py:600-622 state() / controls() :114-133",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "analysis",
+  "_widget": "part",
+  "_title": "Part",
+  "_declared": "extensions/3d-analysis/part.py:712",
+  "_size": null,
+  "_refresh": [
+    "analysis.part"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "part",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "part",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "view",
+              "sliders",
+              "toggles",
+              "choices"
+            ]
+          },
+          {
+            "id": "view",
+            "component": "Model",
+            "src": {
+              "@path": "/src"
+            },
+            "name": {
+              "@path": "/name"
+            },
+            "material": {
+              "@path": "/material"
+            },
+            "color": {
+              "@path": "/color"
+            },
+            "layer": {
+              "@path": "/layer"
+            },
+            "error": {
+              "@path": "/error"
+            },
+            "action": {
+              "event": {
+                "name": "part_build",
+                "context": {
+                  "script": {
+                    "@path": "/script"
+                  },
+                  "params": {
+                    "@path": "/params"
+                  },
+                  "sliders": {
+                    "@path": "/sliders"
+                  },
+                  "toggles": {
+                    "@path": "/toggles"
+                  },
+                  "choices": {
+                    "@path": "/choices"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "sliders",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "slider",
+              "path": "/sliders"
+            }
+          },
+          {
+            "id": "slider",
+            "component": "Slider",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            },
+            "min": {
+              "@path": "min"
+            },
+            "max": {
+              "@path": "max"
+            },
+            "steps": {
+              "@path": "steps"
+            },
+            "unit": {
+              "@path": "unit"
+            }
+          },
+          {
+            "id": "toggles",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "toggle",
+              "path": "/toggles"
+            }
+          },
+          {
+            "id": "toggle",
+            "component": "CheckBox",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            }
+          },
+          {
+            "id": "choices",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "choice",
+              "path": "/choices"
+            }
+          },
+          {
+            "id": "choice",
+            "component": "ChoicePicker",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            },
+            "options": {
+              "@path": "options"
+            },
+            "variant": "mutuallyExclusive",
+            "displayStyle": "chips"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "part",
+        "value": {
+          "script": "/Users/me/parts/bracket.py",
+          "params": "/Users/me/parts/bracket.params.json",
+          "title": "Bracket",
+          "name": "Bracket.stl",
+          "values": {
+            "width_mm": 40,
+            "hole_mm": 5.2,
+            "fillet": true,
+            "finish": "matte"
+          },
+          "sliders": [
+            {
+              "key": "width_mm",
+              "label": "Width",
+              "value": 40,
+              "min": 20.0,
+              "max": 80.0,
+              "steps": 60,
+              "unit": "mm",
+              "whole": true
+            },
+            {
+              "key": "hole_mm",
+              "label": "Hole",
+              "value": 5.2,
+              "min": 3.0,
+              "max": 8.0,
+              "steps": 50,
+              "unit": "mm",
+              "whole": false
+            }
+          ],
+          "toggles": [
+            {
+              "key": "fillet",
+              "label": "Fillet",
+              "value": true
+            }
+          ],
+          "choices": [
+            {
+              "key": "finish",
+              "label": "Finish",
+              "value": [
+                "matte"
+              ],
+              "options": [
+                {
+                  "label": "matte",
+                  "value": "matte"
+                },
+                {
+                  "label": "silk",
+                  "value": "silk"
+                }
+              ]
+            }
+          ],
+          "src": "/blobs/3f2a0000000000000000000000000000000000000000000000000000000000aa?type=model%2Fstl",
+          "model": null,
+          "error": "",
+          "facts": {
+            "volume_cm3": 12.4,
+            "bbox_mm": [
+              40,
+              22,
+              6
+            ]
+          },
+          "built_ms": 840,
+          "material": "pla_matte",
+          "color": "#2b2b2b",
+          "layer": 0.2
+        }
+      }
+    }
+  ]
+}

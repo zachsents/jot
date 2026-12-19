@@ -1,0 +1,127 @@
+{
+  "_source": "real: GET /widgets/calendar/event on the Switch core, 2026-12-18; scrubbed: event id/calendar email faked; notes shortened",
+  "_surfaces": [
+    "chat"
+  ],
+  "_app": "calendar",
+  "_widget": "event",
+  "_title": "Event",
+  "_declared": "extensions/calendar/src/app.ts:596",
+  "_size": null,
+  "_refresh": [
+    "calendar.event.created",
+    "calendar.event.changed",
+    "calendar.event.cancelled"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "event",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "event",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "title",
+              "fields",
+              "people"
+            ]
+          },
+          {
+            "id": "title",
+            "component": "Title",
+            "label": {
+              "@path": "/title"
+            },
+            "needsYou": {
+              "@path": "/needsYou"
+            }
+          },
+          {
+            "id": "fields",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "field",
+              "path": "/fields"
+            }
+          },
+          {
+            "id": "people",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "field",
+              "path": "/people"
+            }
+          },
+          {
+            "id": "field",
+            "component": "Field",
+            "label": {
+              "@path": "label"
+            },
+            "value": {
+              "@path": "value"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "event",
+        "value": {
+          "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z",
+          "title": "Pottery",
+          "needsYou": false,
+          "fields": [
+            {
+              "label": "When",
+              "value": "Sat 7:30 AM–8:15 AM"
+            },
+            {
+              "label": "Calendar",
+              "value": "user@example.com"
+            }
+          ],
+          "people": [],
+          "event": {
+            "id": "google:user@example.com:user@example.com/evt0001_20261219T153000Z",
+            "revision": "\"1\"",
+            "calendar": "google:user@example.com:user@example.com",
+            "calendarName": "user@example.com",
+            "ical": "evt0001@google.com",
+            "title": "Pottery",
+            "start": "2026-12-19T15:30:00.000Z",
+            "end": "2026-12-19T16:15:00.000Z",
+            "allDay": false,
+            "location": null,
+            "notes": "Wheel class, studio B.\n\n- Bring an apron\n- Trim two bowls\n- Glaze pickup: shelf 4",
+            "call": null,
+            "status": "confirmed",
+            "busy": true,
+            "response": "accepted",
+            "organizer": {
+              "email": "user@example.com",
+              "self": true
+            },
+            "attendees": [],
+            "recurring": true,
+            "also": []
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "_source": "reconstructed from code: real components (GET /widgets/spotify/playing) + data model shaped by extensions/spotify/src/app.ts:98 (playing tool) / shape.ts",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "spotify",
+  "_widget": "playing",
+  "_title": "Playing",
+  "_declared": "extensions/spotify/src/app.ts:717",
+  "_size": {
+    "aspect": "wide",
+    "empty": "hide"
+  },
+  "_refresh": [
+    "spotify.playing",
+    "spotify.started",
+    "spotify.paused",
+    "spotify.seeked"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "playing",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "playing",
+        "components": [
+          {
+            "id": "root",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "now",
+              "path": "/now"
+            }
+          },
+          {
+            "id": "now",
+            "component": "Playing",
+            "title": {
+              "@path": "title"
+            },
+            "by": {
+              "@path": "by"
+            },
+            "art": {
+              "@path": "art"
+            },
+            "playing": {
+              "@path": "playing"
+            },
+            "at": {
+              "@path": "at"
+            },
+            "length": {
+              "@path": "length"
+            },
+            "asOf": {
+              "@path": "asOf"
+            },
+            "back": "previous",
+            "toggle": "toggle",
+            "next": "next"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "playing",
+        "value": {
+          "now": [
+            {
+              "title": "Teardrop",
+              "by": "Massive Attack",
+              "art": "https://i.scdn.co/image/ab67616d0000b273example",
+              "playing": true,
+              "at": 95000,
+              "length": 330000,
+              "asOf": 1797645600000
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,67 @@
+{
+  "_source": "real: GET /widgets/wispr/compose on the Switch core, 2026-12-18; scrubbed: personal strings (hostnames, emails) replaced",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "wispr",
+  "_widget": "compose",
+  "_title": "Wispr Flow",
+  "_declared": "extensions/wispr/src/app.ts:196",
+  "_size": {
+    "aspect": "wide",
+    "min": {
+      "cols": 4,
+      "rows": 2
+    },
+    "preferred": {
+      "cols": 5,
+      "rows": 3
+    },
+    "grows": true
+  },
+  "_refresh": [
+    "wispr.routed",
+    "wispr.removed"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "compose",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/mcp/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "compose",
+        "components": [
+          {
+            "id": "root",
+            "component": "McpApp",
+            "title": "Wispr Flow",
+            "htmlContent": "<!doctype html>\n<meta charset=\"utf-8\" />\n<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />\n<title>Wispr Flow</title>\n<style>\n  :root {\n    color-scheme: light dark;\n    font:\n      13px -apple-system,\n      system-ui;\n    --line: light-dark(#ddd, #333);\n    --face: light-dark(#eee, #252525);\n  }\n  * {\n    box-sizing: border-box;\n  }\n  body {\n    margin: 0;\n    display: grid;\n    grid-template-rows: auto minmax(96px, 1fr) auto auto auto;\n    height: 100vh;\n    color: CanvasText;\n    background: light-dark(white, black);\n  }\n  header,\n  footer {\n    display: flex;\n    border-bottom: 1px solid var(--line);\n  }\n  footer,\n  output {\n    border-top: 1px solid var(--line);\n  }\n  button,\n  select,\n  textarea {\n    font: inherit;\n    color: inherit;\n    border: 0;\n    border-radius: 0;\n    background: transparent;\n    padding: 0 7px;\n    min-width: 0;\n  }\n  button,\n  select {\n    height: 29px;\n    flex: 1;\n    border-right: 1px solid var(--line);\n  }\n  button:not(:disabled) {\n    cursor: pointer;\n  }\n  button:hover:not(:disabled) {\n    background-color: var(--face);\n  }\n  button:disabled {\n    opacity: 0.45;\n  }\n  #go {\n    font-weight: 600;\n    background: linear-gradient(#ffffff18, transparent), var(--face);\n    box-shadow:\n      inset 0 1px #ffffff50,\n      inset 0 -1px #0002;\n  }\n  #go:active:not(:disabled) {\n    box-shadow: inset 0 1px 3px #0005;\n  }\n  textarea {\n    resize: none;\n    width: 100%;\n    padding: 9px;\n    line-height: 1.45;\n  }\n  textarea:read-only {\n    background: var(--face);\n  }\n  :focus-visible {\n    outline: 2px solid Highlight;\n    outline-offset: -2px;\n  }\n  output {\n    padding: 5px 8px;\n    font-size: 11px;\n    white-space: pre-wrap;\n    overflow-wrap: anywhere;\n    max-height: 28vh;\n    overflow: auto;\n  }\n  output:empty {\n    display: none;\n  }\n</style>\n<header>\n  <select id=\"source\" aria-label=\"Source\">\n    <option value=\"\">Source</option>\n    <option value=\"Flow\">Wispr Flow</option>\n    <option>Selection</option>\n  </select>\n  <button id=\"load\">Open draft</button>\n  <button id=\"forget\" hidden>Delete</button>\n  <button id=\"clear\">Clear</button>\n</header>\n<textarea\n  id=\"body\"\n  aria-label=\"Review text\"\n  placeholder=\"Dictate or paste\"\n  spellcheck=\"false\"\n  autocomplete=\"off\"\n></textarea>\n<output id=\"notice\" aria-live=\"polite\"></output>\n<footer>\n  <select id=\"destination\" aria-label=\"Destination\">\n    <option value=\"\">To</option>\n    <option>Draft</option>\n    <option>Notes</option>\n    <option>Switch</option>\n  </select>\n  <button id=\"back\" disabled>Edit</button>\n  <button id=\"go\" disabled>Preview</button>\n</footer>\n<script>\n  const el = (id) => document.getElementById(id)\n  const body = el(\"body\"),\n    source = el(\"source\"),\n    destination = el(\"destination\")\n  const go = el(\"go\"),\n    back = el(\"back\"),\n    notice = el(\"notice\")\n  const load = el(\"load\"),\n    clear = el(\"clear\")\n  let pending,\n    request,\n    previous = null,\n    busy = false,\n    undo,\n    complete = false\n  const forget = el(\"forget\")\n  let deleting = false\n  function uid() {\n    if (crypto.randomUUID) return crypto.randomUUID()\n    return \"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx\".replace(/[xy]/g, (c) => {\n      const n = crypto.getRandomValues(new Uint8Array(1))[0] & 15\n      return (c === \"x\" ? n : (n & 3) | 8).toString(16)\n    })\n  }\n  function send(method, params) {\n    return new Promise((resolve, reject) => {\n      const id = uid()\n      const timeout = setTimeout(\n        () => {\n          if (pending?.id === id) {\n            pending = null\n            reject()\n          }\n        },\n        method === \"ui/initialize\" ? 8000 : 90000,\n      )\n      pending = { id, resolve, reject, timeout }\n      parent.postMessage({ jsonrpc: \"2.0\", id, method, params }, \"*\")\n    })\n  }\n  addEventListener(\"message\", ({ data }) => {\n    if (!pending || data?.id !== pending.id) return\n    const current = pending\n    pending = null\n    clearTimeout(current.timeout)\n    if (data.error || data.result?.isError) current.reject()\n    else current.resolve(data.result)\n  })\n  async function call(name, args) {\n    const response = await send(\"tools/call\", { name, arguments: args })\n    if (!response?.structuredContent) throw Error()\n    return response.structuredContent\n  }\n  function draw() {\n    forget.hidden = !previous || !!request\n    forget.disabled = busy\n    forget.textContent = deleting ? \"Confirm\" : \"Delete\"\n    body.readOnly = source.disabled = destination.disabled = busy || !!request\n    back.disabled = busy || !request\n    load.disabled = busy || !!request || !!body.value\n    clear.disabled = busy || !!request || (!body.value && !undo)\n    clear.textContent = !body.value && undo ? \"Undo\" : \"Clear\"\n    go.disabled =\n      busy ||\n      complete ||\n      !source.value ||\n      !destination.value ||\n      !body.value.trim() ||\n      body.value.length > 32000\n    go.textContent = busy\n      ? \"…\"\n      : complete\n        ? \"Done\"\n        : !request\n          ? \"Preview\"\n          : {\n              Notes: \"New note\",\n              Switch: \"Ask Switch\",\n              Draft: previous ? \"Replace draft\" : \"Save draft\",\n            }[destination.value]\n  }\n  forget.onclick = async () => {\n    if (!deleting) {\n      deleting = true\n      notice.textContent = \"Delete saved draft?\"\n      draw()\n      return\n    }\n    busy = true\n    draw()\n    try {\n      const { deleted } = await call(\"wispr_forget\", { id: previous })\n      if (deleted) previous = null\n      notice.textContent = deleted ? \"Draft deleted\" : \"Draft changed\"\n    } catch {\n      notice.textContent = \"Deletion unconfirmed\"\n    } finally {\n      deleting = busy = false\n      draw()\n    }\n  }\n  function edit() {\n    deleting = false\n    request = null\n    complete = false\n    notice.textContent = body.value.length > 32000 ? \"Over 32,000 characters\" : \"\"\n    draw()\n  }\n  for (const field of [body, source, destination]) field.oninput = edit\n  back.onclick = () => {\n    edit()\n    body.focus()\n  }\n  clear.onclick = () => {\n    if (body.value) {\n      undo = [body.value, source.value, destination.value, previous]\n      body.value = source.value = destination.value = \"\"\n      previous = null\n    } else {\n      ;[body.value, source.value, destination.value, previous] = undo\n      undo = null\n    }\n    edit()\n    body.focus()\n  }\n  load.onclick = async () => {\n    busy = true\n    draw()\n    try {\n      const { draft } = await call(\"wispr_restore\", {})\n      if (!draft) {\n        notice.textContent = \"No saved draft\"\n        return\n      }\n      body.value = draft.text\n      previous = draft.id\n      source.value = draft.source\n      destination.value = \"\"\n      edit()\n    } catch {\n      notice.textContent = \"Draft unavailable\"\n    } finally {\n      busy = false\n      draw()\n    }\n  }\n  go.onclick = async () => {\n    if (!request) {\n      deleting = false\n      request = {\n        id: uid(),\n        source: source.value,\n        text: body.value,\n        destination: destination.value,\n        previous,\n      }\n      notice.textContent = source.selectedOptions[0].text + \" → \" + destination.value\n      body.scrollTop = 0\n      draw()\n      back.focus()\n      return\n    }\n    busy = true\n    notice.textContent = \"Submitting\"\n    draw()\n    try {\n      const result = await call(\"wispr_route\", request)\n      if (result.status === \"conflict\") {\n        notice.textContent = \"Draft exists. Clear, then open draft.\"\n        complete = true\n      } else if (result.status === \"incomplete\") {\n        notice.textContent = \"Switch stopped. Check before resubmitting.\"\n        complete = true\n      } else if (result.status === \"done\") {\n        complete = true\n        if (request.destination === \"Draft\") previous = request.id\n        notice.textContent =\n          result.reply ||\n          { Notes: \"Note created\", Draft: \"Draft saved\", Switch: \"Switch finished\" }[\n            request.destination\n          ]\n      } else throw Error()\n    } catch {\n      notice.textContent = \"Unconfirmed. Retry unchanged.\"\n    } finally {\n      busy = false\n      draw()\n    }\n  }\n  addEventListener(\"keydown\", (event) => {\n    if (event.isComposing || busy) return\n    if (event.key === \"Escape\" && (request || deleting)) edit()\n    if (event.metaKey && event.key === \"Enter\" && !event.repeat) {\n      event.preventDefault()\n      go.click()\n    }\n  })\n  draw()\n  send(\"ui/initialize\", {\n    protocolVersion: \"2026-01-26\",\n    appInfo: { name: \"Wispr Flow\", version: \"1\" },\n    appCapabilities: {},\n  })\n    .then(() =>\n      parent.postMessage(\n        { jsonrpc: \"2.0\", method: \"ui/notifications/initialized\", params: {} },\n        \"*\",\n      ),\n    )\n    .catch(() => {\n      if (!request) notice.textContent = \"Host unavailable\"\n    })\n</script>\n",
+            "allowedTools": [
+              "wispr_restore",
+              "wispr_route",
+              "wispr_forget"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "compose",
+        "value": {
+          "destinations": [
+            "Draft",
+            "Notes",
+            "Switch"
+          ]
+        }
+      }
+    }
+  ]
+}

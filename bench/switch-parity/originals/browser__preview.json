@@ -1,0 +1,104 @@
+{
+  "_source": "real: GET /widgets/browser/preview on the Switch core, 2026-12-18; scrubbed: personal strings (hostnames, emails) replaced",
+  "_surfaces": [
+    "space",
+    "chat"
+  ],
+  "_app": "browser",
+  "_widget": "preview",
+  "_title": "Web page",
+  "_declared": "extensions/browser/src/app.ts:600",
+  "_size": {
+    "aspect": "wide",
+    "ratio": 1.6,
+    "min": {
+      "cols": 2,
+      "rows": 2
+    },
+    "preferred": {
+      "cols": 4,
+      "rows": 3
+    },
+    "grows": true
+  },
+  "_refresh": [
+    "browser.preview"
+  ],
+  "_settings": [
+    {
+      "key": "every",
+      "label": "Refresh",
+      "options": [
+        {
+          "value": "5m",
+          "label": "5 min"
+        },
+        {
+          "value": "30m",
+          "label": "30 min"
+        },
+        {
+          "value": "60m",
+          "label": "Hourly"
+        }
+      ],
+      "initial": "30m"
+    }
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "preview",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "preview",
+        "components": [
+          {
+            "id": "root",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "picture",
+            "action": {
+              "functionCall": {
+                "@call": "openUrl",
+                "args": {
+                  "url": {
+                    "@path": "/url"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "id": "picture",
+            "component": "Image",
+            "url": {
+              "@path": "/image"
+            },
+            "description": {
+              "@path": "/title"
+            },
+            "fit": "cover"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "preview",
+        "value": {
+          "image": "/blobs/23707c78a0f7e68f8a6eef844017d44800b1c8b6045d540d6a80c7be988abb23?type=image%2Fjpeg",
+          "url": "https://switch.example/",
+          "title": "Switch",
+          "takenAt": 1797644012461
+        }
+      }
+    }
+  ]
+}

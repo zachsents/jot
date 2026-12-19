@@ -1,0 +1,95 @@
+{
+  "_source": "reconstructed from code: real components (GET /widgets/resin/saturn) + ~/code/switch-extensions/resin/src/app.ts:298-313 card (idle: one camera Feed item)",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "resin",
+  "_widget": "saturn",
+  "_title": "Saturn",
+  "_declared": "~/code/switch-extensions/resin/src/app.ts:482",
+  "_size": {
+    "aspect": "wide",
+    "ratio": 1.7777777777777777,
+    "min": {
+      "cols": 3,
+      "rows": 2
+    },
+    "preferred": {
+      "cols": 4,
+      "rows": 3
+    },
+    "max": {
+      "cols": 6,
+      "rows": 4
+    }
+  },
+  "_refresh": [
+    "resin.job",
+    "resin.fault",
+    "resin.heartbeat",
+    "resin.visibility"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "saturn",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "saturn",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "frames",
+              "status"
+            ]
+          },
+          {
+            "id": "frames",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "feed",
+              "path": "/frames"
+            }
+          },
+          {
+            "id": "feed",
+            "component": "Feed",
+            "action": "camera",
+            "every": 8000,
+            "ratio": 1.7777777777777777
+          },
+          {
+            "id": "status",
+            "component": "Line",
+            "label": {
+              "@path": "/line"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "saturn",
+        "value": {
+          "line": "Saturn · idle",
+          "frames": [
+            {
+              "id": "saturn"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

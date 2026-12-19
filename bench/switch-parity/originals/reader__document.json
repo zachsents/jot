@@ -1,0 +1,200 @@
+{
+  "_source": "real: GET /widgets/reader/document?input={\"doc\": \"a6ae54edf1e5b163\"} on the Switch core, 2026-12-18; scrubbed: personal strings (hostnames, emails) replaced",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "reader",
+  "_widget": "document",
+  "_title": "Document",
+  "_declared": "extensions/reader/src/app.ts:1543",
+  "_size": null,
+  "_refresh": [
+    "reader.opened",
+    "reader.linked",
+    "reader.highlighted",
+    "reader.unhighlighted",
+    "reader.asked",
+    "reader.answered",
+    "reader.noted",
+    "reader.unnoted",
+    "reader.commented",
+    "reader.uncommented",
+    "reader.resolved"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "document",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "document",
+        "components": [
+          {
+            "id": "root",
+            "component": "Document",
+            "doc": {
+              "@path": "/doc"
+            },
+            "title": {
+              "@path": "/title"
+            },
+            "detail": {
+              "@path": "/detail"
+            },
+            "format": {
+              "@path": "/format"
+            },
+            "version": {
+              "@path": "/version"
+            },
+            "highlights": {
+              "@path": "/highlights"
+            },
+            "threads": {
+              "@path": "/threads"
+            },
+            "notes": {
+              "@path": "/notes"
+            },
+            "seen": {
+              "@path": "/seen"
+            },
+            "comments": {
+              "@path": "/comments"
+            },
+            "space": {
+              "@path": "/space"
+            },
+            "open": {
+              "@path": "/open"
+            },
+            "widget": "document",
+            "tools": {
+              "content": "content",
+              "define": "define",
+              "ask": "ask",
+              "highlight": "highlight",
+              "unhighlight": "unhighlight",
+              "editNote": "edit_note",
+              "deleteNote": "delete_note",
+              "comment": "comment",
+              "editComment": "edit_comment",
+              "deleteComment": "delete_comment",
+              "resolve": "resolve"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "document",
+        "value": {
+          "doc": "a6ae54edf1e5b163",
+          "title": "Sourdough from scratch: starter and oven plan",
+          "format": "page",
+          "source": "https://core.example.ts.net/p/2e4b59d3f73862bc062e9b0f504fbd8e",
+          "lang": "en",
+          "detail": "4,550 words",
+          "version": 4,
+          "open": "",
+          "highlights": [],
+          "threads": [
+            {
+              "id": "th-810f8a1725",
+              "doc": "a6ae54edf1e5b163",
+              "quote": {
+                "section": 2,
+                "exact": "80% hydration",
+                "prefix": "Flour: bread, high protein (13 percent), ",
+                "suffix": ", a long cold proof plus a short warm b"
+              },
+              "space": null,
+              "started": 1796500431783,
+              "updated": 1796500446897,
+              "waiting": false,
+              "messages": [
+                {
+                  "id": "m-055115d777",
+                  "role": "user",
+                  "text": "define"
+                },
+                {
+                  "id": "m-055115d777-answer",
+                  "role": "reader",
+                  "text": "**Hydration** is the weight of water as a share of the weight of flour. At 80%, 500 g of flour takes 400 g of water.\n\nBakers quote it this way so a recipe scales to any size. A wetter dough opens up into bigger holes, but it is stickier and slumps more on the peel. That's why the plan starts there with bread flour: the extra protein holds the water. Most home bakers also do a few stretch and folds, so the dough builds strength without much kneading."
+                }
+              ]
+            },
+            {
+              "id": "th-9757487f1e",
+              "doc": "a6ae54edf1e5b163",
+              "quote": {
+                "section": 3,
+                "exact": "Targets: a 900 g loaf (2 lb tin size) with an open crumb and a thin crust, a 5 quart pot with a tight lid, an oven that holds 250 C, and proof time settable per season (that makes proof time a tunable part of the recipe).",
+                "prefix": "",
+                "suffix": ""
+              },
+              "space": null,
+              "started": 1796500526070,
+              "updated": 1796500561801,
+              "waiting": false,
+              "messages": [
+                {
+                  "id": "m-446397cb31",
+                  "role": "user",
+                  "text": "It seems like the loaf size should be easy to scale up if the oven is big enough. What's the limitation?"
+                },
+                {
+                  "id": "m-446397cb31-answer",
+                  "role": "reader",
+                  "text": "a bigger loaf is cheap to *mix*, not cheap to *bake* well:\n\n1. **heat to the middle.** double the weight and the center takes much longer to set, while the crust keeps darkening the whole time.\n2. **lowering the oven slows the spring.** you can save the crust by turning it down, but then the loaf rises less before it sets, so the crumb gets tighter. getting it back takes more steam, which a home oven holds badly.\n3. **the pot sets the shape.** a wider pot gives a flatter loaf from the same dough.\n4. **the rest of the routine grows too:** more starter, a bigger tub, a longer proof and a heavier peel.\n\nthat's why bakeries shape several loaves instead of one huge one. if we want more bread, a second pot is the clean path, not a bigger loaf. i pinned a note on the loaf size in the doc."
+                }
+              ]
+            }
+          ],
+          "notes": [
+            {
+              "id": "nt-318e623260",
+              "doc": "a6ae54edf1e5b163",
+              "kind": "definition",
+              "term": "80% hydration",
+              "text": "Water as a share of flour weight: 400 g of water to 500 g of flour. Wetter doughs open the crumb and need more folding.",
+              "quote": {
+                "section": 2,
+                "exact": "80% hydration",
+                "prefix": "Flour: bread, high protein (13 percent), ",
+                "suffix": ", a long cold proof plus a short warm b"
+              },
+              "thread": "th-810f8a1725"
+            },
+            {
+              "id": "nt-43859415f9",
+              "doc": "a6ae54edf1e5b163",
+              "kind": "callout",
+              "term": "900 g loaf",
+              "text": "Bigger loaves brown before the center sets; a cooler oven gives less spring. Bakeries shape several loaves instead.",
+              "quote": {
+                "section": 3,
+                "exact": "Targets: a 900 g loaf (2 lb tin size) with an open crumb and a thin crust, a 5 quart pot with a tight lid, an oven that holds 250 C, and proof time settable per season (that makes proof time a tunable part of the recipe).",
+                "prefix": "",
+                "suffix": ""
+              },
+              "thread": "th-9757487f1e"
+            }
+          ],
+          "seen": [],
+          "space": "",
+          "comments": []
+        }
+      }
+    }
+  ]
+}

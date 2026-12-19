@@ -1,0 +1,524 @@
+{
+  "_source": "reconstructed from catalog schema: packages/kit/src/catalog.ts (SWITCH_PARTS :424-640, BASIC_PARTS :790-902); no live widget uses these parts, so this is shaped as the agent's own components view would be (packages/gateway/src/views.ts surfaceOf: surface on the basic catalog, catalogId stamped on each Switch part, data at path '/')",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "brain",
+  "_widget": "charts",
+  "_title": "Every chart",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "view",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "view",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "bar",
+              "hbar",
+              "line",
+              "area",
+              "spark",
+              "donut",
+              "scatter",
+              "hist",
+              "heat",
+              "meter",
+              "meter2"
+            ]
+          },
+          {
+            "id": "bar",
+            "component": "BarChart",
+            "labels": {
+              "@path": "/months"
+            },
+            "series": {
+              "@path": "/revenue"
+            },
+            "prefix": "$",
+            "stacked": true,
+            "height": 180,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "hbar",
+            "component": "BarChart",
+            "labels": [
+              "PLA",
+              "PETG",
+              "ASA",
+              "TPU"
+            ],
+            "series": [
+              {
+                "name": "kg",
+                "values": [
+                  12.5,
+                  6,
+                  2.2,
+                  0.8
+                ]
+              }
+            ],
+            "horizontal": true,
+            "suffix": " kg",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "line",
+            "component": "LineChart",
+            "labels": {
+              "@path": "/hours"
+            },
+            "series": [
+              {
+                "name": "CPU",
+                "values": [
+                  12,
+                  18,
+                  40,
+                  85,
+                  null,
+                  30,
+                  22,
+                  15
+                ]
+              },
+              {
+                "name": "GPU",
+                "values": [
+                  5,
+                  6,
+                  30,
+                  70,
+                  64,
+                  20,
+                  8,
+                  4
+                ]
+              }
+            ],
+            "ticks": [
+              "12a",
+              "",
+              "6a",
+              "",
+              "12p",
+              "",
+              "6p",
+              ""
+            ],
+            "max": 100,
+            "limit": 90,
+            "suffix": "%",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "area",
+            "component": "AreaChart",
+            "labels": {
+              "@path": "/hours"
+            },
+            "series": [
+              {
+                "name": "Claude",
+                "values": [
+                  5,
+                  10,
+                  22,
+                  30,
+                  41,
+                  48,
+                  52,
+                  60
+                ]
+              }
+            ],
+            "stacked": false,
+            "max": 100,
+            "suffix": "%",
+            "height": 64,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "spark",
+            "component": "Sparkline",
+            "values": [
+              3,
+              5,
+              4,
+              8,
+              6,
+              9,
+              12,
+              10
+            ],
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "donut",
+            "component": "DonutChart",
+            "slices": [
+              {
+                "label": "Rent",
+                "value": 1800
+              },
+              {
+                "label": "Food",
+                "value": 620
+              },
+              {
+                "label": "Travel",
+                "value": 340
+              },
+              {
+                "label": "Other",
+                "value": 210
+              }
+            ],
+            "prefix": "$",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "scatter",
+            "component": "ScatterChart",
+            "series": [
+              {
+                "name": "PLA",
+                "points": [
+                  [
+                    200,
+                    12.1
+                  ],
+                  [
+                    210,
+                    14.0
+                  ],
+                  [
+                    220,
+                    15.2
+                  ]
+                ]
+              },
+              {
+                "name": "PETG",
+                "points": [
+                  [
+                    230,
+                    9.8
+                  ],
+                  [
+                    240,
+                    11.5
+                  ],
+                  [
+                    250,
+                    12.9
+                  ]
+                ]
+              }
+            ],
+            "xLabel": "Nozzle °C",
+            "yLabel": "Strength MPa",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "hist",
+            "component": "Histogram",
+            "values": [
+              1.2,
+              1.4,
+              1.5,
+              1.9,
+              2.0,
+              2.1,
+              2.2,
+              2.6,
+              3.1,
+              3.3,
+              4.8
+            ],
+            "bins": 6,
+            "suffix": " h",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "heat",
+            "component": "CalendarHeatmap",
+            "days": {
+              "@path": "/days"
+            },
+            "suffix": " prints",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "meter",
+            "component": "Meter",
+            "label": "Disk",
+            "value": 89.8,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "meter2",
+            "component": "Meter",
+            "label": "Budget",
+            "value": 1240,
+            "max": 2000,
+            "prefix": "$",
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "view",
+        "path": "/",
+        "value": {
+          "months": [
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+          ],
+          "revenue": [
+            {
+              "name": "Shop",
+              "values": [
+                4200,
+                5100,
+                6100,
+                3900
+              ]
+            },
+            {
+              "name": "Custom",
+              "values": [
+                1200,
+                900,
+                2300,
+                1500
+              ]
+            }
+          ],
+          "hours": [
+            "0",
+            "3",
+            "6",
+            "9",
+            "12",
+            "15",
+            "18",
+            "21"
+          ],
+          "days": [
+            {
+              "date": "2026-11-01",
+              "value": 7
+            },
+            {
+              "date": "2026-11-02",
+              "value": 3
+            },
+            {
+              "date": "2026-11-03",
+              "value": 10
+            },
+            {
+              "date": "2026-11-04",
+              "value": 6
+            },
+            {
+              "date": "2026-11-05",
+              "value": 2
+            },
+            {
+              "date": "2026-11-06",
+              "value": 9
+            },
+            {
+              "date": "2026-11-07",
+              "value": 5
+            },
+            {
+              "date": "2026-11-08",
+              "value": 1
+            },
+            {
+              "date": "2026-11-09",
+              "value": 8
+            },
+            {
+              "date": "2026-11-10",
+              "value": 4
+            },
+            {
+              "date": "2026-11-11",
+              "value": 0
+            },
+            {
+              "date": "2026-11-12",
+              "value": 7
+            },
+            {
+              "date": "2026-11-13",
+              "value": 3
+            },
+            {
+              "date": "2026-11-14",
+              "value": 10
+            },
+            {
+              "date": "2026-11-15",
+              "value": 6
+            },
+            {
+              "date": "2026-11-16",
+              "value": 2
+            },
+            {
+              "date": "2026-11-17",
+              "value": 9
+            },
+            {
+              "date": "2026-11-18",
+              "value": 5
+            },
+            {
+              "date": "2026-11-19",
+              "value": 1
+            },
+            {
+              "date": "2026-11-20",
+              "value": 8
+            },
+            {
+              "date": "2026-11-21",
+              "value": 4
+            },
+            {
+              "date": "2026-11-22",
+              "value": 0
+            },
+            {
+              "date": "2026-11-23",
+              "value": 7
+            },
+            {
+              "date": "2026-11-24",
+              "value": 3
+            },
+            {
+              "date": "2026-11-25",
+              "value": 10
+            },
+            {
+              "date": "2026-11-26",
+              "value": 6
+            },
+            {
+              "date": "2026-11-27",
+              "value": 2
+            },
+            {
+              "date": "2026-11-28",
+              "value": 9
+            },
+            {
+              "date": "2026-11-29",
+              "value": 5
+            },
+            {
+              "date": "2026-11-30",
+              "value": 1
+            },
+            {
+              "date": "2026-12-01",
+              "value": 5
+            },
+            {
+              "date": "2026-12-02",
+              "value": 1
+            },
+            {
+              "date": "2026-12-03",
+              "value": 6
+            },
+            {
+              "date": "2026-12-04",
+              "value": 2
+            },
+            {
+              "date": "2026-12-05",
+              "value": 7
+            },
+            {
+              "date": "2026-12-06",
+              "value": 3
+            },
+            {
+              "date": "2026-12-07",
+              "value": 8
+            },
+            {
+              "date": "2026-12-08",
+              "value": 4
+            },
+            {
+              "date": "2026-12-09",
+              "value": 0
+            },
+            {
+              "date": "2026-12-10",
+              "value": 5
+            },
+            {
+              "date": "2026-12-11",
+              "value": 1
+            },
+            {
+              "date": "2026-12-12",
+              "value": 6
+            },
+            {
+              "date": "2026-12-13",
+              "value": 2
+            },
+            {
+              "date": "2026-12-14",
+              "value": 7
+            },
+            {
+              "date": "2026-12-15",
+              "value": 3
+            },
+            {
+              "date": "2026-12-16",
+              "value": 8
+            },
+            {
+              "date": "2026-12-17",
+              "value": 4
+            },
+            {
+              "date": "2026-12-18",
+              "value": 0
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,377 @@
+{
+  "_source": "reconstructed from catalog schema: packages/kit/src/catalog.ts (SWITCH_PARTS :424-640, BASIC_PARTS :790-902); no live widget uses these parts, so this is shaped as the agent's own components view would be (packages/gateway/src/views.ts surfaceOf: surface on the basic catalog, catalogId stamped on each Switch part, data at path '/')",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "brain",
+  "_widget": "basic",
+  "_title": "Basic parts",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "view",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "view",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "h",
+              "cap",
+              "row",
+              "card",
+              "div",
+              "media",
+              "form",
+              "modal"
+            ]
+          },
+          {
+            "id": "h",
+            "component": "Text",
+            "text": "# Trip to Lisbon\nTwo nights, **Dec 28-30**. [Itinerary](https://example.com/trip)"
+          },
+          {
+            "id": "cap",
+            "component": "Text",
+            "text": "Booked through the travel desk",
+            "variant": "caption"
+          },
+          {
+            "id": "row",
+            "component": "Row",
+            "justify": "spaceBetween",
+            "align": "center",
+            "children": [
+              "ico",
+              "rowtext",
+              "avatar"
+            ]
+          },
+          {
+            "id": "ico",
+            "component": "Icon",
+            "name": "calendarToday"
+          },
+          {
+            "id": "rowtext",
+            "component": "Text",
+            "text": {
+              "@path": "/when"
+            },
+            "weight": 1
+          },
+          {
+            "id": "avatar",
+            "component": "Image",
+            "url": "https://example.com/a.jpg",
+            "variant": "avatar",
+            "description": "Host"
+          },
+          {
+            "id": "card",
+            "component": "Card",
+            "child": "cardcol"
+          },
+          {
+            "id": "cardcol",
+            "component": "Column",
+            "children": [
+              "hero",
+              "cardtext"
+            ]
+          },
+          {
+            "id": "hero",
+            "component": "Image",
+            "url": "https://example.com/hotel.jpg",
+            "variant": "header",
+            "fit": "cover",
+            "description": "Hotel"
+          },
+          {
+            "id": "cardtext",
+            "component": "Text",
+            "text": {
+              "@call": "formatString",
+              "args": {
+                "value": "${/nights} nights at ${/hotel}"
+              }
+            }
+          },
+          {
+            "id": "div",
+            "component": "Divider",
+            "axis": "horizontal"
+          },
+          {
+            "id": "media",
+            "component": "List",
+            "direction": "horizontal",
+            "children": [
+              "video",
+              "audio"
+            ]
+          },
+          {
+            "id": "video",
+            "component": "Video",
+            "url": "https://example.com/tour.mp4",
+            "posterUrl": "https://example.com/tour.jpg"
+          },
+          {
+            "id": "audio",
+            "component": "AudioPlayer",
+            "url": "https://example.com/brief.m4a",
+            "description": "Audio briefing"
+          },
+          {
+            "id": "form",
+            "component": "Column",
+            "children": [
+              "name",
+              "notes",
+              "pw",
+              "guests",
+              "room",
+              "extras",
+              "date",
+              "agree",
+              "nights",
+              "send"
+            ]
+          },
+          {
+            "id": "name",
+            "component": "TextField",
+            "label": "Name on booking",
+            "value": {
+              "@path": "/form/name"
+            },
+            "placeholder": "Full name",
+            "checks": [
+              {
+                "condition": {
+                  "@call": "required",
+                  "args": {
+                    "value": {
+                      "@path": "/form/name"
+                    }
+                  }
+                },
+                "message": "Required"
+              }
+            ]
+          },
+          {
+            "id": "notes",
+            "component": "TextField",
+            "label": "Notes",
+            "value": {
+              "@path": "/form/notes"
+            },
+            "variant": "longText"
+          },
+          {
+            "id": "pw",
+            "component": "TextField",
+            "label": "Loyalty PIN",
+            "value": {
+              "@path": "/form/pin"
+            },
+            "variant": "obscured"
+          },
+          {
+            "id": "guests",
+            "component": "TextField",
+            "label": "Guests",
+            "value": {
+              "@path": "/form/guests"
+            },
+            "variant": "number"
+          },
+          {
+            "id": "room",
+            "component": "ChoicePicker",
+            "label": "Room",
+            "variant": "mutuallyExclusive",
+            "value": {
+              "@path": "/form/room"
+            },
+            "options": [
+              {
+                "label": "Queen",
+                "value": "queen"
+              },
+              {
+                "label": "King",
+                "value": "king"
+              },
+              {
+                "label": "Suite",
+                "value": "suite"
+              }
+            ]
+          },
+          {
+            "id": "extras",
+            "component": "ChoicePicker",
+            "label": "Extras",
+            "variant": "multipleSelection",
+            "displayStyle": "chips",
+            "filterable": true,
+            "value": {
+              "@path": "/form/extras"
+            },
+            "options": [
+              {
+                "label": "Breakfast",
+                "value": "breakfast"
+              },
+              {
+                "label": "Late checkout",
+                "value": "late"
+              },
+              {
+                "label": "Parking",
+                "value": "parking"
+              }
+            ]
+          },
+          {
+            "id": "date",
+            "component": "DateTimeInput",
+            "label": "Arrival",
+            "value": {
+              "@path": "/form/arrival"
+            },
+            "enableDate": true,
+            "enableTime": true,
+            "min": "2026-12-28T00:00",
+            "max": "2026-12-30T23:59"
+          },
+          {
+            "id": "agree",
+            "component": "CheckBox",
+            "label": "Free cancellation only",
+            "value": {
+              "@path": "/form/flexible"
+            }
+          },
+          {
+            "id": "nights",
+            "component": "Slider",
+            "label": "Nights",
+            "min": 1,
+            "max": 7,
+            "steps": 6,
+            "value": {
+              "@path": "/nights"
+            }
+          },
+          {
+            "id": "send",
+            "component": "Button",
+            "variant": "primary",
+            "child": "sendlabel",
+            "action": {
+              "event": {
+                "name": "book",
+                "context": {
+                  "form": {
+                    "@path": "/form"
+                  },
+                  "nights": {
+                    "@path": "/nights"
+                  }
+                }
+              }
+            },
+            "checks": [
+              {
+                "condition": {
+                  "@call": "required",
+                  "args": {
+                    "value": {
+                      "@path": "/form/name"
+                    }
+                  }
+                },
+                "message": "Name needed"
+              }
+            ]
+          },
+          {
+            "id": "sendlabel",
+            "component": "Text",
+            "text": "Book"
+          },
+          {
+            "id": "modal",
+            "component": "Modal",
+            "trigger": "openbtn",
+            "content": "policy"
+          },
+          {
+            "id": "openbtn",
+            "component": "Button",
+            "variant": "borderless",
+            "child": "openlabel",
+            "action": {
+              "functionCall": {
+                "call": "openUrl",
+                "args": {
+                  "url": "https://example.com/policy"
+                }
+              }
+            }
+          },
+          {
+            "id": "openlabel",
+            "component": "Text",
+            "text": "Cancellation policy"
+          },
+          {
+            "id": "policy",
+            "component": "Text",
+            "text": "Free cancellation until 48 hours before arrival."
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "view",
+        "path": "/",
+        "value": {
+          "when": "Sun, Dec 28",
+          "nights": 2,
+          "hotel": "Casa Azul",
+          "form": {
+            "name": "",
+            "notes": "",
+            "pin": "",
+            "guests": "2",
+            "room": [
+              "king"
+            ],
+            "extras": [
+              "breakfast"
+            ],
+            "arrival": "2026-12-28T15:00",
+            "flexible": true
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "_source": "real: GET /widgets/ops/production on the Switch core, 2026-12-18; scrubbed: personal strings (hostnames, emails) replaced",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "ops",
+  "_widget": "production",
+  "_title": "northwind.example",
+  "_declared": "~/code/northwind.example/spur/src/app.ts:113",
+  "_size": {
+    "aspect": "auto",
+    "min": {
+      "cols": 2,
+      "rows": 2
+    }
+  },
+  "_refresh": [
+    "ops.platform"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "production",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "production",
+        "components": [
+          {
+            "id": "root",
+            "component": "Lines",
+            "children": {
+              "componentId": "row",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "row",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "mark": {
+              "@path": "mark"
+            },
+            "detail": {
+              "@path": "detail"
+            },
+            "alert": {
+              "@path": "alert"
+            },
+            "values": {
+              "@path": "values"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "production",
+        "value": {
+          "down": false,
+          "rows": [
+            {
+              "label": "API",
+              "mark": "",
+              "detail": "",
+              "alert": false,
+              "values": [
+                "226 ms"
+              ]
+            },
+            {
+              "label": "Stuck",
+              "mark": "",
+              "detail": "",
+              "alert": false,
+              "values": [
+                "0"
+              ]
+            },
+            {
+              "label": "Failures",
+              "mark": "",
+              "detail": "",
+              "alert": false,
+              "values": [
+                "0"
+              ]
+            },
+            {
+              "label": "Cron lag",
+              "mark": "",
+              "detail": "",
+              "alert": false,
+              "values": [
+                "0 s"
+              ]
+            },
+            {
+              "label": "Tasks",
+              "mark": "",
+              "detail": "",
+              "alert": false,
+              "values": [
+                "Api 1/1 · Worker 1/1"
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

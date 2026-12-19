@@ -1,0 +1,102 @@
+{
+  "_source": "real: GET /widgets/marketplace/chats on the Switch core, 2026-12-18; scrubbed: people's names shortened/faked",
+  "_surfaces": [
+    "space"
+  ],
+  "_app": "marketplace",
+  "_widget": "chats",
+  "_title": "Marketplace chats",
+  "_declared": "extensions/marketplace/chats.py:1084",
+  "_size": null,
+  "_refresh": [
+    "marketplace.chat"
+  ],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "chats",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "chats",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": [
+              "list",
+              "empty"
+            ]
+          },
+          {
+            "id": "list",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "chat",
+              "path": "/rows"
+            }
+          },
+          {
+            "id": "chat",
+            "component": "Row",
+            "label": {
+              "@path": "label"
+            },
+            "mark": {
+              "@path": "mark"
+            },
+            "detail": {
+              "@path": "detail"
+            }
+          },
+          {
+            "id": "empty",
+            "component": "Text",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "text": {
+              "@path": "/empty"
+            },
+            "variant": "caption"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "chats",
+        "value": {
+          "rows": [
+            {
+              "label": "Marcus T.",
+              "detail": "Road bike, 56 cm",
+              "mark": ""
+            },
+            {
+              "label": "Priya K.",
+              "detail": "Upright piano",
+              "mark": ""
+            },
+            {
+              "label": "Owen",
+              "detail": "Cedar canoe · 16 ft, two paddles and a yoke",
+              "mark": ""
+            },
+            {
+              "label": "Lena R.",
+              "detail": "Espresso machine with grinder + NEW gaskets + NEW portafilter",
+              "mark": ""
+            }
+          ],
+          "empty": ""
+        }
+      }
+    }
+  ]
+}

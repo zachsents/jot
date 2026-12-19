@@ -1,0 +1,65 @@
+{
+  "_source": "real: GET /widgets/browser/tab on the Switch core, 2026-12-18; scrubbed: no input: no session held; the page shows 'Nothing held'",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_app": "browser",
+  "_widget": "tab",
+  "_title": "Tab",
+  "_declared": "extensions/browser/src/app.ts:578",
+  "_size": {
+    "aspect": "wide",
+    "ratio": 1.6,
+    "min": {
+      "cols": 2,
+      "rows": 2
+    },
+    "preferred": {
+      "cols": 6,
+      "rows": 4
+    },
+    "grows": true
+  },
+  "_refresh": [],
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "tab",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/mcp/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "tab",
+        "components": [
+          {
+            "id": "root",
+            "component": "McpApp",
+            "title": "Tab",
+            "htmlContent": "<!doctype html><html><head><meta charset=\"utf-8\"><style>html,body{margin:0;height:100%;background:#000;overflow:hidden;font:13px -apple-system,system-ui,sans-serif;color:#fff}img{display:block;width:100%;height:100%;object-fit:contain;cursor:pointer}#keys{position:absolute;left:0;bottom:0;width:1px;height:1px;opacity:0;border:0}#none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.6);pointer-events:none}</style></head><body data-app=\"browser\"><img id=\"frame\" alt=\"\"><input id=\"keys\" autocomplete=\"off\" autocapitalize=\"off\"><div id=\"none\"></div><script>(()=>{var F=document.body.dataset.app??\"browser\",h=document.querySelector(\"#frame\"),r=h instanceof HTMLImageElement?h:null,y=document.querySelector(\"#keys\"),d=y instanceof HTMLInputElement?y:null,k=document.querySelector(\"#none\"),E=2,g=new Map,p=(t)=>{window.parent.postMessage({jsonrpc:\"2.0\",...t},\"*\")},u=(t)=>typeof t===\"object\"&&t!==null&&!Array.isArray(t),I=async(t,e)=>{let{promise:n,resolve:s,reject:i}=Promise.withResolvers(),l=E;return E+=1,g.set(l,(D,f)=>{if(f===void 0)s(D);else i(Error(u(f)&&typeof f.message===\"string\"?f.message:\"Failed\"))}),p({id:l,method:t,params:e}),await n},R=async(t,e)=>{let n=await I(\"tools/call\",{name:`${F}_${t}`,arguments:e});if(!u(n))throw Error(\"Failed\");if(n.isError===!0){let i=(Array.isArray(n.content)?n.content.filter(u):[]).find((l)=>typeof l.text===\"string\")?.text;throw Error(typeof i===\"string\"?i:\"Failed\")}return u(n.structuredContent)?n.structuredContent:{}},L=()=>{},o=\"\",T=!1,C=!1,v=!1,M=()=>{if(T&&C&&!v)v=!0,A().catch(L)},a=1,c=1,S=0,m=(t)=>{if(k)k.textContent=t},A=async()=>{try{let t=await R(\"view\",o===\"\"?{}:{session:o});if(r&&typeof t.data===\"string\")r.src=`data:image/jpeg;base64,${t.data}`,o=typeof t.session===\"string\"?t.session:o,a=typeof t.width===\"number\"?t.width:a,c=typeof t.height===\"number\"?t.height:c,m(\"\"),z()}catch(t){r?.removeAttribute(\"src\"),m(t instanceof Error?t.message:\"Nothing held\")}setTimeout(()=>{A().catch(L)},Date.now()<S?500:2000)},w=(t)=>{if(o===\"\")return;S=Date.now()+5000,R(\"input\",{session:o,...t}).catch(()=>{m(\"Input failed\")})},O=(t)=>{let e=r?.getBoundingClientRect();if(!e||e.width===0||e.height===0)return null;let n=Math.min(e.width/a,e.height/c),s=(t.clientX-e.left-(e.width-a*n)/2)/n,i=(t.clientY-e.top-(e.height-c*n)/2)/n;return s<0||i<0||s>=a||i>=c?null:{x:s,y:i}};r?.addEventListener(\"click\",(t)=>{let e=O(t);if(e)w({kind:\"click\",...e}),d?.focus()});r?.addEventListener(\"wheel\",(t)=>{t.preventDefault();let e=O(t);if(e){let n=r.getBoundingClientRect(),s=Math.min(n.width/a,n.height/c);w({kind:\"scroll\",...e,dy:t.deltaY/s})}},{passive:!1});d?.addEventListener(\"input\",()=>{if(d.value!==\"\")w({kind:\"type\",text:d.value}),d.value=\"\"});d?.addEventListener(\"keydown\",(t)=>{let n={Enter:\"Enter\",Backspace:\"Backspace\",Tab:\"Tab\",Escape:\"Escape\"}[t.key];if(n!==void 0)t.preventDefault(),w({kind:\"key\",keys:n})});var b=0,z=()=>{let t=document.documentElement.clientWidth||window.innerWidth,e=Math.round(t*c/a);if(t>0&&e!==b)b=e,p({method:\"ui/notifications/size-changed\",params:{height:e}})};window.addEventListener(\"message\",(t)=>{if(t.source!==window.parent)return;if(t.data.method===\"ui/notifications/tool-input\"&&u(t.data.params)){let{arguments:n}=t.data.params;if(u(n)&&typeof n.session===\"string\")({session:o}=n);C=!0,M();return}if(typeof t.data.id!==\"number\")return;if(t.data.id===1&&t.data.result!==void 0){T=!0,p({method:\"ui/notifications/initialized\"}),M();return}let e=g.get(t.data.id);if(e)g.delete(t.data.id),e(t.data.result,t.data.error)});window.addEventListener(\"resize\",z);p({id:1,method:\"ui/initialize\",params:{appInfo:{name:\"browser-tab\",version:\"1\"},appCapabilities:{},protocolVersion:\"2026-01-26\"}});})();\n</script></body></html>",
+            "data": {
+              "paths": {
+                "toolInput": "/input"
+              }
+            },
+            "allowedTools": [
+              "browser_view",
+              "browser_input"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "tab",
+        "path": "/input",
+        "value": {}
+      }
+    }
+  ]
+}
