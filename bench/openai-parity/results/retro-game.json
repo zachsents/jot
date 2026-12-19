@@ -1,0 +1,62 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/retro-game.png",
+ "source": "cdn.openai.com/ctf-cdn/intelligent-ui/retro-game-player-v4-260d6798.html, the 'Retro game' tab",
+ "compile": {
+  "warnings": [],
+  "lines": 153
+ },
+ "shot": {
+  "file": "jot/retro-game.png",
+  "width": 529,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/retro-game.png",
+ "tokens": {
+  "iui": {
+   "claude": 4403,
+   "o200k": 3159,
+   "chars": 8130
+  },
+  "jot": {
+   "claude": 4188,
+   "o200k": 3069,
+   "chars": 8792
+  },
+  "jotWire": {
+   "claude": 6594,
+   "o200k": 4592,
+   "chars": 12206
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "match": "close",
+ "notes": "Same handheld, scores, power and level line, and all three games play in a canvas from the d-pad, A/B, SELECT/START and the keyboard; the overlay and game art are drawn in the canvas. Their source is one HTML block; ours in their format keeps the title, tabs and help text as primitives and puts the handheld in inline HTML. [guess] The mode tabs are a `radio` and the script reads the mode through `data-mode`, as in FORMAT.md.",
+ "gaps": [
+  {
+   "gap": "mode tabs",
+   "kind": "vocab",
+   "detail": "Their tabs are separate outlined pills with a filled yellow selected one. Jot's segmented draws one joined bar; a `variant:chips` on segmented would match."
+  },
+  {
+   "gap": "round, tilted buttons",
+   "kind": "vocab",
+   "detail": "Their A/B are circles and the A/B pair and SELECT/START pills are tilted. Jot has no rotate token, so they sit level; a `rotate:` token would close it."
+  },
+  {
+   "gap": "shortcut hints",
+   "kind": "vocab",
+   "detail": "Jot draws a key hint on each button with a shortcut; their keys are bare. A `+shortcut quiet` form would drop the hint."
+  },
+  {
+   "gap": "game art",
+   "kind": "limit",
+   "detail": "Jot has no drawing vocabulary, so the games and their overlay are a canvas script, with Jot's JS badge and its canvas text font."
+  }
+ ]
+}

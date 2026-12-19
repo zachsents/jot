@@ -1,0 +1,153 @@
+def key "▲" "up"
+  button ^text bg:[#30354e] fg:[#fff] border:[0] w:[51px] h:[51px] size:xl mono +repeat +shortcut key:^sub
+def round "A"
+  button ^text bg:[#b84b6a] fg:[#fff] border:[0] w:[59px] h:[59px] weight:bold mono
+def pill "START" "space"
+  button ^text bg:[#79748a] fg:[#fff] border:[0] size:xs weight:bold mono +shortcut key:^sub
+card bg:[#181c31] fg:[#f9e7b6] border:[0] mono
+  col gap:5 align:center
+    row gap:3
+      text "PIXEL PALACE" fg:[#f6c65c] weight:bold size:xl
+      badge "1989 EDITION" bg:[#b84b6a] fg:[#fff]
+    segmented #mode SNAKE | BREAKOUT | PONG =SNAKE
+    card w:[430px] bg:[#e9cbb0] border:[3px_solid_#fff0d7] radius:[22px_22px_65px_22px] gap:7
+      col gap:3
+        row align:between size:xs weight:bold fg:[#54576c]
+          row gap:1
+            text "PIXELBOY"
+            text "★" fg:[#bb4b67]
+          text "8-BIT SYSTEM"
+        card bg:[#353648] border:[0] radius:[12px_12px_42px_12px] gap:2 fg:[#d9d2bd]
+          row align:between size:sm
+            text "SCORE {#score}"
+            text "BEST {#best}"
+          canvas h:[360px]
+            ```js
+            let mode, running, paused, over, score, acc, snake, dir, next, fruit, paddle, ball, bricks, enemy, ov, last = 0
+            const best = {}, R = (n) => Math.floor(Math.random() * n), P = (n, l = 3) => String(n).padStart(l, "0")
+            const msg = { SNAKE: ["EAT THE FRUIT", "DON’T HIT THE WALLS"], BREAKOUT: ["BREAK ALL THE BRICKS", "MOVE WITH ◀ ▶"], PONG: ["FIRST TO 7 POINTS", "MOVE WITH ▲ ▼"] }
+            const help = { SNAKE: "ARROW KEYS", BREAKOUT: "◀ ▶", PONG: "▲ ▼" }
+            function hud(power) {
+              if (power) set("power", power)
+              set("score", P(score)); set("best", P(best[mode] || 0)); set("level", P(1 + Math.floor(score / 5), 2))
+            }
+            function reset() {
+              mode = state.mode; running = paused = over = false; score = acc = 0
+              snake = [{ x: 9, y: 10 }, { x: 8, y: 10 }, { x: 7, y: 10 }]; dir = next = { x: 1, y: 0 }; place()
+              paddle = { x: 125, y: mode == "PONG" ? 130 : 294, w: 70 }; ball = { x: 160, y: 220, vx: 2.5, vy: -3 }; enemy = { y: 130 }
+              bricks = []; for (let y = 0; y < 5; y++) for (let x = 0; x < 8; x++) bricks.push({ x: 12 + x * 38, y: 35 + y * 17, on: true })
+              ov = [mode, ...msg[mode], "▶ START GAME"]
+              set("help", help[mode] + " TO MOVE · SPACE TO PAUSE"); hud("STANDBY")
+            }
+            function place() { do fruit = { x: R(20), y: R(20) }; while (snake.some((s) => s.x == fruit.x && s.y == fruit.y)) }
+            function start() {
+              if (over) reset()
+              if (running) { paused = !paused; ov = paused && ["PAUSED", "TAKE A BREATHER", "", "▶ RESUME"]; return }
+              running = true; ov = null; hud("ON")
+            }
+            function end(t) { running = false; over = true; ov = [t, "SCORE " + score, "ONE MORE ROUND?", "↻ PLAY AGAIN"]; hud("GAME OVER") }
+            function points(n) { score += n; best[mode] = Math.max(best[mode] || 0, score); hud() }
+            const dirs = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] }
+            for (const d in dirs) on(d, () => {
+              const [x, y] = dirs[d]
+              if (!running || paused) return
+              if (mode == "SNAKE") { if (x != -dir.x || y != -dir.y) next = { x, y } }
+              else if (mode == "BREAKOUT") paddle.x = Math.max(0, Math.min(250, paddle.x + x * 20))
+              else paddle.y = Math.max(0, Math.min(265, paddle.y + y * 20))
+            })
+            on("start", start)
+            on("reset", reset)
+            pointer((p) => p.type == "down" && ov && start())
+            function tick(dt) {
+              const s = Math.min(dt / 16.67, 2)
+              if (mode == "SNAKE") {
+                if ((acc += dt) < Math.max(65, 140 - score * 3)) return
+                acc = 0; dir = next
+                const hd = { x: snake[0].x + dir.x, y: snake[0].y + dir.y }, eat = hd.x == fruit.x && hd.y == fruit.y
+                if (hd.x < 0 || hd.y < 0 || hd.x > 19 || hd.y > 19 || snake.slice(0, eat ? undefined : -1).some((q) => q.x == hd.x && q.y == hd.y)) return end("GAME OVER")
+                snake.unshift(hd)
+                if (eat) { points(1); place() } else snake.pop()
+              } else if (mode == "BREAKOUT") {
+                ball.x += ball.vx * s; ball.y += ball.vy * s
+                if (ball.x < 5 || ball.x > 315) ball.vx *= -1
+                if (ball.y < 5) ball.vy = Math.abs(ball.vy)
+                if (ball.vy > 0 && ball.y > paddle.y - 5 && ball.y < paddle.y + 9 && ball.x > paddle.x && ball.x < paddle.x + paddle.w) { ball.vy = -Math.abs(ball.vy); ball.vx = (ball.x - paddle.x - paddle.w / 2) / 12 }
+                const b = bricks.find((b) => b.on && ball.x > b.x - 4 && ball.x < b.x + 38 && ball.y > b.y - 4 && ball.y < b.y + 16)
+                if (b) { b.on = false; ball.vy *= -1; points(1) }
+                if (ball.y > 324) end("GAME OVER")
+                if (bricks.every((b) => !b.on)) end("YOU WIN!")
+              } else {
+                enemy.y += Math.max(-2.3 * s, Math.min(2.3 * s, ball.y - 27 - enemy.y))
+                ball.x += ball.vx * s; ball.y += ball.vy * s
+                if (ball.y < 5 || ball.y > 315) ball.vy *= -1
+                if (ball.x < 26 && ball.x > 12 && ball.y > paddle.y - 5 && ball.y < paddle.y + 60) { ball.vx = Math.abs(ball.vx) * 1.04; ball.vy += (ball.y - paddle.y - 27) / 17 }
+                if (ball.x > 294 && ball.x < 310 && ball.y > enemy.y - 5 && ball.y < enemy.y + 60) ball.vx = -Math.abs(ball.vx) * 1.04
+                if (ball.x > 325) { points(1); ball = { x: 160, y: 160, vx: -2.7, vy: 2.1 } }
+                if (ball.x < 0) end("CPU WINS")
+                else if (score >= 7) end("YOU WIN!")
+              }
+            }
+            frame((t) => {
+              if (state.mode != mode) reset()
+              if (running && !paused) tick(Math.min((t - last) * 1000, 40))
+              last = t
+              const k = (w - 10) / 320, B = (x, y, a, b, c) => rect(5 + x * k, 5 + y * k, a * k, b * k, c), cx = w / 2, cy = h / 2
+              clear("#859d78")
+              B(0, 0, 320, 320, "#b8d0a0")
+              if (mode == "SNAKE") {
+                for (let i = 0; i < 400; i += 2) B(((i % 20) + (Math.floor(i / 20) % 2)) * 16, Math.floor(i / 20) * 16, 16, 16, "#a5bf90")
+                B(fruit.x * 16 + 2, fruit.y * 16 + 2, 12, 12, "#c34c58"); B(fruit.x * 16 + 6, fruit.y * 16, 3, 4, "#7a333b")
+                snake.forEach((q, i) => B(q.x * 16 + 1, q.y * 16 + 1, 14, 14, i ? "#42664d" : "#294637"))
+                B(snake[0].x * 16 + 9, snake[0].y * 16 + 3, 3, 3, "#d9e9b4")
+              } else if (mode == "BREAKOUT") {
+                bricks.forEach((b, i) => b.on && B(b.x, b.y, 34, 12, ["#45664d", "#63815d", "#80956c", "#54745d", "#38584b"][i >> 3]))
+                B(paddle.x, paddle.y, paddle.w, 9, "#314e3b"); B(ball.x - 4, ball.y - 4, 8, 8, "#314e3b")
+              } else {
+                for (let y = 0; y < 320; y += 22) B(158, y, 4, 12, "#8ba780")
+                B(13, paddle.y, 8, 55, "#314e3b"); B(299, enemy.y, 8, 55, "#314e3b"); B(ball.x - 5, ball.y - 5, 10, 10, "#314e3b")
+                text(score, 5 + 118 * k, 5 + 19 * k, "#314e3b", 20)
+              }
+              if (ov) {
+                B(0, 0, 320, 320, "rgb(184 208 160 / .91)")
+                text(ov[0], cx, cy - 55, "#283e36", 28)
+                text(ov[1], cx, cy - 11, "#283e36", 12)
+                text(ov[2], cx, cy + 9, "#283e36", 12)
+                rect(cx - 83, cy + 33, 166, 42, "#293d36", 4)
+                text(ov[3], cx, cy + 54, "#d8e9b9", 12)
+              }
+            })
+            ```
+          row align:between size:xs fg:[#c5bdab]
+            row gap:1
+              text "● POWER"
+              text "{#power}" fg:[#f17c85]
+            text "LEVEL {#level}"
+      row align:between
+        grid cols:3 gap:1
+          spacer
+          key "▲" "up" !up
+          spacer
+          key "◀" "left" !left
+          col bg:[#30354e] fg:[#7c8098] center
+            text "✦" center
+          key "▶" "right" !right
+          spacer
+          key "▼" "down" !down
+        row gap:3 h:[92px]
+          col
+            spacer
+            round "B" !reset
+          col
+            round "A" !start
+            spacer
+      row gap:7 center
+        col gap:2 align:center fg:[#757187] size:xs
+          pill "SELECT" !reset
+          text "RESET"
+        col gap:2 align:center fg:[#757187] size:xs
+          pill "START" "space" !start
+          text "PAUSE / PLAY"
+        text "/////" fg:[#b19d92] weight:bold size:xl
+    col gap:1 align:center
+      text "{#help}" size:sm fg:[#9fa8c7]
+      text "INSERT IMAGINARY COIN TO CONTINUE ★" size:sm fg:[#e7c47a]
