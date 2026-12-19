@@ -8,9 +8,9 @@
  },
  "tokens": {
   "iui": {
-   "claude": 123,
-   "o200k": 80,
-   "chars": 269
+   "claude": 133,
+   "o200k": 89,
+   "chars": 278
   },
   "jot": {
    "claude": 75,
@@ -36,7 +36,7 @@
  },
  "side": "side/launch-tasks.png",
  "match": "partial",
- "notes": "Checkboxes, count and divider match. At their 127 px column Jot's card padding wraps the labels.",
+ "notes": "Checkboxes, count and divider match, inside a bordered card on both sides as in the frame. At their 127 px column Jot's card padding wraps the labels.",
  "gaps": [
   {
    "gap": "strike-through when checked",

@@ -10,7 +10,7 @@
  ],
  "source": "their frame theirs/launch-tasks.png",
  "match": "partial",
- "notes": "Checkboxes, count and divider match. At their 127 px column Jot's card padding wraps the labels.",
+ "notes": "Checkboxes, count and divider match, inside a bordered card on both sides as in the frame. At their 127 px column Jot's card padding wraps the labels.",
  "gaps": [
   {
    "gap": "strike-through when checked",
