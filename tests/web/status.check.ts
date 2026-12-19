@@ -4,8 +4,7 @@
 // min-one rule, levels, figure/fmt/suffix, alert, max from data), live progress, slider and segmented fields
 // from data, an icon with an empty name; every gallery block renders, and so does every prefix of it.
 // The clock is the page's: Date.now is pinned and setTimeout shortened while a section checks ticking.
-import { existsSync, readFileSync } from "node:fs"
-import { homedir } from "node:os"
+import { readFileSync } from "node:fs"
 import { Driver } from "../../scripts/drive"
 import { check, done } from "./assert"
 
@@ -28,10 +27,9 @@ async function open(opts: { dark?: boolean; width?: number } = {}) {
   return d
 }
 
-// the gallery blocks: the task's scratch file until the lead merges them into src/gallery/live.jot
+// the gallery blocks this family covers, from src/gallery/live.jot (JOT_GALLERY: another file)
 const MINE = ["mark", "timer", "status", "status-cells", "meter-segments", "progress-live", "slider-rows", "segmented-data", "icon-data"]
-const SCRATCH = `${homedir()}/scratch/task-e9ade727d3a3/full48/gallery/status.jot`
-const GALLERY = process.env.JOT_GALLERY ?? (existsSync(SCRATCH) ? SCRATCH : new URL("../../src/gallery/live.jot", import.meta.url).pathname)
+const GALLERY = process.env.JOT_GALLERY ?? new URL("../../src/gallery/live.jot", import.meta.url).pathname
 const nameOf = (b: string) => /^\/\/ --- ([\w-]+)/.exec(b)![1]
 
 const T0 = 1797613200000

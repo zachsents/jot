@@ -204,7 +204,10 @@ impl Emit {
         } else if nval.truthy() {
             c.set("value", dynamic(nval));
         }
-        if nid.truthy() && nval.truthy() {
+        // `state` names the element's own #id where the value alone can't: beside a value of its own, and on a value
+        // element holding its #id (`text "{#qty}" #qty`), whose path is the same as a read of the host's data
+        // (`status @line`) on the wire
+        if nid.truthy() && (nval.truthy() || vocab::component(&ty).map_or(false, |v| v.scalar)) {
             c.set("state", nid.clone());
         }
         match ty.as_str() {

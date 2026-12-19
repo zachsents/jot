@@ -127,15 +127,6 @@ export function toSurface(ir: IR, opts: { surfaceId?: string } = {}): Surface {
   for (const k of names) Object.defineProperty(held, k, { value: null, enumerable: true, writable: true, configurable: true })
   const s = call<Surface>("jot_to_surface", JSON.stringify({ nodes: ir.nodes, state: ir.state, data: held }), JSON.stringify(opts))
   for (const k of names) s.dataModel[k] = data[k]
-  // a value element holding its own #id (`text "{#qty}" #qty`) says so (`state`), so it isn't read back as a read of
-  // the host's data (`status @line` is the same path on the wire)
-  const byKey = new Map<string, IRNode>()
-  const walk = (n: IRNode) => (byKey.set(n.key, n), n.children.forEach(walk))
-  ir.nodes.forEach(walk)
-  for (const c of s.components) {
-    const n = byKey.get(c.id === "root" ? (ir.nodes[0]?.key ?? "n1") : String(c.id))
-    if (n?.id && !n.value && COMPONENTS[n.type]?.scalar && c.state === undefined) c.state = n.id
-  }
   return s
 }
 
