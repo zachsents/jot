@@ -847,6 +847,8 @@ function barItems(r: WebRenderer, owner: IRNode, menu: IRNode, ctx: Ctx, into: H
       continue
     }
     const label = textOf(r, c, ctx, c.options?.[0] ?? c.type)
+    // an item still streaming in whose label hasn't started (`item "`) waits for it: a nameless item is nothing yet
+    if (c.partial && !label.trim()) continue
     if (c.type === "item" && kids(c).length) {
       const sub = h("ui-menu-sub")
       const st = h("ui-menu-sub-trigger", `jot-menu-item ${partClass(owner, "item")}`)

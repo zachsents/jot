@@ -52,6 +52,8 @@ function menuItems(r: WebRenderer, n: IRNode, ctx: Ctx, into: HTMLElement, byVal
       continue
     }
     const label = c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.options?.[0] ?? c.type
+    // an item still streaming in whose label hasn't started (`item "`) waits for it: a nameless item is nothing yet
+    if (c.partial && !label.trim()) continue
     if (c.children.length && c.type === "item") {
       const sub = h("ui-menu-sub")
       const st = h("ui-menu-sub-trigger", `jot-menu-item ${partClass(n, "item")}`)
