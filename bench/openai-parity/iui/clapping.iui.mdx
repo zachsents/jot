@@ -1,0 +1,22 @@
+We’ll use your left hand for 2 and right hand for 3.
+
+```js
+const [step, setStep] = useState(0)
+const hands = [["Left hand", "🤚", "info", "#69a5f8", [1, 0, 0, 1, 0, 0]], ["Right hand", "✋", "warning", "#efa27a", [1, 0, 1, 0, 1, 0]]]
+```
+
+<text>Step {step + 1} of 6</text>
+<box direction="row">
+  {[0, 1, 2, 3, 4, 5].map((i) => <button key={i} selected={i == step} onClick={() => setStep(i)}>
+    {i + 1}
+    {hands.map(([name, , , color, beats]) => <html key={name}><div style={`height:6px;border-radius:3px;background:${beats[i] ? color : "#333"}`}></div></html>)}
+  </button>)}
+</box>
+<box direction="row">
+  {hands.map(([name, icon, tone, , beats]) => <card key={name} tone={beats[step] ? tone : undefined}>
+    <text>{icon}</text>
+    <text>{name}</text>
+    <text tone={tone}>{beats[step] ? "Clap" : "Rest"}</text>
+  </card>)}
+</box>
+<button icon="chevron-right" onClick={() => setStep((step + 1) % 6)}>Next pulse</button>

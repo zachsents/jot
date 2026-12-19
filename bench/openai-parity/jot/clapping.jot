@@ -1,0 +1,20 @@
+text "We’ll use your left hand for 2 and right hand for 3." size:lg
+text "Step {#step} of 6" tone:muted size:lg
+grid @steps #step =1 +select cols:6 gap:2 tone:neutral
+  col gap:1
+    text ^id center size:lg
+    col h:[6px] w:full radius:full bg:^l
+    col h:[6px] w:full radius:full bg:^r
+grid @hands cols:2 gap:3
+  card pad:3 gap:1 center radius:lg bg:^bg border:^b
+    text ^icon size:2xl
+    text ^name size:lg
+    text ^say size:lg fg:^c
+button "Next pulse" trailing:chevron-right variant:outline !next
+```js
+const B = "#69a5f8", O = "#efa27a", L = "100100", R = "101010"
+set("steps", [...L].map((l, i) => ({ id: String(i + 1), l: +l ? B : "#333", r: +R[i] ? O : "#333" })))
+const hand = (name, icon, c, bg, on) => ({ id: name, name, icon, c: on ? c : "#777", b: `2px solid ${on ? c : "#333"}`, bg: on ? bg : "transparent", say: on ? "Clap" : "Rest" })
+derive("hands", (s) => [hand("Left hand", "🤚", B, "#0c2749", +L[s.step - 1]), hand("Right hand", "✋", O, "#43260b", +R[s.step - 1])])
+on("next", () => set("step", String((state.step % 6) + 1)))
+```

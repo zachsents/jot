@@ -1,0 +1,62 @@
+{
+ "page": "iui",
+ "theirs": "theirs/clapping.png",
+ "source": "their frame theirs/clapping.png",
+ "compile": {
+  "warnings": [],
+  "lines": 20
+ },
+ "shot": {
+  "file": "jot/clapping.png",
+  "width": 268,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/clapping.png",
+ "tokens": {
+  "iui": {
+   "claude": 463,
+   "o200k": 352,
+   "chars": 928
+  },
+  "jot": {
+   "claude": 536,
+   "o200k": 412,
+   "chars": 1055
+  },
+  "jotWire": {
+   "claude": 1232,
+   "o200k": 821,
+   "chars": 2440
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "match": "close",
+ "notes": "Step tiles select, Next pulse steps 1 to 6 and wraps, and the hand cards switch between Clap and Rest. Which hand claps on a step is worked out in a small logic block, and the hands are emoji. [guess] Their tiles are buttons with a `selected` prop and their hand cards take `tone`.",
+ "gaps": [
+  {
+   "gap": "hand icon",
+   "kind": "vocab",
+   "detail": "Their hands are tinted glyphs. Jot's icon set has no hand, so it uses emoji; an `icon hand` that takes `fg:` would match."
+  },
+  {
+   "gap": "styles that depend on a step",
+   "kind": "vocab",
+   "detail": "Clap or Rest and each card's colors come from a derive in a logic block. A lookup token like `pick:#step` over a row's list would drop the block."
+  },
+  {
+   "gap": "tile padding",
+   "kind": "limit",
+   "detail": "Jot's grid items pad 12 px, so the beat bars in each 36 px tile are shorter than theirs."
+  },
+  {
+   "gap": "pill button",
+   "kind": "vocab",
+   "detail": "Their Next pulse is a full-width pill. `radius:full` on button would match."
+  }
+ ]
+}
