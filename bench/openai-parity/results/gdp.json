@@ -1,0 +1,57 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/gdp.png",
+ "source": "frame at 0:46 of the 'GDP explained simply' learning video (vimeo 1233622912), light mode",
+ "compile": {
+  "warnings": [],
+  "lines": 16
+ },
+ "tokens": {
+  "iui": {
+   "claude": 441,
+   "o200k": 333,
+   "chars": 968
+  },
+  "jot": {
+   "claude": 366,
+   "o200k": 264,
+   "chars": 743
+  },
+  "jotWire": {
+   "claude": 896,
+   "o200k": 591,
+   "chars": 1845
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/gdp.png",
+  "width": 640,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/gdp.png",
+ "match": "close",
+ "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Jot's sliders are blue-filled with a mono value, and the 710 reads without a dollar sign. Start values (600/200/170/30) and slider ranges are guessed.",
+ "gaps": [
+  {
+   "gap": "dollar prefix on the slider value",
+   "kind": "vocab",
+   "detail": "Theirs reads $710B. A `prefix:\"$\"` prop beside `unit:` on slider would match."
+  },
+  {
+   "gap": "trend icon",
+   "kind": "vocab",
+   "detail": "There is no trending-up icon; we use the ↗ character. `icon trend` would match."
+  },
+  {
+   "gap": "flat grey pill sliders, uppercase caption, pill reset button",
+   "kind": "limit",
+   "detail": "House look: Jot's slider is a blue-filled line with a mono value, and the button is a squarer outline."
+  }
+ ]
+}

@@ -4,5 +4,24 @@
  "width": 640,
  "bg": "#ffffff",
  "light": true,
- "source": "frame at 0:46 of the 'GDP explained simply' learning video (vimeo 1233622912), light mode"
+ "source": "frame at 0:46 of the 'GDP explained simply' learning video (vimeo 1233622912), light mode",
+ "match": "close",
+ "notes": "Title, GDP total, green change line, four sliders and the reset button all work and the total and change are live. Jot's sliders are blue-filled with a mono value, and the 710 reads without a dollar sign. Start values (600/200/170/30) and slider ranges are guessed.",
+ "gaps": [
+  {
+   "gap": "dollar prefix on the slider value",
+   "kind": "vocab",
+   "detail": "Theirs reads $710B. A `prefix:\"$\"` prop beside `unit:` on slider would match."
+  },
+  {
+   "gap": "trend icon",
+   "kind": "vocab",
+   "detail": "There is no trending-up icon; we use the \u2197 character. `icon trend` would match."
+  },
+  {
+   "gap": "flat grey pill sliders, uppercase caption, pill reset button",
+   "kind": "limit",
+   "detail": "House look: Jot's slider is a blue-filled line with a mono value, and the button is a squarer outline."
+  }
+ ]
 }

@@ -1,0 +1,28 @@
+### 2. Try growing an economy yourself
+
+Change the four components to see how GDP responds.
+
+```js
+const start = [600, 200, 170, 30]
+const [v, setV] = useState([710, 200, 170, 30])
+const names = ["Consumer spending", "Business investment", "Government spending", "Net exports"]
+const range = [[300, 900], [50, 400], [50, 350], [-30, 70]]
+const total = v.reduce((a, b) => a + b, 0)
+const set = (i) => (x) => setV(v.map((y, j) => (j === i ? x : y)))
+```
+
+<card>
+  <text>YOUR ECONOMY'S GDP</text>
+
+  ## ${(total / 1000).toFixed(2)} trillion
+
+  <text><icon name="trending-up"/> +{((total - 1000) / 10).toFixed(1)}% vs. the starting economy</text>
+  {names.map((name, i) => <box key={name}>
+    <box direction="row" align="between">
+      <text>{name}</text>
+      <text>${v[i]}B</text>
+    </box>
+    <slider min={range[i][0]} max={range[i][1]} value={v[i]} onChange={set(i)}/>
+  </box>)}
+  <button icon="refresh" onClick={() => setV(start)}>Reset economy</button>
+</card>

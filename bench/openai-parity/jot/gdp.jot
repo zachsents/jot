@@ -1,0 +1,16 @@
+title "2. Try growing an economy yourself" size:lg
+text "Change the four components to see how GDP responds."
+card
+  caption "YOUR ECONOMY'S GDP"
+  title "${#gdp} trillion" size:2xl
+  text "↗ +{#pct}% vs. the starting economy" tone:positive
+  slider #c 300..900 =710 unit:"B" "Consumer spending"
+  slider #i 50..400 =200 unit:"B" "Business investment"
+  slider #g 50..350 =170 unit:"B" "Government spending"
+  slider #x -30..70 =30 unit:"B" "Net exports"
+  button "Reset economy" icon:refresh variant:outline !reset
+```js
+derive("gdp", (s) => ((s.c + s.i + s.g + s.x) / 1000).toFixed(2))
+derive("pct", (s) => ((s.c + s.i + s.g + s.x - 1000) / 10).toFixed(1))
+on("reset", () => { set("c", 600); set("i", 200); set("g", 170); set("x", 30) })
+```
