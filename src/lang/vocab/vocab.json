@@ -168,7 +168,7 @@
     },
     "button": {
       "family": "controls",
-      "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`), `confirm:\"Confirm\"` asks for a second press first (it relabels for 3 s), `open:` opens another widget (`open:reader/document args:doc`); with children, they are its face: `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list` / `button \"Delete\" confirm:\"Confirm\" !forget`",
+      "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`), `confirm:\"Confirm\"` asks for a second press first (it relabels for 3 s), `open:` opens another widget (`open:reader/document args:doc`), `href:` opens a page as a link does (`href:^url`, an http one in a new tab); with children, they are its face: `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list` / `button \"Delete\" confirm:\"Confirm\" !forget`",
       "parts": ["icon"],
       "sdk": "button",
       "a2ui": "Button",
@@ -1013,7 +1013,7 @@
       "sdk": "dialog",
       "state": "boolean",
       "parts": ["trigger", "backdrop", "popup", "title", "body"],
-      "doc": "a modal dialog: title, description, children are its body; opened by `trigger:\"…\"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it. `dialog #edit \"Edit profile\" \"Saved to your account\" trigger:\"Edit\"`",
+      "doc": "a modal dialog: title, description, children are its body; opened by `trigger:\"…\"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it; `href:` makes its trigger open that page too, as it opens. `dialog #edit \"Edit profile\" \"Saved to your account\" trigger:\"Edit\"`",
       "a2ui": "Dialog",
       "platforms": {
         "swiftui": ["native", ".sheet / .alert presentation; the body is a VStack, focus trapping is the system's"]
@@ -1789,6 +1789,9 @@
     },
     "tip": {
       "doc": "a tooltip on any element: `stat \"Revenue\" \"$12.4k\" tip:\"Last 30 days\"`"
+    },
+    "focus": {
+      "doc": "takes focus when its value turns true, once someone has pressed or typed in the widget (so never as it appears or as its data arrives): `button \"Edit\" focus:#asked` moves focus to Edit once a request is up, `textarea #text focus:#editing` gives it back"
     },
     "running": {
       "doc": "a state name as a prop turns that state on while its value is true, so `:running` styles apply: `running:^running` (also `ringing paused alert needs conflict pending failed disabled`)"

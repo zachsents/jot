@@ -15,7 +15,7 @@ A compiled widget is one `createSurface` message:
 - a flat list of components, each with an `id`;
 - one `root`;
 - children by id, or as a template over a list in the data model;
-- a data model holding every `#id`'s value and every `@collection`.
+- a data model holding every `#id`'s value and the host's data: any JSON, read by `@name` (a collection, an object, or one value). A dotted name is a JSON pointer on the wire: `status @line.label` is `{"@path": "/line/label"}`, `^current.type` in a row is `{"@path": "current/type"}`.
 
 ```jot
 card "Stays" w:[360px]
@@ -55,8 +55,8 @@ The Jot catalog ([`/catalog/v1.json`](https://jotui.sents.dev/catalog/v1.json), 
 Values are A2UI dynamic values:
 
 - a literal;
-- `{"@path": "/id"}` for a `#id`;
-- `{"@path": "field"}` for a `^field` (relative, inside a template);
+- `{"@path": "/id"}` for a `#id`, and for an `@name` (`{"@path": "/line/label"}` for `@line.label`);
+- `{"@path": "field"}` for a `^field` (relative, inside a template; `{"@path": "current/type"}` for `^current.type`);
 - `{"@call": "formatString", ...}` for an interpolation.
 
 Arithmetic is the catalog's one function: `{"@call": "math", "args": {"op": "*", "a": …, "b": …}}`. An interpolation holding arithmetic is `{"@call": "concat", "args": {"values": [...]}}`.
