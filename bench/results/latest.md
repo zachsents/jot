@@ -1,6 +1,6 @@
 # Jot benchmark results
 
-Measured 2026-12-19T03:05:50.222Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
+Measured 2026-12-19T03:43:40.748Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
 
 The JSX/MDX baselines are hand-written (idiomatic React with a headless component library), so they're a fair guess at what a model writes, not a measurement of one. The A2UI column is the same widget as the A2UI v1.0 JSON Jot compiles to, which is what an agent writes for Switch today. The Intelligent UI column is OpenAI's ChatGPT format (Markdown + JSX primitives + JS), reconstructed from their article; bench/iui/FORMAT.md marks every rule as stated or guessed, and guesses lean toward fewer tokens. Host data is passed to every form the same way and never counted.
 
@@ -39,6 +39,130 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | Deeply nested tree (120 levels) | 5/5 | 0.8s |  |
 | All escape hatches in one widget | 11/11 | 4.6s |  |
 | Streaming: correct render at every token prefix | 2/2 | 1.1s |  |
+| Every group behavior on one 200-row list | 45/45 | 17.3s | 11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer. |
+
+## Accessibility
+
+116 of 116 pass: axe-core 4.14.1 (wcag2a, wcag2aa, wcag21a, wcag21aa) on every scenario and gallery block in light and dark, and a keyboard-only Tab sweep on each scenario (gallery blocks aren't swept).
+
+| Component | Pass | Role | Keyboard | Notes |
+|---|---|---|---|---|
+| scenario/analytics | yes | gridcell, graphics-symbol, row, graphics-object, columnheader, rowgroup +5 | yes | light: clean; dark: clean; keyboard: 2 stops for 74 interactive |
+| scenario/calendar | yes | gridcell, row, columnheader, button, spinbutton, listitem +8 | yes | light: clean; dark: clean; keyboard: 4 stops for 45 interactive |
+| scenario/chat | yes | menuitem, button, listitem, list, textbox | yes | light: clean; dark: clean; keyboard: 11 stops for 11 interactive |
+| scenario/checkout | yes | textbox, button, listitem, group, radio, radiogroup +1 | yes | light: clean; dark: clean; keyboard: 12 stops for 18 interactive |
+| scenario/dashboard | yes | graphics-object, graphics-symbol, listitem, radio, img, graphics-document +2 | yes | light: clean; dark: clean; keyboard: 2 stops for 4 interactive |
+| scenario/data-table | yes | gridcell, row, checkbox, columnheader, rowgroup, textbox +2 | yes | light: clean; dark: clean; keyboard: 3 stops for 60 interactive |
+| scenario/file-browser | yes | treeitem, button, toolbar, dialog, textbox, tree +2 | yes | light: clean; dark: clean; keyboard: 2 stops for 10 interactive |
+| scenario/kanban | yes | option, listbox, textbox | yes | light: clean; dark: clean; keyboard: 4 stops for 8 interactive |
+| scenario/music-player | yes | option, button, group, slider, tooltip, listbox | yes | light: clean; dark: clean; keyboard: 6 stops for 9 interactive |
+| scenario/onboarding | yes | group, button, listitem, option, checkbox, radio +6 | yes | light: clean; dark: clean; keyboard: 5 stops for 5 interactive |
+| scenario/pricing | yes | button, region, switch | yes | light: clean; dark: clean; keyboard: 7 stops for 7 interactive |
+| scenario/product-card | yes | option, radio, button, img, radiogroup, combobox +2 | yes | light: clean; dark: clean; keyboard: 5 stops for 9 interactive |
+| scenario/settings | yes | option, button, switch, radio, combobox, radiogroup +2 | yes | light: clean; dark: clean; keyboard: 10 stops for 12 interactive |
+| scenario/signup | yes | textbox, radio, button, tooltip, meter, radiogroup +1 | yes | light: clean; dark: clean; keyboard: 7 stops for 9 interactive |
+| scenario/todo | yes | listitem, checkbox, radio, button, textbox, tooltip +2 | yes | light: clean; dark: clean; keyboard: 9 stops for 11 interactive |
+| gallery/data/table | yes | gridcell, checkbox, row, columnheader, rowgroup, textbox +1 | not swept | light: clean; dark: clean |
+| gallery/data/column | yes | gridcell, row, columnheader, rowgroup, grid | not swept | light: clean; dark: clean |
+| gallery/data/bars | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/lines | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/area | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/scatter | yes | graphics-symbol, graphics-object, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/donut | yes | graphics-symbol, graphics-object, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/histogram | yes | graphics-symbol, graphics-object, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/sparkline | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/heatmap | yes | graphics-symbol, graphics-object, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/video | yes |  | not swept | light: clean; dark: clean |
+| gallery/data/audio | yes | group, button, tooltip, slider | not swept | light: clean; dark: clean |
+| gallery/data/empty | yes | status, button | not swept | light: clean; dark: clean |
+| gallery/data/avatars | yes | group | not swept | light: clean; dark: clean |
+| gallery/data/kv | yes |  | not swept | light: clean; dark: clean |
+| gallery/element-traits/dismissable | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/trap | yes | button, dialog, textbox | not swept | light: clean; dark: clean |
+| gallery/element-traits/float | yes | button, textbox | not swept | light: clean; dark: clean |
+| gallery/element-traits/movable | yes |  | not swept | light: clean; dark: clean |
+| gallery/element-traits/resizable | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/hold | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/repeat | yes | button, tooltip | not swept | light: clean; dark: clean |
+| gallery/element-traits/pad | yes | slider | not swept | light: clean; dark: clean |
+| gallery/element-traits/pan | yes |  | not swept | light: clean; dark: clean |
+| gallery/element-traits/connect | yes |  | not swept | light: clean; dark: clean |
+| gallery/element-traits/spans | yes | group, button | not swept | light: clean; dark: clean |
+| gallery/element-traits/preview | yes | radio, radiogroup, button | not swept | light: clean; dark: clean |
+| gallery/element-traits/drag | yes |  | not swept | light: clean; dark: clean |
+| gallery/element-traits/fling | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/shortcut | yes | textbox, button | not swept | light: clean; dark: clean |
+| gallery/element-traits/history | yes | textbox | not swept | light: clean; dark: clean |
+| gallery/element-traits/undo | yes | radio, switch, group, slider, radiogroup | not swept | light: clean; dark: clean |
+| gallery/element-traits/persist | yes | radio, switch, radiogroup | not swept | light: clean; dark: clean |
+| gallery/element-traits/announce | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/findable | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/collapse | yes | button | not swept | light: clean; dark: clean |
+| gallery/element-traits/avoidkeyboard | yes | textbox, button, tooltip | not swept | light: clean; dark: clean |
+| gallery/forms/field | yes | textbox, button, tooltip | not swept | light: clean; dark: clean |
+| gallery/forms/fieldset | yes | textbox | not swept | light: clean; dark: clean |
+| gallery/forms/label | yes | switch | not swept | light: clean; dark: clean |
+| gallery/forms/textarea | yes | textbox | not swept | light: clean; dark: clean |
+| gallery/forms/password | yes | textbox, button, tooltip | not swept | light: clean; dark: clean |
+| gallery/forms/number | yes | button, group, textbox | not swept | light: clean; dark: clean |
+| gallery/forms/otp | yes | textbox | not swept | light: clean; dark: clean |
+| gallery/forms/tokens | yes | textbox | not swept | light: clean; dark: clean |
+| gallery/forms/file | yes | button, list | not swept | light: clean; dark: clean |
+| gallery/forms/color | yes | option, slider, group, img, textbox, listbox | not swept | light: clean; dark: clean |
+| gallery/forms/cropper | yes | slider, button, group | not swept | light: clean; dark: clean |
+| gallery/forms/radio | yes | radio, radiogroup | not swept | light: clean; dark: clean |
+| gallery/forms/radio-2 | yes | radio, radiogroup | not swept | light: clean; dark: clean |
+| gallery/forms/checks | yes | checkbox, group | not swept | light: clean; dark: clean |
+| gallery/forms/toggles | yes | button, tooltip, group | not swept | light: clean; dark: clean |
+| gallery/forms/date | yes | gridcell, row, columnheader, button, rowgroup, textbox +2 | not swept | light: clean; dark: clean |
+| gallery/forms/date-2 | yes | gridcell, row, columnheader, rowgroup, button, textbox +2 | not swept | light: clean; dark: clean |
+| gallery/forms/dateinput | yes | spinbutton, group | not swept | light: clean; dark: clean |
+| gallery/forms/time | yes | spinbutton, group | not swept | light: clean; dark: clean |
+| gallery/forms/calendar | yes | gridcell, row, columnheader, rowgroup, button, grid +2 | not swept | light: clean; dark: clean |
+| gallery/group-traits/roving | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/typeahead | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/sortable | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/select | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/multiselect | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/grid | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/spatial | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/transfer | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/lasso | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/virtual | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/stick | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/wheel | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/swipe | yes | button, group, listitem, list | not swept | light: clean; dark: clean |
+| gallery/group-traits/editable | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/recover | yes | listitem, button, tooltip, list | not swept | light: clean; dark: clean |
+| gallery/group-traits/autoscroll | yes | option, listbox | not swept | light: clean; dark: clean |
+| gallery/group-traits/all | yes | gridcell, button, row, grid | not swept | light: clean; dark: clean |
+| gallery/lists/combobox | yes | option, group, combobox, button, status, listbox | not swept | light: clean; dark: clean |
+| gallery/lists/combobox multiple | yes | option, button, toolbar, group, combobox, status +1 | not swept | light: clean; dark: clean |
+| gallery/lists/autocomplete | yes | option, combobox, listbox | not swept | light: clean; dark: clean |
+| gallery/lists/listbox | yes | option, group, listbox | not swept | light: clean; dark: clean |
+| gallery/lists/command | yes | option, group, combobox, status, listbox | not swept | light: clean; dark: clean |
+| gallery/lists/tree | yes | treeitem, tree, group | not swept | light: clean; dark: clean |
+| gallery/lists/tree +sortable | yes | treeitem, group, tree | not swept | light: clean; dark: clean |
+| gallery/lists/mention | yes | status, textbox, listbox | not swept | light: clean; dark: clean |
+| gallery/lists/waterfall | yes | row, rowheader, gridcell, columnheader, treegrid | not swept | light: clean; dark: clean |
+| gallery/lists/pagination | yes | listitem, button, navigation, list | not swept | light: clean; dark: clean |
+| gallery/lists/timeline | yes | listitem, list | not swept | light: clean; dark: clean |
+| gallery/lists/stepper | yes | button, group, listitem, textbox, radio, list +1 | not swept | light: clean; dark: clean |
+| gallery/overlays/dialog | yes | button, textbox, heading, paragraph, tooltip | not swept | light: clean; dark: clean |
+| gallery/overlays/alert | yes | button, heading, paragraph | not swept | light: clean; dark: clean |
+| gallery/overlays/drawer | yes | button, heading, paragraph, tooltip | not swept | light: clean; dark: clean |
+| gallery/overlays/drawer-2 | yes | button, heading, paragraph, tooltip | not swept | light: clean; dark: clean |
+| gallery/overlays/tooltip | yes | tooltip, button, textbox, group | not swept | light: clean; dark: clean |
+| gallery/overlays/hovercard | yes | link | not swept | light: clean; dark: clean |
+| gallery/overlays/toast | yes | button, switch | not swept | light: clean; dark: clean |
+| gallery/overlays/accordion | yes | button, region | not swept | light: clean; dark: clean |
+| gallery/overlays/collapsible | yes | button | not swept | light: clean; dark: clean |
+| gallery/overlays/carousel | yes | tab, button, region, group, tablist | not swept | light: clean; dark: clean |
+| gallery/overlays/nav | yes | link, listitem, button, navigation, list | not swept | light: clean; dark: clean |
+| gallery/overlays/menubar | yes | menuitem, menuitemcheckbox, menubar, separator | not swept | light: clean; dark: clean |
+| gallery/overlays/toolbar | yes | button, separator, tooltip, toolbar | not swept | light: clean; dark: clean |
+| gallery/overlays/scroll | yes | region | not swept | light: clean; dark: clean |
+| gallery/overlays/split | yes | separator | not swept | light: clean; dark: clean |
 
 ## Live runs (real Claude, self-repair)
 

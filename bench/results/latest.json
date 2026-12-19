@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-19T03:05:50.222Z",
+ "measuredAt": "2026-12-19T03:43:40.748Z",
  "tokenizers": {
   "claude": {
    "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
@@ -188,6 +188,231 @@
     },
     {
      "name": "no console errors while streaming",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "all-behaviors",
+   "title": "Every group behavior on one 200-row list",
+   "passed": 45,
+   "total": 45,
+   "ms": 17256,
+   "notes": "11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer.",
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "virtual: 200 rows in the collection, a window in the page",
+     "ok": true,
+     "detail": "200 rows, 13 rendered"
+    },
+    {
+     "name": "virtual: rows say where they sit (a grid's aria-rowcount, a row's aria-rowindex)",
+     "ok": true
+    },
+    {
+     "name": "stick: the list opens at its latest row",
+     "ok": true,
+     "detail": "{\"top\":8106,\"height\":8424,\"client\":318}"
+    },
+    {
+     "name": "stick: a new row while at the bottom is followed",
+     "ok": true,
+     "detail": "{\"top\":8155,\"height\":8473,\"client\":318}"
+    },
+    {
+     "name": "virtual: Home reaches the first row (unrendered a moment ago)",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"Apricot 1Press and holdDeleteArchiveArchive\",\"value\":\"r0\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "virtual: still only a window rendered after Home",
+     "ok": true,
+     "detail": "14"
+    },
+    {
+     "name": "stick: scrolled up, a new row doesn't pull the list down",
+     "ok": true,
+     "detail": "{\"top\":0,\"height\":8522,\"client\":318}"
+    },
+    {
+     "name": "stick: a jump-to-latest button shows",
+     "ok": true
+    },
+    {
+     "name": "virtual: after a wheel scroll to the top the first row is rendered and takes focus",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"Apricot 1Press and holdDeleteArchiveArchive\",\"value\":\"r0\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "roving: ArrowDown moves focus",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"Blueberry 2Press and holdDeleteArchiveArchive\",\"value\":\"r1\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "typeahead: a letter jumps to the matching row",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"Grape 7Press and holdDeleteArchiveArchive\",\"value\":\"r6\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "multiselect: Space selects the focused row (Space is the selection's, not a pick-up)",
+     "ok": true,
+     "detail": "[\"r6\"]"
+    },
+    {
+     "name": "multiselect: Shift+Down twice extends the range",
+     "ok": true,
+     "detail": "[\"r6\",\"r7\",\"r8\"]"
+    },
+    {
+     "name": "multiselect: click then Shift-click selects the range",
+     "ok": true,
+     "detail": "[\"r2\",\"r3\",\"r4\",\"r5\"]"
+    },
+    {
+     "name": "multiselect: Ctrl+A selects all 200 (rendered or not)",
+     "ok": true,
+     "detail": "200"
+    },
+    {
+     "name": "multiselect: Escape clears",
+     "ok": true,
+     "detail": "0"
+    },
+    {
+     "name": "sortable/transfer: Alt+Down moves the row one place",
+     "ok": true,
+     "detail": "r0,r1,r2,r4,r3,r5"
+    },
+    {
+     "name": "sortable/transfer: focus stays on the moved row",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"Date 4Press and holdDeleteArchiveArchive\",\"value\":\"r3\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "sortable (other list): Space picks the row up",
+     "ok": true
+    },
+    {
+     "name": "sortable (other list): Down then Space drops it one lower",
+     "ok": true,
+     "detail": "o2,o1,o3"
+    },
+    {
+     "name": "editable: F2 opens an input with the row's text",
+     "ok": true
+    },
+    {
+     "name": "editable: Enter saves to the row's field",
+     "ok": true,
+     "detail": "{\"id\":\"r4\",\"name\":\"Plum\"}"
+    },
+    {
+     "name": "editable: focus goes back to the row",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"PlumPress and holdDeleteArchiveArchive\",\"value\":\"r4\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "announce: the edited row text is read out",
+     "ok": true,
+     "detail": "[\"Dropped Oat in Elsewhere, position 2 of 3.\",\"Plum\"]"
+    },
+    {
+     "name": "editable: Enter opens it too (Enter is the editor's, not the selection's)",
+     "ok": true
+    },
+    {
+     "name": "editable: Escape cancels",
+     "ok": true
+    },
+    {
+     "name": "swipe: Left opens the row's actions and focuses the first",
+     "ok": true,
+     "detail": "{\"tag\":\"button\",\"role\":null,\"label\":\"Archive\",\"value\":null,\"key\":\"n3\"}"
+    },
+    {
+     "name": "swipe: Escape closes them, focus back on the row",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"PlumPress and holdDeleteArchiveArchive\",\"value\":\"r4\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "swipe: a horizontal pointer drag opens the tray",
+     "ok": true
+    },
+    {
+     "name": "swipe: Enter on Archive runs the action with its row",
+     "ok": true,
+     "detail": "{\"id\":\"r2\",\"name\":\"Cantaloupe 3\"}"
+    },
+    {
+     "name": "recover: focus lands on a neighbor of the removed row",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"PlumPress and holdDeleteArchiveArchive\",\"value\":\"r4\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "hold: a short press doesn't fire",
+     "ok": true
+    },
+    {
+     "name": "hold: a long press fires !remove for its row",
+     "ok": true,
+     "detail": "{\"id\":\"r5\",\"name\":\"Fig 6\"}"
+    },
+    {
+     "name": "transfer: a pointer drag moves the row into the other list",
+     "ok": true,
+     "detail": "o2,r0,o1,o3 | r1,r4,r3"
+    },
+    {
+     "name": "transfer: the move is reported to the agent",
+     "ok": true,
+     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797651834437,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
+    },
+    {
+     "name": "transfer: the drag preview is gone",
+     "ok": true
+    },
+    {
+     "name": "autoscroll: holding a drag at the bottom edge scrolls the virtual list",
+     "ok": true,
+     "detail": "scrollTop 314"
+    },
+    {
+     "name": "autoscroll: the drop lands past the first screen",
+     "ok": true,
+     "detail": "index 190"
+    },
+    {
+     "name": "virtual: End reaches the last row",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"Raspberry 200Press and holdDeleteArchiveArchive\",\"value\":\"r199\",\"key\":\"n3\"} vs r199"
+    },
+    {
+     "name": "virtual: it says it's n of n",
+     "ok": true
+    },
+    {
+     "name": "virtual: still a window after End",
+     "ok": true,
+     "detail": "14"
+    },
+    {
+     "name": "virtual: Home goes back to the first",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"PlumPress and holdDeleteArchiveArchive\",\"value\":\"r4\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no console errors",
      "ok": true,
      "detail": ""
     }
@@ -735,5 +960,4190 @@
    "errorsShown": 0,
    "ms": 9285
   }
- ]
+ ],
+ "a11y": [
+  {
+   "component": "scenario/analytics",
+   "kind": "scenario",
+   "title": "Growth model",
+   "role": "gridcell, graphics-symbol, row, graphics-object, columnheader, rowgroup +5",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 2 stops for 74 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "input[slider][type=range] \"Monthly growth\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "jot-table-cell[columnheader] \"Month\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 74,
+    "viaComposite": 72,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 2,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/calendar",
+   "kind": "scenario",
+   "title": "Team calendar",
+   "role": "gridcell, row, columnheader, button, spinbutton, listitem +8",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 4 stops for 45 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "button[type=button] \"Previous month\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Next month\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-calendar-day[gridcell] \"Friday, December 18, 2026\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Add event\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 45,
+    "viaComposite": 41,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 4,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/chat",
+   "kind": "scenario",
+   "title": "Chat thread",
+   "role": "menuitem, button, listitem, list, textbox",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 11 stops for 11 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "jot-item[listitem] \"AOAna Ortiz9:02Morning! The new onboardi\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Message actions\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"draft\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Send\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 11,
+    "viaComposite": 0,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 11,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/checkout",
+   "kind": "scenario",
+   "title": "Checkout",
+   "role": "textbox, button, listitem, group, radio, radiogroup +1",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 12 stops for 18 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 20,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 20,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "input[type=text]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-radio[radio][type=button] \"Standard3 to 5 business days · free\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"4242 4242 4242 4242\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"MM/YY\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"123\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"Stoneware mug\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"Pour-over kettle\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"Single-origin beans\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Place order\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 18,
+    "viaComposite": 1,
+    "viaControls": 5,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 12,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/dashboard",
+   "kind": "scenario",
+   "title": "Sales dashboard",
+   "role": "graphics-object, graphics-symbol, listitem, radio, img, graphics-document +2",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 2 stops for 4 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "ui-segmented-control-item[radio][type=button] \"30d\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-timeline-item[listitem] \"Payout scheduled1h ago$8,240 to •••• 014\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 4,
+    "viaComposite": 2,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 2,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/data-table",
+   "kind": "scenario",
+   "title": "Orders table",
+   "role": "gridcell, row, checkbox, columnheader, rowgroup, textbox +2",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 3 stops for 60 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "input[type=text] \"Search orders…\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Refund selected\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "jot-table-cell[columnheader]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 60,
+    "viaComposite": 57,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 3,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/file-browser",
+   "kind": "scenario",
+   "title": "File browser",
+   "role": "treeitem, button, toolbar, dialog, textbox, tree +2",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 2 stops for 10 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "aria-required-children",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "aria-required-children",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "button[type=button] \"New folder\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-tree-item[treeitem] \"srcapp.tslibparse.tsrender.tsstyles.css\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 10,
+    "viaComposite": 8,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 2,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/kanban",
+   "kind": "scenario",
+   "title": "Kanban board",
+   "role": "option, listbox, textbox",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 4 stops for 8 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": []
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "jot-item[option] \"Write the launch postcontent\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"draft\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "jot-item[option] \"Pricing pagedesign\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "jot-item[option] \"Freeze the APIfeature\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 8,
+    "viaComposite": 4,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 4,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/music-player",
+   "kind": "scenario",
+   "title": "Music player",
+   "role": "option, button, group, slider, tooltip, listbox",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 6 stops for 9 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 21,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 21,
+     "incomplete": []
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "input[slider][type=range] \"Seek\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Previous\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Play\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Next\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[slider][type=range] \"Volume\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "jot-item[option] \"Paper PlanesLumen3:07\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 9,
+    "viaComposite": 3,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 6,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/onboarding",
+   "kind": "scenario",
+   "title": "Onboarding stepper",
+   "role": "group, button, listitem, option, checkbox, radio +6",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 5 stops for 5 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "button[type=button] \"1\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text] \"Ada Lovelace\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[combobox][type=button] \"Engineer\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Back\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Next\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 5,
+    "viaComposite": 0,
+    "viaControls": 0,
+    "viaRoving": 1,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 5,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/pricing",
+   "kind": "scenario",
+   "title": "Pricing plans",
+   "role": "button, region, switch",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 7 stops for 7 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "ui-switch[switch][type=button] \"Bill yearlySave 20%\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Choose Starter\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Choose Pro\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Choose Team\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Can I switch plans later?\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"What counts as a seat?\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Do you offer refunds?\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 7,
+    "viaComposite": 0,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 7,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/product-card",
+   "kind": "scenario",
+   "title": "Product card",
+   "role": "option, radio, button, img, radiogroup, combobox +2",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 5 stops for 9 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 20,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 20,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "ui-segmented-control-item[radio][type=button] \"danger\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[combobox][type=button] \"size\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=text]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Add to cart · $128\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Details\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 9,
+    "viaComposite": 3,
+    "viaControls": 1,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 5,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/settings",
+   "kind": "scenario",
+   "title": "App settings",
+   "role": "option, button, switch, radio, combobox, radiogroup +2",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 10 stops for 12 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "ui-switch[switch][type=button] \"Weekly digestA summary every Monday\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-switch[switch][type=button] \"MentionsWhen someone mentions you\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-switch[switch][type=button] \"Product news\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[combobox][type=button] \"English\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-segmented-control-item[radio][type=button] \"system\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[slider][type=range] \"Text size\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Restore\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Delete\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Reset\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Save\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 12,
+    "viaComposite": 2,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 10,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/signup",
+   "kind": "scenario",
+   "title": "Sign-up form",
+   "role": "textbox, radio, button, tooltip, meter, radiogroup +1",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 7 stops for 9 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "input[type=text] \"Ada Lovelace\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=email] \"you@example.com\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "input[type=password]",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Show password\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-radio[radio][type=button] \"Free1 project\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-checkbox[checkbox][type=button] \"I agree to the terms and privacy policy\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Create account\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 9,
+    "viaComposite": 2,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 7,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "scenario/todo",
+   "kind": "scenario",
+   "title": "Todo list",
+   "role": "listitem, checkbox, radio, button, textbox, tooltip +2",
+   "keyboard": true,
+   "notes": "light: clean; dark: clean; keyboard: 9 stops for 11 interactive",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   },
+   "kb": {
+    "ok": true,
+    "stops": [
+     {
+      "desc": "input[type=text] \"What needs doing?\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Add todo\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-segmented-control-item[radio][type=button] \"all\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "jot-item[listitem] \"Book the venue\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-checkbox[checkbox][type=button] \"done: Book the venue\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-checkbox[checkbox][type=button] \"done: Send invites\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-checkbox[checkbox][type=button] \"done: Order the cake\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "ui-checkbox[checkbox][type=button] \"done: Pick a playlist\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     },
+     {
+      "desc": "button[type=button] \"Clear done\"",
+      "ring": true,
+      "focusVisible": true,
+      "inDialog": false
+     }
+    ],
+    "interactive": 11,
+    "viaComposite": 2,
+    "viaControls": 0,
+    "viaRoving": 0,
+    "unreachable": [],
+    "noRing": [],
+    "trap": null,
+    "backward": {
+     "stops": 9,
+     "trap": null
+    }
+   }
+  },
+  {
+   "component": "gallery/data/table",
+   "kind": "gallery",
+   "title": "data: table",
+   "role": "gridcell, checkbox, row, columnheader, rowgroup, textbox +1",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/column",
+   "kind": "gallery",
+   "title": "data: column",
+   "role": "gridcell, row, columnheader, rowgroup, grid",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/bars",
+   "kind": "gallery",
+   "title": "data: bars",
+   "role": "graphics-object, graphics-symbol, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/lines",
+   "kind": "gallery",
+   "title": "data: lines",
+   "role": "graphics-object, graphics-symbol, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/area",
+   "kind": "gallery",
+   "title": "data: area",
+   "role": "graphics-object, graphics-symbol, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/scatter",
+   "kind": "gallery",
+   "title": "data: scatter",
+   "role": "graphics-symbol, graphics-object, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/donut",
+   "kind": "gallery",
+   "title": "data: donut",
+   "role": "graphics-symbol, graphics-object, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/histogram",
+   "kind": "gallery",
+   "title": "data: histogram",
+   "role": "graphics-symbol, graphics-object, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/sparkline",
+   "kind": "gallery",
+   "title": "data: sparkline",
+   "role": "graphics-object, graphics-symbol, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/data/heatmap",
+   "kind": "gallery",
+   "title": "data: heatmap",
+   "role": "graphics-symbol, graphics-object, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/video",
+   "kind": "gallery",
+   "title": "data: video",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      },
+      {
+       "id": "video-caption",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      },
+      {
+       "id": "video-caption",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/audio",
+   "kind": "gallery",
+   "title": "data: audio",
+   "role": "group, button, tooltip, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/empty",
+   "kind": "gallery",
+   "title": "data: empty",
+   "role": "status, button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/avatars",
+   "kind": "gallery",
+   "title": "data: avatars",
+   "role": "group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/kv",
+   "kind": "gallery",
+   "title": "data: kv",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/dismissable",
+   "kind": "gallery",
+   "title": "element-traits: dismissable",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/trap",
+   "kind": "gallery",
+   "title": "element-traits: trap",
+   "role": "button, dialog, textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/float",
+   "kind": "gallery",
+   "title": "element-traits: float",
+   "role": "button, textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/movable",
+   "kind": "gallery",
+   "title": "element-traits: movable",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 7,
+     "incomplete": [
+      {
+       "id": "aria-prohibited-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 7,
+     "incomplete": [
+      {
+       "id": "aria-prohibited-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/resizable",
+   "kind": "gallery",
+   "title": "element-traits: resizable",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/hold",
+   "kind": "gallery",
+   "title": "element-traits: hold",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/repeat",
+   "kind": "gallery",
+   "title": "element-traits: repeat",
+   "role": "button, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/pad",
+   "kind": "gallery",
+   "title": "element-traits: pad",
+   "role": "slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/pan",
+   "kind": "gallery",
+   "title": "element-traits: pan",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/connect",
+   "kind": "gallery",
+   "title": "element-traits: connect",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "aria-prohibited-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "aria-prohibited-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/spans",
+   "kind": "gallery",
+   "title": "element-traits: spans",
+   "role": "group, button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/preview",
+   "kind": "gallery",
+   "title": "element-traits: preview",
+   "role": "radio, radiogroup, button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/drag",
+   "kind": "gallery",
+   "title": "element-traits: drag",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 7,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 7,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/fling",
+   "kind": "gallery",
+   "title": "element-traits: fling",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/shortcut",
+   "kind": "gallery",
+   "title": "element-traits: shortcut",
+   "role": "textbox, button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/history",
+   "kind": "gallery",
+   "title": "element-traits: history",
+   "role": "textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/undo",
+   "kind": "gallery",
+   "title": "element-traits: undo",
+   "role": "radio, switch, group, slider, radiogroup",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/persist",
+   "kind": "gallery",
+   "title": "element-traits: persist",
+   "role": "radio, switch, radiogroup",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/announce",
+   "kind": "gallery",
+   "title": "element-traits: announce",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/findable",
+   "kind": "gallery",
+   "title": "element-traits: findable",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/collapse",
+   "kind": "gallery",
+   "title": "element-traits: collapse",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/element-traits/avoidkeyboard",
+   "kind": "gallery",
+   "title": "element-traits: avoidkeyboard",
+   "role": "textbox, button, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/field",
+   "kind": "gallery",
+   "title": "forms: field",
+   "role": "textbox, button, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/fieldset",
+   "kind": "gallery",
+   "title": "forms: fieldset",
+   "role": "textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/label",
+   "kind": "gallery",
+   "title": "forms: label",
+   "role": "switch",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/textarea",
+   "kind": "gallery",
+   "title": "forms: textarea",
+   "role": "textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/password",
+   "kind": "gallery",
+   "title": "forms: password",
+   "role": "textbox, button, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/number",
+   "kind": "gallery",
+   "title": "forms: number",
+   "role": "button, group, textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/otp",
+   "kind": "gallery",
+   "title": "forms: otp",
+   "role": "textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/tokens",
+   "kind": "gallery",
+   "title": "forms: tokens",
+   "role": "textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/file",
+   "kind": "gallery",
+   "title": "forms: file",
+   "role": "button, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "aria-required-children",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "aria-required-children",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/color",
+   "kind": "gallery",
+   "title": "forms: color",
+   "role": "option, slider, group, img, textbox, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/cropper",
+   "kind": "gallery",
+   "title": "forms: cropper",
+   "role": "slider, button, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/radio",
+   "kind": "gallery",
+   "title": "forms: radio",
+   "role": "radio, radiogroup",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/radio-2",
+   "kind": "gallery",
+   "title": "forms: radio",
+   "role": "radio, radiogroup",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/checks",
+   "kind": "gallery",
+   "title": "forms: checks",
+   "role": "checkbox, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/toggles",
+   "kind": "gallery",
+   "title": "forms: toggles",
+   "role": "button, tooltip, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/date",
+   "kind": "gallery",
+   "title": "forms: date",
+   "role": "gridcell, row, columnheader, button, rowgroup, textbox +2",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/date-2",
+   "kind": "gallery",
+   "title": "forms: date",
+   "role": "gridcell, row, columnheader, rowgroup, button, textbox +2",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/dateinput",
+   "kind": "gallery",
+   "title": "forms: dateinput",
+   "role": "spinbutton, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/time",
+   "kind": "gallery",
+   "title": "forms: time",
+   "role": "spinbutton, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/calendar",
+   "kind": "gallery",
+   "title": "forms: calendar",
+   "role": "gridcell, row, columnheader, rowgroup, button, grid +2",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/roving",
+   "kind": "gallery",
+   "title": "group-traits: roving",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/typeahead",
+   "kind": "gallery",
+   "title": "group-traits: typeahead",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/sortable",
+   "kind": "gallery",
+   "title": "group-traits: sortable",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/select",
+   "kind": "gallery",
+   "title": "group-traits: select",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/multiselect",
+   "kind": "gallery",
+   "title": "group-traits: multiselect",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/grid",
+   "kind": "gallery",
+   "title": "group-traits: grid",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/spatial",
+   "kind": "gallery",
+   "title": "group-traits: spatial",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/transfer",
+   "kind": "gallery",
+   "title": "group-traits: transfer",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/lasso",
+   "kind": "gallery",
+   "title": "group-traits: lasso",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/virtual",
+   "kind": "gallery",
+   "title": "group-traits: virtual",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/stick",
+   "kind": "gallery",
+   "title": "group-traits: stick",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/wheel",
+   "kind": "gallery",
+   "title": "group-traits: wheel",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/swipe",
+   "kind": "gallery",
+   "title": "group-traits: swipe",
+   "role": "button, group, listitem, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/editable",
+   "kind": "gallery",
+   "title": "group-traits: editable",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/recover",
+   "kind": "gallery",
+   "title": "group-traits: recover",
+   "role": "listitem, button, tooltip, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/autoscroll",
+   "kind": "gallery",
+   "title": "group-traits: autoscroll",
+   "role": "option, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/group-traits/all",
+   "kind": "gallery",
+   "title": "group-traits: all",
+   "role": "gridcell, button, row, grid",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/combobox",
+   "kind": "gallery",
+   "title": "lists: combobox",
+   "role": "option, group, combobox, button, status, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/combobox multiple",
+   "kind": "gallery",
+   "title": "lists: combobox multiple",
+   "role": "option, button, toolbar, group, combobox, status +1",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/autocomplete",
+   "kind": "gallery",
+   "title": "lists: autocomplete",
+   "role": "option, combobox, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/listbox",
+   "kind": "gallery",
+   "title": "lists: listbox",
+   "role": "option, group, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/command",
+   "kind": "gallery",
+   "title": "lists: command",
+   "role": "option, group, combobox, status, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 18,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/tree",
+   "kind": "gallery",
+   "title": "lists: tree",
+   "role": "treeitem, tree, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/tree +sortable",
+   "kind": "gallery",
+   "title": "lists: tree +sortable",
+   "role": "treeitem, group, tree",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/mention",
+   "kind": "gallery",
+   "title": "lists: mention",
+   "role": "status, textbox, listbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/waterfall",
+   "kind": "gallery",
+   "title": "lists: waterfall",
+   "role": "row, rowheader, gridcell, columnheader, treegrid",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/pagination",
+   "kind": "gallery",
+   "title": "lists: pagination",
+   "role": "listitem, button, navigation, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/timeline",
+   "kind": "gallery",
+   "title": "lists: timeline",
+   "role": "listitem, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/lists/stepper",
+   "kind": "gallery",
+   "title": "lists: stepper",
+   "role": "button, group, listitem, textbox, radio, list +1",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/dialog",
+   "kind": "gallery",
+   "title": "overlays: dialog",
+   "role": "button, textbox, heading, paragraph, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/alert",
+   "kind": "gallery",
+   "title": "overlays: alert",
+   "role": "button, heading, paragraph",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/drawer",
+   "kind": "gallery",
+   "title": "overlays: drawer",
+   "role": "button, heading, paragraph, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/drawer-2",
+   "kind": "gallery",
+   "title": "overlays: drawer",
+   "role": "button, heading, paragraph, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/tooltip",
+   "kind": "gallery",
+   "title": "overlays: tooltip",
+   "role": "tooltip, button, textbox, group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/hovercard",
+   "kind": "gallery",
+   "title": "overlays: hovercard",
+   "role": "link",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/toast",
+   "kind": "gallery",
+   "title": "overlays: toast",
+   "role": "button, switch",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/accordion",
+   "kind": "gallery",
+   "title": "overlays: accordion",
+   "role": "button, region",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/collapsible",
+   "kind": "gallery",
+   "title": "overlays: collapsible",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/carousel",
+   "kind": "gallery",
+   "title": "overlays: carousel",
+   "role": "tab, button, region, group, tablist",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/nav",
+   "kind": "gallery",
+   "title": "overlays: nav",
+   "role": "link, listitem, button, navigation, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/menubar",
+   "kind": "gallery",
+   "title": "overlays: menubar",
+   "role": "menuitem, menuitemcheckbox, menubar, separator",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/toolbar",
+   "kind": "gallery",
+   "title": "overlays: toolbar",
+   "role": "button, separator, tooltip, toolbar",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/scroll",
+   "kind": "gallery",
+   "title": "overlays: scroll",
+   "role": "region",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/overlays/split",
+   "kind": "gallery",
+   "title": "overlays: split",
+   "role": "separator",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "a11yMeta": {
+  "axe": "4.14.1",
+  "tags": [
+   "wcag2a",
+   "wcag2aa",
+   "wcag21a",
+   "wcag21aa"
+  ],
+  "themes": [
+   "light",
+   "dark"
+  ],
+  "ms": 213601
+ }
 }

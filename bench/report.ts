@@ -39,8 +39,17 @@ export function markdown(r: any): string {
     L.push("")
   }
   if (r.a11y?.length) {
-    L.push("## Accessibility", "", "| Component | Role | Keyboard | Notes |", "|---|---|---|---|")
-    for (const x of r.a11y) L.push(`| ${x.component} | ${x.role ?? ""} | ${x.keyboard ? "yes" : "**no**"} | ${x.notes ?? ""} |`)
+    const m = r.a11yMeta
+    const pass = r.a11y.filter((x: any) => x.ok).length
+    L.push(
+      "## Accessibility",
+      "",
+      `${pass} of ${r.a11y.length} pass: axe-core${m?.axe ? ` ${m.axe}` : ""} (${(m?.tags ?? []).join(", ")}) on every scenario and gallery block in light and dark, and a keyboard-only Tab sweep on each scenario (gallery blocks aren't swept).`,
+      "",
+      "| Component | Pass | Role | Keyboard | Notes |",
+      "|---|---|---|---|---|",
+    )
+    for (const x of r.a11y) L.push(`| ${x.component} | ${x.ok ? "yes" : "**no**"} | ${x.role ?? ""} | ${x.keyboard === undefined ? "not swept" : x.keyboard ? "yes" : "**no**"} | ${x.notes ?? ""} |`)
     L.push("")
   }
   if (r.live?.length) {
