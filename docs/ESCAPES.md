@@ -62,7 +62,7 @@ Runs once in QuickJS (wasm) in a Worker; it can only read and write its widget's
 A js block gets exactly the functions listed above and standard JavaScript (ES2023: classes, `async`/`await`, `Map`/`Set`, typed arrays, `JSON`, `Math`, `Date`). What differs from browser JS:
 
 - A name that doesn't exist is a `ReferenceError` (`'missing' is not defined`), as in plain JS. There is no `window`, `self`, `document`, `fetch`, `XMLHttpRequest`, `WebSocket`, `importScripts`, `setTimeout`, `setInterval`, `queueMicrotask`, `performance`, `structuredClone`, `TextEncoder` or `atob`.
-- No `Intl`: `toLocaleString()` doesn't group digits or localize. Format by hand (`n.toFixed(1)`, `String(n).padStart(2, "0")`). `Date` works (local time zone, millisecond `Date.now()`); for animation use the frame's `t`.
+- No `Intl`: `toLocaleString()` doesn't group digits or localize. Derive the number and let the element that shows it format it (`text "{#total}" fmt:usd`, `fmt:pct`, `fmt:mmss`, `fmt:date`); by hand only when no format fits (`n.toFixed(1)`, `String(n).padStart(2, "0")`). `Date` works (local time zone, millisecond `Date.now()`); for animation use the frame's `t`.
 - Values cross as JSON (`set`, `state`, `ev`): a `Map`, `Set` or function doesn't survive, a `Date` arrives as its ISO string, `NaN` and `Infinity` as `null`. Keep state plain: numbers, strings, booleans, arrays, objects.
 - Each call into the block (the script, a handler, a timer, one frame) gets 3s; past that it's stopped as an endless loop. Memory is capped (64 MB); runaway recursion is `InternalError: stack overflow`.
 - It's an interpreter: a frame of a few hundred draw calls takes 1 to 2 ms, but per-pixel loops are slow (use a shader).
@@ -72,6 +72,10 @@ A js block gets exactly the functions listed above and standard JavaScript (ES20
 - Strict JSON: double quotes, no comments, no trailing commas, no JS expressions outside Vega expression strings.
 - With `chart @rows`, the rows of `data @rows` are the data: leave `data` out (it is replaced). Without a binding, include `"data": {"values": [...]}`.
 - Every `field` must exist in the rows (or be made by a `transform`). Width fills the container and height comes from `h:[...]`: don't set `width`/`height`. Vega-Lite v6; `mark`, `encoding`, `transform`, `layer`, `params` all work.
+
+## ```html on its own
+
+Sanitized HTML: no scripts, no event attributes, no `javascript:` URLs, no forms or frames. `{#id}` in it is that state's value, live, and `{^field}` a field of the item it's in: the value is HTML-escaped first (a number goes in as written, so `transform="rotate({#deg})"` works), then the whole block is sanitized again. Only a plain name: math belongs in a logic block's `derive`.
 
 ## Runtime
 

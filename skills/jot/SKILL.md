@@ -35,7 +35,7 @@ card "Settings" w:[400px]
 
 | Token | Meaning |
 |---|---|
-| `"text"` | content; a second string is a subtitle; `{#id}` and `{^field}` interpolate |
+| `"text"` | content; a second string is a subtitle; `{#id}` and `{^field}` interpolate; inline Markdown (`**bold**` `~~strike~~` `==mark==` `` `code` `` `[link](url)`), and `"- item"` is a bullet |
 | `#id` | state: a switch's boolean, a slider's number, a list's order |
 | `=value` | the default (`=on`, `=5`, `="Lisbon"`) |
 | `@name` | binds a collection (from `render`'s `data`); children repeat per item |
@@ -44,11 +44,11 @@ card "Settings" w:[400px]
 | `!action` | tells you after it happens |
 | `?action` | waits for your `approve` before it happens |
 | `:state` | styles for a state: `:checked tone:accent` |
-| `key:value` | tokens: `tone:accent size:lg gap:2 pad:4 w:[360px] align:end cols:3` |
+| `key:value` | tokens: `tone:accent size:lg gap:2 pad:4 w:[360px] align:end cols:3`; `fmt:usd` (pct int compact 2 mmss date time) formats a shown value, so formatting needs no logic |
 | `a \| b \| c` `1..14` | options, a range |
 | `> part` | a part: `select #room > popup :above` |
 
-Tones: neutral accent positive warning danger info muted. Sizes: xs sm md lg xl 2xl. Variants: solid soft outline ghost.
+Tones: neutral accent positive warning danger info muted. Sizes: xs sm md lg xl 2xl 3xl 4xl. Variants: solid soft outline ghost.
 
 ## Fenced blocks (when markup isn't enough)
 
