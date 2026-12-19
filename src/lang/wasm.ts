@@ -67,6 +67,28 @@ type Fn = "jot_compile" | "jot_to_wire" | "jot_to_surface" | "jot_to_a2ui"
 /** Call one of the compiler's entry points with its JSON arguments; its JSON answer, parsed. */
 export function call<T = any>(fn: Fn, a: string, b?: string): T {
   const e = load()
+  const out = run(e, fn, a, b)
+  const r = JSON.parse(take(e, out))
+  if (r && typeof r === "object" && !Array.isArray(r) && typeof r.error === "string" && Object.keys(r).length === 1) throw new Error(`jot compiler: ${r.error}`)
+  return r as T
+}
+
+/**
+ * As call(), but `use` is handed the answer as the compiler wrote it: the UTF-8 bytes of its JSON, neither decoded
+ * nor parsed nor checked for an error. The bytes are a view into the compiler's memory, valid only during `use`.
+ */
+export function callBytes<T>(fn: Fn, a: string, b: string | undefined, use: (json: Uint8Array) => T): T {
+  const e = load()
+  const out = run(e, fn, a, b)
+  const len = new DataView(e.memory.buffer, out, 4).getUint32(0, true)
+  try {
+    return use(new Uint8Array(e.memory.buffer, out + 4, len))
+  } finally {
+    e.jot_free(out, 4 + len)
+  }
+}
+
+function run(e: Exports, fn: Fn, a: string, b?: string): number {
   const [pa, la] = put(e, a)
   const [pb, lb] = b === undefined ? [0, 0] : put(e, b)
   let out: number
@@ -79,9 +101,7 @@ export function call<T = any>(fn: Fn, a: string, b?: string): T {
   }
   e.jot_free(pa, la)
   if (b !== undefined) e.jot_free(pb, lb)
-  const r = JSON.parse(take(e, out))
-  if (r && typeof r === "object" && !Array.isArray(r) && typeof r.error === "string" && Object.keys(r).length === 1) throw new Error(`jot compiler: ${r.error}`)
-  return r as T
+  return out
 }
 
 /** The compiler's version and the size of its wasm. */

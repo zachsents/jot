@@ -19,8 +19,9 @@
 // (`data @x: …`, `json: …`) are compared up to that colon.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { compile, init, toWire } from "../src/lang/compile"
-import { toA2UI } from "../src/lang/a2ui"
+import { availableParallelism } from "node:os"
+import { fnv32, normalize, type Case, type Opts } from "./golden-core"
+import type { Job } from "./golden-worker"
 import { COMPONENTS, TRAITS } from "../src/lang/vocab"
 import { CORPUS } from "../bench/stress/adversarial"
 import { SOURCE as ALL_BEHAVIORS } from "../bench/stress/all-behaviors"
@@ -28,28 +29,14 @@ import { SOURCE as ESCAPES_ALL } from "../bench/stress/escapes-all"
 import { exampleSources, galleryBlocks, scenarioSources } from "../bench/stress/_util"
 import { DATA } from "../src/examples/data"
 
-type Opts = { data?: Record<string, unknown[]>; final?: boolean }
-interface Case {
-  name: string
-  source: string
-  opts: Opts
-}
-
 const root = new URL("..", import.meta.url).pathname
 const dir = join(root, "compiler/tests/golden")
 const read = (p: string) => readFileSync(join(root, p), "utf8")
 
-/** Messages that quote a JSON parse error differ by JS engine: keep what precedes the engine's words. */
-export const normalize = (json: string) => json.replace(/"message":"(json: |data @[A-Za-z0-9_\-.]*: )(?:[^"\\]|\\.)*"/g, '"message":"$1*"')
+export { fnv32, normalize }
 
-const enc = new TextEncoder()
 /** What a stream can deliver: well-formed text (a lone surrogate arrives as U+FFFD). */
 const wellFormed = (s: string) => s.replace(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g, "\uFFFD")
-export function fnv32(s: string): string {
-  let h = 0x811c9dc5
-  for (const b of enc.encode(s)) h = Math.imul(h ^ b, 0x01000193) >>> 0
-  return h.toString(16).padStart(8, "0")
-}
 
 // ------------------------------------------------------------------ sources
 
@@ -193,9 +180,86 @@ function fences(md: string): string[] {
 
 // ------------------------------------------------------------------ run
 
-const outputs = (c: Case) => {
-  const compiled = compile(c.source, c.opts)
-  return [normalize(JSON.stringify(compiled)), JSON.stringify(toWire(compiled.ir)), JSON.stringify(toA2UI(compiled.ir))]
+// The compiles run on worker threads (scripts/golden-worker.ts), one wasm instance each. The work is cut into
+// jobs of about equal cost (a compile costs about its source length plus a fixed part, so a prefix of k code
+// points costs k + FIXED; a long source is split into ranges of prefixes), handed out biggest first to
+// whichever worker is free, and the answers are put back in the original order.
+
+const FIXED = 300
+
+/** The outputs of every case and the hashes of every prefix set, in order. */
+async function compute(cases: Case[], sets: Case[], known: (string | undefined)[] = []): Promise<{ outs: string[][]; hashes: string[] }> {
+  const caseCost = (c: Case) => 3 * (c.source.length + FIXED)
+  const setCost = (c: Case) => {
+    const n = Array.from(c.source).length
+    return n * FIXED + (n * (n + 1)) / 2
+  }
+  const total = cases.reduce((s, c) => s + caseCost(c), 0) + sets.reduce((s, c) => s + setCost(c), 0)
+  const workers = Math.max(1, Math.min(availableParallelism(), 16))
+  const target = Math.max(total / (workers * 12), 1)
+
+  const jobs: { job: Job; cost: number; at: number; set?: number }[] = []
+  for (let i = 0, acc = 0, start = 0; i < cases.length; i++) {
+    acc += caseCost(cases[i])
+    if (acc >= target || i === cases.length - 1) {
+      jobs.push({ job: { kind: "cases", cases: cases.slice(start, i + 1) }, cost: acc, at: start })
+      start = i + 1
+      acc = 0
+    }
+  }
+  sets.forEach((c, set) => {
+    const n = Array.from(c.source).length
+    for (let from = 0, acc = 0, k = 0; k < n; k++) {
+      acc += k + 1 + FIXED
+      if (acc >= target || k === n - 1) {
+        const kn = known[set]?.slice(from * 8, (k + 1) * 8)
+        jobs.push({ job: { kind: "prefixes", c: { name: c.name, source: c.source, opts: c.opts }, from, to: k + 1, known: kn }, cost: acc, at: from, set })
+        from = k + 1
+        acc = 0
+      }
+    }
+  })
+
+  const order = jobs.map((_, i) => i).sort((a, b) => jobs[b].cost - jobs[a].cost)
+  const results: unknown[] = new Array(jobs.length)
+  let next = 0
+  let left = jobs.length
+  await new Promise<void>((resolve, reject) => {
+    const pool: Worker[] = []
+    const done = (err?: unknown) => {
+      for (const w of pool) w.terminate()
+      err ? reject(err) : resolve()
+    }
+    if (!left) return done()
+    const feed = (w: Worker) => {
+      if (next < order.length) {
+        const id = order[next++]
+        w.postMessage({ id, job: jobs[id].job })
+      }
+    }
+    for (let i = 0; i < Math.min(workers, jobs.length); i++) {
+      const w = new Worker(new URL("./golden-worker.ts", import.meta.url).href)
+      pool.push(w)
+      w.onerror = (e) => done(new Error(`golden worker: ${e.message}`))
+      w.onmessage = (e: MessageEvent) => {
+        const m = e.data
+        if (m.ready) return feed(w)
+        if (m.error) return done(new Error(`golden worker: ${m.error}`))
+        results[m.id] = m.result
+        if (--left === 0) return done()
+        feed(w)
+      }
+    }
+  })
+
+  const outs: string[][] = new Array(cases.length)
+  const hashes: string[] = sets.map(() => "")
+  // jobs of a set were made in order of prefix length, so appending them in job order keeps the order
+  jobs.forEach((j, i) => {
+    if (j.job.kind === "cases") (results[i] as string[][]).forEach((o, k) => (outs[j.at + k] = o))
+    else hashes[j.set!] += results[i] as string
+  })
+  return { outs, hashes }
 }
 
 /** Kept whole, or as a hash: the finished variant of a document is kept whole to diff against. */
@@ -206,26 +270,17 @@ function stored(c: Case, out: string[]): string[] {
 
 const same = (got: string, want: string) => (want.startsWith("fnv32:") ? fnv32(got) === want.slice(6) : got === want)
 
-function prefixHashes(c: Case): string {
-  const cps = Array.from(c.source)
-  let h = ""
-  let p = ""
-  for (const cp of cps) {
-    p += cp
-    h += fnv32(normalize(JSON.stringify(compile(p, c.opts))))
-  }
-  return h
-}
-
 /** The current compiler against the corpus files. */
-export function check(): { pass: number; total: number; ppass: number; ptotal: number; fails: string[] } {
+export async function check(): Promise<{ pass: number; total: number; ppass: number; ptotal: number; fails: string[] }> {
   const cases = readFileSync(join(dir, "cases.jsonl"), "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as Case)
   const exp = readFileSync(join(dir, "expected.txt"), "utf8").trimEnd().split("\n")
+  const sets = readFileSync(join(dir, "prefixes.jsonl"), "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as Case & { hashes: string })
+  const { outs, hashes } = await compute(cases, sets, sets.map((s) => s.hashes))
   let pass = 0
   const fails: string[] = []
   cases.forEach((c, i) => {
     const want = exp.slice(i * 4 + 1, i * 4 + 4)
-    const got = outputs(c)
+    const got = outs[i]
     const bad = ["compile", "toWire", "toA2UI"].filter((_, k) => !same(got[k], want[k]))
     if (bad.length) fails.push(`${c.name}: ${bad.join(", ")} differ${want[0].startsWith("fnv32:") ? "" : firstDiff(got[0], want[0])}`)
     else pass++
@@ -233,9 +288,8 @@ export function check(): { pass: number; total: number; ppass: number; ptotal: n
   let ppass = 0
   let ptotal = 0
   let pfails = 0
-  for (const line of readFileSync(join(dir, "prefixes.jsonl"), "utf8").trimEnd().split("\n")) {
-    const c = JSON.parse(line) as Case & { hashes: string }
-    const got = prefixHashes(c)
+  for (const [s, c] of sets.entries()) {
+    const got = hashes[s]
     for (let k = 0; k < c.hashes.length; k += 8) {
       ptotal++
       if (got.slice(k, k + 8) === c.hashes.slice(k, k + 8)) ppass++
@@ -246,24 +300,32 @@ export function check(): { pass: number; total: number; ppass: number; ptotal: n
 }
 
 async function main() {
-  await init()
   if (process.argv[2] === "write") {
     const { cases, prefixes } = sources()
     mkdirSync(dir, { recursive: true })
+    const prefixesPath = join(dir, "prefixes.jsonl")
     const t0 = performance.now()
     writeFileSync(join(dir, "cases.jsonl"), cases.map((c) => JSON.stringify(c)).join("\n") + "\n")
-    writeFileSync(join(dir, "expected.txt"), cases.map((c) => [c.name, ...stored(c, outputs(c))].join("\n")).join("\n") + "\n")
+    // the hashes already in the corpus for the same source and options let a prefix be hashed the short way first
+    const old = new Map<string, string>()
+    if (existsSync(prefixesPath)) {
+      for (const l of readFileSync(prefixesPath, "utf8").trimEnd().split("\n")) {
+        const o = JSON.parse(l) as Case & { hashes: string }
+        old.set(JSON.stringify([o.source, o.opts]), o.hashes)
+      }
+    }
+    const { outs, hashes } = await compute(cases, prefixes, prefixes.map((c) => old.get(JSON.stringify([c.source, c.opts]))))
+    writeFileSync(join(dir, "expected.txt"), cases.map((c, i) => [c.name, ...stored(c, outs[i])].join("\n")).join("\n") + "\n")
     let n = 0
-    const lines = prefixes.map((c) => {
-      const hashes = prefixHashes(c)
-      n += hashes.length / 8
-      return JSON.stringify({ ...c, hashes })
+    const lines = prefixes.map((c, i) => {
+      n += hashes[i].length / 8
+      return JSON.stringify({ ...c, hashes: hashes[i] })
     })
     writeFileSync(join(dir, "prefixes.jsonl"), lines.join("\n") + "\n")
     console.log(`wrote ${cases.length} cases and ${prefixes.length} prefix sets (${n} prefixes) in ${((performance.now() - t0) / 1000).toFixed(1)}s`)
     return
   }
-  const r = check()
+  const r = await check()
   for (const f of r.fails.slice(0, 40)) console.log("FAIL", f)
   console.log(`golden: ${r.pass}/${r.total} cases, ${r.ppass}/${r.ptotal} prefixes match`)
   if (r.pass !== r.total || r.ppass !== r.ptotal) process.exit(1)
