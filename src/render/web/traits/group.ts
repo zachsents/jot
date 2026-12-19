@@ -78,6 +78,21 @@ export function registerGroupTrait(m: GroupTraitModule) {
   for (const a of m.aliases ?? []) markGroupTrait(a)
 }
 
+/** traits that make a group select (its items carry aria-selected) */
+const SELECTING = ["select", "multiselect", "wheel", "lasso"]
+/** what inside an item counts as a control of its own (a button, a field, a checkbox, a menu trigger) */
+const CONTROL =
+  "button, a[href], input, select, textarea, [contenteditable=''], [contenteditable=true], [role=button], [role=link], [role=checkbox], [role=switch], [role=slider], [role=combobox], [role=spinbutton], ui-checkbox, ui-switch, ui-slider"
+
+/**
+ * The group's ARIA shape. Plain items make a listbox of options. An option's content is presentational, so items
+ * that hold controls of their own (a todo row's checkbox, a chat message's menu, a Delete button) can't be options:
+ * a list that selects becomes a grid of rows (aria-selected stays valid on a row, each child a cell), and one that
+ * doesn't becomes a list of listitems. The roving focus, the keys and the Tab stop are the same in all three.
+ */
+export type GroupShape = "listbox" | "list" | "grid"
+const ITEM_ROLE = { listbox: "option", list: "listitem", grid: "row" } as const
+
 const orientationOf = (o: GroupOptions): Orientation => (o.orientation === "horizontal" ? "horizontal" : o.orientation === "grid" ? "grid" : "vertical")
 
 export const groupPrimitive = definePrimitive({
@@ -93,7 +108,7 @@ export const groupPrimitive = definePrimitive({
   state: (options: GroupOptions) => {
     const extra: Record<string, unknown> = {}
     for (const m of modules) Object.assign(extra, m.state?.() ?? {})
-    return { value: (options.value ?? []) as string[], focused: null as string | null, moving: null as any, ...extra }
+    return { value: (options.value ?? []) as string[], focused: null as string | null, moving: null as any, rich: false, ...extra }
   },
   sync: (options: GroupOptions) => (options.value === undefined ? {} : { value: options.value }),
   api: (context: any) => {
@@ -148,6 +163,17 @@ export const groupPrimitive = definePrimitive({
       for (const m of active()) Object.assign(out, (handlers[m.name]?.[name] as any)?.(state, part) ?? {})
       return out
     }
+    const shape = (state: any): GroupShape => (!state.rich ? "listbox" : SELECTING.some(has) ? "grid" : "list")
+    /** an item with a control of its own makes the whole group a list or grid (sticky: rows share a template) */
+    const scan = (el: HTMLElement) => {
+      if (!el.isConnected || context.store.get().rich) return
+      if (el.querySelector(CONTROL)) context.store.set({ rich: true })
+    }
+    /** in a grid, each child of a row is a cell (the swipe trays too: they keep their "Actions" name) */
+    const cells = (el: HTMLElement) => {
+      if (shape(context.store.get()) !== "grid") return
+      for (const c of Array.from(el.children)) if (c.getAttribute("role") !== "gridcell") c.setAttribute("role", "gridcell")
+    }
     const binds = (name: "itemBind" | "rootBind", el: HTMLElement, part: any) => {
       const stops = active().map((m) => (handlers[m.name]?.[name] as any)?.(el, part))
       return () => stops.forEach((s) => typeof s === "function" && s())
@@ -172,18 +198,34 @@ export const groupPrimitive = definePrimitive({
       },
       itemAttrs: (state: any, part: any) => merge("itemAttrs", state, part),
       rootAttrs: (state: any, part: any) => merge("rootAttrs", state, part),
-      itemBind: (el: HTMLElement, part: any) => binds("itemBind", el, part),
+      shape,
+      itemBind: (el: HTMLElement, part: any) => {
+        const stop = binds("itemBind", el, part)
+        // the row's content may land after the bind: look now, after this task, and after a frame
+        const look = () => (scan(el), cells(el))
+        look()
+        queueMicrotask(look)
+        const raf = requestAnimationFrame(look)
+        const off = context.store.subscribe(() => cells(el))
+        return () => {
+          cancelAnimationFrame(raf)
+          off()
+          stop()
+        }
+      },
       rootBind: (el: HTMLElement, part: any) => binds("rootBind", el, part),
     }
   },
   slots: (slot: any) => ({
     root: slot({
-      role: "listbox",
+      role: (state: any, part: any) => part?.api?.shape?.(state) ?? "listbox",
+      roles: ["listbox", "list", "grid"],
       keys: { none: "Items handle the keys." },
       attrs: (state: any, part: any) => {
         const o = part.options?.() ?? {}
+        const listbox = (part.api?.shape?.(state) ?? "listbox") === "listbox"
         return {
-          "aria-orientation": orientationOf(o) === "horizontal" ? "horizontal" : undefined,
+          "aria-orientation": listbox && orientationOf(o) === "horizontal" ? "horizontal" : undefined,
           ...(part.api?.rootAttrs?.(state, part) ?? {}),
         }
       },
@@ -215,12 +257,14 @@ export const groupPrimitive = definePrimitive({
       },
     }),
     item: slot({
-      role: "option",
+      role: (state: any, part: any) => ITEM_ROLE[(part?.api?.shape?.(state) ?? "listbox") as GroupShape],
+      roles: ["option", "listitem", "row"],
       focus: "roving",
       press: ({ api, key }: any, event?: Event) => api.press(key, event),
       props: { value: "string" },
       attrs: (state: any, part: any) => ({
-        "aria-selected": String(state.focused === part.key),
+        // a plain listbox's selection follows focus; a list's items don't take aria-selected, a grid's rows get it from +select
+        "aria-selected": (part.api?.shape?.(state) ?? "listbox") === "listbox" ? String(state.focused === part.key) : undefined,
         ...(part.api?.itemAttrs?.(state, part) ?? {}),
       }),
       on: {
