@@ -4,7 +4,7 @@
  "source": "frame at 0:34 of the 'Understanding drone photography' learning video (vimeo 1233623735), light mode",
  "compile": {
   "warnings": [],
-  "lines": 29
+  "lines": 25
  },
  "tokens": {
   "iui": {
@@ -13,14 +13,14 @@
    "chars": 1078
   },
   "jot": {
-   "claude": 551,
-   "o200k": 393,
-   "chars": 1322
+   "claude": 444,
+   "o200k": 302,
+   "chars": 1117
   },
   "jotWire": {
-   "claude": 1353,
-   "o200k": 885,
-   "chars": 3029
+   "claude": 1372,
+   "o200k": 908,
+   "chars": 3041
   },
   "data": {
    "claude": 0,

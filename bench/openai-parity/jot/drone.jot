@@ -1,18 +1,14 @@
+def cat
+  col gap:2
+    col aspect:[4/3] bg:neutral radius:3
+    text ^text weight:semibold size:lg
+    text ^sub tone:muted size:sm
 grid cols:3 gap:4
-  col gap:2
-    col aspect:[4/3] bg:[#e5e7eb] radius:3
-    text "Creative" weight:semibold size:lg
-    text "Real estate, weddings, tourism, advertising" tone:muted size:sm
-  col gap:2
-    col aspect:[4/3] bg:[#e5e7eb] radius:3
-    text "Commercial" weight:semibold size:lg
-    text "Construction, land surveying, agriculture" tone:muted size:sm
-  col gap:2
-    col aspect:[4/3] bg:[#e5e7eb] radius:3
-    text "Industrial" weight:semibold size:lg
-    text "Utilities, insurance, infrastructure inspections" tone:muted size:sm
+  cat "Creative" "Real estate, weddings, tourism, advertising"
+  cat "Commercial" "Construction, land surveying, agriculture"
+  cat "Industrial" "Utilities, insurance, infrastructure inspections"
 text "These categories overlap, but they help explain why the market has such different customers, pricing models, and competitive dynamics."
-title "2. How big is the market?" size:lg
+title "2. How big is the market?"
 text "Market estimates vary substantially depending on whether they include just photography services or the broader commercial drone industry."
 grid cols:2 gap:4
   col gap:2
