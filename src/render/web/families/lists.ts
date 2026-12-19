@@ -23,6 +23,7 @@ import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { cssKey } from "../core/style"
+import { rowLabel, rowValue } from "../core/row-options"
 import { h, icon, partClass, sideOf } from "../components/dom"
 
 // ------------------------------------------------------------------ shared: options, groups, binding
@@ -44,10 +45,6 @@ const str = (r: WebRenderer, ctx: Ctx, v: unknown, fallback = "") => {
 
 const textOf = (r: WebRenderer, n: IRNode, ctx: Ctx) => (n.text ? str(r, ctx, n.text) : (n.options?.find((o) => !FLAG_WORDS.has(o)) ?? ""))
 
-/** The renderer gives rows without an id `r<i>`; that's no name for an option. */
-const ownId = (row: any) => (row?.id !== undefined && !/^r\d+$/.test(String(row.id)) ? String(row.id) : undefined)
-const rowLabel = (row: any) => (typeof row === "string" || typeof row === "number" ? String(row) : String(row?.label ?? row?.name ?? row?.title ?? row?.value ?? ownId(row) ?? ""))
-const rowValue = (row: any) => (typeof row === "string" || typeof row === "number" ? String(row) : String(row?.value ?? ownId(row) ?? rowLabel(row)))
 
 export interface Opt {
   value: string

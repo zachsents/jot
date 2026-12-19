@@ -402,6 +402,36 @@ try {
   await d.frames(3)
   check("focus: and a field takes it the same way", (await ev<string>(`document.activeElement?.tagName ?? ""`)) === "TEXTAREA", await focused())
 
+  // ------------------------------------------------------------------ 31. choices over a bound @collection (jot-model)
+  {
+    const cats = [{ name: "Rock" }, { name: "R&B" }, { name: "Jazz" }]
+    const derived = `  ${F}js\n  derive("opts", (s) => [{ name: "All" }, { name: "Rock" }])\n  ${F}`
+    const opts = (sel: string) => ev<string>(`[...document.querySelectorAll(${q(sel)})].map((x) => x.getAttribute("value") + "=" + (x.closest("label") ?? x).textContent.trim()).join(" | ")`)
+    await render(`card "c" w:[420px]\n  select #a "Genre" @cats ="R&B"`, { data: { cats } })
+    check("bound select: one option per row, valued by its name (not the r<i> row id)", (await opts("ui-select-item")) === "Rock=Rock | R&B=R&B | Jazz=Jazz", await opts("ui-select-item"))
+    check("bound select: its default shows", (await ev<string>(`document.querySelector("ui-select-value").textContent`)) === "R&B")
+    await d.click(".jot-select-btn")
+    await d.frames(3)
+    await d.click('ui-select-item[value="Jazz"]')
+    await d.frames(2)
+    check("bound select: a pick writes the row's name", (await d.state()).a === "Jazz", JSON.stringify((await d.state()).a))
+    await render(`card "c" w:[420px]\n  select #a "Genre" @strs`, { data: { strs: ["All", "Rock"] } })
+    check("bound select: rows of plain words are the options, and the first is picked", (await opts("ui-select-item")) === "All=All | Rock=Rock" && (await d.state()).a === "All", await opts("ui-select-item"))
+    await render(`card "c" w:[420px]\n  select #a "Step" @steps`, { data: { steps: [{ id: 1, label: "One" }, { id: 2, label: "Two" }] } })
+    check("bound select: rows with numeric ids keep the number as the value", (await d.state()).a === 1, JSON.stringify((await d.state()).a))
+    await render(`card "c" w:[420px]\n  select #a "Genre" @opts\n${derived}`)
+    await d.settledErrors(6000, 300)
+    check("bound select: rows a derive makes arrive as options (the select redraws), the first picked", (await opts("ui-select-item")) === "All=All | Rock=Rock" && (await d.state()).a === "All", await opts("ui-select-item"))
+    await render(`card "c" w:[420px]\n  radio #a "Genre" @opts\n    item "{^name}!" value:^name\n${derived}`)
+    await d.settledErrors(6000, 300)
+    check("bound radio: a lone child is each row's template (label and value read per row)", (await opts("ui-radio")) === "All=All! | Rock=Rock!", await opts("ui-radio"))
+    await render(`card "c" w:[420px]\n  segmented #a @opts\n${derived}`)
+    await d.settledErrors(6000, 300)
+    check("bound segmented: derived rows draw as its items, the first picked", (await opts("ui-segmented-control-item")) === "All=All | Rock=Rock" && (await d.state()).a === "All", await opts("ui-segmented-control-item"))
+    await render(`card "c" w:[420px]\n  checks #a "Genre" @cats`, { data: { cats } })
+    check("bound checks: valued by name, nothing checked to start", (await opts("ui-checkbox")) === "Rock=Rock | R&B=R&B | Jazz=Jazz" && JSON.stringify((await d.state()).a) === "[]", await opts("ui-checkbox"))
+  }
+
   check("no console errors", d.logs().filter((l: any) => /error/i.test(JSON.stringify(l))).length === 0, JSON.stringify(d.logs().slice(0, 3)))
 } finally {
   await d.close()

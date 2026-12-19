@@ -28,6 +28,7 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
+import { firstRow, followRows, rowOptions, rowsKey } from "../core/row-options"
 import { h, icon, isPlainEnter, partClass, withTooltip } from "../components/dom"
 import { ICON_NAMES } from "../icons"
 
@@ -158,6 +159,8 @@ function dropFlagDefault(r: WebRenderer, n: IRNode, ctx: Ctx, native?: HTMLInput
 interface Choice {
   value: string
   label: string
+  /** the value as data wrote it */
+  raw?: unknown
   sub?: unknown
   icon?: string
   disabled?: boolean
@@ -167,12 +170,7 @@ interface Choice {
 function choicesOf(r: WebRenderer, n: IRNode, ctx: Ctx): Choice[] {
   const opts = (n.options ?? []).filter((o) => !FLAG_WORDS.has(o))
   if (opts.length) return opts.map((o) => ({ value: o, label: o }))
-  if (n.bind) {
-    return r.rows(n).map((row: any, i) => {
-      const value = String(row?.value ?? row?.id ?? i)
-      return { value, label: String(row?.label ?? row?.name ?? row?.title ?? value), sub: row?.sub ?? row?.description, icon: row?.icon }
-    })
-  }
+  if (n.bind) return rowOptions(r, n, ctx).map(({ value, label, raw, sub, icon, disabled }) => ({ value, label, raw, sub, icon, disabled }))
   return n.children
     .filter((c) => c.type !== "data" && c.type !== "def" && c.type !== "divider")
     .map((c) => {
@@ -189,18 +187,18 @@ function choicesOf(r: WebRenderer, n: IRNode, ctx: Ctx): Choice[] {
 }
 
 /** A group's own label (`"Size"`): a ui-field around it names the group; without one, aria-label. */
-function choiceSig(n: IRNode) {
-  return n.bind ? n.bind : null
-}
+// rows that arrive or change later (logic fills the collection) redraw the group
+const choiceSig = rowsKey
 
 registerComponent("radio", {
   ownsChildren: true,
   sig: choiceSig,
   build({ n, ctx, r }) {
     const g = h("ui-radio-group", `jot-radio-group${flag(n, "row") || flag(n, "horizontal") ? " jot-choice-row" : ""}`)
+    followRows(r, n, g)
     g.id = controlId(r, n, ctx)
     const choices = choicesOf(r, n, ctx)
-    const cur = r.valueOf(n, ctx)
+    const cur = firstRow(r, n, ctx, choices)
     if (cur !== undefined && cur !== null && cur !== "") g.setAttribute("default-value", String(cur))
     wireStates(r, n, ctx, g)
     for (const c of choices) {
@@ -230,6 +228,7 @@ registerComponent("checks", {
   sig: choiceSig,
   build({ n, ctx, r }) {
     const g = h("ui-checkbox-group", `jot-checks-group${flag(n, "row") || flag(n, "horizontal") ? " jot-choice-row" : ""}`)
+    followRows(r, n, g)
     g.id = controlId(r, n, ctx)
     g.setAttribute("role", "group")
     const choices = choicesOf(r, n, ctx)
@@ -276,6 +275,7 @@ registerComponent("toggles", {
   sig: choiceSig,
   build({ n, ctx, r }) {
     const g = h("ui-toggle-group", `jot-toggles ${partClass(n, "group")}`)
+    followRows(r, n, g)
     g.id = controlId(r, n, ctx)
     const multiple = flag(n, "multiple")
     if (multiple) g.setAttribute("multiple", "")

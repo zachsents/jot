@@ -23,6 +23,7 @@ import { announce } from "@ui-sdk/core"
 import { TONES } from "../../../lang/vocab"
 import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
+import { firstRow, followRows, rowOptions, rowsKey } from "../core/row-options"
 import { btn, field, h, icon, isPlainEnter, openHref, partClass, withTooltip } from "./dom"
 
 /** A prop's value now: a literal, or what its `^field`, `@name` or `#id` holds. */
@@ -447,15 +448,7 @@ export function optionsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Option[] {
     return list.map(optionFrom).filter((o): o is Option => !!o)
   }
   if (n.options?.length) return n.options.map((o) => ({ value: o, label: o }))
-  if (n.bind) {
-    const rows = r.rows(n)
-    const lf = pstr(r, n, ctx, "labelField") ?? ""
-    return rows.map((row: any, i) => {
-      const value = String(row?.value ?? row?.id ?? i)
-      const label = String(lf ? row?.[lf] : row?.label ?? row?.name ?? row?.title ?? value)
-      return { value, label, icon: row?.icon }
-    })
-  }
+  if (n.bind) return rowOptions(r, n, ctx, pstr(r, n, ctx, "labelField")).map(({ value, label, raw, icon }) => ({ value, label, raw, icon }))
   return n.children
     .filter((c) => c.type !== "divider")
     .map((c) => {
@@ -468,14 +461,16 @@ export function optionsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Option[] {
 
 registerComponent("segmented", {
   ownsChildren: true,
+  sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-segmented-control", "jot-segmented")
+    followRows(r, n, el)
     r.watch(el, () => el.setAttribute("aria-label", r.ariaName(n, ctx)))
     let opts = optionsOf(r, n, ctx)
     // the picked item's value as its option wrote it; a value bound to a list shows its first
     const typed = (s: unknown) => opts.find((o) => o.value === s)?.raw ?? s
     const first = (v: unknown) => (Array.isArray(v) ? v[0] : v)
-    const cur = first(r.valueOf(n, ctx)) ?? opts[0]?.value
+    const cur = first(firstRow(r, n, ctx, opts)) ?? opts[0]?.value
     if (cur !== undefined && cur !== null) el.setAttribute("default-value", String(cur))
     el.append(h("ui-segmented-control-indicator"))
     const draw = () => {
@@ -526,12 +521,14 @@ registerComponent("segmented", {
 
 registerComponent("select", {
   ownsChildren: true,
+  sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-select", "jot-select")
+    followRows(r, n, el)
     const opts = optionsOf(r, n, ctx)
     const multiple = n.props.multiple === true || n.options?.includes("multiple")
     if (multiple) el.setAttribute("multiple", "")
-    const cur = r.valueOf(n, ctx) ?? (multiple ? undefined : opts[0]?.value)
+    const cur = multiple ? r.valueOf(n, ctx) : (firstRow(r, n, ctx, opts) ?? opts[0]?.value)
     if (cur !== undefined) el.setAttribute("default-value", Array.isArray(cur) ? cur.join(",") : String(cur))
     const wrap = h("div", "jot-select-field")
     if (n.text) {
@@ -573,7 +570,18 @@ registerComponent("select", {
       content.append(it)
     }
     el.append(trig, content)
-    r.bindValue(n, ctx, el, "valuechange", () => (el as any).value, (v) => ((el as any).value = v))
+    // a pick writes its option's value as data wrote it (rows with numeric ids give a number back)
+    const typed = (s: unknown): unknown => (Array.isArray(s) ? s.map(typed) : (opts.find((o) => o.value === s)?.raw ?? s))
+    const shownAs = (v: unknown) => (Array.isArray(v) ? v.map(String) : v === undefined || v === null ? v : String(v))
+    r.bindValue(
+      n,
+      ctx,
+      el,
+      "valuechange",
+      () => typed((el as any).value),
+      (v) => ((el as any).value = shownAs(v)),
+      (e) => typed((e as CustomEvent).detail?.value),
+    )
     wrap.append(el)
     return { el: wrap }
   },

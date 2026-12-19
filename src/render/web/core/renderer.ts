@@ -301,6 +301,20 @@ export class WebRenderer {
     this.flushConnected()
   }
 
+  private redrawQueued = false
+  /**
+   * Draw the widget again after this state change settles: for a component whose rebuild key (its sig) reads
+   * state, like a select whose options are rows the logic fills, so the new key rebuilds it.
+   */
+  redraw() {
+    if (this.redrawQueued) return
+    this.redrawQueued = true
+    queueMicrotask(() => {
+      this.redrawQueued = false
+      if (this.ir) this.render(this.ir)
+    })
+  }
+
   /** Style fences are scoped to the widget; logic fences run together in one sandboxed worker. */
   private runFences(ir: IR) {
     const css: string[] = []
