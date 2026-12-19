@@ -1,0 +1,22 @@
+card "Launch checklist" w:[420px]
+  row gap:2
+    input #draft "Add a task…" grow !add
+    button icon:plus label:"Add task" !add
+    button icon:help label:"Keyboard help" variant:ghost toggles:#help
+  panel #help +dismissable > popup :below
+    text "Space picks up · ↑↓ move · Space drops · Esc cancels · type to jump" size:sm
+  list @todos +sortable +typeahead +roving
+    row gap:2
+      checkbox ^done
+      text ^title grow
+      badge ^tag tone:^tone
+    > item :checked tone:muted
+  text "{#left} left · drag, or Space then arrows" size:sm tone:muted
+  ```js
+  derive("left", s => s.todos.filter(t => !t.done).length)
+  on("add", () => {
+    if (!state.draft) return
+    push("todos", { title: state.draft, done: false, tag: "new", tone: "accent" })
+    set("draft", "")
+  })
+  ```

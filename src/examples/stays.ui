@@ -1,0 +1,19 @@
+card "Stays in Lisbon" w:[420px]
+  row gap:2
+    segmented #sort price | rating | distance
+    spacer
+    select #guests "1 guest" | "2 guests" | "4 guests" > popup :above
+  slider #nights 1..14 =5 "Nights"
+  list @stays sort:#sort +sortable +typeahead +roving
+    row gap:3
+      avatar ^photo
+      col grow
+        text ^name weight:medium
+        text "{^area} · {^rating} ★ · {^distance} km" size:sm tone:muted
+      meter ^price / 400 w:[64px]
+      text "${^price * #nights}" mono
+    > item :selected tone:accent :dragging shadow:lg
+  row
+    text "{#nights} nights, from ${#nights * 89}" tone:muted
+    spacer
+    button "Book" tone:accent ?approve

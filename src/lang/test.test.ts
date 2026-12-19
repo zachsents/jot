@@ -1,0 +1,54 @@
+import { expect, test } from "bun:test"
+import { readFileSync } from "node:fs"
+import { compile, toWire } from "./compile"
+
+const ex = (n: string) => readFileSync(new URL(`../examples/${n}.ui`, import.meta.url), "utf8")
+
+test("stays compiles", () => {
+  const { ir, report } = compile(ex("stays"))
+  const card = ir.nodes[0]
+  expect(card.type).toBe("card")
+  const list = card.children.find((c) => c.type === "list")!
+  expect(list.bind).toBe("stays")
+  expect(list.traits).toEqual(["sortable", "typeahead", "roving"])
+  expect(list.parts.item.style.states.selected.tone).toBe("accent")
+  const sel = card.children[0].children.find((c) => c.type === "select")!
+  expect(sel.options).toEqual(["1 guest", "2 guests", "4 guests"])
+  expect(sel.parts.popup.placement).toBe("top")
+  expect(ir.state.nights.default).toBe(5)
+  expect(report.diagnostics.filter((d) => d.level === "warn")).toEqual([])
+  console.log(JSON.stringify(list.children[0].children[2]))
+})
+
+test("every prefix compiles", () => {
+  for (const n of ["stays", "settings", "todo", "print", "shader", "doodle"]) {
+    const s = ex(n)
+    for (let i = 0; i <= s.length; i += 1) compile(s.slice(0, i))
+  }
+})
+
+test("all examples clean", () => {
+  for (const n of ["stays", "settings", "todo", "print", "shader", "doodle"]) {
+    const { report, ir } = compile(ex(n))
+    const w = report.diagnostics.filter((d) => d.level === "warn")
+    if (w.length) console.log(n, w)
+    expect(w).toEqual([])
+    expect(JSON.stringify(toWire(ir)).length).toBeGreaterThan(100)
+  }
+})
+
+test("shader uniforms cover every u.name the WGSL reads, even before its sliders stream in", async () => {
+  const { uniformFields, uniformLayout, buildWGSL } = await import("../render/web/escapes/shader")
+  const src = ex("shader")
+  const body = src.slice(src.indexOf("```wgsl") + 7, src.lastIndexOf("```"))
+  // the shader's fence closes before `slider #speed` and `slider #glow` arrive
+  const early = compile(src.slice(0, src.indexOf("row pad")))
+  expect(early.ir.state.speed).toBeUndefined()
+  expect(uniformFields(early.ir.state, body)).toEqual(["speed", "glow"])
+  const full = compile(src)
+  expect(uniformFields(full.ir.state, body)).toEqual(["speed", "glow"])
+  const { code } = buildWGSL(body, ["speed", "glow"])
+  expect(code).toContain("  speed: f32,\n  glow: f32,")
+  expect(uniformLayout(["speed", "glow"])).toEqual({ offsets: { res: 0, mouse: 8, time: 16, speed: 20, glow: 24 }, size: 32 })
+  expect(uniformFields({}, "let a = u.time + u.mouse.x + menu.x; // u.ignored")).toEqual([])
+})

@@ -1,0 +1,29 @@
+card "X1 Carbon · benchy.3mf" w:[440px]
+  grid cols:3 gap:2
+    stat "Progress" "{#pct}%"
+    stat "Layer" "{#layer} / 240"
+    stat "Left" "{#eta} min"
+  progress #pct / 100 tone:accent
+  chart @temps h:[150px]
+    ```vega-lite
+    {"mark": {"type": "line", "interpolate": "monotone"},
+     "encoding": {
+       "x": {"field": "min", "type": "quantitative"},
+       "y": {"field": "c", "type": "quantitative", "title": "°C"},
+       "color": {"field": "sensor", "type": "nominal", "title": null}}}
+    ```
+  row gap:2
+    badge "Nozzle {#nozzle}°" tone:warning
+    badge "Bed {#bed}°" tone:info
+    spacer
+    button "Pause" variant:soft !pause
+    button "Cancel" tone:danger ?cancel
+  ```js
+  set("layer", 118); set("nozzle", 220); set("bed", 65)
+  every(1000, () => {
+    set("layer", Math.min(240, state.layer + 1))
+    set("pct", Math.round(state.layer / 2.4))
+    set("eta", Math.max(0, Math.round((240 - state.layer) / 2.3)))
+    set("nozzle", 219 + Math.round(Math.random() * 3))
+  })
+  ```

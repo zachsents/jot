@@ -1,0 +1,64 @@
+# Escape contracts
+
+Exactly what each fenced block runs inside. The live-mode system prompt includes this page. When a block fails in the render (a WGSL compile, pipeline or draw error, a script that throws, a chart that doesn't parse or finds no field), the renderer reports it as a structured `ui.escape_error` event, on the same channel as a user's actions:
+
+```json
+{ "event": "ui.escape_error", "block": "shader", "nodeId": "n3", "line": 4, "nodeLine": 2, "message": "line 4: 'auto' is a reserved keyword" }
+```
+
+`line` is the line inside the fence (when the error says), `nodeLine` the shorthand line of the element that owns it. In live mode the errors go back to the model as a follow-up turn, and it re-emits the widget with those blocks fixed (at most 3 times).
+
+## ```wgsl under `shader h:[240px]`
+
+You write one function, and any helpers and `const`s it needs:
+
+```wgsl
+fn frag(uv: vec2f) -> vec4f { ... }
+```
+
+The harness puts this above your code (it is the whole prelude, verbatim except the uniform members):
+
+```wgsl
+struct U {
+  res: vec2f,     // the canvas size in pixels
+  mouse: vec2f,   // the pointer, 0..1, y up, same space as uv
+  time: f32,      // seconds since the block started
+  speed: f32,     // one f32 per numeric or boolean #id in the widget, and per u.name the code reads
+}
+@group(0) @binding(0) var<uniform> u: U;
+fn centered(uv: vec2f) -> vec2f { return (uv - 0.5) * vec2f(u.res.x / u.res.y, 1.0) * 2.0; }
+fn palette(t: f32) -> vec3f { return vec3f(0.5) + vec3f(0.5) * cos(6.28318 * (vec3f(1.0) * t + vec3f(0.0, 0.33, 0.67))); }
+@vertex fn sh_vs(...) ...      // a full-screen triangle
+@fragment fn sh_fs(@builtin(position) pos: vec4f) -> @location(0) vec4f { return frag(uv); }
+```
+
+- `uv` is 0..1 with (0, 0) at the bottom left. `centered(uv)` is aspect-corrected, (0, 0) at the center, y from -1 to 1. Return an opaque color: `vec4f(col, 1.0)`.
+- Uniforms are read-only, all `f32` except `u.res` and `u.mouse` (`vec2f`). A slider `#speed` is `u.speed: f32`; a switch or toggle is `u.on: f32` (0.0 or 1.0, test `u.on > 0.5`). String state (segmented, select, input) is not a uniform.
+- The only helpers are `centered(uv: vec2f) -> vec2f` and `palette(t: f32) -> vec3f` (a scalar in, a color out: `palette(length(p))`, never `palette(p)`). Anything else (`hash`, `noise`, `rot`, `sdCircle`), write yourself, once.
+- Don't declare `u`, `U`, `frag` twice, `centered`, `palette`, `sh_vs`, `sh_fs`, any `@vertex`/`@fragment`/`@compute` entry point, any `@group`/`@binding`, textures or samplers.
+- WGSL is strict about types. No implicit conversion: `var i = 0` is `i32`, so use `f32(i)` in float math, or loop with `for (var i = 0.0; i < 5.0; i += 1.0)`. A bare literal adapts (`x * 2` is fine), but a `let k = 2;` is `i32` and can't meet an `f32`: write `2.0`. Constructors need the right arity: `vec3f(x)` or `vec3f(x, y, z)`, `vec4f(col, 1.0)`.
+- No ternary (`select(falseValue, trueValue, cond)`), no `mod()` (`x - y * floor(x / y)`, or `%` on f32), `atan2(y, x)`, `smoothstep(low, high, x)`, `mix(a, b, t)`, `fract`, `clamp`, `step(edge, x)`. `let` is immutable, `var` is mutable; locals must be initialized. Arrays have constant size: `var a = array<f32, 4>(...)`.
+- Reserved words can't be names. The ones that bite: `auto active filter target type set get pass patch mod move meta layout common shared smooth precise static self this new null nil of from with union unless use match ref module import export interface template trait macro register resource partition final super`, plus keywords `var let const fn loop break continue discard switch case default return struct alias override enable requires`. When a name might be one, suffix it (`autoT`, `filterAmt`).
+- Keep loops small (under ~64 iterations, nested under ~256): it runs per pixel, every frame.
+
+## ```js under `canvas h:[280px]`
+
+A sandboxed script in a Worker (no DOM, no `ctx`, no `document`, `window`, `fetch` or `requestAnimationFrame`). Its whole API:
+
+- `frame(t => ...)`: draw every frame; `t` is seconds. One frame function (the last one wins).
+- `pointer(p => ...)`: `p = { type: "down" | "move" | "up" | "leave", x, y, pressure, buttons }` in CSS pixels.
+- `on(action, ev => ...)`: runs when a button with `!action` is pressed; `ev = { action, value, item, node }`.
+- Read `w`, `h` (CSS pixels), `mouse` (`{ x, y, down }`), `state` (the widget's state, read-only copy, kept live); write with `set(id, value)`.
+- Draw: `clear(color = "surface")`, `rect(x, y, w, h, color, radius = 0)`, `circle(x, y, r, color, strokeWidth?)` (filled unless a stroke width is given), `line(x1, y1, x2, y2, color, width = 1)`, `path([[x, y], ...], color, width = 2)` (a smoothed stroke), `text(str, x, y, color = "fg", sizePx = 14, align = "center")`, `dots(gap = 20, color = "line", r = 1)`, `grid(gap = 24, color = "line")`, `hsl(h, s = 70, l = 55)` returns a color string.
+- Colors: a tone (`neutral accent positive warning danger info muted`, or `accent-soft` etc.), `fg fg-2 fg-3 bg surface surface-2 line`, or any CSS color string (`"#f60"`, `hsl(...)`, `"rgb(0 0 0 / .4)"`).
+- There is nothing else: no `fill`, `stroke`, `ellipse`, `arc`, `beginPath`, gradients or images. Plain JS (`Math`, arrays, objects, `Date`) works.
+
+## ```js on its own: logic
+
+Runs once in a sandboxed Worker; it can only read and write its widget's state. `state` (read-only copy, kept live), `set(id, value)`, `push(listId, item)` (adds an `id` if missing), `on(action, ev => ...)` with `ev = { action, value, item, node }`, `derive(id, s => value)` (recomputed when state changes), `every(ms, fn)`, `after(ms, fn)`, `console.log`. No DOM, no network, no `setInterval`/`setTimeout` (use `every`/`after`).
+
+## ```vega-lite under `chart @rows h:[160px]`
+
+- Strict JSON: double quotes, no comments, no trailing commas, no JS expressions outside Vega expression strings.
+- With `chart @rows`, the rows of `data @rows` are the data: leave `data` out (it is replaced). Without a binding, include `"data": {"values": [...]}`.
+- Every `field` must exist in the rows (or be made by a `transform`). Width fills the container and height comes from `h:[...]`: don't set `width`/`height`. Vega-Lite v6; `mark`, `encoding`, `transform`, `layer`, `params` all work.

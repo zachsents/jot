@@ -1,0 +1,223 @@
+// The escape components: shader (WGSL on WebGPU), canvas (a sandboxed draw script), chart (Vega-Lite),
+// html (sanitized), json (raw widget IR), style (scoped CSS) and logic (sandboxed JS; run by the core).
+// Each complete block reports how it stands (compiled, running, failed at a line) to the core, which
+// sends failures to the agent as `ui.escape_error`.
+
+import type { IRNode } from "../../../lang/ir"
+import { evalValue } from "../../../lang/eval"
+import { arbitrary, sanitizeHTML } from "../core/style"
+import { registerComponent } from "../core/registry"
+import type { WebRenderer } from "../core/renderer"
+import { mountChart } from "./chart"
+import { mountShader, uniformFields } from "./shader"
+import CanvasWorker from "./workers/canvas.worker.ts?worker"
+
+function frame(n: IRNode, fallback = 200) {
+  const el = document.createElement("div")
+  el.className = `jot-escape jot-${n.type}`
+  const h = n.style.base.h
+  const height = h !== undefined ? parseFloat(arbitrary(h)) || fallback : fallback
+  el.style.height = `${height}px`
+  return { el, height }
+}
+
+function streamingCode(n: IRNode) {
+  const pre = document.createElement("pre")
+  pre.className = "jot-streaming-code"
+  pre.textContent = n.escape?.source ?? ""
+  return pre
+}
+
+function badge(n: IRNode) {
+  const b = document.createElement("div")
+  b.className = "jot-escape-badge"
+  b.textContent = n.escape?.lang ?? n.type
+  return b
+}
+
+/** Show a block's error in its own box (the agent hears it too). */
+function showError(el: HTMLElement, message: string | undefined, line?: number, unsupported = false) {
+  el.querySelector(":scope > .jot-escape-error")?.remove()
+  if (!message) return
+  const m = document.createElement("div")
+  m.className = "jot-escape-error"
+  m.dataset.kind = unsupported ? "unsupported" : "error"
+  m.textContent = line && !/^line \d/.test(message) ? `line ${line}: ${message}` : message
+  el.append(m)
+}
+
+function reporter(r: WebRenderer, n: IRNode, el: HTMLElement, cleanups: (() => void)[]) {
+  const t = r.trackEscape(n, n.type as any, cleanups)
+  let failed = false
+  return {
+    ok() {
+      if (failed) return
+      t.ok()
+      showError(el, undefined)
+    },
+    fail(message: string, line?: number) {
+      failed = true
+      t.fail(message, line)
+      showError(el, message, line)
+    },
+    unsupported(message: string) {
+      t.unsupported(message)
+      showError(el, message, undefined, true)
+    },
+  }
+}
+
+registerComponent("shader", {
+  sig: (n, r) => (n.escape ? uniformFields(r.ir?.state ?? {}, n.escape.source) : null),
+  build({ n, r, cleanups }) {
+    const { el } = frame(n, 220)
+    if (!n.escape?.complete) {
+      el.append(n.escape ? streamingCode(n) : document.createElement("div"), badge(n))
+      return { el }
+    }
+    const rep = reporter(r, n, el, cleanups)
+    const handle = mountShader(el, n.escape.source, r.ir?.state ?? {}, () => r.store.values, (s) => {
+      el.dataset.backend = s.backend
+      if (s.backend === "none") rep.unsupported(s.message ?? "WebGPU isn't available here")
+      else if (s.ok) rep.ok()
+      else rep.fail(s.message ?? "shader failed", s.line)
+    })
+    const sink = { state: (s: Record<string, unknown>) => handle.setState(s) }
+    r.sinks.add(sink)
+    cleanups.push(() => {
+      handle.destroy()
+      r.sinks.delete(sink)
+    })
+    el.setAttribute("role", "img")
+    el.setAttribute("aria-label", String(n.props.label ?? "shader"))
+    el.append(badge(n))
+    return { el }
+  },
+})
+
+registerComponent("canvas", {
+  build({ n, ctx, r, cleanups }) {
+    const { el } = frame(n, 240)
+    if (!n.escape?.complete) {
+      el.append(n.escape ? streamingCode(n) : document.createElement("div"), badge(n))
+      return { el }
+    }
+    const rep = reporter(r, n, el, cleanups)
+    const c = document.createElement("canvas")
+    c.className = "jot-canvas-el"
+    el.append(c)
+    if (!("transferControlToOffscreen" in c)) {
+      rep.unsupported("This browser can't hand a canvas to a sandboxed worker (OffscreenCanvas), so the script doesn't run.")
+      return { el }
+    }
+    const worker = new CanvasWorker()
+    const sink = {
+      state: (s: Record<string, unknown>) => worker.postMessage({ t: "state", state: r.plain(s) }),
+      event: (action: string, event: unknown) => worker.postMessage({ t: "event", action, event }),
+      colors: (colors: Record<string, string>) => worker.postMessage({ t: "colors", colors }),
+    }
+    r.sinks.add(sink)
+    worker.onmessage = (e) => {
+      const m = e.data
+      if (m.t === "set") r.setState(m.id, m.v)
+      else if (m.t === "error") rep.fail(m.message, m.line)
+      else if (m.t === "ready") rep.ok()
+    }
+    worker.onerror = (e) => {
+      e.preventDefault()
+      rep.fail(e.message || "the canvas script crashed")
+    }
+    let started = false
+    const dpr = () => Math.min(2, devicePixelRatio || 1)
+    const start = () => {
+      if (started || !el.isConnected) return
+      const b = c.getBoundingClientRect()
+      if (!b.width) return
+      started = true
+      const off = c.transferControlToOffscreen()
+      worker.postMessage({ t: "init", canvas: off, w: b.width, h: b.height, dpr: dpr(), colors: r.colors(), state: r.plainState(), source: n.escape!.source }, [off])
+    }
+    const ro = new ResizeObserver(() => {
+      if (!started) return start()
+      const b = c.getBoundingClientRect()
+      worker.postMessage({ t: "resize", w: b.width, h: b.height, dpr: dpr() })
+    })
+    ro.observe(c)
+    requestAnimationFrame(start)
+    const pt = (type: string) => (e: PointerEvent) => {
+      const b = c.getBoundingClientRect()
+      if (type === "down") c.setPointerCapture(e.pointerId)
+      worker.postMessage({ t: "pointer", p: { type, x: e.clientX - b.left, y: e.clientY - b.top, pressure: e.pressure, buttons: e.buttons } })
+    }
+    c.addEventListener("pointerdown", pt("down"))
+    c.addEventListener("pointermove", pt("move"))
+    c.addEventListener("pointerup", pt("up"))
+    c.addEventListener("pointercancel", pt("up"))
+    c.addEventListener("pointerleave", pt("leave"))
+    c.setAttribute("role", "img")
+    c.setAttribute("aria-label", String(evalValue(n.props.label, r.scope(ctx)) ?? "drawing canvas"))
+    cleanups.push(() => {
+      ro.disconnect()
+      worker.terminate()
+      r.sinks.delete(sink)
+    })
+    el.append(badge(n))
+    return { el }
+  },
+})
+
+registerComponent("chart", {
+  sig: (n, r) => (n.bind ? JSON.stringify(r.store.get(n.bind) ?? null).length : null),
+  build({ n, r, cleanups }) {
+    const { el, height } = frame(n, 180)
+    if (!n.escape?.complete) {
+      el.append(n.escape ? streamingCode(n) : document.createElement("div"), badge(n))
+      return { el }
+    }
+    const rep = reporter(r, n, el, cleanups)
+    const host = document.createElement("div")
+    host.className = "jot-chart-host"
+    el.append(host)
+    const values = n.bind ? (r.store.get(n.bind) as unknown[] | undefined) : undefined
+    const handle = mountChart(host, n.escape.source, values, height, (s) => (s.ok ? rep.ok() : rep.fail(s.message ?? "chart failed", s.line)))
+    cleanups.push(() => handle.destroy())
+    el.append(badge(n))
+    return { el }
+  },
+})
+
+registerComponent("html", {
+  build({ n, r, cleanups }) {
+    const el = document.createElement("div")
+    el.className = "jot-html"
+    if (!n.escape?.complete) {
+      el.append(streamingCode(n))
+      return { el }
+    }
+    const t = r.trackEscape(n, "html", cleanups)
+    try {
+      el.append(sanitizeHTML(n.escape.source))
+      t.ok()
+    } catch (e) {
+      t.fail((e as Error).message)
+    }
+    return { el }
+  },
+})
+
+registerComponent("json", {
+  build() {
+    const el = document.createElement("div")
+    el.className = "jot-col"
+    return { el, host: el }
+  },
+})
+
+registerComponent(["style", "logic"], {
+  build() {
+    const el = document.createElement("div")
+    el.hidden = true
+    return { el }
+  },
+  ownsChildren: true,
+})

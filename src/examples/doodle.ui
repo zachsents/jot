@@ -1,0 +1,22 @@
+card "Doodle" w:[440px]
+  canvas h:[280px]
+    ```js
+    let strokes = [], cur = null
+    pointer(p => {
+      if (p.type === "down") strokes.push(cur = { c: state.ink, w: state.brush, pts: [] })
+      if (p.type === "up") cur = null
+      if (cur) cur.pts.push([p.x, p.y])
+    })
+    on("clear", () => strokes = [])
+    frame(t => {
+      clear("surface")
+      dots(20, "line")
+      for (const s of strokes) path(s.pts, s.c, s.w)
+      if (!strokes.length) text("draw here", w / 2, h / 2, "muted", 15)
+      circle(mouse.x, mouse.y, state.brush / 2 + 2, state.ink, 1.5)
+    })
+    ```
+  row gap:3
+    segmented #ink accent | danger | positive | warning
+    slider #brush 1..24 =6 "Brush" grow
+    button icon:trash label:"Clear" variant:ghost !clear

@@ -1,0 +1,75 @@
+// Small DOM helpers shared by component modules.
+import type { IRNode } from "../../../lang/ir"
+import { evalValue } from "../../../lang/eval"
+import { cssKey } from "../core/style"
+import type { Ctx } from "../core/registry"
+import type { WebRenderer } from "../core/renderer"
+import { icon } from "../icons"
+
+export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K]
+export function h(tag: string, cls?: string, text?: string): HTMLElement
+export function h(tag: string, cls?: string, text?: string): HTMLElement {
+  const el = document.createElement(tag)
+  if (cls) el.className = cls
+  if (text !== undefined) el.textContent = text
+  return el
+}
+
+/** The class a part of a node gets, so `> popup :above tone:accent` styles it. */
+export const partClass = (n: IRNode, part: string) => `k-${cssKey(n.key)}-${part}`
+
+/** A native button with the house look. */
+export function btn(label?: string, opts: { icon?: string; cls?: string; aria?: string } = {}) {
+  const b = h("button", `jot-btn${opts.cls ? ` ${opts.cls}` : ""}`)
+  b.type = "button"
+  if (opts.icon) b.append(icon(opts.icon, 16))
+  if (label) b.append(h("span", "jot-btn-label", label))
+  if (!label && opts.aria) b.setAttribute("aria-label", opts.aria)
+  if (!label && opts.icon) b.classList.add("jot-btn-icon")
+  return b
+}
+
+/** A label + control field (label above, optional description under). */
+export function field(r: WebRenderer, n: IRNode, ctx: Ctx, control: HTMLElement, opts: { inline?: boolean } = {}) {
+  const wrap = h("div", `jot-labelled${opts.inline ? " jot-labelled-inline" : ""}`)
+  if (n.text) {
+    const l = h("span", "jot-field-label")
+    r.text(l, { ...n, value: undefined }, ctx)
+    wrap.append(l)
+  }
+  wrap.append(control)
+  if (n.props.sub) {
+    const s = h("span", "jot-field-sub")
+    r.bindText(s, n.props.sub, ctx)
+    wrap.append(s)
+  }
+  return wrap
+}
+
+/** Wrap an element in a UI SDK tooltip (icon-only buttons always get one). */
+export function withTooltip(target: HTMLElement, text: string) {
+  const tip = h("ui-tooltip", "jot-tooltip-root")
+  const trig = h("ui-tooltip-trigger")
+  trig.append(target)
+  const content = h("ui-tooltip-content", "jot-tooltip", text)
+  content.setAttribute("side-offset", "6")
+  tip.append(trig, content)
+  return tip
+}
+
+/** A prop as a string now (or a fallback). */
+export function propStr(r: WebRenderer, n: IRNode, ctx: Ctx, key: string, fallback = ""): string {
+  const v = evalValue(n.props[key], r.scope(ctx))
+  return v === undefined || v === null ? fallback : String(v)
+}
+
+/** A prop as a number now (or a fallback). */
+export function propNum(r: WebRenderer, n: IRNode, ctx: Ctx, key: string, fallback: number): number {
+  const v = Number(evalValue(n.props[key], r.scope(ctx)))
+  return Number.isFinite(v) ? v : fallback
+}
+
+/** The placement a node's popup asked for (`> popup :above`), as a UI SDK side. */
+export const sideOf = (n: IRNode, fallback = "bottom") => n.parts.popup?.placement ?? n.parts.content?.placement ?? fallback
+
+export { icon }

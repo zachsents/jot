@@ -1,0 +1,15 @@
+card "Settings" w:[400px]
+  section "Network"
+    switch #wifi =on "Wi-Fi" "Join known networks" :checked tone:positive
+    switch #bt "Bluetooth" :checked tone:accent
+    select #dns Automatic | Cloudflare | Quad9 "DNS" > popup :below
+  section "Display"
+    segmented #appearance system | light | dark
+    slider #scale 80..140 =100 step:10 "Text size {#scale}%"
+  section "Danger zone" tone:danger
+    row
+      text "Erase all content" grow
+      button "Erase" tone:danger variant:soft ?erase
+  row align:end
+    button "Reset" variant:ghost !reset
+    button "Save" tone:accent !save

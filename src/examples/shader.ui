@@ -1,0 +1,21 @@
+card pad:0 w:[480px]
+  shader h:[260px]
+    ```wgsl
+    fn frag(uv: vec2f) -> vec4f {
+      let p = centered(uv);
+      var c = vec3f(0.0);
+      for (var i = 0.0; i < 5.0; i += 1.0) {
+        let q = p * (1.2 + i * 0.35) + 0.3 * vec2f(sin(u.time * u.speed + i), cos(u.time * 0.6 * u.speed + i * 1.7));
+        let d = abs(sin(length(q) * 5.0 - u.time * u.speed) * 0.12) + 0.004;
+        c += palette(length(q) * 0.4 + i * 0.12 + u.time * 0.05) * 0.012 / d;
+      }
+      c *= smoothstep(1.4, 0.1, length(p - centered(u.mouse)));
+      return vec4f(c * u.glow, 1.0);
+    }
+    ```
+  row pad:4 gap:4
+    col grow
+      title "Aurora"
+      text "a WGSL hero bound to time, the pointer and two sliders" size:sm tone:muted
+    slider #speed 0..3 =1 step:0.1 "Speed" w:[110px]
+    slider #glow 0..2 =1 step:0.1 "Glow" w:[110px]
