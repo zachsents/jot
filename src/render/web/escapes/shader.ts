@@ -215,11 +215,19 @@ export function mountShader(
       const S = 64
       const tex = device.createTexture({ size: [S, S], format, usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.COPY_SRC })
       const buf = device.createBuffer({ size: S * S * 4, usage: GPUBufferUsage.COPY_DST | GPUBufferUsage.MAP_READ })
+      // its own uniforms with res = the probe's size, so uv spans the whole block (with the canvas's res,
+      // the 64px target would only see the top-left corner, which is often a dark vignette)
+      const pbuf = device.createBuffer({ size, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST })
+      const pbind = device.createBindGroup({ layout: pipeline.getBindGroupLayout(0), entries: [{ binding: 0, resource: { buffer: pbuf } }] })
       const sample = async () => {
+        const pdata = data.slice()
+        pdata[offsets.res / 4] = S
+        pdata[offsets.res / 4 + 1] = S
+        device.queue.writeBuffer(pbuf, 0, pdata)
         const enc = device.createCommandEncoder()
         const pass = enc.beginRenderPass({ colorAttachments: [{ view: tex.createView(), loadOp: "clear", storeOp: "store", clearValue: { r: 0, g: 0, b: 0, a: 0 } }] })
         pass.setPipeline(pipeline)
-        pass.setBindGroup(0, bind)
+        pass.setBindGroup(0, pbind)
         pass.draw(3)
         pass.end()
         enc.copyTextureToBuffer({ texture: tex }, { buffer: buf, bytesPerRow: S * 4 }, [S, S])
@@ -257,6 +265,7 @@ export function mountShader(
       } finally {
         tex.destroy()
         buf.destroy()
+        pbuf.destroy()
       }
     }
     frame()

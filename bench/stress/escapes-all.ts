@@ -54,7 +54,10 @@ export const SOURCE = `card "Every escape" w:[520px]
 export async function run(d: Driver, t: T) {
   await d.render(SOURCE)
   const errs = await d.settledErrors(10000, 1500)
-  t("no escaped-block errors", errs.length === 0, JSON.stringify(errs))
+  // the html block carries a script and an onerror on purpose: it must be stripped AND reported back
+  const others = errs.filter((e: any) => e.block !== "html")
+  t("no escaped-block errors (besides the planted script)", others.length === 0, JSON.stringify(others))
+  t("the planted <script> is reported back to the agent", errs.some((e: any) => e.block === "html" && /script/.test(e.message)), JSON.stringify(errs))
   const sh = await d.pixels(".jot-shader")
   t("shader draws a real frame", Driver.notFlat(sh), `${sh.colors} colors, spread ${sh.spread}`)
   const cv = await d.pixels(".jot-canvas")

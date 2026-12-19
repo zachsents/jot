@@ -62,7 +62,7 @@ A fence indented under an element is that element's body; a fence on its own lin
 | ` ```html ` | alone | sanitized HTML, no scripts |
 | ` ```json ` | alone, or `data @name` | a raw IR node, or a collection's rows |
 
-Code blocks run sandboxed with only the capabilities the widget hands them: read and write its own state, draw, fire and handle its actions. No network, no files, no DOM. The design is one WebAssembly runtime everywhere (the browser's wasm on the web, wasmtime in gpui, wasm3 on the iPhone, which has no JIT), with JavaScript running in QuickJS compiled to wasm so the agent can write and fix blocks fast; compiled languages (Rust, Zig, C to wasm) are for heavy blocks. Canvas code emits draw commands the host paints.
+Code blocks run sandboxed with only the capabilities the widget hands them: read and write its own state, draw, fire and handle its actions. No network, no files, no DOM. The design is one WebAssembly runtime everywhere (the browser's wasm on the web, wasmtime in gpui, wasm3 on the iPhone, which has no JIT), with JavaScript running in QuickJS compiled to wasm so the agent can write and fix blocks fast; compiled languages (Rust, Zig, C to wasm) are for heavy blocks. Canvas code emits draw commands the host paints. On the web this ships today: `logic` and `canvas` run in QuickJS-in-wasm inside a worker, with four host functions (set, log, error, timer), values crossing as JSON, a 3s deadline per call and a 64 MB cap. Unknown names throw, and there is no `Intl`, `setTimeout` or `fetch`. gpui and SwiftUI don't run code blocks yet.
 
 ## Errors go back to the agent
 
