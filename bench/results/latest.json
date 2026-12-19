@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-19T05:33:19.965Z",
+ "measuredAt": "2026-12-19T06:11:08.727Z",
  "tokenizers": {
   "claude": {
    "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
@@ -15,7 +15,7 @@
    "title": "Adversarial and malformed input fails gracefully",
    "passed": 13,
    "total": 13,
-   "ms": 23068,
+   "ms": 23014,
    "notes": "",
    "checks": [
     {
@@ -45,22 +45,22 @@
     {
      "name": "logic stuck in a loop: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797644835280}"
+     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797660653248}"
     },
     {
      "name": "canvas that throws every frame: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.005100000023841858\",\"at\":1797644839112}"
+     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.01619999998807907\",\"at\":1797660657008}"
     },
     {
      "name": "shader that doesn't compile: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797644842822}"
+     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797660660595}"
     },
     {
      "name": "chart that isn't JSON: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797644846489}"
+     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797660664407}"
     },
     {
      "name": "nothing escaped the HTML sandbox",
@@ -86,7 +86,7 @@
    "title": "Deeply nested tree (120 levels)",
    "passed": 5,
    "total": 5,
-   "ms": 830,
+   "ms": 1905,
    "notes": "",
    "checks": [
     {
@@ -101,7 +101,7 @@
     {
      "name": "renders in under 1.5s",
      "ok": true,
-     "detail": "50ms"
+     "detail": "151ms"
     },
     {
      "name": "streams in line by line without throwing",
@@ -117,25 +117,30 @@
   {
    "id": "escapes",
    "title": "All escape hatches in one widget",
-   "passed": 11,
-   "total": 11,
-   "ms": 4638,
+   "passed": 12,
+   "total": 12,
+   "ms": 6089,
    "notes": "",
    "checks": [
     {
-     "name": "no escaped-block errors",
+     "name": "no escaped-block errors (besides the planted script)",
      "ok": true,
      "detail": "[]"
     },
     {
+     "name": "the planted <script> is reported back to the agent",
+     "ok": true,
+     "detail": "[{\"block\":\"html\",\"nodeId\":\"n39\",\"line\":1,\"nodeLine\":39,\"message\":\"line 1: html blocks don't run scripts (the <script> is removed); put behavior in a ```js logic block or use +traits; line 1: inline handlers like onerror= are removed; use !actions or a js logic block\",\"at\":1797660604075}]"
+    },
+    {
      "name": "shader draws a real frame",
      "ok": true,
-     "detail": "732 colors, spread 765"
+     "detail": "763 colors, spread 765"
     },
     {
      "name": "canvas draws",
      "ok": true,
-     "detail": "154 colors"
+     "detail": "153 colors"
     },
     {
      "name": "chart draws",
@@ -144,7 +149,7 @@
     {
      "name": "logic ticks state",
      "ok": true,
-     "detail": "ticks 13"
+     "detail": "ticks 17"
     },
     {
      "name": "scoped CSS applies inside the widget",
@@ -178,11 +183,11 @@
    "title": "Streaming: correct render at every token prefix",
    "passed": 2,
    "total": 2,
-   "ms": 1071,
+   "ms": 5947,
    "notes": "",
    "checks": [
     {
-     "name": "6 documents, 1571 token prefixes, all render and stay consistent",
+     "name": "122 documents, 23485 token prefixes, all render and stay consistent",
      "ok": true,
      "detail": "0 documents failed"
     },
@@ -198,7 +203,7 @@
    "title": "Every group behavior on one 200-row list",
    "passed": 45,
    "total": 45,
-   "ms": 17256,
+   "ms": 22813,
    "notes": "11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer.",
    "checks": [
     {
@@ -209,7 +214,7 @@
     {
      "name": "virtual: 200 rows in the collection, a window in the page",
      "ok": true,
-     "detail": "200 rows, 13 rendered"
+     "detail": "200 rows, 14 rendered"
     },
     {
      "name": "virtual: rows say where they sit (a grid's aria-rowcount, a row's aria-rowindex)",
@@ -218,12 +223,12 @@
     {
      "name": "stick: the list opens at its latest row",
      "ok": true,
-     "detail": "{\"top\":8106,\"height\":8424,\"client\":318}"
+     "detail": "{\"top\":7940,\"height\":8258,\"client\":318}"
     },
     {
      "name": "stick: a new row while at the bottom is followed",
      "ok": true,
-     "detail": "{\"top\":8155,\"height\":8473,\"client\":318}"
+     "detail": "{\"top\":7983,\"height\":8301,\"client\":318}"
     },
     {
      "name": "virtual: Home reaches the first row (unrendered a moment ago)",
@@ -233,12 +238,12 @@
     {
      "name": "virtual: still only a window rendered after Home",
      "ok": true,
-     "detail": "14"
+     "detail": "15"
     },
     {
      "name": "stick: scrolled up, a new row doesn't pull the list down",
      "ok": true,
-     "detail": "{\"top\":0,\"height\":8522,\"client\":318}"
+     "detail": "{\"top\":0,\"height\":8344,\"client\":318}"
     },
     {
      "name": "stick: a jump-to-latest button shows",
@@ -371,7 +376,7 @@
     {
      "name": "transfer: the move is reported to the agent",
      "ok": true,
-     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797651834437,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
+     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797660629126,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
     },
     {
      "name": "transfer: the drag preview is gone",
@@ -380,12 +385,12 @@
     {
      "name": "autoscroll: holding a drag at the bottom edge scrolls the virtual list",
      "ok": true,
-     "detail": "scrollTop 314"
+     "detail": "scrollTop 165"
     },
     {
      "name": "autoscroll: the drop lands past the first screen",
      "ok": true,
-     "detail": "index 190"
+     "detail": "index 189"
     },
     {
      "name": "virtual: End reaches the last row",
@@ -399,12 +404,101 @@
     {
      "name": "virtual: still a window after End",
      "ok": true,
-     "detail": "14"
+     "detail": "15"
     },
     {
      "name": "virtual: Home goes back to the first",
      "ok": true,
      "detail": "{\"tag\":\"jot-item\",\"role\":\"row\",\"label\":\"PlumPress and holdDeleteArchiveArchive\",\"value\":\"r4\",\"key\":\"n3\"}"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "large",
+   "title": "Large @data collections (2k list, 20k virtual list, 10k table)",
+   "passed": 8,
+   "total": 8,
+   "ms": 2251,
+   "notes": "",
+   "checks": [
+    {
+     "name": "2,000-row list renders every row",
+     "ok": true,
+     "detail": "2000"
+    },
+    {
+     "name": "2,000-row list renders in under 3s",
+     "ok": true,
+     "detail": "659ms"
+    },
+    {
+     "name": "End reaches the last of 2,000",
+     "ok": true,
+     "detail": "Row 01999$463"
+    },
+    {
+     "name": "20,000-row +virtual list draws only what's visible",
+     "ok": true,
+     "detail": "17 items in the DOM"
+    },
+    {
+     "name": "20,000-row +virtual list renders in under 1.5s",
+     "ok": true,
+     "detail": "181ms"
+    },
+    {
+     "name": "10,000-row table renders in under 1.5s",
+     "ok": true,
+     "detail": "152ms"
+    },
+    {
+     "name": "10,000-row table virtualizes its cells",
+     "ok": true,
+     "detail": "48 cells in the DOM"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "dozens",
+   "title": "Every gallery block on one screen",
+   "passed": 6,
+   "total": 6,
+   "ms": 3522,
+   "notes": "",
+   "checks": [
+    {
+     "name": "101 blocks compile",
+     "ok": true
+    },
+    {
+     "name": "dozens of component types on screen",
+     "ok": true,
+     "detail": "85 types"
+    },
+    {
+     "name": "renders in under 4s",
+     "ok": true,
+     "detail": "400ms"
+    },
+    {
+     "name": "no component broke",
+     "ok": true,
+     "detail": "0 broken"
     },
     {
      "name": "no escaped-block errors",
@@ -469,7 +563,92 @@
      "tree": 2785,
      "iui": 1571
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 12,
+     "total": 12
+    },
+    "ms": 5522
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "every control has its role and accessible name (3 switches, combobox, radiogroup, slider)",
+     "ok": true,
+     "detail": "[true,true,true,true,true,true]"
+    },
+    {
+     "name": "switches: a click turns one on, Space turns another off",
+     "ok": true,
+     "detail": "{\"digest\":false,\"mentions\":true,\"news\":true,\"lang\":\"English\",\"theme\":\"system\",\"scale\":100}"
+    },
+    {
+     "name": "select: Enter opens the listbox, ArrowDown + Enter picks Français",
+     "ok": true,
+     "detail": "true Français"
+    },
+    {
+     "name": "select: focus returns to its trigger",
+     "ok": true
+    },
+    {
+     "name": "segmented: a click picks dark, ArrowLeft moves to light",
+     "ok": true,
+     "detail": "dark light"
+    },
+    {
+     "name": "slider: arrows step by 10, End jumps to 140, the value shows with its unit",
+     "ok": true,
+     "detail": "120 140 140%"
+    },
+    {
+     "name": "Save reports !save with every setting",
+     "ok": true,
+     "detail": "{\"digest\":false,\"mentions\":true,\"news\":true,\"lang\":\"Français\",\"theme\":\"light\",\"scale\":140}"
+    },
+    {
+     "name": "Reset (keyboard) reverts unsaved changes to the last save",
+     "ok": true,
+     "detail": "{\"dirty\":{\"digest\":false,\"mentions\":false,\"news\":true,\"lang\":\"Français\",\"theme\":\"light\",\"scale\":80},\"s\":{\"digest\":false,\"mentions\":true,\"news\":true,\"lang\":\"Français\",\"theme\":\"light\",\"scale\":140}}"
+    },
+    {
+     "name": "?restore waits: the request goes out, the button is pending, nothing changes yet",
+     "ok": true,
+     "detail": "true before Français"
+    },
+    {
+     "name": "?restore refused: settings are untouched",
+     "ok": true,
+     "detail": "{\"digest\":false,\"mentions\":true,\"news\":true,\"lang\":\"Français\",\"theme\":\"light\",\"scale\":140}"
+    },
+    {
+     "name": "?restore approved (Space): every setting goes back to how it shipped",
+     "ok": true,
+     "detail": "{\"digest\":true,\"mentions\":true,\"news\":false,\"lang\":\"English\",\"theme\":\"system\",\"scale\":100}"
+    },
+    {
+     "name": "?delete_account asks for approval and stops at a refusal",
+     "ok": true,
+     "detail": "[\"before\"]"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "music-player",
@@ -496,7 +675,89 @@
      "tree": 3341,
      "iui": 1935
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 13,
+     "total": 13
+    },
+    "ms": 10698
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "now playing: artwork, title and artist; the rest is up next",
+     "ok": true
+    },
+    {
+     "name": "Play toggles on (aria-pressed), fires !play and the scrub bar moves",
+     "ok": true
+    },
+    {
+     "name": "the elapsed time follows",
+     "ok": true,
+     "detail": "0:03"
+    },
+    {
+     "name": "Space pauses and the position holds",
+     "ok": true
+    },
+    {
+     "name": "dragging the scrub thumb seeks to the middle",
+     "ok": true,
+     "detail": "50 1:47"
+    },
+    {
+     "name": "the scrub thumb is a named slider",
+     "ok": true
+    },
+    {
+     "name": "Home on it goes back to the start",
+     "ok": true
+    },
+    {
+     "name": "arrow keys turn the volume down",
+     "ok": true
+    },
+    {
+     "name": "Next plays the first in the queue and fires !next",
+     "ok": true
+    },
+    {
+     "name": "Previous at the start goes back and requeues",
+     "ok": true
+    },
+    {
+     "name": "dragging reorders the queue and !reorder fires",
+     "ok": true,
+     "detail": "t5,t2,t3,t4"
+    },
+    {
+     "name": "Space, ArrowUp, Space moves a track up by keyboard and keeps focus",
+     "ok": true,
+     "detail": "t5,t3,t2,t4"
+    },
+    {
+     "name": "Next follows the reordered queue",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "calendar",
@@ -523,7 +784,90 @@
      "tree": 1681,
      "iui": 1072
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 12,
+     "total": 12
+    },
+    "ms": 5224
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "a month grid of named days with the 18th selected",
+     "ok": true,
+     "detail": "{\"cells\":42,\"label\":\"Friday, December 18, 2026|true\"}"
+    },
+    {
+     "name": "the selected day lists its 3 events",
+     "ok": true,
+     "detail": "09:30 Standup Zoom | 13:00 Lunch with Ana Tasca do Chico | 16:00 Launch retro Room 2"
+    },
+    {
+     "name": "a click on the 22nd shows that day's event",
+     "ok": true,
+     "detail": "11:00 1:1 with Ben Room 1"
+    },
+    {
+     "name": "arrows move by day and week, Enter picks the 16th",
+     "ok": true,
+     "detail": "2026-12-16 0"
+    },
+    {
+     "name": "Space picks the 15th: the sprint demo",
+     "ok": true,
+     "detail": "09:00 Sprint demo Main hall"
+    },
+    {
+     "name": "Add event opens a modal dialog with focus on the title field",
+     "ok": true,
+     "detail": "{\"tag\":\"input\",\"role\":null,\"label\":\"Title\",\"value\":null,\"key\":\"n8\"}"
+    },
+    {
+     "name": "the dialog says which day",
+     "ok": true
+    },
+    {
+     "name": "Escape closes it and focus returns to Add event",
+     "ok": true,
+     "detail": "{\"tag\":\"button\",\"role\":null,\"label\":\"Add event\",\"value\":null,\"key\":\"n7\"}"
+    },
+    {
+     "name": "refused: the agent was asked with the draft, nothing is added, the dialog stays",
+     "ok": true,
+     "detail": "[\"Offsite prep\"]"
+    },
+    {
+     "name": "waiting: the Add button shows it's pending and the dialog stays open",
+     "ok": true
+    },
+    {
+     "name": "approved: the event lands on the 15th and the dialog closes",
+     "ok": true,
+     "detail": "09:00 Sprint demo Main hall | 09:00 Offsite prep"
+    },
+    {
+     "name": "the new event is in the collection with its day and time",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "chat",
@@ -550,7 +894,89 @@
      "tree": 1729,
      "iui": 929
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 14,
+     "total": 14
+    },
+    "ms": 8780
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "thread renders every message with avatar initials",
+     "ok": true
+    },
+    {
+     "name": "starts pinned to the newest message",
+     "ok": true
+    },
+    {
+     "name": "Enter sends: the message lands at the end and the composer clears",
+     "ok": true
+    },
+    {
+     "name": "!send reaches the agent with the text",
+     "ok": true
+    },
+    {
+     "name": "it follows the new message to the bottom",
+     "ok": true
+    },
+    {
+     "name": "Send with an empty composer adds nothing",
+     "ok": true
+    },
+    {
+     "name": "a reader who scrolled up stays put while a message arrives",
+     "ok": true
+    },
+    {
+     "name": "the jump-to-latest button shows",
+     "ok": true
+    },
+    {
+     "name": "jump-to-latest scrolls back and follows",
+     "ok": true
+    },
+    {
+     "name": "the message menu opens on the row's more button",
+     "ok": true
+    },
+    {
+     "name": "Copy fires !copy with its message and closes the menu",
+     "ok": true
+    },
+    {
+     "name": "Delete asks first (?delete); refused, the message stays",
+     "ok": true
+    },
+    {
+     "name": "while approval is pending the message is still there",
+     "ok": true
+    },
+    {
+     "name": "approved, it's deleted",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "signup",
@@ -577,7 +1003,93 @@
      "tree": 1895,
      "iui": 1291
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 13,
+     "total": 13
+    },
+    "ms": 7840
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "every control is named: Name, Email, Password, the strength meter, the Plan radiogroup, the terms checkbox",
+     "ok": true,
+     "detail": "Name|Email|Password|Password strength|Plan|I agree to the terms and privacy policy"
+    },
+    {
+     "name": "submit on an empty form: nothing is sent, every required field turns invalid, focus goes to Name",
+     "ok": true,
+     "detail": "{\"tag\":\"input\",\"role\":null,\"label\":\"\",\"value\":null,\"key\":\"n3\"}"
+    },
+    {
+     "name": "email: leaving it as 'ada' shows its error",
+     "ok": true
+    },
+    {
+     "name": "email: a full address clears the error",
+     "ok": true
+    },
+    {
+     "name": "strength: 8 lowercase letters is Weak (1/4); adding a capital, digit and symbol is Strong (4/4)",
+     "ok": true,
+     "detail": "{\"weak\":\"Weak\",\"strong\":\"Strong\",\"hint\":\"Strong\",\"meter\":{\"v\":\"4\",\"tone\":\"positive\"}}"
+    },
+    {
+     "name": "strength: the meter's tone follows it (positive)",
+     "ok": true,
+     "detail": "{\"v\":\"4\",\"tone\":\"positive\"}"
+    },
+    {
+     "name": "show/hide: a click reveals the password, Enter hides it again",
+     "ok": true,
+     "detail": "text password"
+    },
+    {
+     "name": "plan: a click picks Pro, ArrowRight moves to Team",
+     "ok": true,
+     "detail": "pro team"
+    },
+    {
+     "name": "submit without the terms: blocked, focus lands on the terms checkbox",
+     "ok": true,
+     "detail": "{\"tag\":\"ui-checkbox\",\"role\":\"checkbox\",\"label\":\"\",\"value\":null,\"key\":\"n14\"}"
+    },
+    {
+     "name": "terms: Space checks it",
+     "ok": true
+    },
+    {
+     "name": "?submit on a valid form waits for approval with the whole form (button pending)",
+     "ok": true,
+     "detail": "{\"name\":\"Ada Lovelace\",\"email\":\"ada@example.com\",\"pw\":\"abcdefghX1!\",\"plan\":\"team\",\"terms\":true,\"strength\":4,\"hint\":\"Strong\",\"tone\":\"positive\"}"
+    },
+    {
+     "name": "?submit refused: the button is ready again and the values stay",
+     "ok": true
+    },
+    {
+     "name": "?submit approved: a second request goes out and completes",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "product-card",
@@ -604,7 +1116,94 @@
      "tree": 1897,
      "iui": 942
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 14,
+     "total": 14
+    },
+    "ms": 5567
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "photo has its alt text",
+     "ok": true
+    },
+    {
+     "name": "the rating shows 4.6 stars, read-only",
+     "ok": true
+    },
+    {
+     "name": "defaults: first color, size 9, one pair",
+     "ok": true
+    },
+    {
+     "name": "a click on a swatch picks the color",
+     "ok": true
+    },
+    {
+     "name": "arrow keys move along the swatches and Space picks",
+     "ok": true,
+     "detail": "positive"
+    },
+    {
+     "name": "the size select opens a listbox",
+     "ok": true
+    },
+    {
+     "name": "ArrowDown + Enter picks size 10 and closes",
+     "ok": true,
+     "detail": "{\"color\":\"positive\",\"size\":\"10\",\"qty\":1,\"details\":false}"
+    },
+    {
+     "name": "+ steps the quantity and the button price follows",
+     "ok": true,
+     "detail": "Add to cart · $256"
+    },
+    {
+     "name": "ArrowUp in the field steps it too",
+     "ok": true,
+     "detail": "4"
+    },
+    {
+     "name": "the stepper clamps at 10",
+     "ok": true
+    },
+    {
+     "name": "Home goes to the minimum",
+     "ok": true
+    },
+    {
+     "name": "Add to cart fires !add_to_cart with the picks",
+     "ok": true,
+     "detail": "{\"color\":\"positive\",\"size\":\"10\",\"qty\":1,\"details\":false}"
+    },
+    {
+     "name": "Details opens on click and shows the specs",
+     "ok": true
+    },
+    {
+     "name": "Enter on its trigger closes it again",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "checkout",
@@ -631,7 +1230,84 @@
      "tree": 3781,
      "iui": 1970
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 11,
+     "total": 11
+    },
+    "ms": 6614
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "structure: Shipping and Payment fieldsets, every field labelled, a Delivery radiogroup, a named quantity per cart row",
+     "ok": true,
+     "detail": "{\"legends\":[\"Shipping address\",\"Payment\"],\"named\":[\"Full name\",\"Street\",\"City\",\"Postal code\",\"Card number\",\"Expiry\",\"CVC\"],\"qtyNames\":[\"Stoneware mug\",\"Pour-over kettle\",\"Single-origin beans\"]}"
+    },
+    {
+     "name": "^price * ^qty per row and the summary: $48 $68 $54, subtotal $170, total $170",
+     "ok": true,
+     "detail": "$48,$68,$54 | $170 $0 $170"
+    },
+    {
+     "name": "quantities: + (pointer) and ArrowDown (keyboard) write the rows; line totals and the summary follow",
+     "ok": true,
+     "detail": "3,1,2 | $72,$68,$36 | $176 $0 $176"
+    },
+    {
+     "name": "quantities: the range clamps at 1",
+     "ok": true
+    },
+    {
+     "name": "delivery: Express (click) adds $9 to the total, ArrowUp back to Standard removes it",
+     "ok": true,
+     "detail": "$176 $9 $185 | $176 $0 $176"
+    },
+    {
+     "name": "Place order on an empty form: nothing is sent, the fields turn invalid, focus goes to Full name",
+     "ok": true,
+     "detail": "Fullname"
+    },
+    {
+     "name": "card number: leaving a short number shows its pattern error",
+     "ok": true
+    },
+    {
+     "name": "card fields: valid values clear every error",
+     "ok": true,
+     "detail": "{\"name\":\"Ada Lovelace\",\"street\":\"12 Rua das Flores\",\"city\":\"Lisbon\",\"zip\":\"1200-195\",\"delivery\":\"standard\",\"card\":\"4242 4242 4242 4242\",\"exp\":\"12/29\",\"cvc\":\"123\",\"items\":[{\"id\":\"mug\",\"name\":\"Stoneware mug\",\"price\":24,\"qty\":3},{\"id\":\"kettle\",\"name\":\"Pour-over kettle\",\"price\":68,\"qty\":1},{\"id\":\"beans\",\"name\":\"Single-origin beans\",\"price\":18,\"qty\":2}],\"subtotal\":176,\"shipping\":0}"
+    },
+    {
+     "name": "?place_order waits for approval with the address, delivery, card and cart (button pending)",
+     "ok": true,
+     "detail": "{\"name\":\"Ada Lovelace\",\"street\":\"12 Rua das Flores\",\"city\":\"Lisbon\",\"zip\":\"1200-195\",\"delivery\":\"standard\",\"card\":\"4242 4242 4242 4242\",\"exp\":\"12/29\",\"cvc\":\"123\",\"items\":[{\"id\":\"mug\",\"name\":\"Stoneware mug\",\"price\":24,\"qty\":3},{\"id\":\"kettle\",\"name\":\"Pour-over kettle\",\"price\":68,\"qty\":1},{\"id\":\"beans\""
+    },
+    {
+     "name": "?place_order refused: the button is ready again, nothing else is sent",
+     "ok": true
+    },
+    {
+     "name": "?place_order approved: a second request goes out and completes",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "todo",
@@ -658,7 +1334,96 @@
      "tree": 1906,
      "iui": 1193
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 13,
+     "total": 13
+    },
+    "ms": 6547
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "roles: a sortable list of rows, each with a named checkbox; a radiogroup filter",
+     "ok": true
+    },
+    {
+     "name": "add: typing and Enter appends a todo, clears the field and keeps focus there",
+     "ok": true,
+     "detail": "{\"viaEnter\":{\"id\":\"imxu0s61epesy\",\"title\":\"Buy balloons\",\"done\":false},\"draft\":\"\"}"
+    },
+    {
+     "name": "add: blank Enter adds nothing; the + button adds the typed todo",
+     "ok": true,
+     "detail": "Book the venue,Send invites,Order the cake,Pick a playlist,Buy balloons,Hire a DJ"
+    },
+    {
+     "name": "counts: 5 left, 1 done",
+     "ok": true,
+     "detail": "5 left · 1 done"
+    },
+    {
+     "name": "check off: a click and Space both check, the row turns :checked and the counts follow",
+     "ok": true,
+     "detail": "t1,t2,t3 3 left · 3 done"
+    },
+    {
+     "name": "reorder by keyboard: Space, ArrowDown twice, Space moves the first todo to third and reports !reorder",
+     "ok": true,
+     "detail": "t2,t3,t1,t4,imxu0s61epesy,imxu0s6pj5qza"
+    },
+    {
+     "name": "reorder by keyboard: focus stays on the moved todo",
+     "ok": true,
+     "detail": "{\"tag\":\"jot-item\",\"role\":\"listitem\",\"label\":\"Book the venue\",\"value\":\"t1\",\"key\":\"n6\"}"
+    },
+    {
+     "name": "reorder by keyboard: Escape cancels a move",
+     "ok": true,
+     "detail": "t2,t3,t1,t4,imxu0s61epesy,imxu0s6pj5qza"
+    },
+    {
+     "name": "reorder by drag: dragging the fourth row onto the first moves it to the top",
+     "ok": true,
+     "detail": "t4,t2,t3,t1,imxu0s61epesy,imxu0s6pj5qza"
+    },
+    {
+     "name": "filter: active (click) shows only open todos, done (ArrowRight) only finished ones, all (arrows) everything",
+     "ok": true,
+     "detail": "t4,imxu0s61epesy,imxu0s6pj5qza | t1,t2,t3 | t4,t2,t3,t1,imxu0s61epesy,imxu0s6pj5qza"
+    },
+    {
+     "name": "?clear waits for approval: the request goes out and nothing is removed yet",
+     "ok": true,
+     "detail": "before"
+    },
+    {
+     "name": "?clear refused: every todo stays",
+     "ok": true
+    },
+    {
+     "name": "?clear approved: the done todos are gone, counts read 3 left · 0 done, the button disables",
+     "ok": true,
+     "detail": "t4,imxu0s61epesy,imxu0s6pj5qza 3 left · 0 done"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "dashboard",
@@ -685,7 +1450,86 @@
      "tree": 1186,
      "iui": 1039
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 11,
+     "total": 11
+    },
+    "ms": 4164
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "four stat tiles for the default 30d range",
+     "ok": true,
+     "detail": "Revenue=$48.2k +12.4% | Orders=1,204 +9.8% | Conversion=3.5% +0.2% | Avg. order=$40 +2.4%"
+    },
+    {
+     "name": "deltas carry a tone",
+     "ok": true,
+     "detail": "positive,positive,positive,positive"
+    },
+    {
+     "name": "the area chart and the bar chart draw marks",
+     "ok": true,
+     "detail": "{\"area\":1,\"bars\":5}"
+    },
+    {
+     "name": "charts are described images (30 days, 5 channels)",
+     "ok": true,
+     "detail": "Area chart of revenue by day, 30 points,Bar chart of signups by channel, 5 points"
+    },
+    {
+     "name": "a click on 7d switches the range",
+     "ok": true
+    },
+    {
+     "name": "7d: the tiles filter to that range",
+     "ok": true,
+     "detail": "Revenue=$12.4k +8.1% | Orders=318 +4.6% | Conversion=3.2% -0.4% | Avg. order=$39 +3.3%"
+    },
+    {
+     "name": "7d: a falling metric turns its delta danger",
+     "ok": true
+    },
+    {
+     "name": "7d: both charts redraw with the filtered rows",
+     "ok": true,
+     "detail": "Area chart of revenue by day, 7 points,Bar chart of signups by channel, 5 points"
+    },
+    {
+     "name": "arrow keys move to 90d and select it",
+     "ok": true,
+     "detail": "{\"tag\":\"ui-segmented-control-item\",\"role\":\"radio\",\"label\":\"90d\",\"value\":\"90d\",\"key\":\"n4\"}"
+    },
+    {
+     "name": "90d: tiles and the revenue chart follow",
+     "ok": true,
+     "detail": "Revenue=$131k +21.7% Area chart of revenue by day, 13 points"
+    },
+    {
+     "name": "recent activity is a list of 4 events with their status",
+     "ok": true,
+     "detail": "{\"role\":\"list\",\"items\":[\"Order #1049 paid:complete\",\"Refund issued:complete\",\"Payout scheduled:current\",\"Payment failed:danger\"]}"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "kanban",
@@ -712,7 +1556,89 @@
      "tree": 2673,
      "iui": 953
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 13,
+     "total": 13
+    },
+    "ms": 6565
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "three named columns of cards",
+     "ok": true
+    },
+    {
+     "name": "each column shows its count",
+     "ok": true,
+     "detail": "3,2,2"
+    },
+    {
+     "name": "a pointer drag reorders within a column",
+     "ok": true,
+     "detail": "c2,c1,c3|c4,c5|c6,c7"
+    },
+    {
+     "name": "a pointer drag moves a card to another column",
+     "ok": true,
+     "detail": "c1,c3|c4,c5|c6,c2,c7"
+    },
+    {
+     "name": "the counts follow",
+     "ok": true,
+     "detail": "2,2,3"
+    },
+    {
+     "name": "!move tells the agent from and to",
+     "ok": true
+    },
+    {
+     "name": "Space picks a card up",
+     "ok": true
+    },
+    {
+     "name": "arrows carry it into the next column without committing",
+     "ok": true
+    },
+    {
+     "name": "Escape puts it back",
+     "ok": true
+    },
+    {
+     "name": "Space, ArrowDown, Space reorders by keyboard, focus stays on the card",
+     "ok": true
+    },
+    {
+     "name": "Alt+ArrowLeft moves it to To do at once, focus follows",
+     "ok": true
+    },
+    {
+     "name": "Enter in the add field appends a card to To do and clears the field",
+     "ok": true
+    },
+    {
+     "name": "the new card counts",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "file-browser",
@@ -739,7 +1665,103 @@
      "tree": 2801,
      "iui": 1730
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 16,
+     "total": 16
+    },
+    "ms": 8731
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "a named, multi-selectable tree",
+     "ok": true
+    },
+    {
+     "name": "arrows walk the visible items",
+     "ok": true
+    },
+    {
+     "name": "ArrowRight opens a folder",
+     "ok": true
+    },
+    {
+     "name": "typing jumps to the next match (parse.ts)",
+     "ok": true,
+     "detail": "parse"
+    },
+    {
+     "name": "click selects, Shift+ArrowDown extends the selection",
+     "ok": true,
+     "detail": "app,lib"
+    },
+    {
+     "name": "Cmd-click adds one more",
+     "ok": true,
+     "detail": "app,lib,readme"
+    },
+    {
+     "name": "the details pane follows the selection",
+     "ok": true,
+     "detail": "Details3 selectedapp.tsTypeScript · 12 KB · TodaylibFolder · 22 KB · YesterdayREADME.mdMarkdown · 3 KB · Sat"
+    },
+    {
+     "name": "the toolbar is one Tab stop with arrow keys between its buttons",
+     "ok": true,
+     "detail": "Rename"
+    },
+    {
+     "name": "New folder adds a folder at the root and selects it",
+     "ok": true
+    },
+    {
+     "name": "a plain click toggles an item out of a multiple selection",
+     "ok": true
+    },
+    {
+     "name": "Rename opens its field prefilled with the name",
+     "ok": true
+    },
+    {
+     "name": "Enter renames it in the tree and closes the field",
+     "ok": true
+    },
+    {
+     "name": "Escape dismisses the rename field",
+     "ok": true
+    },
+    {
+     "name": "Delete asks first; refused, both files stay",
+     "ok": true,
+     "detail": "[\"pkg\",\"readme\"]"
+    },
+    {
+     "name": "while approval is pending nothing is deleted",
+     "ok": true
+    },
+    {
+     "name": "approved, the selection is deleted and the details clear",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "pricing",
@@ -766,7 +1788,92 @@
      "tree": 3001,
      "iui": 1174
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 12,
+     "total": 12
+    },
+    "ms": 3628
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "three plan cards in a row, each with 4 features",
+     "ok": true,
+     "detail": "Choose Starter,Choose Pro,Choose Team"
+    },
+    {
+     "name": "monthly prices to start",
+     "ok": true,
+     "detail": "$15,$30,$60"
+    },
+    {
+     "name": "the Pro card is highlighted: its own border, the tag and a solid button",
+     "ok": true,
+     "detail": "{\"border\":[\"rgb(213, 213, 207)\",\"rgb(195, 208, 251)\",\"rgb(213, 213, 207)\"],\"tag\":[\"\",\"Most popular\",\"\"],\"cta\":[\"outline\",\"solid\",\"outline\"]}"
+    },
+    {
+     "name": "a click on Bill yearly takes 20% off every price",
+     "ok": true,
+     "detail": "$12,$24,$48"
+    },
+    {
+     "name": "Space on the switch goes back to monthly",
+     "ok": true,
+     "detail": "$15,$30,$60"
+    },
+    {
+     "name": "Choose Pro tells the agent the plan and the billing",
+     "ok": true,
+     "detail": "[[\"pro\",true]]"
+    },
+    {
+     "name": "Tab moves to the next plan's button",
+     "ok": true,
+     "detail": "{\"tag\":\"button\",\"role\":null,\"label\":\"Choose Team\",\"value\":null,\"key\":\"n27\"}"
+    },
+    {
+     "name": "Enter chooses Team",
+     "ok": true
+    },
+    {
+     "name": "a click opens a question",
+     "ok": true,
+     "detail": "false,true,false"
+    },
+    {
+     "name": "Tab moves to the next question",
+     "ok": true,
+     "detail": "{\"tag\":\"button\",\"role\":null,\"label\":\"Do you offer refunds?\",\"value\":null,\"key\":\"n29\"}"
+    },
+    {
+     "name": "Enter opens it and the other one closes",
+     "ok": true,
+     "detail": "false,false,true [\"Do you offer refunds?\"]"
+    },
+    {
+     "name": "Shift+Tab back to the first and Space opens it",
+     "ok": true,
+     "detail": "true,false,false"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "onboarding",
@@ -793,7 +1900,77 @@
      "tree": 1850,
      "iui": 1669
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 9,
+     "total": 9
+    },
+    "ms": 4565
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "structure: a list of 4 named steps, Profile is aria-current, its panel alone shows, Back is disabled",
+     "ok": true,
+     "detail": "Profile,Team,Interests,Notifications Profile"
+    },
+    {
+     "name": "step 1: type a name, Tab to Role and pick Designer with the keyboard",
+     "ok": true,
+     "detail": "{\"name\":\"Ada\",\"role\":\"Designer\",\"size\":\"solo\",\"topics\":[\"Design\"],\"digest\":true,\"quiet\":21,\"invites\":[]}"
+    },
+    {
+     "name": "Next (click) moves to Team, reports !onboard with the step, and swaps the panel",
+     "ok": true,
+     "detail": "Team"
+    },
+    {
+     "name": "step 2: team size by click then ArrowRight (11 or more); two invites, one by Enter and one by comma",
+     "ok": true,
+     "detail": "{\"size\":\"large\",\"invites\":[\"grace@acme.dev\",\"alan@acme.dev\"]}"
+    },
+    {
+     "name": "Next (Enter) reaches Interests; a click and Space add Engineering and Research to Design",
+     "ok": true,
+     "detail": "{\"step\":\"Interests\",\"topics\":[\"Design\",\"Engineering\",\"Research\"]}"
+    },
+    {
+     "name": "Back returns to Team with its answers kept; Space on Next and a click reach the last step",
+     "ok": true,
+     "detail": "true Notifications"
+    },
+    {
+     "name": "last step: Next gives way to Get started",
+     "ok": true
+    },
+    {
+     "name": "step 4: Space turns the digest off; the slider steps with ArrowLeft and Home",
+     "ok": true,
+     "detail": "{\"digest\":false,\"left\":20,\"quiet\":18}"
+    },
+    {
+     "name": "Get started (Enter) fires !onboard once with value finish and every answer",
+     "ok": true,
+     "detail": "{\"name\":\"Ada\",\"role\":\"Designer\",\"size\":\"large\",\"topics\":[\"Design\",\"Engineering\",\"Research\"],\"digest\":false,\"quiet\":18,\"invites\":[\"grace@acme.dev\",\"alan@acme.dev\"],\"step\":\"Notifications\"}"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "analytics",
@@ -820,7 +1997,91 @@
      "tree": 3363,
      "iui": 3421
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 11,
+     "total": 11
+    },
+    "ms": 9444
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "shader 0 draws a real frame",
+     "ok": true,
+     "detail": "1170 colors, spread 719"
+    },
+    {
+     "name": "logic derives a 24-month forecast (12 actual, 12 projected)",
+     "ok": true,
+     "detail": "{\"id\":\"p11\",\"month\":\"2027-12\",\"revenue\":51873,\"kind\":\"Projected\",\"tone\":\"accent\"}"
+    },
+    {
+     "name": "the derived run rate shows in the stat",
+     "ok": true,
+     "detail": "$0.51M"
+    },
+    {
+     "name": "the Vega-Lite chart draws two series and 24 points",
+     "ok": true,
+     "detail": "{\"lines\":2,\"points\":24}"
+    },
+    {
+     "name": "the table lists every month",
+     "ok": true
+    },
+    {
+     "name": "Home sets growth to 0 and the projection goes flat",
+     "ok": true,
+     "detail": "0 $0.39M"
+    },
+    {
+     "name": "the shader is bound to the slider: 0% growth dims the hero",
+     "ok": true,
+     "detail": "106.5 -> 70.2"
+    },
+    {
+     "name": "the chart redraws the projection",
+     "ok": true
+    },
+    {
+     "name": "arrows step by 0.5",
+     "ok": true,
+     "detail": "1"
+    },
+    {
+     "name": "End sets 15%: the run rate and the hero climb",
+     "ok": true,
+     "detail": "$1.08M 189.8"
+    },
+    {
+     "name": "a press on the track sets the growth there",
+     "ok": true,
+     "detail": "4"
+    },
+    {
+     "name": "sorting Revenue descending puts the last projected month first",
+     "ok": true,
+     "detail": "-revenue 2027-12"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   },
   {
    "id": "data-table",
@@ -847,7 +2108,100 @@
      "tree": 1735,
      "iui": 821
     }
-   }
+   },
+   "render": {
+    "ok": true,
+    "escapeErrors": 0,
+    "behaviors": {
+     "passed": 14,
+     "total": 14
+    },
+    "ms": 5445
+   },
+   "checks": [
+    {
+     "name": "compiles without warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "a grid with a header row, 8 orders and 6 column headers",
+     "ok": true,
+     "detail": "9 rows, 6 headers"
+    },
+    {
+     "name": "status badges take their tone",
+     "ok": true,
+     "detail": "Paid:positive,Pending:warning,Paid:positive,Refunded:muted,Shipped:info,Failed:danger,Paid:positive,Shipped:info"
+    },
+    {
+     "name": "a click on Total sorts ascending",
+     "ok": true,
+     "detail": "1045,1048,1043,1042,1047,1046,1049,1044"
+    },
+    {
+     "name": "a second click sorts descending",
+     "ok": true,
+     "detail": "-total"
+    },
+    {
+     "name": "Enter on the Customer header sorts by name and keeps focus there",
+     "ok": true,
+     "detail": "{\"row\":0,\"col\":2}"
+    },
+    {
+     "name": "typing in search filters the rows",
+     "ok": true,
+     "detail": "1046,1049"
+    },
+    {
+     "name": "the footer says how many match",
+     "ok": true
+    },
+    {
+     "name": "clearing the search brings every order back",
+     "ok": true
+    },
+    {
+     "name": "Space and a checkbox click select two rows",
+     "ok": true,
+     "detail": "[\"1042\",\"1044\"]"
+    },
+    {
+     "name": "selected rows are aria-selected and counted",
+     "ok": true
+    },
+    {
+     "name": "Tab from search reaches the bulk action",
+     "ok": true,
+     "detail": "{\"tag\":\"button\",\"role\":null,\"label\":\"Refund selected\",\"value\":null,\"key\":\"n4\"}"
+    },
+    {
+     "name": "a refused refund asks first, with the selection, and does nothing else",
+     "ok": true,
+     "detail": "[\"before\"]"
+    },
+    {
+     "name": "while the agent decides, the button waits and a second press doesn't ask again",
+     "ok": true,
+     "detail": "true 2"
+    },
+    {
+     "name": "approved, the refund resolves and the button is ready again",
+     "ok": true,
+     "detail": "3"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
   }
  ],
  "live": [

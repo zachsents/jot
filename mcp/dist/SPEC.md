@@ -136,7 +136,7 @@ card "Stays"
 - `checkbox`: a checkbox with its label and an optional description; `^field` binds it to a row: `checkbox #terms "I agree to the terms" "Required to continue"`
 - `slider`: a slider over a range with its value shown; `step:` `unit:`: `slider #nights 1..14 =5 "Nights"`
 - `segmented`: a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`
-- `select`: a select from options, children `item`s or a bound `@collection`; `multiple`, `placeholder:`, `> popup :above`: `select #room "Room" single | double | suite`
+- `select`: a select from options, children `item`s or a bound `@collection`; `multiple` (its value a list: `="a,b"` picks two), `placeholder:`, `> popup :above`: `select #room "Room" single | double | suite`
 - `input`: a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events: `input #email kind:email placeholder:"you@example.com" required`
 - `rating`: stars; `max:` (5), `readonly`, or a value expression to show one: `rating #stars =4`
 - `textarea`: multi-line text that grows as you type (auto-resize); `placeholder:`, `rows:`, `max:` adds a character count, `required`; Cmd/Ctrl+Enter fires its events: `textarea #bio "Bio" placeholder:"A line about you" max:280`
