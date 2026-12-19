@@ -31,13 +31,6 @@ function streamingCode(n: IRNode) {
   return pre
 }
 
-function badge(n: IRNode) {
-  const b = document.createElement("div")
-  b.className = "jot-escape-badge"
-  b.textContent = n.escape?.lang ?? n.type
-  return b
-}
-
 /**
  * While live mode repairs a widget, a failed block shows a quiet "fixing" state instead of its error
  * (the agent already has the error). After the repair cap, the errors show.
@@ -159,7 +152,7 @@ registerComponent("shader", {
   build({ n, r, cleanups }) {
     const { el } = frame(n, 220)
     if (!n.escape?.complete) {
-      el.append(n.escape ? streamingCode(n) : document.createElement("div"), badge(n))
+      el.append(n.escape ? streamingCode(n) : document.createElement("div"))
       return { el }
     }
     const rep = reporter(r, n, el, cleanups)
@@ -177,7 +170,6 @@ registerComponent("shader", {
     })
     el.setAttribute("role", "img")
     el.setAttribute("aria-label", String(n.props.label ?? "shader"))
-    el.append(badge(n))
     return { el }
   },
 })
@@ -186,7 +178,7 @@ registerComponent("canvas", {
   build({ n, ctx, r, cleanups }) {
     const { el } = frame(n, 240)
     if (!n.escape?.complete) {
-      el.append(n.escape ? streamingCode(n) : document.createElement("div"), badge(n))
+      el.append(n.escape ? streamingCode(n) : document.createElement("div"))
       return { el }
     }
     const rep = reporter(r, n, el, cleanups)
@@ -249,7 +241,6 @@ registerComponent("canvas", {
       worker.terminate()
       r.sinks.delete(sink)
     })
-    el.append(badge(n))
     return { el }
   },
 })
@@ -258,7 +249,7 @@ registerComponent("chart", {
   build({ n, r, cleanups }) {
     const { el, height } = frame(n, 180)
     if (!n.escape?.complete) {
-      el.append(n.escape ? streamingCode(n) : document.createElement("div"), badge(n))
+      el.append(n.escape ? streamingCode(n) : document.createElement("div"))
       return { el }
     }
     const rep = reporter(r, n, el, cleanups)
@@ -279,7 +270,6 @@ registerComponent("chart", {
         }
       })
     }
-    el.append(badge(n))
     return { el }
   },
 })

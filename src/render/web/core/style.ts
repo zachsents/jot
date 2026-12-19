@@ -16,6 +16,15 @@ export const STATE_SELECTORS: Record<string, string> = {
   dragging: "[data-dragging]",
   moving: "[data-moving]",
   empty: ":empty",
+  // states data turns on (a prop of the same name), or a call in flight or failed
+  running: "[data-running]",
+  ringing: "[data-ringing]",
+  paused: "[data-paused]",
+  alert: "[data-alert]",
+  needs: "[data-needs]",
+  conflict: "[data-conflict]",
+  pending: "[data-pending]",
+  failed: "[data-failed]",
 }
 
 export const SPACE = (v: unknown) => (typeof v === "number" ? `${v * 4}px` : arbitrary(v))

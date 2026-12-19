@@ -11,7 +11,7 @@ import { ExtLink, Icon } from "../components/ui"
 import { ms, num, pct, REPO } from "../lib/format"
 import { benchState } from "../lib/hooks"
 import { useReady } from "../lib/ready"
-import { useResults, type Agg, type Results } from "../lib/results"
+import { getParity, useResults, type Agg, type ParityTok, type Results, type Tok } from "../lib/results"
 import { seo } from "../lib/seo"
 
 export const Route = createFileRoute("/bench")({
@@ -58,10 +58,39 @@ function NotMeasured({ children }: { children?: ReactNode }) {
   return <p className="empty not-measured">{children ? <>Not measured yet: {children}</> : "Not measured yet."}</p>
 }
 
-// a saving is green; a format that beats Jot on a widget shows as a plain negative
-function Saved({ a, b }: { a?: number; b?: number }) {
-  if (typeof a !== "number" || typeof b !== "number" || !(b > 0)) return <td className="n dim">–</td>
-  return <td className={a <= b ? "n sv" : "n neg"}>{a <= b ? pct(1 - a / b) : `−${pct(a / b - 1)}`}</td>
+const isN = (v: unknown): v is number => typeof v === "number" && isFinite(v)
+
+/** How Jot's count compares with another format's, in words used everywhere on the page: "70% fewer" /
+ * "15% more". Jot ahead is green (sv); Jot behind is a plain loss (neg); a tie is dim. */
+function Diff({ jot, other }: { jot?: number; other?: number }) {
+  if (!isN(jot) || !isN(other) || !(other > 0)) return <span className="dim">–</span>
+  const fewer = jot <= other
+  const p = Math.round(Math.abs(fewer ? 1 - jot / other : jot / other - 1) * 100)
+  if (p === 0) return <span className="dim">same</span>
+  return <span className={fewer ? "sv" : "neg"}>{`${p}% ${fewer ? "fewer" : "more"}`}</span>
+}
+
+/** A token cell: Claude's count (primary) with o200k's under it, dim. */
+function Two({ c, o }: { c?: number; o?: number }) {
+  return (
+    <td className="n">
+      <span className="t1">{num(c)}</span>
+      <span className="t2">{num(o)}</span>
+    </td>
+  )
+}
+/** A "vs" cell: the Claude difference, o200k's under it. */
+function TwoDiff({ c, o }: { c: [number | undefined, number | undefined]; o: [number | undefined, number | undefined] }) {
+  return (
+    <td className="n">
+      <span className="t1">
+        <Diff jot={c[0]} other={c[1]} />
+      </span>
+      <span className="t2">
+        <Diff jot={o[0]} other={o[1]} />
+      </span>
+    </td>
+  )
 }
 
 function Yes({ ok, yes = "pass", no = "fail" }: { ok: boolean | undefined; yes?: string; no?: string }) {
@@ -160,7 +189,10 @@ function Headline({ r }: { r: Results | null }) {
 function Scenarios({ r }: { r: Results | null }) {
   const list = r?.scenarios ?? []
   if (!list.length) return <NotMeasured />
-  const sum = (k: "jot" | "jsx" | "iui" | "a2ui") => list.reduce((a, s) => a + (s.tokens?.claude?.[k] ?? 0), 0)
+  const sum = (t: "claude" | "o200k", k: "jot" | "jsx" | "iui" | "a2ui") => list.reduce((a, s) => a + (s.tokens?.[t]?.[k] ?? 0), 0)
+  const tot = (t: "claude" | "o200k") => ({ jot: sum(t, "jot"), jsx: sum(t, "jsx"), iui: sum(t, "iui"), a2ui: sum(t, "a2ui") })
+  const tc = tot("claude")
+  const to = tot("o200k")
   return (
     <>
       <div className="table-box">
@@ -184,6 +216,7 @@ function Scenarios({ r }: { r: Results | null }) {
           <tbody>
             {list.map((s) => {
               const t = s.tokens?.claude ?? {}
+              const o = s.tokens?.o200k ?? {}
               const rd = s.render
               const beh = rd?.behaviors
               return (
@@ -197,13 +230,13 @@ function Scenarios({ r }: { r: Results | null }) {
                       (s.title ?? s.id)
                     )}
                   </th>
-                  <td className="n">{num(t.jot)}</td>
-                  <td className="n">{num(t.jsx)}</td>
-                  <td className="n">{num(t.iui)}</td>
-                  <td className="n">{num(t.a2ui)}</td>
-                  <Saved a={t.jot} b={t.jsx} />
-                  <Saved a={t.jot} b={t.iui} />
-                  <Saved a={t.jot} b={t.a2ui} />
+                  <Two c={t.jot} o={o.jot} />
+                  <Two c={t.jsx} o={o.jsx} />
+                  <Two c={t.iui} o={o.iui} />
+                  <Two c={t.a2ui} o={o.a2ui} />
+                  <TwoDiff c={[t.jot, t.jsx]} o={[o.jot, o.jsx]} />
+                  <TwoDiff c={[t.jot, t.iui]} o={[o.jot, o.iui]} />
+                  <TwoDiff c={[t.jot, t.a2ui]} o={[o.jot, o.a2ui]} />
                   <td>
                     <Yes ok={rd?.ok} yes="renders" no="broken" />
                   </td>
@@ -217,20 +250,20 @@ function Scenarios({ r }: { r: Results | null }) {
           <tfoot>
             <tr>
               <th scope="row">All {list.length}</th>
-              <td className="n">{num(sum("jot"))}</td>
-              <td className="n">{num(sum("jsx"))}</td>
-              <td className="n">{num(sum("iui"))}</td>
-              <td className="n">{num(sum("a2ui"))}</td>
-              <Saved a={sum("jot")} b={sum("jsx")} />
-              <Saved a={sum("jot")} b={sum("iui")} />
-              <Saved a={sum("jot")} b={sum("a2ui")} />
+              <Two c={tc.jot} o={to.jot} />
+              <Two c={tc.jsx} o={to.jsx} />
+              <Two c={tc.iui} o={to.iui} />
+              <Two c={tc.a2ui} o={to.a2ui} />
+              <TwoDiff c={[tc.jot, tc.jsx]} o={[to.jot, to.jsx]} />
+              <TwoDiff c={[tc.jot, tc.iui]} o={[to.jot, to.iui]} />
+              <TwoDiff c={[tc.jot, tc.a2ui]} o={[to.jot, to.a2ui]} />
               <td colSpan={4} />
             </tr>
           </tfoot>
         </table>
       </div>
       <p className="fine">
-        Tokens by the Claude tokenizer. Each name jumps to its widget, live, below the table. Correctness: the scenario rendered in headless Chrome, how many escaped blocks failed, and how many of its behaviors passed when driven with
+        Tokens by the Claude tokenizer, with {r?.tokenizers?.o200k?.label ?? "o200k_base"} counts in the dim second line of each cell. “vs” is Jot against that format: fewer is a saving, more is a loss. Each name jumps to its widget, live, below the table. Correctness: the scenario rendered in headless Chrome, how many escaped blocks failed, and how many of its behaviors passed when driven with
         real keys and pointer.
       </p>
     </>
@@ -346,52 +379,121 @@ function Live({ r }: { r: Results | null }) {
   )
 }
 
-function Parity({ r }: { r: Results | null }) {
-  const list = r?.parity ?? []
+function Parity() {
+  const p = getParity()
+  const list = p?.widgets ?? []
   if (!list.length) return <NotMeasured />
-  const tone = (x: string) => (x === "yes" ? "sup-native" : x === "partial" ? "sup-degraded" : "sup-unsupported")
-  const done = list.filter((p) => p.recreated === "yes").length
-  const part = list.filter((p) => p.recreated === "partial").length
+  const tone = (x?: string) => (x === "yes" ? "sup-native" : x === "partial" ? "sup-degraded" : "sup-unsupported")
+  const rec = p?.summary?.recreated
+  const count = (k: "yes" | "partial" | "no") => rec?.[k] ?? list.filter((w) => w.recreated === k).length
+  const all = p?.summary?.tokens?.all
+  const total = p?.summary?.widgets ?? list.length
+  // Jot against the original: fewer is a saving, more a loss (the clock timers)
+  const delta = (t?: ParityTok) => {
+    const d = isN(t?.delta) ? t.delta : isN(t?.original) && isN(t?.jot) && t.original > 0 ? 1 - t.jot / t.original : undefined
+    if (!isN(d)) return <span className="dim">–</span>
+    const q = Math.round(Math.abs(d) * 100)
+    if (q === 0) return <span className="dim">same</span>
+    return <span className={d > 0 ? "sv" : "neg"}>{`${q}% ${d > 0 ? "fewer" : "more"}`}</span>
+  }
+  const line = (t?: ParityTok, cls = "t1") => (
+    <span className={cls}>
+      {isN(t?.original) && isN(t?.jot) ? `${num(t.original)} → ${num(t.jot)}` : "–"} {delta(t)}
+    </span>
+  )
   return (
     <>
       <p className="fine sec-sum">
-        {done} of {list.length} recreated in full, {part} in part.
+        <b>{count("yes")} yes, {count("partial")} partial, {count("no")} no</b>, out of {total} Switch widgets recreated in Jot.
+        {all?.claude ? (
+          <>
+            {" "}
+            Summed, Switch's original A2UI is {num(all.claude.original)} tokens and Jot {num(all.claude.jot)}: {delta(all.claude)} (Claude tokenizer)
+            {all.o200k ? (
+              <>
+                ; {num(all.o200k.original)} vs {num(all.o200k.jot)}, {delta(all.o200k)} on o200k
+              </>
+            ) : null}
+            .
+          </>
+        ) : null}
       </p>
       <div className="table-box">
-        <table className="data">
+        <table className="data parity-table">
           <thead>
             <tr>
               <th scope="col">Widget</th>
               <th scope="col">Recreated</th>
-              <th scope="col" className="n">Jot</th>
-              <th scope="col" className="n">Original</th>
-              <th scope="col" className="n">Delta</th>
+              <th scope="col" className="n">Original → Jot</th>
               <th scope="col" className="wide">Missing</th>
             </tr>
           </thead>
           <tbody>
-            {list.map((p, i) => (
-              <tr key={i}>
-                <th scope="row">{p.widget}</th>
-                <td>
-                  <span className={`sup ${tone(p.recreated)}`}>{p.recreated}</span>
-                </td>
-                <td className="n">{num(p.jotTokens)}</td>
-                <td className="n">{num(p.originalTokens)}</td>
+            {list.map((w) => (
+              <tr key={w.id}>
+                <th scope="row">{w.id.replace("__", "/")}</th>
+                <td>{w.recreated ? <span className={`sup ${tone(w.recreated)}`}>{w.recreated}</span> : <span className="dim">–</span>}</td>
                 <td className="n">
-                  {typeof p.delta === "number" ? <span className={p.delta <= 0 ? "sv" : "warn-n"}>{`${p.delta > 0 ? "+" : ""}${Math.abs(p.delta) < 1 && p.delta !== 0 ? pct(p.delta) : num(p.delta)}`}</span> : "–"}
+                  {line(w.tokens?.claude)}
+                  {line(w.tokens?.o200k, "t2")}
                 </td>
-                <td className="wide note-cell">{p.missing ?? ""}</td>
+                <td className="wide note-cell">{w.missingText || w.missing?.join(", ") || ""}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <p className="fine">Tokens are Switch's original A2UI against Jot's source, by the Claude tokenizer, with o200k_base in the dim second line. More means Jot's source is larger than the original.</p>
     </>
   )
 }
 
-const WidgetTile = memo(function WidgetTile({ w, full, tokens, onDrawn, onEscapeError }: { w: BenchWidget; full: boolean; tokens: { jot?: number; jsx?: number } | undefined; onDrawn: (w: BenchWidget, error?: string) => void; onEscapeError: (w: BenchWidget, e: EscapeError) => void }) {
+const FORMATS = [
+  ["jsx", "JSX"],
+  ["iui", "Intelligent UI"],
+  ["a2ui", "A2UI"],
+] as const
+
+/** Jot's token count and each other format's, with Jot's difference against it. Claude on top, o200k dim below. */
+function TokenCompare({ t }: { t: { claude?: Tok; o200k?: Tok } | undefined }) {
+  if (!t || !isN(t.claude?.jot)) return null
+  const row = (label: string, k: "claude" | "o200k") => {
+    const x = t[k]
+    return (
+      <tr className={k === "claude" ? "wc-main" : "wc-sub"}>
+        <th scope="row">{label}</th>
+        <td className="n">
+          <span className="wc-n">{num(x?.jot)}</span>
+        </td>
+        {FORMATS.map(([f]) => (
+          <td className="n" key={f}>
+            <span className="wc-n">{num(x?.[f])}</span>
+            <Diff jot={x?.jot} other={x?.[f]} />
+          </td>
+        ))}
+      </tr>
+    )
+  }
+  return (
+    <table className="wcmp">
+      <thead>
+        <tr>
+          <td />
+          <th scope="col" className="n">Jot</th>
+          {FORMATS.map(([f, l]) => (
+            <th scope="col" className="n" key={f}>{l}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {row("Claude", "claude")}
+        {row("o200k", "o200k")}
+      </tbody>
+    </table>
+  )
+}
+
+const WidgetTile = memo(function WidgetTile({ w, full, tokens, onDrawn, onEscapeError }: { w: BenchWidget; full: boolean; tokens: { claude?: Tok; o200k?: Tok } | undefined; onDrawn: (w: BenchWidget, error?: string) => void; onEscapeError: (w: BenchWidget, e: EscapeError) => void }) {
   return (
     <Tile
       className={full ? "wtile wtile-full" : "wtile"}
@@ -410,17 +512,8 @@ const WidgetTile = memo(function WidgetTile({ w, full, tokens, onDrawn, onEscape
             <h3 className="wtile-name" id={`w-${w.id}-h`}>
               {w.title}
             </h3>
-            {tokens && typeof tokens.jot === "number" ? (
-              <span className="wtile-tok">
-                {num(tokens.jot)} tokens
-                {tokens.jsx ? (
-                  <>
-                    , <span className="sv">{pct(1 - tokens.jot / tokens.jsx)}</span> fewer than JSX
-                  </>
-                ) : null}
-              </span>
-            ) : null}
           </div>
+          <TokenCompare t={tokens} />
           {w.prompt ? (
             <p className="tile-cap" title={w.prompt}>
               {w.prompt}
@@ -447,7 +540,7 @@ function Widgets({ list, r, onDrawn, onEscapeError }: { list: BenchWidget[]; r: 
   return (
     <div className="wgrid">
       {list.map((w) => (
-        <WidgetTile key={w.id} w={w} full={full.has(w.id)} tokens={r?.scenarios?.find((s) => s.id === w.id)?.tokens?.claude} onDrawn={onDrawn} onEscapeError={onEscapeError} />
+        <WidgetTile key={w.id} w={w} full={full.has(w.id)} tokens={r?.scenarios?.find((s) => s.id === w.id)?.tokens} onDrawn={onDrawn} onEscapeError={onEscapeError} />
       ))}
     </div>
   )
@@ -532,7 +625,7 @@ function Bench() {
         <Live r={r} />
       </Section>
       <Section id="b-parity" title="Switch parity" lede="Widgets from Switch recreated in Jot: what made it, what's missing, and the token difference.">
-        <Parity r={r} />
+        <Parity />
       </Section>
     </div>
   )

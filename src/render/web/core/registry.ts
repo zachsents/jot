@@ -12,6 +12,8 @@ export interface Ctx {
   itemKey?: string
   itemIndex?: number
   collection?: string
+  /** replace the current row (copied on the way up, nested rows included): how a control writes a `^field` */
+  update?: (fn: (row: Record<string, unknown>) => Record<string, unknown>) => void
 }
 
 export interface Entry {

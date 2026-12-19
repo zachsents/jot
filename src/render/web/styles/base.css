@@ -201,6 +201,11 @@
 .jot-root * {
   box-sizing: border-box;
 }
+/* `when:` false or `unless:` true: not drawn (an item holding only it collapses too) */
+.jot-root .jot-off { display: none !important; }
+.jot-root .jot-item:has(> .jot-item-body > .jot-off:only-child) { display: none; }
+/* a call in flight dims its element; a failed one keeps its message for the tooltip and the agent */
+.jot-root [data-pending]:not(.jot-pick):not(.jot-model):not(.jot-feed) { opacity: .6; cursor: progress; }
 .jot-root [data-size="xs"] { font-size: 11px; }
 .jot-root [data-size="sm"] { font-size: 12.5px; }
 .jot-root [data-size="md"] { font-size: 14px; }
@@ -752,21 +757,6 @@ jot-group[aria-roledescription] > jot-item { cursor: grab; }
   flex-direction: column;
   justify-content: flex-end;
 }
-.jot-escape-badge {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  font: 600 10px/1 var(--mono);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  padding: 4px 6px;
-  border-radius: var(--border-radius-xs, 5px);
-  background: rgb(0 0 0 / 0.45);
-  color: rgb(255 255 255 / 0.85);
-  backdrop-filter: blur(6px);
-  pointer-events: none;
-}
-.jot-chart .jot-escape-badge { background: var(--surface-3); color: var(--fg-3); top: 0; right: 0; }
 .jot-escape-error {
   position: absolute;
   left: 8px;

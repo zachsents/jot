@@ -28,7 +28,33 @@ export interface Results {
   stress?: { id: string; title?: string; passed: number; total: number; ms?: number; notes?: string; checks?: { name: string; ok: boolean; detail?: string }[] }[]
   a11y?: { component: string; role?: string; keyboard?: boolean; notes?: string }[]
   live?: { id: string; prompt: string; model?: string; outcome: string; retries?: number; attempts?: number; ms?: number }[]
-  parity?: { widget: string; recreated: "yes" | "partial" | "no"; jotTokens?: number; originalTokens?: number; delta?: number; missing?: string }[]
+}
+
+/** One tokenizer's count for Switch's original (A2UI) widget vs Jot's; delta = 1 - jot/original, negative when Jot is larger. */
+export interface ParityTok {
+  original?: number
+  jot?: number
+  delta?: number
+}
+export interface ParityWidget {
+  id: string
+  recreated?: "yes" | "partial" | "no"
+  missing?: string[]
+  missingText?: string
+  tokens?: { claude?: ParityTok; o200k?: ParityTok }
+}
+/** bench/switch-parity/results.json, read defensively: every field may be absent. */
+export interface Parity {
+  measuredAt?: string
+  summary?: { widgets?: number; recreated?: { yes?: number; partial?: number; no?: number }; tokens?: { all?: { claude?: ParityTok; o200k?: ParityTok } } }
+  widgets?: ParityWidget[]
+}
+
+// like latest.json, a glob so the site builds when the file isn't there
+const foundParity = import.meta.glob<Parity>("../../../bench/switch-parity/results.json", { eager: true, import: "default" })
+const parity: Parity | null = (Object.values(foundParity)[0] as Parity | undefined) ?? null
+export function getParity(): Parity | null {
+  return parity
 }
 
 const found = import.meta.glob<Results>("../../../bench/results/latest.json", { eager: true, import: "default" })

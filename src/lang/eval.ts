@@ -9,6 +9,32 @@ export function isExpr(v: unknown): v is Expr {
   return !!v && typeof v === "object" && "k" in (v as object)
 }
 
+/**
+ * A dotted name inside a value: `line.label` walks objects, `cells.0` indexes a list, and a name after a list
+ * of words asks whether the list holds it (`alerting.cpu` is true while `alerting` contains "cpu").
+ */
+export function getPath(root: unknown, path: string): unknown {
+  let cur: unknown = root
+  for (const seg of path.split(/[./]/)) {
+    if (cur === null || cur === undefined) return undefined
+    if (Array.isArray(cur)) {
+      if (/^\d+$/.test(seg)) cur = cur[Number(seg)]
+      else if (seg === "length") cur = cur.length
+      else return cur.some((x) => x === seg)
+    } else if (typeof cur === "object") cur = (cur as Record<string, unknown>)[seg]
+    else return undefined
+  }
+  return cur
+}
+
+/** A name in a scope: the key itself when it's there, else its dotted path. */
+export function lookup(root: Record<string, unknown> | undefined, name: string): unknown {
+  if (!root) return undefined
+  const v = root[name]
+  if (v !== undefined || !/[./]/.test(name)) return v
+  return getPath(root, name)
+}
+
 export function evalExpr(e: Expr, s: Scope): unknown {
   switch (e.k) {
     case "num":
@@ -16,9 +42,9 @@ export function evalExpr(e: Expr, s: Scope): unknown {
     case "bool":
       return e.v
     case "field":
-      return s.item?.[e.name]
+      return lookup(s.item, e.name)
     case "state":
-      return s.state[e.id]
+      return lookup(s.state, e.id)
     case "bin": {
       const a = Number(evalExpr(e.a, s))
       const b = Number(evalExpr(e.b, s))

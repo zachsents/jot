@@ -13,6 +13,11 @@ const events: AgentEvent[] = []
 const escapeErrors: EscapeError[] = []
 let approveAnswer = true
 const statuses: unknown[] = []
+/** A stand-in for a host that runs tools: given, each event's call settles as it says (a check sets it). */
+let toolAnswer: ((ev: AgentEvent) => unknown) | null = null
+/** A stand-in for Switch's picture route (`feed tool:`): given, a feed polls it. */
+let pictureSource: ((req: { tool: string; args: Record<string, unknown>; have?: string }) => unknown) | null = null
+const opened: unknown[] = []
 
 function fresh() {
   renderer?.destroy()
@@ -20,7 +25,14 @@ function fresh() {
   escapeErrors.length = 0
   statuses.length = 0
   renderer = new WebRenderer(stage, {
-    emit: (ev) => events.push(ev),
+    emit: (ev) => {
+      events.push(ev)
+      if (toolAnswer) return Promise.resolve().then(() => toolAnswer!(ev))
+    },
+    open: (req) => {
+      opened.push(req)
+    },
+    picture: (req) => (pictureSource ? (pictureSource(req) as Promise<any>) : null),
     approve: async (ev) => {
       events.push(ev)
       return approveAnswer
@@ -56,6 +68,19 @@ const api = {
   state: () => renderer?.plainState() ?? {},
   setApprove(v: boolean) {
     approveAnswer = v
+  },
+  /** Answer every event as a host running its tool would: a value resolves it, a throw rejects it (`null` stops). */
+  setTool(fn: ((ev: AgentEvent) => unknown) | null) {
+    toolAnswer = fn
+  },
+  /** Feed pictures to `feed tool:` (resolve `{ blob }` or `{ url }`, `null` for unchanged; `null` stops). */
+  setPicture(fn: typeof pictureSource) {
+    pictureSource = fn
+  },
+  opened,
+  /** The host's data changed (A2UI updateDataModel). */
+  setData(value: Record<string, unknown>, path?: string) {
+    renderer?.setData(value, path)
   },
   errors: () => renderer?.escapeErrors() ?? [],
   settled: (t?: number, g?: number) => renderer?.settled(t, g),

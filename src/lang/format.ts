@@ -10,12 +10,15 @@
 //   formatValue("2026-06-21", "date") "Jun 21, 2026"   (also a day of the year, 1..366: 172 → "Jun 21")
 //   formatValue(18.5, "time")         "6:30 PM"        (hours of the day, 18 → "6 PM"; or "18:30", or an ISO date-time)
 //   formatValue(9.99, "eur")          "€9.99"          (any ISO currency code, lowercase)
+//   formatValue(4.24, "short")        "4.2"            (one decimal under ten, whole from ten: 24.9 → "25")
+//   formatValue([1, 2, 3], "count")   "3"              (a list's length; a number as it is)
+//   formatValue(1, "plural:thread")   "1 thread"       (3 → "3 threads"; `plural:child/children` for its own plural)
 //
 // A format that doesn't fit the value leaves it as the house `fmt()` would show it.
 import { fmt } from "./eval"
 
 /** The named formats (a digit 0..9 and a lowercase currency code also work). */
-export const FORMATS = ["usd", "pct", "int", "compact", "mmss", "date", "time"]
+export const FORMATS = ["usd", "pct", "int", "compact", "mmss", "date", "time", "short", "count", "plural"]
 
 const nf = new Map<string, Intl.NumberFormat>()
 const num = (key: string, o: Intl.NumberFormatOptions) => {
@@ -35,6 +38,15 @@ function toNumber(v: unknown): number | undefined {
 export function formatValue(v: unknown, spec: string | undefined): string {
   const f = (spec ?? "").trim().toLowerCase()
   if (!f) return typeof v === "string" ? v : fmt(v)
+  if (f === "count" || f.startsWith("plural:")) {
+    const c = Array.isArray(v) ? v.length : toNumber(v)
+    if (c === undefined) return typeof v === "string" ? v : fmt(v)
+    const figure = num("int", { maximumFractionDigits: 0 }).format(c)
+    if (f === "count") return figure
+    const word = (spec ?? "").trim().slice("plural:".length)
+    const [one, many] = word.includes("/") ? word.split("/", 2) : [word, `${word}s`]
+    return `${figure} ${c === 1 ? one : many}`
+  }
   const n = toNumber(v)
   if (f === "date") return formatDate(v) ?? (typeof v === "string" ? v : fmt(v))
   if (f === "time") return formatTime(v) ?? (typeof v === "string" ? v : fmt(v))
@@ -50,6 +62,8 @@ export function formatValue(v: unknown, spec: string | undefined): string {
     }
     case "compact":
       return num("compact", { notation: "compact", maximumFractionDigits: 1 }).format(n)
+    case "short":
+      return Math.abs(n) < 10 ? n.toFixed(1) : num("int", { maximumFractionDigits: 0 }).format(Math.round(n))
     case "mmss": {
       const neg = n < 0
       const t = Math.round(Math.abs(n))

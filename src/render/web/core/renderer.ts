@@ -3,7 +3,7 @@
 // It names no component and no behavior: those are modules in ../components and ../traits that register.
 
 import type { IR, IRNode } from "../../../lang/ir"
-import { evalExpr, evalValue, fmt, isExpr, type Scope } from "../../../lang/eval"
+import { evalExpr, evalValue, fmt, isExpr, lookup, type Scope } from "../../../lang/eval"
 import { TONES } from "../../../lang/vocab"
 import { Store } from "./store"
 import { cssKey, styleSheetFor, tokenDecls } from "./style"
@@ -22,6 +22,8 @@ export interface AgentEvent {
   line: number
   value?: unknown
   item?: unknown
+  /** `args:` and what the control adds: the tool's body when the host calls a tool for it */
+  args?: Record<string, unknown>
   state: Record<string, unknown>
   at: number
 }
@@ -47,8 +49,32 @@ export interface EscapeError {
 
 export type EscapeState = "pending" | "ok" | "error" | "unsupported"
 
+/** One picture from a host's tool: the image, and when it was taken (ms, or an ISO string). */
+export interface FeedFrame {
+  blob?: Blob
+  url?: string
+  at?: number | string
+  width?: number
+  height?: number
+}
+
 export interface RendererHooks {
-  emit(ev: AgentEvent): void
+  /**
+   * An after-hook fired. A host that runs a tool for it (`args:`, or Switch calling the widget's own tool)
+   * returns a promise: the element is `:pending` until it settles, `:failed` (with the message) if it
+   * rejects, and the logic hears `<action>.done` / `<action>.failed` with the result or the message.
+   */
+  emit(ev: AgentEvent): void | Promise<unknown>
+  /** `open:`: the host opens another widget in its own window (without it, an `open` event goes out) */
+  open?(req: { widget: string; input: Record<string, unknown>; node: string }): void
+  /**
+   * `feed tool:`: a picture from the host's tool (Switch: `POST /widgets/{app}/{tool}?as=picture&have=<at>`).
+   * Resolves a frame (`{ blob }` or `{ url }`, `at` its time), null when nothing changed since `have`; rejects
+   * with the error. A host without it can't feed `tool:` pictures (a `src:` stream needs no host).
+   */
+  picture?(req: { tool: string; args: Record<string, unknown>; have?: string; node: string }): Promise<FeedFrame | null> | null
+  /** `widget`: the host draws another widget into `el` and returns its cleanup, or returns false when it can't */
+  widget?(el: HTMLElement, req: { app: string; name: string; input: Record<string, unknown> }): (() => void) | false
   approve(ev: AgentEvent): Promise<boolean>
   status?(s: { node: string; kind: string; ok: boolean; message?: string }): void
   /** an escaped block failed (or failed again with a new message) */
@@ -65,6 +91,28 @@ type EscapeRec = { block: EscapeError["block"]; nodeLine: number; source: string
 
 /** Layout types whose children are items when they carry group traits or a collection. */
 const CONTAINERS = new Set(["row", "col", "grid", "stack", "list", "wrap"])
+
+/** States a prop of the same name turns on while its value is true (`alert:^alert`, `running:^running`). */
+const DATA_STATES = ["running", "ringing", "paused", "alert", "needs", "conflict", "pending", "failed", "disabled"]
+
+/** A value as a condition: false, null, 0, "" and an empty list are false. */
+export const truthy = (v: unknown) => (Array.isArray(v) ? v.length > 0 : !!v)
+
+/** Rows of a list get ids they keep while they move (an object row without one gets `r<i>`). */
+const withIds = (rows: unknown[]) => rows.map((r, i) => (r && typeof r === "object" && !Array.isArray(r) && !("id" in (r as object)) ? { id: `r${i}`, ...(r as object) } : r))
+
+/** `obj` with the value at a dotted path replaced (lists by index), every object on the way copied. */
+export function setIn(obj: unknown, path: string, v: unknown | ((old: unknown) => unknown)): unknown {
+  const [head, ...rest] = path.split(/[./]/)
+  const base: any = Array.isArray(obj) ? [...obj] : obj && typeof obj === "object" ? { ...(obj as object) } : /^\d+$/.test(head) ? [] : {}
+  const old = base[head]
+  base[head] = rest.length ? setIn(old, rest.join("."), v) : typeof v === "function" ? (v as (o: unknown) => unknown)(old) : v
+  return base
+}
+
+/** One item of a list as a row: an object is itself; a plain value reads as `^value` (and `^index`). */
+const asRow = (x: unknown, i: number): Record<string, unknown> => (x && typeof x === "object" && !Array.isArray(x) ? (x as Record<string, unknown>) : { value: x, index: i })
+const keyOf = (x: unknown, i: number) => String(x && typeof x === "object" && "id" in (x as object) ? (x as { id: unknown }).id : i)
 
 export class WebRenderer {
   readonly el: HTMLElement
@@ -99,6 +147,8 @@ export class WebRenderer {
   private styleRestore = new WeakMap<Element, (() => void)[]>()
   /** defaults components seeded at mount, kept while the compiled default stays what it was */
   private seeds = new Map<string, { from: string; value: unknown }>()
+  /** tool calls in flight or failed, per element (its key under its item prefix) */
+  private calls = new Map<string, { pending: boolean; error?: string }>()
 
   constructor(
     host: HTMLElement,
@@ -179,12 +229,11 @@ export class WebRenderer {
         else this.store.values[id] = seeded[id] = d
       }
     }
-    for (const [name, rows] of Object.entries(ir.data)) {
+    for (const [name, value] of Object.entries(ir.data)) {
       if (this.dataSeeded.has(name)) continue
       this.dataSeeded.add(name)
-      this.store.values[name] = seeded[name] = rows.map((r, i) =>
-        r && typeof r === "object" && !("id" in (r as object)) ? { id: `r${i}`, ...(r as object) } : r,
-      )
+      // a list is a collection whose rows keep ids; an object or a plain value is one value of the data model
+      this.store.values[name] = seeded[name] = Array.isArray(value) ? withIds(value) : value
     }
     // state that first appears mid-stream reaches the sandboxes already running (a canvas above its slider)
     if (Object.keys(seeded).length) {
@@ -419,6 +468,73 @@ export class WebRenderer {
     this.store.set(id, v)
   }
 
+  /** A value of the data model by name, dotted for a nested one (`line.cells`, `temp.c`). */
+  read(path: string): unknown {
+    return lookup(this.store.values, path)
+  }
+
+  /** Write a value of the data model by name, dotted for a nested one: the top value is replaced, copied on the way. */
+  write(path: string, v: unknown) {
+    const [top] = path.split(/[./]/)
+    if (top === path) return this.setState(path, v)
+    this.touched.add(top)
+    this.store.set(top, setIn(this.store.values[top], path.slice(top.length + 1), v))
+  }
+
+  /**
+   * The host's data changed (A2UI's updateDataModel): each key takes its new value, or `path` does. A list
+   * keeps its rows' ids, so the items on the page stay and only what changed redraws.
+   */
+  setData(value: Record<string, unknown> | unknown, path?: string) {
+    if (path) return this.write(path.replace(/^\//, "").replace(/\//g, "."), Array.isArray(value) ? withIds(value) : value)
+    for (const [k, v] of Object.entries((value ?? {}) as Record<string, unknown>)) {
+      this.dataSeeded.add(k)
+      this.store.set(k, Array.isArray(v) ? withIds(v) : v)
+    }
+  }
+
+  /** A tool call's state on an element: in flight, or failed with its message. */
+  callState(n: IRNode, ctx: Ctx): { pending: boolean; error?: string } {
+    return this.calls.get(ctx.prefix + n.key) ?? { pending: false }
+  }
+
+  private setCall(key: string, st: { pending: boolean; error?: string }) {
+    if (!st.pending && !st.error) this.calls.delete(key)
+    else this.calls.set(key, st)
+    const el = this.cache.get(key)?.el
+    if (el) {
+      el.toggleAttribute("data-pending", st.pending)
+      el.toggleAttribute("data-failed", !!st.error)
+      if (st.pending) el.setAttribute("aria-busy", "true")
+      else el.removeAttribute("aria-busy")
+      if (st.error) el.dataset.error = st.error
+      else delete el.dataset.error
+    }
+    this.runUpdaters()
+  }
+
+  /** Track a host's promise for a node's call: `:pending` while it runs, `:failed` if it rejects; the logic hears how it ended. */
+  private track(n: IRNode, ctx: Ctx, action: string, p: PromiseLike<unknown>): Promise<{ ok: boolean; result?: unknown; error?: string }> {
+    const key = ctx.prefix + n.key
+    const st = { pending: true }
+    this.setCall(key, st)
+    const mine = () => this.calls.get(key) === st
+    return Promise.resolve(p).then(
+      (result) => {
+        if (mine()) this.setCall(key, { pending: false })
+        this.local(`${action}.done`, { value: result, node: n.key, item: ctx.item?.() })
+        return { ok: true, result }
+      },
+      (e) => {
+        const error = String((e as Error)?.message ?? e ?? "failed")
+        if (mine()) this.setCall(key, { pending: false, error })
+        this.local(`${action}.failed`, { value: error, node: n.key, item: ctx.item?.() })
+        this.hooks.status?.({ node: n.key, kind: n.type, ok: false, message: error })
+        return { ok: false, error }
+      },
+    )
+  }
+
   private onStore(changed: Set<string>) {
     const snapshot: Record<string, unknown> = {}
     for (const k of changed) snapshot[k] = this.store.values[k]
@@ -581,6 +697,8 @@ export class WebRenderer {
     const impl = componentImpl(n.type)
     if (impl?.ownsChildren || impl?.reconcile) return false
     if (n.bind && (CONTAINERS.has(n.type) || !impl)) return true
+    // a row's list repeats a container's children (`col ^accounts`): nested iteration
+    if (CONTAINERS.has(n.type) && n.value?.k === "field") return true
     return CONTAINERS.has(n.type) && n.traits.some(isGroupTrait)
   }
 
@@ -640,6 +758,7 @@ export class WebRenderer {
         } else this.applyBaseStyle(built.el, n, ctx)
         this.wrapProps(ent, n, ctx)
         this.attachTraits(ent, n, ctx)
+        this.dataProps(ent, n, ctx)
       })
     }
     entry.node = n
@@ -662,6 +781,32 @@ export class WebRenderer {
       }
       const impl = componentImpl(n.type) ?? componentImpl("__unknown")!
       return impl.build({ n, ctx, r: this, cleanups })
+    })
+  }
+
+  /**
+   * Props any element takes that follow data: `when:` / `unless:` draw it only while their value is true / false,
+   * and a prop named after a state (`alert:^alert`, `running:^running`) turns that state on while true, so its
+   * `:state` styles and the house look for it apply. A call in flight or failed keeps its marks across rebuilds.
+   */
+  private dataProps(entry: Entry, n: IRNode, ctx: Ctx) {
+    const el = entry.el
+    const states = DATA_STATES.filter((st) => n.props[st] !== undefined)
+    const vis = n.props.when !== undefined || n.props.unless !== undefined
+    const call = this.calls.get(ctx.prefix + n.key)
+    if (call) {
+      el.toggleAttribute("data-pending", call.pending)
+      el.toggleAttribute("data-failed", !!call.error)
+      if (call.error) el.dataset.error = call.error
+    }
+    if (!states.length && !vis) return
+    this.watch(el, () => {
+      const scope = this.scope(ctx)
+      for (const st of states) el.toggleAttribute(`data-${st}`, truthy(evalValue(n.props[st], scope)))
+      if (vis) {
+        const show = (n.props.when === undefined || truthy(evalValue(n.props.when, scope))) && (n.props.unless === undefined || !truthy(evalValue(n.props.unless, scope)))
+        ;(entry.outer ?? el).classList.toggle("jot-off", !show)
+      }
     })
   }
 
@@ -710,6 +855,36 @@ export class WebRenderer {
 
   /** A node's rows: its `@collection` (sorted by `sort:` when asked), or its children as static items. */
   itemsOf(n: IRNode, ctx: Ctx): { key: string; nodes: IRNode[]; ctx: Ctx }[] {
+    if (!n.bind && CONTAINERS.has(n.type) && n.value?.k === "field") {
+      // nested iteration: the current row's list (an object is one row); writes go back into it in place
+      const field = n.value.name
+      const list = () => {
+        const v = lookup(ctx.item?.(), field)
+        return Array.isArray(v) ? v : v && typeof v === "object" ? [v] : []
+      }
+      return list().map((r, i) => {
+        const key = keyOf(r, i)
+        const find = () => {
+          const l = list()
+          const j = l.findIndex((x, k) => keyOf(x, k) === key)
+          return j < 0 ? asRow(r, i) : asRow(l[j], j)
+        }
+        return {
+          key,
+          nodes: n.children,
+          ctx: {
+            prefix: `${ctx.prefix}${n.key}/${key}/`,
+            item: find,
+            itemKey: key,
+            itemIndex: i,
+            update: ctx.update
+              ? (fn: (row: Record<string, unknown>) => Record<string, unknown>) =>
+                  ctx.update!((row) => setIn(row, field, (old: unknown) => (Array.isArray(old) ? old.map((x, k) => (keyOf(x, k) === key ? fn(asRow(x, k)) : x)) : old && typeof old === "object" ? fn(old as Record<string, unknown>) : old)) as Record<string, unknown>)
+              : undefined,
+          },
+        }
+      })
+    }
     if (!n.bind) {
       const items = n.children.filter((c) => c.type !== "data" && c.type !== "def").map((c) => ({ key: c.key, nodes: [c], ctx }))
       // a static group someone reordered keeps that order
@@ -718,17 +893,31 @@ export class WebRenderer {
       return items
     }
     const rows = this.rows(n)
+    const bind = n.bind
     return rows.map((r, i) => {
-      const key = String((r as any)?.id ?? i)
+      const key = keyOf(r, i)
       return {
         key,
         nodes: n.children,
         ctx: {
           prefix: `${ctx.prefix}${n.key}/${key}/`,
-          item: () => (((this.store.get(n.bind!) as any[]) ?? []).find((x) => String(x?.id ?? "") === key) ?? r) as Record<string, unknown>,
+          item: () => {
+            const all = this.read(bind)
+            // an object bound as a collection is its one row
+            if (all && typeof all === "object" && !Array.isArray(all)) return all as Record<string, unknown>
+            const list = Array.isArray(all) ? all : []
+            const j = list.findIndex((x, k) => keyOf(x, k) === key)
+            return j < 0 ? asRow(r, i) : asRow(list[j], j)
+          },
           itemKey: key,
           itemIndex: i,
-          collection: n.bind,
+          collection: bind,
+          update: (fn: (row: Record<string, unknown>) => Record<string, unknown>) => {
+            const all = this.read(bind)
+            if (all && typeof all === "object" && !Array.isArray(all)) return this.write(bind, fn(all as Record<string, unknown>))
+            const list = Array.isArray(all) ? all : []
+            this.write(bind, list.map((x, k) => (keyOf(x, k) === key ? fn(asRow(x, k)) : x)))
+          },
         },
       }
     })
@@ -737,7 +926,9 @@ export class WebRenderer {
   /** The bound collection, applying `sort:#id` / `sort:field` and `filter:#id` (a substring over the row's text). */
   rows(n: IRNode): any[] {
     if (!n.bind) return []
-    let rows = (this.store.get(n.bind) as any[]) ?? []
+    let rows: any = this.read(n.bind) ?? []
+    // an object is one row (`col @line` draws its children once, reading `^label`)
+    if (rows && typeof rows === "object" && !Array.isArray(rows)) rows = [rows]
     if (!Array.isArray(rows)) rows = []
     const sortV = n.props.sort
     const sortBy = isExpr(sortV) && sortV.k === "state" ? this.store.get(sortV.id) : sortV
@@ -753,13 +944,13 @@ export class WebRenderer {
         return desc ? -c : c
       })
       // the sorted order becomes the order (so a later drag starts from what's shown)
-      queueMicrotask(() => this.store.set(n.bind!, rows))
+      queueMicrotask(() => this.write(n.bind!, rows))
     }
     const filterV = n.props.filter
     const q = isExpr(filterV) ? evalValue(filterV, { state: this.store.values }) : filterV
     if (typeof q === "string" && q.trim()) {
       const needle = q.trim().toLowerCase()
-      rows = rows.filter((r) => JSON.stringify(Object.values(r ?? {})).toLowerCase().includes(needle))
+      rows = rows.filter((r: any) => JSON.stringify(Object.values(r ?? {})).toLowerCase().includes(needle))
     }
     const limit = Number(evalValue(n.props.limit, { state: this.store.values }))
     if (Number.isFinite(limit) && limit > 0) rows = rows.slice(0, limit)
@@ -814,10 +1005,12 @@ export class WebRenderer {
     if (!d.itemsWatch) {
       d.itemsWatch = true
       let last: unknown[] = []
+      // what the items come from: the bound collection, or the current row's list (nested iteration)
+      const source = (node: IRNode) => (node.bind ? this.read(node.bind) : node.value?.k === "field" ? lookup(ctx.item?.(), node.value.name) : null)
       this.watch(el, () => {
         const node = entry.node
         const deps = [
-          node.bind ? this.store.get(node.bind) : null,
+          source(node),
           isExpr(node.props.sort) ? evalValue(node.props.sort, { state: this.store.values }) : node.props.sort,
           isExpr(node.props.filter) ? evalValue(node.props.filter, { state: this.store.values }) : node.props.filter,
           isExpr(node.props.limit) ? evalValue(node.props.limit, { state: this.store.values }) : node.props.limit,
@@ -825,7 +1018,7 @@ export class WebRenderer {
         if (deps.some((x, i) => x !== last[i]) || d.dirty) {
           d.dirty = false
           render()
-          last = [node.bind ? this.store.get(node.bind) : null, ...deps.slice(1)]
+          last = [source(node), ...deps.slice(1)]
         }
       })
     } else render()
@@ -935,21 +1128,94 @@ export class WebRenderer {
     return out
   }
 
+  /**
+   * A press's tool body: `args:` (an object from data, or a list of `key=value` and keys read from the row,
+   * else the data model) with `extra` on top (a control's value under `field:`, a pick's picks). Undefined
+   * when the element has no `args:` and nothing is added.
+   */
+  argsOf(n: IRNode, ctx: Ctx, extra?: Record<string, unknown>): Record<string, unknown> | undefined {
+    if (n.props.args === undefined) return extra ? { ...extra } : undefined
+    const scope = this.scope(ctx)
+    const v = evalValue(n.props.args, scope)
+    let out: Record<string, unknown> = {}
+    if (v && typeof v === "object" && !Array.isArray(v)) out = { ...(v as Record<string, unknown>) }
+    else if (typeof v === "string" && v.trim()) {
+      const s = v.trim().replace(/^\[(.*)\]$/s, "$1")
+      if (s.startsWith("{")) {
+        try {
+          const j = JSON.parse(s)
+          if (j && typeof j === "object") out = { ...j }
+        } catch {}
+      } else
+        for (const part of s.split(",")) {
+          const at = part.indexOf("=")
+          const key = (at < 0 ? part : part.slice(0, at)).trim()
+          if (!key) continue
+          if (at >= 0) {
+            const raw = part.slice(at + 1).trim()
+            out[key] = raw === "true" ? true : raw === "false" ? false : raw !== "" && Number.isFinite(Number(raw)) ? Number(raw) : raw
+          } else {
+            const fromRow = lookup(scope.item, key)
+            out[key.split(/[./]/).pop()!] = fromRow !== undefined ? fromRow : lookup(scope.state, key)
+          }
+        }
+    }
+    return extra ? { ...out, ...extra } : out
+  }
+
+  /** The node's events now: its own, or one named by data (`action:^action`) when it has none. */
+  private eventsOf(n: IRNode, ctx: Ctx, only?: string) {
+    let events = n.events
+    if (!events.some((e) => e.kind === "after") && n.props.action !== undefined) {
+      const name = String(evalValue(n.props.action, this.scope(ctx)) ?? "").trim()
+      if (name) events = [...events, { kind: "after" as const, action: name }]
+    }
+    return only ? events.filter((e) => e.action === only) : events
+  }
+
   /** Run the node's events: before-hooks wait for approval, after-hooks report. Resolves false when vetoed. */
-  async fire(n: IRNode, ctx: Ctx, value?: unknown, only?: string): Promise<boolean> {
-    const events = only ? n.events.filter((e) => e.action === only) : n.events
+  async fire(n: IRNode, ctx: Ctx, value?: unknown, only?: string, extra?: Record<string, unknown>): Promise<boolean> {
+    return (await this.run(n, ctx, value, only, extra)).fired
+  }
+
+  /**
+   * Fire the node's events as a call and wait for the host: `{ fired, ok, result }`, or `ok: false` with the
+   * error. With no host promise (a host that only listens), it's done at once.
+   */
+  async call(n: IRNode, ctx: Ctx, opts: { value?: unknown; only?: string; extra?: Record<string, unknown> } = {}) {
+    const r = await this.run(n, ctx, opts.value, opts.only, opts.extra)
+    if (!r.fired) return { fired: false, ok: false as const, error: "refused" }
+    const done = await (r.pending ?? Promise.resolve({ ok: true, result: undefined as unknown, error: undefined as string | undefined }))
+    return { fired: true, ...done }
+  }
+
+  private async run(n: IRNode, ctx: Ctx, value?: unknown, only?: string, extra?: Record<string, unknown>) {
+    const events = this.eventsOf(n, ctx, only)
     for (const e of events.filter((e) => e.kind === "before")) {
       const ev = this.emitEvent(n, "before", e.action, ctx, value)
       const ok = await this.hooks.approve(ev)
-      if (!ok) return false
+      if (!ok) return { fired: false }
       this.local(e.action, ev)
     }
+    // `open:` asks the host for another widget's window, with `args:` as its input
+    if (n.props.open !== undefined && !only) {
+      const widget = String(evalValue(n.props.open, this.scope(ctx)) ?? "")
+      const input = this.argsOf(n, ctx) ?? {}
+      if (widget) {
+        if (this.hooks.open) this.hooks.open({ widget, input, node: n.key })
+        else this.hooks.emit({ ...this.emitEvent(n, "after", "open", ctx, { widget, input }) })
+      }
+    }
+    const args = this.argsOf(n, ctx, extra)
+    let pending: Promise<{ ok: boolean; result?: unknown; error?: string }> | undefined
     for (const e of events.filter((e) => e.kind === "after")) {
       const ev = this.emitEvent(n, "after", e.action, ctx, value)
-      this.hooks.emit(ev)
+      if (args) ev.args = args
+      const res = this.hooks.emit(ev)
       this.local(e.action, ev)
+      if (!pending && res && typeof (res as PromiseLike<unknown>).then === "function") pending = this.track(n, ctx, e.action, res as PromiseLike<unknown>)
     }
-    return true
+    return { fired: true, pending }
   }
 
   hasBefore(n: IRNode) {
@@ -975,22 +1241,24 @@ export class WebRenderer {
   /** The value a stateful control holds: its `^field` on the current item, else its `#id`. */
   valueOf(n: IRNode, ctx: Ctx): unknown {
     const field = n.value && n.value.k === "field" ? n.value.name : undefined
-    if (field) return ctx.item?.()?.[field]
+    if (field) return lookup(ctx.item?.(), field)
     if (n.id) return this.store.get(n.id)
     if (n.value) return evalExpr(n.value, this.scope(ctx))
     return n.default
   }
 
-  /** Write a stateful control's value (to its item field or its #id). */
+  /**
+   * Write a stateful control's value: to its field of the current row (nested rows too, in place), its #id,
+   * or the data model value it reads (`@name`). A value that came as a list stays one (a picker bound to
+   * `["matte"]` writes `["silk"]`), so the host gets back the shape it sent.
+   */
   putValue(n: IRNode, ctx: Ctx, v: unknown) {
+    const cur = this.valueOf(n, ctx)
+    if (Array.isArray(cur) && !Array.isArray(v) && v !== undefined && v !== null) v = [v]
     const field = n.value && n.value.k === "field" ? n.value.name : undefined
-    if (field && ctx.collection && ctx.itemKey !== undefined) {
-      const list = (this.store.get(ctx.collection) as any[]) ?? []
-      this.store.set(
-        ctx.collection,
-        list.map((r) => (String(r?.id) === ctx.itemKey ? { ...r, [field]: v } : r)),
-      )
-    } else if (n.id) this.setState(n.id, v)
+    if (field && ctx.update) ctx.update((row) => setIn(row, field, v) as Record<string, unknown>)
+    else if (n.id) this.setState(n.id, v)
+    else if (n.value?.k === "state") this.write(n.value.id, v)
   }
 
   /**
@@ -1020,7 +1288,9 @@ export class WebRenderer {
       void this.fire(n, ctx, v)
     })
     this.watch(el, () => {
-      const v = this.valueOf(n, ctx)
+      let v = this.valueOf(n, ctx)
+      // a one-value control bound to a list shows its first (the list's shape is kept on write)
+      if (Array.isArray(v) && !Array.isArray(read())) v = v[0]
       if (v !== undefined && !Object.is(read(), v)) write(v)
     })
   }

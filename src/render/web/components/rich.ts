@@ -3,7 +3,7 @@
 // no string ever becomes HTML, so a mark can't inject markup. Marks come from the string the agent wrote;
 // an interpolated value is always plain text (formatted by `fmt:`), whatever it holds.
 import type { Expr, IRNode } from "../../../lang/ir"
-import { evalExpr, fmt } from "../../../lang/eval"
+import { evalExpr, evalValue, fmt, lookup } from "../../../lang/eval"
 import { formatAt, formatsOf, formatValue, hasMarkdown, parseMarkdownLine, safeHref, type Inline } from "../../../lang/format"
 import type { Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
@@ -15,7 +15,7 @@ const SLOT_RE = /[\ue000-\uf8ff]/g
 
 /** Does this node's text need the rich path (marks in its string, or `fmt:` on its values)? */
 export function isRich(n: IRNode): boolean {
-  if (n.props.fmt !== undefined) return true
+  if (n.props.fmt !== undefined || n.props.or !== undefined) return true
   const e = n.text ?? n.value
   if (!e) return false
   const lists = listsIn(n)
@@ -28,10 +28,14 @@ export function isRich(n: IRNode): boolean {
 const listsIn = (n: IRNode) => n.type === "text" || n.type === "caption"
 
 /** A value as the text shows it: formatted by the i-th format, else the house way. */
-export const shown = (v: unknown, formats: string[], i: number) => {
+export const shown = (v: unknown, formats: string[], i: number) => shownValue(v, formats, i)
+const shownValue = (v: unknown, formats: string[], i: number) => {
   const f = formatAt(formats, i)
   return f ? formatValue(v, f) : typeof v === "string" ? v : fmt(v)
 }
+
+/** Nothing to show: missing, null, an empty string or an empty list (`or:` stands in for it). */
+export const isEmptyValue = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)
 
 function build(xs: Inline[], slots: string[], out: Node[]) {
   const fill = (s: string) => s.replace(SLOT_RE, (c) => slots[c.charCodeAt(0) - SLOT] ?? "")
@@ -95,6 +99,9 @@ export function richText(r: WebRenderer, el: HTMLElement, n: IRNode, ctx: Ctx, f
   let drawn = false
   r.watch(el, () => {
     const scope = r.scope(ctx)
+    // `or:` stands in for a value that isn't there
+    const or = n.props.or
+    const shown = (v: unknown, formats: string[], i: number) => (or !== undefined && isEmptyValue(v) ? String(evalValue(or, scope) ?? "") : shownValue(v, formats, i))
     let nodes: Node[]
     let key: string
     if (template === undefined) {
@@ -127,12 +134,12 @@ export function richText(r: WebRenderer, el: HTMLElement, n: IRNode, ctx: Ctx, f
 export function fillRefs(s: string, scope: { state: Record<string, unknown>; item?: Record<string, unknown> }, html = false): string {
   // in HTML a number goes in as written (an SVG attribute can't take "1,234"), and every value is escaped
   const one = (x: unknown) => (typeof x === "string" ? x : html && typeof x === "number" ? String(x) : fmt(x))
-  return s.replace(/\{([#^])([A-Za-z_][\w-]*)\}/g, (_, sigil: string, name: string) => {
-    const v = sigil === "#" ? scope.state[name] : scope.item?.[name]
+  return s.replace(/\{([#^@])([A-Za-z_][\w.-]*)\}/g, (_, sigil: string, name: string) => {
+    const v = sigil === "^" ? lookup(scope.item, name) : lookup(scope.state, name)
     const t = v === undefined ? "" : Array.isArray(v) ? v.map(one).join(", ") : one(v)
     return html ? t.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`) : t
   })
 }
 
-/** Whether a string reads any `{#id}` or `{^field}`. */
-export const readsRefs = (s: string) => /\{[#^][A-Za-z_][\w-]*\}/.test(s)
+/** Whether a string reads any `{#id}`, `{^field}` or `{@name}`. */
+export const readsRefs = (s: string) => /\{[#^@][A-Za-z_][\w.-]*\}/.test(s)

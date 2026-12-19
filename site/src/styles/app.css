@@ -606,6 +606,26 @@ table.data tfoot th, table.data tfoot td { font-weight: 650; border-top: 1px sol
 .wtile .tile-title { align-items: baseline; }
 .wtile-name { margin: 0; font-size: 14px; font-weight: 650; letter-spacing: -0.01em; color: var(--fg); }
 .wtile-tok { font: 500 12px var(--sans); color: var(--fg-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* every widget's tokens: Jot, then each format with Jot's difference against it; Claude on top, o200k dim */
+.wcmp { width: 100%; max-width: 480px; margin-top: 8px; table-layout: fixed; border-collapse: collapse; font: 500 12px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.wcmp th, .wcmp td { padding: 3px 0 3px 6px; text-align: right; vertical-align: top; font-weight: 500; white-space: nowrap; }
+.wcmp thead th { font-size: 11px; color: var(--fg-3); white-space: normal; line-height: 1.2; vertical-align: bottom; padding-bottom: 4px; }
+.wcmp th:first-child, .wcmp td:first-child { width: 44px; padding-left: 0; text-align: left; }
+.wcmp tbody th { font-size: 11px; color: var(--fg-3); }
+.wcmp .wc-n { display: block; color: var(--fg); font-weight: 650; }
+.wcmp .wc-main td + td + td { border-left: 0; }
+.wcmp .wc-main td { border-top: 1px solid var(--line); }
+.wcmp .wc-main th { border-top: 1px solid var(--line); }
+.wcmp .wc-sub { font-size: 11px; opacity: 0.8; }
+.wcmp .wc-sub .wc-n { color: var(--fg-2); font-weight: 550; }
+.wcmp .wc-sub .sv, .wcmp .wc-sub .neg { font-weight: 550; }
+/* a table cell with Claude's figure and o200k's under it */
+.t1, .t2 { display: block; }
+.t2 { font-size: 11px; color: var(--fg-3); }
+.t2 .sv, .t2 .neg { font-weight: 500; opacity: 0.85; }
+.bench-sec table.data.parity-table .wide { min-width: 440px; }
+table.data.parity-table tbody th { white-space: nowrap; }
+.parity-table .t1 .sv, .parity-table .t1 .neg { margin-left: 4px; }
 .wtile .tile-cap { -webkit-line-clamp: 2; }
 .wtile .tile-stage { min-height: 240px; padding: 28px 22px; }
 .not-measured { padding: 16px 18px; border: 1px dashed var(--line-strong); border-radius: 12px; background: var(--surface-2); }

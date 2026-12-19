@@ -7,5 +7,5 @@ import "./traits/group"
 import "./traits/base"
 import "./families"
 
-export { WebRenderer, type AgentEvent, type EscapeError, type EscapeState, type RendererHooks } from "./core/renderer"
+export { WebRenderer, type AgentEvent, type EscapeError, type EscapeState, type FeedFrame, type RendererHooks } from "./core/renderer"
 export { registeredComponents, registeredPropWrappers, registeredTraits } from "./core/registry"
