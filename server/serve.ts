@@ -5,7 +5,7 @@ import { join, normalize } from "node:path"
 import { counts } from "../scripts/measure"
 import { findKey, passOk, streamModel, systemPrompt, DEFAULT_MODEL, type GenerateBody } from "./generate"
 
-const PORT = Number(process.env.PORT ?? 4795)
+const PORT = Number(process.env.PORT ?? 4797)
 const root = new URL("..", import.meta.url).pathname
 const dist = join(root, "dist")
 const read = (p: string) => (existsSync(join(root, p)) ? readFileSync(join(root, p), "utf8") : "")
