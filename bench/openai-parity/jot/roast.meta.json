@@ -1,8 +1,42 @@
 {
  "page": "gpt-6",
  "theirs": "roast.png",
- "width": 505,
+ "width": 511,
  "bg": "#0f0f0f",
  "crop": 190,
- "source": "the GPT-6 side of 'Planning a Sunday roast' (everyday questions tabs), whole response"
+ "source": "the GPT-6 side of 'Planning a Sunday roast' (everyday questions tabs), whole response",
+ "match": "close",
+ "notes": "Same text, images, stepper that scales the six quantities, and a checklist that checks, strikes and counts. Images are the public ones from the page (images.openai.com); copy-to-clipboard only fires an action, and bullets and bold lead-ins are built from rows.",
+ "gaps": [
+  {
+   "gap": "inline bold and bullet lists in text",
+   "kind": "vocab",
+   "detail": "Their '**Style:** Cozy' bullets are Markdown. Jot text is one run with no list marker, so each is a row of a dot, a bold text and a text. Markdown or `bullets` inside text would replace them."
+  },
+  {
+   "gap": "computed lists",
+   "kind": "vocab",
+   "detail": "A `derive` that returns rows doesn't update a bound `list`, so the six quantities are six derived scalars. A derived collection that re-binds would let one `list @shop` do it."
+  },
+  {
+   "gap": "rounding and number format in expressions",
+   "kind": "vocab",
+   "detail": "Expressions have no ceil/round or `toFixed`, so the quantities need a logic block. `round()`/`ceil()` and a `fmt:` would remove it."
+  },
+  {
+   "gap": "circle check and filled stepper buttons",
+   "kind": "vocab",
+   "detail": "Their checklist uses round check circles and a white check; Jot's checkbox is square. A `shape:circle` on checkbox would match."
+  },
+  {
+   "gap": "copy to clipboard",
+   "kind": "vocab",
+   "detail": "Copy shopping list fires !copy but Jot has no clipboard action; a `copy:` prop on button would do it."
+  },
+  {
+   "gap": "house look",
+   "kind": "limit",
+   "detail": "Type scale, card fill and control styling are Jot's, not theirs."
+  }
+ ]
 }

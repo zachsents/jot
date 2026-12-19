@@ -1,0 +1,110 @@
+## Your Sunday lamb roast 🍷
+
+```js
+const [n, setN] = useState(5)
+const [done, setDone] = useState([0])
+const menu = [
+  {"img": "https://images.openai.com/static-rsc-4/8v3eZl34X8vjJW3WQLn2zntva7iUjGDHgwIdA_3e5UPtfwEQoFlGjWU5hSwgYRsfik8H-p1NOKsCAtKLuY3AQX8R_Ur2WkfzttPqjFPjDOzhAtYcRVPIli4xOuvUKuTDQiQgXzyLtQra2bC9lriSlOv_7hHMq6BJmXiTQQd8KaY?purpose=inline", "title": "The centerpiece: Rosemary and garlic roast lamb", "text": "A classic leg of lamb with lemon, garlic, rosemary and olive oil. Serve carved with homemade gravy and mint sauce."},
+  {"img": "https://images.openai.com/static-rsc-4/6FUj2TIQq4Wxxg1yncj0d5FPaGvRiB1ZcsIyi6NwJmN0te4yRsCT5RBU0yPnPQYA7g22J2DdY0SmTuwYUofy1gLGZS9XbgV8H1nIsTHwoImX5ObzOmNpAaSZ3RZEExf-RyTv9f-R6K7jlDOo4yasem06e5xdZnuXg47rsLFmDcc?purpose=inline", "title": "The essential: Extra-crispy roast potatoes", "text": "Parboiled, shaken to create fluffy edges and roasted until golden. Nonnegotiable!"},
+  {"img": "https://images.openai.com/static-rsc-4/6kx7npHz0pB8BklzBdP-RtER3OgghMOZ-Jkp67t7bxM7Eg143kmr5UmsjiT7WQN6DU-zqlqJhQsqvnQmHuzr3wy-WMxYw7eNlmcacNjgxuHxeEUJKBiQo1hJXmlK_skHKi2yk-EaRTmO3WWp4J5h-wuXWRZZ2oBejxDPn2SkLw8?purpose=inline", "title": "Honey-roasted carrots and parsnips", "text": "Tossed with olive oil, honey and fresh thyme."},
+  {"img": "https://images.openai.com/static-rsc-4/lCWSWoMoZvj2iAm_uLxSrRL9vJt5EWizrvT0-j0pXUuOvRixc8CGCwtXHFvN1N7m5GLQR7gljPHKBmQg9BiBrYLlwTab5HLYO7J42z9dnLlk3I9D_D8bU72prLpIxctA1xQyxvUDXYauQAM0H-3ZhQPjteaIuoOsI8lF0QOCvIg?purpose=inline", "title": "Lemony greens", "text": "Tenderstem broccoli with toasted almonds and lemon zest. Something fresh to balance the rich lamb."},
+  {"img": "https://images.openai.com/static-rsc-4/3CAeI-e5YYnYoCD1AfV7bmwTxWY5vU9C7bO9X4F8lbvrxbCr09tr-vQlXV9SfYAtDsm5aXVZ7KWDF9T9wMy4mMcrTr4PJyuB_K6BWPim0xWrPyqitYccTjvM3MFJeGdok7c--e9B1X6IrLu92y5phstnLy0JrNvJB2f0BXtnTfM?purpose=inline", "title": "Dessert: Warm apple crumble", "text": "Serve with vanilla ice cream. Make it the day before and reheat while you're eating."}
+]
+const steps = [
+  {"time": "Saturday", "title": "Prep ahead", "text": "Make the crumble, prepare the lamb marinade, check your serving dishes and set the table."},
+  {"time": "12:30 PM", "title": "Prepare the lamb", "text": "Season with garlic, rosemary, lemon and olive oil. Refrigerate until closer to roasting."},
+  {"time": "1:30 PM", "title": "Start roasting", "text": "Preheat the oven and roast the lamb. Use a meat thermometer rather than relying only on timing."},
+  {"time": "2:30 PM", "title": "Prepare the sides", "text": "Peel and chop vegetables. Parboil potatoes, drain and rough up their edges."},
+  {"time": "3:30 PM", "title": "Check the lamb", "text": "Monitor its internal temperature. Once cooked, rest it loosely covered. Roast the potatoes and vegetables while it rests."},
+  {"time": "4:15 PM", "title": "Finish everything", "text": "Make the gravy, cook the greens and warm the serving dishes."},
+  {"time": "4:45 PM", "title": "Carve and serve", "text": "Check the potatoes and vegetables, carve the lamb and bring everything to the table."},
+  {"time": "5:00 PM", "title": "Dinner!", "text": "Enjoy. Reheat the apple crumble while everyone finishes their main course."}
+]
+const shop = [["Bone-in leg of lamb", n * 0.4, "kg", 1], ["Potatoes", n * 300, "g"], ["Carrots", Math.ceil(n * 1.6)], ["Parsnips", n], ["Tenderstem broccoli", n * 125, "g"], ["Apples for crumble", Math.ceil(n * 0.8)]]
+const copy = () => action("copy", shop)
+```
+
+<box direction="row">
+  <image src="https://images.openai.com/static-rsc-4/PMfCnjAa4XNWJR8g6sBTC0gJhpIppQW2k2PM1l1rdLh7uoSktc_q2WqrhVQVaPO31l8SpVq4d0gnuQiFVKfkcirn5K1OGbWpEzQuRI6h9bgV5izwPVki9OadrbMmZKLNl7MB7fUZGLqWyYwlXVqgaH4GQ3ISPAW3n8fK3L5egho?purpose=inline" alt="Roast lamb"/>
+  <box>
+    <image src="https://images.openai.com/static-rsc-4/O6IhEQCIsxC99UDZ5vVCMNDslFCguSsCWuMiTFsx9yu2NKC2uGlsaf4R65j_-7SowY11gAoZGeC7ddtOVK9I7M4tFVrdqGliwM0Vt6JtWfaehwtLBamXyzJ6oiClq2vZI5KDsKNO7Ippy2pqtyu7oG36XXb6Ok7SYOC2zp0qNBg?purpose=inline" alt="Crispy roast potatoes"/>
+    <image src="https://images.openai.com/static-rsc-4/gyzrX8zp3O2KLEPm0FAqhGFzk7Ukx-pyVg74c7Prh54MCqiORZfomWCimQbQIoIF5-G0jZ6nSlErp8PiyWSruHQ9U1ngleuiQgfNLLYc6ebUpZ35t7flXB6872xNNNKzdw3mUU1TJvKvlhI45Ye5rfgd8TzqEqmfebATY1xWupU?purpose=inline" alt="Sunday roast inspiration"/>
+  </box>
+</box>
+
+I'm thinking a proper British-inspired Sunday roast with a little Mediterranean flair. Crispy potatoes, tender rosemary and garlic lamb, seasonal vegetables, and a delicious gravy. The kind of meal where everyone stays at the table for another glass of wine.
+
+Since you haven't finalized your guest list, we'll build a flexible menu that scales with your headcount.
+
+<card>
+YOUR DINNER PLAN
+
+### Sunday roast with friends
+
+- **Style:** Cozy, generous, slightly elevated
+- **Prep:** Most work happens before guests arrive
+- **Cooking:** Approximately 2 to 3 hours, depending on the lamb
+- **Serving:** Family-style, with everything in the middle of the table
+</card>
+
+### 1. The menu
+
+{menu.map(m => <box key={m.title} direction="row">
+  <image src={m.img} alt={m.title}/>
+  <box>
+    <text>**{m.title}**</text>
+    <text>{m.text}</text>
+  </box>
+</box>)}
+
+### 2. How much should you buy?
+
+Adjust the guest count below to calculate your shopping quantities. This assumes everyone eats lamb and includes you in the total.
+
+<card>
+NUMBER OF PEOPLE
+
+<box direction="row" align="between">
+  <button icon="minus" label="Fewer" onClick={() => setN(Math.max(1, n - 1))}/>
+  <box align="center">
+    ### {n}
+    People
+  </box>
+  <button icon="plus" label="More" onClick={() => setN(n + 1)}/>
+</box>
+
+---
+
+### Your shopping quantities
+
+{shop.map(([name, q, unit, dp]) => <box key={name} direction="row" align="between">
+  <text>{name}</text>
+  <text>**{dp ? q.toFixed(1) : q}{unit ? " " + unit : ""}**</text>
+</box>)}
+
+Generous portions, with a little extra. Lamb weight includes the bone. Ask your butcher for help selecting the closest available size.
+
+<button onClick={copy}>Copy shopping list</button>
+</card>
+
+Also pick up garlic, rosemary, thyme, lemons, honey, almonds, olive oil, gravy ingredients, mint sauce, crumble topping and vanilla ice cream.
+
+### 3. Your Sunday cooking timeline
+
+Let's assume you're eating at **5 PM.** This example uses a roughly 2.4 kg bone-in leg of lamb for six people. Adjust the roasting time to your actual joint.
+
+<card>
+**Cooking checklist** {done.length} of 8
+
+{steps.map((s, i) => <checkbox key={i} label={s.title} description={s.text} value={done.includes(i)} onChange={c => setDone(c ? [...done, i] : done.filter(x => x != i))}>{s.time}</checkbox>)}
+</card>
+
+For food safety, the USDA recommends cooking whole cuts of lamb to an internal temperature of 145°F, followed by at least a three-minute rest. Your actual cooking time will vary by joint size and oven.
+
+### 4. Three hosting tips
+
+- **Buy the lamb last:** Confirm your numbers before purchasing. Your butcher can help you choose the right size.
+- **Make dessert ahead:** One less thing to think about on Sunday.
+- **Protect your oven space:** The lamb and potatoes both need room. If you're cooking for eight or more, consider two smaller roasting trays and prepare the vegetables ahead.
+
+My one addition would be a simple starter of olives, good bread and whipped feta. Guests can nibble while you finish cooking, without spoiling their appetites.
