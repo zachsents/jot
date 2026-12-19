@@ -1,0 +1,61 @@
+## 7-Speed Bicycle
+
+```js
+const [e, setE] = useState(1)
+const [sys, setSys] = useState("All")
+const roles = {
+  All: ["Five connected systems", "The frame carries the rider; the drivetrain turns effort into motion. Select a system to explore its role."],
+  Frame: ["The frame", "A rigid triangle of tubes carries the rider and ties the other systems together."],
+  Wheels: ["Two wheels", "Spoked rims carry the load and keep the bike rolling true."],
+  Drivetrain: ["Seven speeds", "Pedals turn the chainring, the chain turns one of seven rear cogs, and the gear sets how far each stroke goes."],
+  Brakes: ["Two brakes", "Levers pull cables that squeeze pads against each rim."],
+  Cockpit: ["The cockpit", "Saddle, stem and handlebar set where the rider sits and how they steer."],
+}
+```
+
+<html>
+<canvas id="bike" data-e={e} data-sys={sys} height="250" style="width:100%;background:#323232;border-radius:16px"></canvas>
+<script>
+const c = document.getElementById("bike"), g = c.getContext("2d")
+const L = (...a) => ["l", ...a], O = (...a) => ["c", ...a], U = (x, y) => ["p", [[x - 5, y - 7], [x - 5, y + 4], [x + 5, y + 4], [x + 5, y - 7]], 2.5]
+const wheel = (x, y) => [O(x, y, 46, 6), O(x, y, 41, 1), O(x, y, 2, 1), ...Array.from({ length: 16 }, (_, i) => L(x, y, x + 41 * Math.cos(i * 0.39), y + 41 * Math.sin(i * 0.39), 0.7))]
+const parts = [
+  ["Wheels", -65, 27, wheel(153, 146)],
+  ["Wheels", 66, 25, wheel(329, 148)],
+  ["Frame", 0, 0, [L(205, 91, 228, 153, 5), L(205, 93, 300, 85, 6), L(228, 153, 305, 100, 6), L(228, 153, 153, 146, 4), L(205, 91, 153, 146, 4), L(300, 80, 306, 106, 8)]],
+  ["Frame", 35, -25, [L(307, 106, 329, 148, 6)]],
+  ["Frame", -23, -14, [L(198, 72, 205, 91, 4)]],
+  ["Cockpit", -42, -27, [L(184, 70, 212, 70, 7)]],
+  ["Cockpit", 21, -19, [L(300, 82, 302, 70, 4), L(302, 70, 314, 67, 4)]],
+  ["Cockpit", 29, -34, [["p", [[302, 64], [318, 72], [336, 64]], 3], L(296, 62, 304, 64, 6), L(334, 64, 342, 62, 6)]],
+  ["Brakes", -21, -22, [U(178, 120)]],
+  ["Brakes", 75, -25, [U(314, 120)]],
+  ["Brakes", 0, -30, [["p", [[320, 70], [262, 84], [205, 104]], 1], ["p", [[338, 66], [348, 90], [336, 112]], 1]]],
+  ["Drivetrain", 22, 54, [O(228, 153, 15, 4), O(228, 153, 10, 2)]],
+  ["Drivetrain", -5, 44, [O(153, 146, 9, 2), O(153, 146, 6, 1.5), O(153, 146, 2, 1.5)]],
+  ["Drivetrain", 37, 26, [L(228, 153, 250, 185, 4), L(243, 186, 258, 187, 4)]],
+]
+function draw() {
+  c.width = c.clientWidth
+  const k = c.width / 485, e = +c.dataset.e, sys = c.dataset.sys, P = (x, y, v) => [(x + e * v[0]) * k, (y + e * v[1]) * k]
+  const stroke = (s, w, f) => { g.strokeStyle = sys == "All" || sys == s ? "#ccc" : "#555"; g.lineWidth = w * k; g.lineCap = g.lineJoin = "round"; g.beginPath(); f(); g.stroke() }
+  for (const [s, ...v] of parts) for (const [op, ...a] of v[2]) stroke(s, op == "l" ? a[4] : op == "c" ? a[3] : a[1], () => {
+    if (op == "l") { g.moveTo(...P(a[0], a[1], v)); g.lineTo(...P(a[2], a[3], v)) }
+    if (op == "c") g.arc(...P(a[0], a[1], v), a[2] * k, 0, 6.283)
+    if (op == "p") a[0].forEach(([x, y], i) => g[i ? "lineTo" : "moveTo"](...P(x, y, v)))
+  })
+  const [cx, cy] = P(153, 146, [-5, 44]), [rx, ry] = P(228, 153, [22, 54])
+  stroke("Drivetrain", 1.5, () => { g.moveTo(cx, cy - 9 * k); g.lineTo(rx, ry - 15 * k); g.arc(rx, ry, 15 * k, -1.57, 1.57); g.lineTo(cx, cy + 9 * k); g.arc(cx, cy, 9 * k, 1.57, 4.71) })
+  requestAnimationFrame(draw)
+}
+draw()
+</script>
+</html>
+<slider min={0} max={1} step={0.01} value={e} onChange={setE}/>
+<radio value={sys} onChange={setSys}>
+  {Object.keys(roles).map((k) => <option key={k}>{k}</option>)}
+</radio>
+
+### {roles[sys][0]}
+
+{roles[sys][1]}

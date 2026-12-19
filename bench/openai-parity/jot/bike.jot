@@ -1,0 +1,52 @@
+title "7-Speed Bicycle"
+canvas h:[250px]
+  ```js
+  const L = (...a) => ["l", ...a], O = (...a) => ["c", ...a], U = (x, y) => ["p", [[x - 5, y - 7], [x - 5, y + 4], [x + 5, y + 4], [x + 5, y - 7]], 2.5]
+  const wheel = (x, y) => [O(x, y, 46, 6), O(x, y, 41, 1), O(x, y, 2, 1), ...Array.from({ length: 16 }, (_, i) => L(x, y, x + 41 * Math.cos(i * 0.39), y + 41 * Math.sin(i * 0.39), 0.7))]
+  const parts = [
+    ["Wheels", -65, 27, wheel(153, 146)],
+    ["Wheels", 66, 25, wheel(329, 148)],
+    ["Frame", 0, 0, [L(205, 91, 228, 153, 5), L(205, 93, 300, 85, 6), L(228, 153, 305, 100, 6), L(228, 153, 153, 146, 4), L(205, 91, 153, 146, 4), L(300, 80, 306, 106, 8)]],
+    ["Frame", 35, -25, [L(307, 106, 329, 148, 6)]],
+    ["Frame", -23, -14, [L(198, 72, 205, 91, 4)]],
+    ["Cockpit", -42, -27, [L(184, 70, 212, 70, 7)]],
+    ["Cockpit", 21, -19, [L(300, 82, 302, 70, 4), L(302, 70, 314, 67, 4)]],
+    ["Cockpit", 29, -34, [["p", [[302, 64], [318, 72], [336, 64]], 3], L(296, 62, 304, 64, 6), L(334, 64, 342, 62, 6)]],
+    ["Brakes", -21, -22, [U(178, 120)]],
+    ["Brakes", 75, -25, [U(314, 120)]],
+    ["Brakes", 0, -30, [["p", [[320, 70], [262, 84], [205, 104]], 1], ["p", [[338, 66], [348, 90], [336, 112]], 1]]],
+    ["Drivetrain", 22, 54, [O(228, 153, 15, 4), O(228, 153, 10, 2)]],
+    ["Drivetrain", -5, 44, [O(153, 146, 9, 2), O(153, 146, 6, 1.5), O(153, 146, 2, 1.5)]],
+    ["Drivetrain", 37, 26, [L(228, 153, 250, 185, 4), L(243, 186, 258, 187, 4)]],
+  ]
+  frame(() => {
+    clear("#323232")
+    const k = w / 485, e = state.e, P = (x, y, v) => [(x + e * v[0]) * k, (y + e * v[1]) * k]
+    const col = (s) => (state.sys == "All" || state.sys == s ? "#ccc" : "#555")
+    for (const [s, ...v] of parts) {
+      for (const [op, ...a] of v[2]) {
+        if (op == "l") line(...P(a[0], a[1], v), ...P(a[2], a[3], v), col(s), a[4] * k)
+        if (op == "c") circle(...P(a[0], a[1], v), a[2] * k, col(s), a[3] * k)
+        if (op == "p") path(a[0].map(([x, y]) => P(x, y, v)), col(s), a[1] * k)
+      }
+    }
+    const [cx, cy] = P(153, 146, [-5, 44]), [rx, ry] = P(228, 153, [22, 54])
+    path([[cx, cy - 9 * k], [rx, ry - 15 * k], [rx + 18 * k, ry], [rx, ry + 15 * k], [cx, cy + 9 * k], [cx - 11 * k, cy], [cx, cy - 9 * k]], col("Drivetrain"), 1.5 * k)
+  })
+  ```
+slider #e 0..1 =1 step:0.01 tone:neutral
+toggles #sys All | Frame | Wheels | Drivetrain | Brakes | Cockpit =All
+title "{#head}" size:lg
+text "{#blurb}"
+```js
+const roles = {
+  All: ["Five connected systems", "The frame carries the rider; the drivetrain turns effort into motion. Select a system to explore its role."],
+  Frame: ["The frame", "A rigid triangle of tubes carries the rider and ties the other systems together."],
+  Wheels: ["Two wheels", "Spoked rims carry the load and keep the bike rolling true."],
+  Drivetrain: ["Seven speeds", "Pedals turn the chainring, the chain turns one of seven rear cogs, and the gear sets how far each stroke goes."],
+  Brakes: ["Two brakes", "Levers pull cables that squeeze pads against each rim."],
+  Cockpit: ["The cockpit", "Saddle, stem and handlebar set where the rider sits and how they steer."],
+}
+derive("head", (s) => roles[s.sys][0])
+derive("blurb", (s) => roles[s.sys][1])
+```
