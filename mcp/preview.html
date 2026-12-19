@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Jot</title>
+    <style>
+      :root { color-scheme: light dark; --bg: light-dark(#f4f4f5, #111113); --fg: light-dark(#52525b, #a1a1aa); --line: light-dark(#e4e4e7, #27272a); }
+      html, body { margin: 0; min-height: 100%; background: var(--bg); }
+      body { font: 14px/1.4 system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+      main { flex: 1; display: flex; justify-content: center; align-items: flex-start; padding: 40px 16px; }
+      #stage { width: 100%; max-width: 760px; display: flex; justify-content: center; }
+      #bar { position: sticky; bottom: 0; border-top: 1px solid var(--line); background: var(--bg); color: var(--fg); font-size: 12px; padding: 6px 12px; font-variant-numeric: tabular-nums; }
+      #bar[data-tone="wait"] { color: light-dark(#a16207, #facc15); }
+      #bar[data-tone="danger"] { color: light-dark(#b91c1c, #f87171); }
+    </style>
+  </head>
+  <body class="jot-preview">
+    <main><div id="stage"></div></main>
+    <div id="bar">connecting</div>
+    <script type="module" src="../src/mcp/preview.ts"></script>
+  </body>
+</html>

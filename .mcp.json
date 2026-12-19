@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "jot": { "command": "node", "args": ["mcp/dist/jot.mjs", "mcp"] }
+  }
+}

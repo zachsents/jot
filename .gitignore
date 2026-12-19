@@ -4,3 +4,6 @@ dist
 *.local
 .vercel
 .env*
+
+# the built MCP server and view ship in the repo, so npx and the plugin run without a build
+!mcp/dist/

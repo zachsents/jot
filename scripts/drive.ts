@@ -42,6 +42,8 @@ export class Driver {
     await cdp.send("Runtime.enable")
     await cdp.send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: opts.dark ? "dark" : "light" }] })
     await cdp.send("Emulation.setDeviceMetricsOverride", { width: opts.width ?? 1200, height: opts.height ?? 900, deviceScaleFactor: 2, mobile: (opts.width ?? 1200) < 600 })
+    // an unfocused headless window drops Escape and pauses frames: pretend it has focus
+    await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {})
     // on the dev server, edits elsewhere would hot-reload the page mid-check: hand Vite's HMR a dead socket
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `(() => { const W = window.WebSocket; window.WebSocket = function (url, proto) { if (String(proto).includes("vite-hmr")) return { readyState: 0, addEventListener() {}, removeEventListener() {}, send() {}, close() {} }; return new W(url, proto) }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }) })()`,

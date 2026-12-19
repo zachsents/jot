@@ -1,0 +1,13 @@
+{
+  "name": "jot",
+  "version": "0.1.0",
+  "description": "Jot: draw UI from a terse markup. Teaches Claude the syntax and adds the jot MCP server (render, events, approve, update, state, interact, compile, spec, preview).",
+  "author": { "name": "Zach Sents" },
+  "homepage": "https://jotui.sents.dev",
+  "repository": "https://github.com/zachsents/jot",
+  "license": "MIT",
+  "keywords": ["ui", "mcp", "mcp-apps", "a2ui", "widgets"],
+  "mcpServers": {
+    "jot": { "command": "node", "args": ["${CLAUDE_PLUGIN_ROOT}/mcp/dist/jot.mjs", "mcp"] }
+  }
+}

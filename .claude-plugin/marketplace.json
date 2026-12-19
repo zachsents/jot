@@ -1,0 +1,12 @@
+{
+  "name": "jot",
+  "owner": { "name": "Zach Sents" },
+  "metadata": { "description": "Jot, the terse UI language for agents" },
+  "plugins": [
+    {
+      "name": "jot",
+      "source": "./",
+      "description": "Draw UI from Jot: inline where the app runs MCP Apps, in a live local preview everywhere else."
+    }
+  ]
+}
