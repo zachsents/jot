@@ -1,0 +1,15 @@
+card "Orders, last 7 days" w:[820px]
+  row gap:2
+    input #q "Search orders…" grow
+    button "Refund selected" icon:minus tone:danger variant:soft ?refund
+  table @orders #picked select sort:#by filter:#q !select
+    column "Order" ^id mono w:[90px]
+    column "Customer" ^customer
+      col gap:0
+        text ^customer weight:medium
+        text ^email size:sm tone:muted
+    column "Date" ^date w:[120px]
+    column "Total" ^total align:end w:[110px]
+      text "${^total}" mono
+    column "Status" ^status w:[120px]
+      badge ^status tone:^tone

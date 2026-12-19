@@ -1,0 +1,12 @@
+{
+  "id": "pricing",
+  "title": "Pricing plans",
+  "prompt": "Make a pricing section: a monthly/yearly switch (yearly saves 20%), three plan cards side by side with their features and the middle one highlighted as most popular, a button to choose each plan, and a short FAQ.",
+  "data": {
+    "tiers": [
+      { "id": "starter", "name": "Starter", "blurb": "For side projects", "price": 15, "tag": "", "tone": "neutral", "variant": "outline", "f1": "3 projects", "f2": "5 GB storage", "f3": "Community support", "f4": "Basic analytics" },
+      { "id": "pro", "name": "Pro", "blurb": "For growing teams", "price": 30, "tag": "Most popular", "tone": "accent", "variant": "solid", "f1": "Unlimited projects", "f2": "100 GB storage", "f3": "Priority support", "f4": "Advanced analytics" },
+      { "id": "team", "name": "Team", "blurb": "For whole companies", "price": 60, "tag": "", "tone": "neutral", "variant": "outline", "f1": "Everything in Pro", "f2": "1 TB storage", "f3": "SSO and audit logs", "f4": "A dedicated manager" }
+    ]
+  }
+}

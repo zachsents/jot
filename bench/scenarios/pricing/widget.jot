@@ -1,0 +1,35 @@
+card "Pricing" w:[880px]
+  row
+    text "Simple plans for teams of every size" tone:muted grow
+    switch #yearly "Bill yearly" "Save 20%"
+  grid @tiers cols:3 gap:3
+    card border:^tone
+      row
+        title "{^name}" grow
+        text ^tag size:sm weight:medium tone:accent
+      text ^blurb size:sm tone:muted
+      row gap:1
+        text "${^price - ^price * #yearly / 5}" size:2xl weight:semibold mono
+        text "/ seat / month" size:sm tone:muted
+      col gap:2
+        row gap:2
+          icon check tone:positive
+          text ^f1
+        row gap:2
+          icon check tone:positive
+          text ^f2
+        row gap:2
+          icon check tone:positive
+          text ^f3
+        row gap:2
+          icon check tone:positive
+          text ^f4
+      button "Choose {^name}" tone:^tone variant:^variant !choose
+  section "Questions"
+    accordion #faq
+      item "Can I switch plans later?"
+        text "Yes. Upgrades apply right away and downgrades at the end of the billing period."
+      item "What counts as a seat?"
+        text "Anyone who can sign in to your workspace. Guests with view-only links are free."
+      item "Do you offer refunds?"
+        text "Yearly plans are refundable within 30 days, no questions asked."

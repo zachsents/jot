@@ -1,0 +1,17 @@
+{
+  "id": "calendar",
+  "title": "Team calendar",
+  "prompt": "Show this month's team calendar: pick a day to see its events, and let me add an event to that day through a dialog that waits for my approval.",
+  "data": {
+    "events": [
+      { "id": "e1", "date": "2026-12-01", "time": "10:00", "title": "Planning kickoff", "where": "Room 4" },
+      { "id": "e2", "date": "2026-12-08", "time": "15:30", "title": "Design review", "where": "Zoom" },
+      { "id": "e3", "date": "2026-12-15", "time": "09:00", "title": "Sprint demo", "where": "Main hall" },
+      { "id": "e4", "date": "2026-12-18", "time": "09:30", "title": "Standup", "where": "Zoom" },
+      { "id": "e5", "date": "2026-12-18", "time": "13:00", "title": "Lunch with Ana", "where": "Tasca do Chico" },
+      { "id": "e6", "date": "2026-12-18", "time": "16:00", "title": "Launch retro", "where": "Room 2" },
+      { "id": "e7", "date": "2026-12-22", "time": "11:00", "title": "1:1 with Ben", "where": "Room 1" },
+      { "id": "e8", "date": "2026-12-31", "time": "18:00", "title": "Year-end party", "where": "Rooftop" }
+    ]
+  }
+}

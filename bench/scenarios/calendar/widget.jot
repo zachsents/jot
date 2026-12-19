@@ -1,0 +1,24 @@
+card "Team calendar" w:[680px]
+  grid cols:[auto_1fr] gap:4
+    calendar #day =2026-12-18
+    col grow gap:3
+      row
+        title "{#day}" grow
+        dialog #add "New event" "On {#day}" trigger:"Add event"
+          input #name "Title"
+          time #at "Starts" =09:00
+          row gap:2 align:end
+            button "Cancel" close
+            button "Add" tone:accent ?add
+      list @events filter:#day
+        row gap:3
+          text ^time mono tone:muted
+          col grow gap:0
+            text ^title weight:medium
+            text ^where size:sm tone:muted
+  ```js
+  on("add", () => {
+    push("events", { date: state.day, time: state.at, title: state.name, where: "" })
+    set("name", "")
+  })
+  ```

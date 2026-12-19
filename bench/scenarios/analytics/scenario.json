@@ -1,0 +1,69 @@
+{
+ "id": "analytics",
+ "title": "Growth model",
+ "prompt": "Make a growth explorer: a live shader banner that reacts to a monthly growth slider, a chart of this year's revenue with a 12-month projection at that rate, the projected annual run rate, and a table of the numbers.",
+ "data": {
+  "actuals": [
+   {
+    "id": "2026-01",
+    "month": "2026-01",
+    "revenue": 18200
+   },
+   {
+    "id": "2026-02",
+    "month": "2026-02",
+    "revenue": 19100
+   },
+   {
+    "id": "2026-03",
+    "month": "2026-03",
+    "revenue": 19800
+   },
+   {
+    "id": "2026-04",
+    "month": "2026-04",
+    "revenue": 21400
+   },
+   {
+    "id": "2026-05",
+    "month": "2026-05",
+    "revenue": 22000
+   },
+   {
+    "id": "2026-06",
+    "month": "2026-06",
+    "revenue": 23900
+   },
+   {
+    "id": "2026-07",
+    "month": "2026-07",
+    "revenue": 24600
+   },
+   {
+    "id": "2026-08",
+    "month": "2026-08",
+    "revenue": 26100
+   },
+   {
+    "id": "2026-09",
+    "month": "2026-09",
+    "revenue": 27800
+   },
+   {
+    "id": "2026-10",
+    "month": "2026-10",
+    "revenue": 28900
+   },
+   {
+    "id": "2026-11",
+    "month": "2026-11",
+    "revenue": 30700
+   },
+   {
+    "id": "2026-12",
+    "month": "2026-12",
+    "revenue": 32400
+   }
+  ]
+ }
+}

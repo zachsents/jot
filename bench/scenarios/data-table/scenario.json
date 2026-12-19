@@ -1,0 +1,81 @@
+{
+  "id": "data-table",
+  "title": "Orders table",
+  "prompt": "Show my recent orders in a table I can sort by any column and search, with status badges, checkboxes to select rows, and a bulk refund for the selected orders that waits for my approval.",
+  "data": {
+    "orders": [
+      {
+        "id": "1042",
+        "customer": "Ana Ortiz",
+        "email": "ana@ortiz.dev",
+        "date": "2026-12-14",
+        "total": 248,
+        "status": "Paid",
+        "tone": "positive"
+      },
+      {
+        "id": "1043",
+        "customer": "Ben Okafor",
+        "email": "ben@okafor.io",
+        "date": "2026-12-14",
+        "total": 89,
+        "status": "Pending",
+        "tone": "warning"
+      },
+      {
+        "id": "1044",
+        "customer": "Chloé Martin",
+        "email": "chloe@martin.fr",
+        "date": "2026-12-15",
+        "total": 1320,
+        "status": "Paid",
+        "tone": "positive"
+      },
+      {
+        "id": "1045",
+        "customer": "Dev Patel",
+        "email": "dev@patel.in",
+        "date": "2026-12-15",
+        "total": 42,
+        "status": "Refunded",
+        "tone": "muted"
+      },
+      {
+        "id": "1046",
+        "customer": "Emi Sato",
+        "email": "emi@sato.jp",
+        "date": "2026-12-16",
+        "total": 615,
+        "status": "Shipped",
+        "tone": "info"
+      },
+      {
+        "id": "1047",
+        "customer": "Farid Haddad",
+        "email": "farid@haddad.ae",
+        "date": "2026-12-16",
+        "total": 310,
+        "status": "Failed",
+        "tone": "danger"
+      },
+      {
+        "id": "1048",
+        "customer": "Grace Liu",
+        "email": "grace@liu.cn",
+        "date": "2026-12-17",
+        "total": 76,
+        "status": "Paid",
+        "tone": "positive"
+      },
+      {
+        "id": "1049",
+        "customer": "Hugo Weber",
+        "email": "hugo@weber.de",
+        "date": "2026-12-17",
+        "total": 955,
+        "status": "Shipped",
+        "tone": "info"
+      }
+    ]
+  }
+}

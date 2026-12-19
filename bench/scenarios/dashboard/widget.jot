@@ -1,0 +1,13 @@
+card "Sales" w:[1000px]
+  row
+    text "Store performance" tone:muted grow
+    segmented #range "7d" | "30d" | "90d" =30d
+  grid @kpis cols:4 gap:3 filter:#range
+    stat "{^label}" ^value delta:^delta
+  grid cols:[5fr_4fr_4fr] gap:3
+    card "Revenue"
+      area @revenue x:day y:revenue filter:#range h:[220px]
+    card "Signups by channel"
+      bars @signups x:channel y:signups filter:#range h:[220px]
+    card "Recent activity"
+      timeline @activity
