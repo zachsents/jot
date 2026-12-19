@@ -1,0 +1,252 @@
+/* ---------------------------------------------------------------- pick: the key cell */
+.jot-pick { position: relative; display: inline-flex; min-width: 0; max-width: 100%; vertical-align: middle; }
+.jot-pick > ui-popover, .jot-pick ui-popover-trigger { display: contents; }
+.jot-pick > .jot-pick-tip { display: inline-flex; min-width: 0; max-width: 100%; }
+.jot-pick-key {
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  height: 28px;
+  margin: 0;
+  padding: 0 8px;
+  border: var(--line-w) solid transparent;
+  border-radius: var(--border-radius-sm, 6px);
+  background: transparent;
+  color: var(--fg-2);
+  font: 400 12.5px/1 var(--sans);
+  text-align: start;
+  white-space: nowrap;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 120ms, border-color 120ms, color 120ms;
+}
+button.jot-pick-key { cursor: pointer; }
+button.jot-pick-key:hover { background: var(--surface-3); }
+.jot-pick-key[data-open] { background: var(--surface-3); border-color: var(--line); }
+.jot-pick-key:focus-visible { outline: none; box-shadow: var(--focus); }
+.jot-pick-title { flex: none; font-size: 11px; font-weight: 600; letter-spacing: 0.01em; color: var(--fg-3); }
+.jot-pick-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* `strong`: what it holds is the point (a heater on, the slot printing) */
+.jot-pick-key[data-strong] .jot-pick-label { color: var(--fg); font-weight: 600; }
+/* `press`: an action, drawn as a plain outlined key; a reading stays bare */
+.jot-pick-press .jot-pick-key { color: var(--fg); border-color: var(--line-strong); }
+.jot-pick-press .jot-pick-key[data-open] { border-color: var(--line-strong); }
+.jot-pick-press .jot-pick-key .jot-pick-label { color: var(--fg); }
+/* a call that failed while the choices were closed: a dot until they're opened and it's read */
+.jot-pick-key[data-unseen]::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-danger);
+  box-shadow: 0 0 0 1.5px var(--surface);
+}
+/* a press key's call: it spins in place (the key keeps its size), and a failure tints it; its tooltip says why */
+.jot-pick-key[data-busy] { cursor: progress; }
+.jot-pick-key[data-busy] > :not(.jot-pick-spin) { opacity: 0; }
+.jot-pick-key > .jot-pick-spin { inset: 0; margin: auto; }
+.jot-pick-key[data-failed] { border-color: var(--c-danger-line); color: var(--c-danger-ink); }
+.jot-pick-key[data-failed] .jot-pick-label { color: var(--c-danger-ink); }
+.jot-pick[data-pending] button.jot-pick-key { cursor: progress; }
+
+/* a swatch: a color square, hairlined so it shows on any ground; empty, a hollow square */
+.jot-pick-chip {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--swatch, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent);
+}
+/* nothing in it (an empty slot): a dashed outline, so it never reads as white */
+.jot-pick-chip[data-empty] { background: transparent; box-shadow: none; border: 1.25px dashed color-mix(in oklab, var(--fg-3) 70%, transparent); }
+
+.jot-pick-spin {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.75px solid currentColor;
+  border-top-color: transparent;
+  border-right-color: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+[data-busy] > .jot-pick-spin { opacity: 1; animation: jot-pick-spin 0.75s linear infinite; }
+@keyframes jot-pick-spin { to { transform: rotate(360deg); } }
+
+/* ---------------------------------------------------------------- pick: the choices */
+ui-popover-content.jot-popup.jot-pick-popup {
+  width: 280px;
+  min-width: 0;
+  max-width: calc(100vw - 16px);
+  padding: 0;
+  overflow: auto;
+}
+.jot-pick-groups { display: flex; flex-direction: column; gap: 10px; padding: 10px; }
+.jot-pick-group { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.jot-pick-group-label { font-size: 11px; font-weight: 600; letter-spacing: 0.01em; color: var(--fg-3); padding: 0 2px; }
+.jot-pick-choices { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); min-width: 0; outline: none; }
+
+/* words: a track of keys, the picked one raised (same weight in every state, so nothing moves) */
+.jot-pick-words .jot-pick-choices {
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--border-radius-md, 8px);
+  background: var(--surface-3);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06), inset 0 0 0 1px var(--line);
+}
+.jot-pick-word {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 28px;
+  padding: 0 3px;
+  border: var(--line-w) solid transparent;
+  border-radius: var(--border-radius-sm, 6px);
+  color: var(--fg-2);
+  font: 500 12px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  outline: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jot-pick-word-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jot-pick-word:hover { color: var(--fg); background: color-mix(in oklab, var(--surface) 60%, transparent); }
+.jot-pick-word[data-checked] {
+  color: var(--fg);
+  background: linear-gradient(var(--btn-grad-a), var(--btn-grad-b));
+  border-color: var(--line-strong);
+  box-shadow: inset 0 1px 0 var(--btn-hi), 0 1px 2px rgb(0 0 0 / 0.1);
+}
+.jot-pick-word:focus-visible { box-shadow: var(--focus); }
+.jot-pick-word[data-checked]:focus-visible { box-shadow: inset 0 1px 0 var(--btn-hi), var(--focus); }
+
+/* swatches: eight to a row, the picked one ringed, each named by its hex (and its tooltip) */
+.jot-pick-swatches .jot-pick-choices { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 2px 0; }
+.jot-pick-swatches .jot-tooltip-root, .jot-pick-swatches ui-tooltip-trigger { display: contents; }
+.jot-pick-sw {
+  display: grid;
+  place-items: center;
+  height: 30px;
+  border-radius: var(--border-radius-sm, 6px);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jot-pick-sw > .jot-pick-chip { width: 20px; height: 20px; border-radius: 5px; transition: transform 80ms; }
+.jot-pick-sw:hover > .jot-pick-chip { transform: scale(1.1); }
+.jot-pick-sw[data-checked] > .jot-pick-chip {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent), 0 0 0 2px var(--surface), 0 0 0 3.5px var(--fg);
+}
+.jot-pick-sw:focus-visible { box-shadow: var(--focus); }
+
+/* the foot: the hex field (a custom group) and Set; what went wrong shows over it */
+.jot-pick-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0 10px 10px;
+  padding: 7px 9px;
+  border-radius: var(--border-radius-sm, 6px);
+  background: var(--c-danger-soft);
+  box-shadow: inset 0 0 0 1px var(--c-danger-line);
+  color: var(--c-danger-ink);
+  font-size: 12.5px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.jot-pick-error[hidden] { display: none; }
+.jot-pick-error > .jot-icon { flex: none; margin-top: 2px; }
+.jot-pick-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: var(--line-w) solid var(--line);
+  background: var(--surface-2);
+}
+.jot-pick-foot-gap { flex: 1; }
+.jot-pick-hex {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: var(--line-w) solid var(--line-strong);
+  border-radius: var(--border-radius-sm, 7px);
+  background: var(--surface);
+  box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
+  cursor: text;
+}
+.jot-pick-hex:focus-within { box-shadow: var(--focus); }
+.jot-pick-hex:has(> [aria-invalid][data-touched]) { border-color: var(--c-danger); }
+.jot-pick-hex > .jot-pick-chip { width: 14px; height: 14px; border-radius: 4px; }
+.jot-pick-hex-hash { color: var(--fg-3); font: 500 12.5px/1 var(--mono); }
+.jot-pick-hex-input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--fg);
+  font: 500 12.5px/1 var(--mono);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  outline: none;
+}
+.jot-pick-hex-input::placeholder { color: var(--fg-3); font-family: var(--sans); letter-spacing: 0; text-transform: none; }
+.jot-pick-foot > .jot-pick-tip { display: inline-flex; flex: none; margin-inline-start: auto; }
+/* Set keeps its width and its strength while the call runs: the spinner takes the label's place */
+.jot-btn.jot-pick-set {
+  --tone: var(--c-accent);
+  --tone-fill: var(--c-accent-fill);
+  --tone-fill-ink: var(--c-accent-fill-ink);
+  position: relative;
+  min-width: 68px;
+  height: 28px;
+}
+.jot-pick-set > .jot-pick-spin { inset: 0; margin: auto; }
+.jot-pick-set[data-busy] { cursor: progress; }
+.jot-pick-set[data-busy] > .jot-pick-set-label { opacity: 0; }
+
+/* ---------------------------------------------------------------- swatch */
+.jot-swatch-tip { display: inline-flex; flex: none; vertical-align: middle; }
+.jot-swatch-sq {
+  --sw-size: 16px;
+  display: inline-block;
+  flex: none;
+  width: var(--sw-size);
+  height: var(--sw-size);
+  border-radius: 4px;
+  background: var(--swatch, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 18%, transparent);
+  vertical-align: middle;
+}
+.jot-swatch-sq[data-empty] { background: transparent; box-shadow: none; border: 1.5px dashed color-mix(in oklab, var(--fg-3) 70%, transparent); }
+.jot-swatch-sq[data-size="xs"] { --sw-size: 10px; border-radius: 2.5px; }
+.jot-swatch-sq[data-size="sm"] { --sw-size: 12px; border-radius: 3px; }
+.jot-swatch-sq[data-size="lg"] { --sw-size: 20px; border-radius: 5px; }
+.jot-swatch-sq[data-size="xl"] { --sw-size: 28px; border-radius: 6px; }
+.jot-swatch-sq[data-size="2xl"] { --sw-size: 40px; border-radius: 8px; }
+.jot-swatch-sq[data-size="3xl"], .jot-swatch-sq[data-size="4xl"] { --sw-size: 56px; border-radius: 10px; }
+.jot-swatch-sq[style*="--radius"] { border-radius: var(--radius); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-busy] > .jot-pick-spin { animation-duration: 1.6s; }
+  .jot-pick-sw > .jot-pick-chip { transition: none; }
+}

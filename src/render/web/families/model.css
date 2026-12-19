@@ -1,0 +1,148 @@
+/* model: a 3D model in Switch's studio. The paper sweep behind it is the box's own gradient, in the house
+   tokens (Switch's light grey paper, darker at the top; the dark theme's charcoal, lighter at the top), so it
+   follows any theme without a redraw; the part, its soft shadows and the light on it are drawn over it. */
+
+.jot-model {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: var(--radius, var(--border-radius-lg, 10px));
+}
+/* `h:` sizes it (an `aspect:` keeps its shape) */
+.jot-model[data-sized] { aspect-ratio: auto; }
+
+.jot-model-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: var(--radius, var(--border-radius-lg, 10px));
+  /* where light-dark() isn't known: a paper that works in both themes */
+  background: linear-gradient(color-mix(in oklab, var(--fg) 15%, var(--surface)), color-mix(in oklab, var(--fg) 9%, var(--surface)));
+  background: linear-gradient(
+    light-dark(color-mix(in oklab, var(--fg) 30%, var(--surface)), color-mix(in oklab, var(--fg) 9%, var(--surface))),
+    light-dark(color-mix(in oklab, var(--fg) 19%, var(--surface)), color-mix(in oklab, var(--fg) 4.5%, var(--surface)))
+  );
+  /* the studio reads the theme from its text color */
+  color: var(--fg);
+  cursor: grab;
+  /* a vertical swipe scrolls the page; a sideways one turns the model, a pinch zooms it */
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+/* a hairline that holds the paper's edge on a card of nearly its tone */
+.jot-model-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--line-w, 1px) color-mix(in oklab, var(--fg) 7%, transparent);
+  pointer-events: none;
+}
+.jot-model[data-dragging] .jot-model-view { cursor: grabbing; }
+.jot-model-view:focus-visible { box-shadow: var(--focus); }
+.jot-model-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* the spinner: quiet, in the middle while the first model comes, in a corner while the next one does */
+.jot-model-spin {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  color: var(--fg-2);
+  opacity: 0.8;
+  pointer-events: none;
+}
+.jot-model-spin[hidden] { display: none; }
+.jot-model-spin[data-corner] {
+  left: auto;
+  top: 10px;
+  right: 10px;
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+.jot-model-spin svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: jot-model-spin 0.9s steps(8) infinite;
+}
+@keyframes jot-model-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .jot-model-spin svg { animation-duration: 1.8s; }
+}
+
+/* the note: why it failed (in the middle with no model, a pill in the corner over one), or that there's none */
+.jot-model-note {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 16px;
+  text-align: center;
+  font: 12.5px/1.4 var(--sans);
+  color: var(--fg);
+  pointer-events: none;
+}
+.jot-model-note[hidden],
+.jot-model-note [hidden] { display: none; }
+.jot-model-stop {
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-bottom: 6px;
+}
+.jot-model-stop svg { display: block; width: 100%; height: 100%; }
+.jot-model-stop-fill { fill: var(--c-danger); }
+.jot-model-stop-bar { fill: var(--c-danger-fill-ink, #fff); }
+/* `pretty`: a note that wraps never leaves one short word (a unit, "mm)") alone on its last line */
+.jot-model-note-text { font-weight: 550; max-width: 36ch; text-wrap: pretty; }
+.jot-model-note-detail { color: var(--fg-2); max-width: 40ch; text-wrap: pretty; }
+.jot-model-note[data-quiet] { color: var(--fg-2); }
+.jot-model-note[data-quiet] .jot-model-note-text { font-weight: inherit; }
+.jot-model-note[data-corner] {
+  inset: 10px auto auto 10px;
+  max-width: calc(100% - 48px);
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px 10px 4px 6px;
+  /* a pill on one line, a rounded note on two or three */
+  border-radius: 12px;
+  font-size: 12px;
+  text-align: start;
+  background: color-mix(in oklab, var(--surface) 86%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: var(--shadow-sm), inset 0 0 0 var(--line-w, 1px) var(--line);
+}
+.jot-model-note[data-corner] .jot-model-stop { width: 13px; height: 13px; margin: 2px 0 0; }
+.jot-model-note[data-corner] .jot-model-note-text {
+  min-width: 0;
+  max-width: none;
+  font-weight: inherit;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}

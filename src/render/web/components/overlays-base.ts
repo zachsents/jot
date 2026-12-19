@@ -7,7 +7,7 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { btn, h, icon, partClass, sideOf } from "./dom"
+import { btn, h, icon, openHref, partClass, sideOf } from "./dom"
 
 /** A trigger button for a popup component: its icon and text, or an accessible name. */
 export function triggerButton(r: WebRenderer, n: IRNode, ctx: Ctx, fallbackName: string) {
@@ -22,6 +22,8 @@ export function triggerButton(r: WebRenderer, n: IRNode, ctx: Ctx, fallbackName:
     b.setAttribute("aria-label", String(evalValue(n.props.label, r.scope(ctx)) ?? fallbackName))
   }
   if (n.props.chevron !== false && n.type === "menu" && label) b.append(icon("chevron", 14))
+  // `href:` on an overlay: its trigger opens that page too, as it opens (Switch's Modal entry with an openUrl action)
+  if (n.props.href !== undefined) b.addEventListener("click", () => openHref(r, n, ctx))
   return b
 }
 

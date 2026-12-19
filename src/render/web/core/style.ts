@@ -126,6 +126,15 @@ export function tokenDecls(key: string, v: unknown, type: string): { css: Record
       if (v !== false) css["font-family"] = "var(--mono)"
       css["font-variant-numeric"] = "tabular-nums"
       break
+    case "truncate":
+      // one line, ending in … when it doesn't fit (Switch's lines)
+      if (v !== false) {
+        css["white-space"] = "nowrap"
+        css.overflow = "hidden"
+        css["text-overflow"] = "ellipsis"
+        css["min-width"] = "0"
+      }
+      break
     case "strike":
       // `:checked strike` on a checkbox or `checks` strikes a checked label
       if (v !== false) css["text-decoration"] = "line-through"

@@ -127,6 +127,15 @@ export function toSurface(ir: IR, opts: { surfaceId?: string } = {}): Surface {
   for (const k of names) Object.defineProperty(held, k, { value: null, enumerable: true, writable: true, configurable: true })
   const s = call<Surface>("jot_to_surface", JSON.stringify({ nodes: ir.nodes, state: ir.state, data: held }), JSON.stringify(opts))
   for (const k of names) s.dataModel[k] = data[k]
+  // a value element holding its own #id (`text "{#qty}" #qty`) says so (`state`), so it isn't read back as a read of
+  // the host's data (`status @line` is the same path on the wire)
+  const byKey = new Map<string, IRNode>()
+  const walk = (n: IRNode) => (byKey.set(n.key, n), n.children.forEach(walk))
+  ir.nodes.forEach(walk)
+  for (const c of s.components) {
+    const n = byKey.get(c.id === "root" ? (ir.nodes[0]?.key ?? "n1") : String(c.id))
+    if (n?.id && !n.value && COMPONENTS[n.type]?.scalar && c.state === undefined) c.state = n.id
+  }
   return s
 }
 
@@ -187,8 +196,6 @@ export function fromA2UI(input: unknown[] | Surface): IR {
     }
   }
   const state: Record<string, StateEntity> = {}
-  const collections: Record<string, unknown[]> = {}
-  for (const [k, v] of Object.entries(data)) if (Array.isArray(v) && v.some((x) => x && typeof x === "object")) collections[k] = v
   let line = 0
   const build = (id: string, seen: Set<string>): IRNode | null => {
     const c = comps.get(id)
@@ -204,15 +211,31 @@ export function fromA2UI(input: unknown[] | Surface): IR {
     }
     if (c.sub !== undefined) n.props.sub = typeof c.sub === "string" ? c.sub : toExpr(undyn(c.sub))
     const val = undyn(c.value)
-    if (val && typeof val === "object" && (val as Expr).k === "state" && !c.state) n.id = (val as { id: string }).id
+    // a control's or a container's value at a top-level name is its #id (`slider #n`, `col #tip`); a value element's
+    // is a read of the host's data (`status @line`, `title @day`) unless `state` names it its own (`text #qty`);
+    // a path deeper into the data model (`@line.label`) is always a read
+    const at = val && typeof val === "object" && (val as Expr).k === "state" ? (val as { id: string }).id : undefined
+    if (at !== undefined && c.state === at) {
+      // its own #id, set below
+    } else if (at !== undefined && !c.state && !COMPONENTS[type]?.scalar && !at.includes(".")) n.id = at
     else if (val !== undefined) n.value = toExpr(val)
     if (typeof c.state === "string") n.id = c.state
     if (Array.isArray(c.options)) n.options = c.options.map((o) => (o && typeof o === "object" ? String((o as J).value ?? (o as J).label) : String(o)))
     if (typeof c.min === "number" && typeof c.max === "number") n.range = [c.min, c.max]
     if (Array.isArray(c.traits)) n.traits = c.traits.map(String)
-    const act = c.action as J | undefined
-    const ev = act?.event as J | undefined
+    const act = c.action as J | string | undefined
+    const ev = (act && typeof act === "object" ? act.event : undefined) as J | undefined
     if (ev?.name) n.events.push({ kind: "after", action: String(ev.name) })
+    // Switch's house parts name their tool: `action: "todo_toggle"` is `action:todo_toggle` (a Feed's picture tool,
+    // a Check's or a Pick's call), `action: {"@path": …}` is `action:^…`
+    if (typeof act === "string" && act) n.props.action = act
+    else if (act && typeof act === "object" && typeof act["@path"] === "string") n.props.action = toExpr(undyn(act))!
+    // an event's context of same-named paths is the tool's body: `args:script,params`
+    const context = ev?.context as J | undefined
+    if (context && typeof context === "object" && c.args === undefined) {
+      const keys = Object.entries(context).map(([k, v]) => (v && typeof v === "object" && String((v as J)["@path"] ?? "").split("/").pop() === k ? k : null))
+      if (keys.length && keys.every(Boolean)) n.props.args = keys.join(",")
+    }
     for (const e of (c.events as J[]) ?? []) n.events.push({ kind: e.approve ? "before" : "after", action: String(e.name) })
     if (c.parts && typeof c.parts === "object") {
       for (const [name, p] of Object.entries(c.parts as J)) {
@@ -262,6 +285,8 @@ export function fromA2UI(input: unknown[] | Surface): IR {
   const root = build("root", new Set())
   const nodes = root ? (root.key === "n1" && root.type === "col" && !comps.get("root")?.style && Object.keys(root.props).length === 0 && !root.text && (comps.get("root")?.children as unknown[])?.length > 1 ? root.children : [root]) : []
   // state that lives only in the data model (set by logic, read by text)
-  for (const [k, v] of Object.entries(data)) if (!state[k] && !collections[k]) state[k] = { id: k, kind: "any", default: v, node: "" }
-  return { version: 1, nodes, state, data: collections }
+  // the data model: what a control binds (`#id`) is its state; the rest is the host's data, any JSON (`@name` reads it)
+  const collections: Record<string, unknown> = {}
+  for (const [k, v] of Object.entries(data)) if (!state[k]) collections[k] = v
+  return { version: 1, nodes, state, data: collections as IR["data"] }
 }

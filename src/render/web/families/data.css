@@ -332,8 +332,16 @@
 }
 .jot-kv-row:first-child { border-top: 0; padding-top: 0; }
 .jot-kv-row:last-child { padding-bottom: 0; }
-.jot-kv-key { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--fg-3); min-width: 0; }
-.jot-kv-value { margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--tone-ink, var(--fg)); overflow-wrap: anywhere; }
+/* baseline rows: a leading icon or alert mark sits centered and stays out of the baseline, so key and value line up */
+.jot-kv-key { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--fg-3); min-width: 0; }
+.jot-kv-key > .jot-icon { align-self: center; }
+.jot-kv-value { margin: 0; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; color: var(--tone-ink, var(--fg)); overflow-wrap: anywhere; }
 .jot-kv-value[data-align="end"] { justify-content: flex-end; text-align: right; }
 .jot-kv-text:empty { display: none; }
 .jot-kv-host { display: contents; }
+.jot-kv-label { min-width: 0; }
+/* `alert:` true: the value inked red, a warning mark before it (its word, "alert", is for screen readers) */
+.jot-kv-value[data-alert] { color: var(--c-danger-ink); }
+.jot-kv-alert { flex: none; display: inline-flex; align-items: center; align-self: center; margin-inline-end: -3px; color: var(--c-danger); }
+.jot-kv-alert .jot-icon { display: block; }
+.jot-kv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }

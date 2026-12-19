@@ -12,7 +12,7 @@ import { QuickJSFFI } from "@jitl/quickjs-singlefile-browser-release-sync/ffi"
 import QuickJSRaw from "@jitl/quickjs-singlefile-browser-release-sync/emscripten-module"
 import { lockdown } from "./lockdown"
 import { PRELUDE } from "./guest"
-import { paint, painter, type Surface } from "./paint"
+import { Board, problem } from "./paint"
 
 /** How long one call into the script may run. */
 const LIMIT_MS = 3000
@@ -35,10 +35,7 @@ let kind: "logic" | "canvas" | null = null
 const timers = new Map<number, ReturnType<typeof setTimeout>>()
 
 // canvas
-let canvas: OffscreenCanvas | null = null
-let dpr = 1
-const surface: Surface = { ctx: null, w: 0, h: 0, colors: {} }
-const draw = painter(surface)
+const board = new Board()
 let running = false
 const t0 = performance.now()
 
@@ -101,7 +98,7 @@ function jobs() {
 
 function hostFns(vm: QuickJSContext) {
   const host = vm.newObject()
-  const fn = (name: string, f: (...a: QuickJSHandle[]) => void) => {
+  const fn = (name: string, f: (...a: QuickJSHandle[]) => QuickJSHandle | void) => {
     const h = vm.newFunction(name, f)
     vm.setProp(host, name, h)
     h.dispose()
@@ -123,6 +120,8 @@ function hostFns(vm: QuickJSContext) {
     }, vm.getNumber(ms))
     timers.set(n, t)
   })
+  // a canvas's gradients and SVG paths, checked where the script makes them (the same checks as the worker sandbox's)
+  fn("check", (kind, value) => vm.newString(problem(vm.getString(kind), vm.getString(value), board.s.colors)))
   vm.setProp(vm.global, "__host", host)
   host.dispose()
 }
@@ -167,7 +166,7 @@ async function boot(k: "logic" | "canvas", source: string, state: Record<string,
     else h.dispose()
   }
   call("state", JSON.stringify(state ?? {}))
-  if (k === "canvas") call("resize", surface.w, surface.h)
+  if (k === "canvas") call("resize", board.s.w, board.s.h)
   deadline = Date.now() + LIMIT_MS
   const r = vm.evalCode(source, FILE)
   if (r.error) {
@@ -179,30 +178,37 @@ async function boot(k: "logic" | "canvas", source: string, state: Record<string,
   return !dead
 }
 
+/** Paint the commands a call built; a command the host can't paint is the block's error, like a throw. */
 function paintJSON(json: string) {
-  if (!json || !surface.ctx) return
-  surface.ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-  paint(draw, JSON.parse(json))
+  if (!json || !board.ready) return
+  try {
+    board.replay(JSON.parse(json))
+  } catch (err) {
+    const e = err as Error
+    report(e?.name === "Error" ? "" : (e?.name ?? ""), String(e?.message ?? err), "")
+  }
 }
 
-/** Frame timings (ms): the script building its commands in QuickJS, and painting them. `{ t: "stats" }` asks. */
-const stats = { frames: 0, script: 0, paint: 0, worst: 0 }
-let lastFrame = ""
+/**
+ * Frame timings (ms): the script building its commands in QuickJS, and painting them (ticks of the
+ * animation loop, also those a throttled frame skips). `{ t: "stats" }` asks; it adds the board's counts:
+ * frames drawn, draw calls in the last frame and in the still layer, and how often that layer was drawn.
+ */
+const stats = { ticks: 0, script: 0, paint: 0, worst: 0 }
 
 const tick = () => {
   if (!running || dead) return
-  if (surface.ctx && fns.has("frame")) {
+  if (board.ready && fns.has("frame")) {
     failed = false
     const a = performance.now()
     const json = call("frame", (a - t0) / 1000)
     const b = performance.now()
     paintJSON(json)
     const c = performance.now()
-    stats.frames++
+    stats.ticks++
     stats.script += b - a
     stats.paint += c - b
     stats.worst = Math.max(stats.worst, c - a)
-    lastFrame = json
     if (failed) {
       running = false
       return
@@ -225,14 +231,7 @@ async function handle(m: any) {
     return
   }
   if (m.t === "init" && !kind) {
-    canvas = m.canvas
-    surface.ctx = canvas!.getContext("2d")
-    dpr = m.dpr
-    surface.w = m.w
-    surface.h = m.h
-    canvas!.width = Math.round(m.w * dpr)
-    canvas!.height = Math.round(m.h * dpr)
-    surface.colors = m.colors
+    board.attach(m.canvas, m.w, m.h, m.dpr, m.colors)
     if (await boot("canvas", m.source, m.state)) {
       paintJSON(call("flush"))
       running = true
@@ -248,15 +247,14 @@ async function handle(m: any) {
     if (kind === "canvas") paintJSON(out)
   } else if (kind !== "canvas") return
   else if (m.t === "pointer") paintJSON(call("pointer", JSON.stringify(m.p)))
-  else if (m.t === "resize" && canvas) {
-    surface.w = m.w
-    surface.h = m.h
-    dpr = m.dpr
-    canvas.width = Math.round(m.w * dpr)
-    canvas.height = Math.round(m.h * dpr)
+  else if (m.t === "resize" && board.ready) {
+    board.resize(m.w, m.h, m.dpr)
     call("resize", m.w, m.h)
-  } else if (m.t === "colors") surface.colors = m.colors
-  else if (m.t === "pause") running = false
+  } else if (m.t === "colors") {
+    // a new theme: the still layer and the frame draw again in its colors
+    board.s.colors = m.colors
+    call("resize", board.s.w, board.s.h)
+  } else if (m.t === "pause") running = false
   else if (m.t === "resume" && !running) {
     running = true
     tick()
@@ -266,6 +264,6 @@ async function handle(m: any) {
 self.addEventListener("message", (e: MessageEvent) => {
   const m = e.data
   if (m?.t === "ping") return post({ t: "pong" })
-  if (m?.t === "stats") return post({ t: "stats", ...stats, cmds: lastFrame ? JSON.parse(lastFrame).length : 0 })
+  if (m?.t === "stats") return post({ t: "stats", ...stats, ...board.stats })
   booting = booting.then(() => handle(m)).catch((err) => post({ t: "error", message: String((err as Error)?.message ?? err) }))
 })

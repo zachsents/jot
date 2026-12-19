@@ -676,8 +676,115 @@ registerComponent("file", {
 /** House presets: the tones, then a few more. */
 const PRESETS = ["#e5484d", "#f97316", "#d97706", "#16a34a", "#0b8fb3", "#3a63f0", "#7c3aed", "#db2777", "#18181a"]
 
+/**
+ * Six (or eight) upper-case hex digits, to compare two colors however each is written; null when it isn't hex.
+ * The compiler reads an all-digit word as a number, so `000000` arrives as `0`: it gets its zeros back.
+ */
+function hexKey(v: unknown): string | null {
+  const t = String(v ?? "").trim().replace(/^#/, "")
+  const d = /^\d{1,5}$/.test(t) && t.length !== 3 ? t.padStart(6, "0") : t
+  if (!/^(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(d)) return null
+  return (d.length <= 4 ? [...d].map((c) => c + c).join("") : d).toUpperCase()
+}
+
+/**
+ * `color #c swatches 000000 | FFFFFF | 1E5AC8`: only the presets, eight to a row (`custom` adds the swatch and the
+ * hex field). Its value is a preset as the options list it (`1E5AC8`, `#1e5ac8`), and a typed color is written the
+ * way they are (with `#` or not, upper or lower case).
+ */
+function colorSwatches(r: WebRenderer, n: IRNode, ctx: Ctx) {
+  const listed = (n.options ?? []).filter((o) => !FLAG_WORDS.has(o) && o !== "swatches" && o !== "custom").map((o) => (/^\d{1,5}$/.test(o) && o.length !== 3 ? o.padStart(6, "0") : o))
+  const presets = listed.length ? listed : PRESETS
+  const hexes = presets.filter((p) => hexKey(p))
+  const hash = hexes.some((p) => p.startsWith("#"))
+  const lower = hexes.some((p) => /[a-f]/.test(p)) && !hexes.some((p) => /[A-F]/.test(p))
+  /** a color (the picker writes `#rrggbb`) as the presets list it, or in their spelling when it's none of them */
+  const asListed = (v: unknown) => {
+    const k = hexKey(v)
+    if (!k) return String(v ?? "")
+    return presets.find((p) => hexKey(p) === k) ?? `${hash ? "#" : ""}${lower ? k.toLowerCase() : k}`
+  }
+  const css = (v: string) => (hexKey(v) ? `#${hexKey(v)}` : v)
+  const root = h("ui-color-picker", "jot-color jot-color-swatches")
+  root.id = controlId(r, n, ctx)
+  root.setAttribute("format", "hex")
+  const cur = r.valueOf(n, ctx)
+  const start = typeof cur === "string" || typeof cur === "number" ? asListed(cur) : ""
+  // the compiler's default for an all-digit hex is a number's spelling (`0`): it starts as the options list it
+  if (start && start !== cur) r.seedDefault(n, ctx, start)
+  root.setAttribute("default-value", css(start && hexKey(start) ? start : presets[0]))
+  root.toggleAttribute("data-empty", !hexKey(start))
+  wireStates(r, n, ctx, root, ["disabled", "readonly"])
+  const sws = h("ui-color-picker-swatches", "jot-color-presets")
+  sws.setAttribute("aria-label", "Presets")
+  for (const p of presets) {
+    const it = h("ui-color-picker-swatch-item", "jot-color-preset")
+    it.setAttribute("value", css(p))
+    sws.append(it)
+  }
+  root.append(sws)
+  if (flag(n, "custom")) {
+    const row = h("div", "jot-color-row")
+    const sw = h("ui-color-picker-swatch", `jot-color-swatch ${partClass(n, "swatch")}`)
+    const inp = h("ui-color-picker-input", `jot-color-input ${partClass(n, "input")}`)
+    const native = h("input", "jot-input jot-color-hex")
+    native.setAttribute("aria-label", "Hex")
+    native.spellcheck = false
+    // the presets are written as bare digits (`1E5AC8`), so a hex is typed that way too: it gets its `#` before the
+    // picker reads it. These run before the picker's own listeners (it attaches them once it's connected), and the
+    // input event hands the picker the new text, which it commits on Enter or focus out.
+    const hashed = () => {
+      const t = native.value.trim()
+      if (!/^(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(t)) return
+      native.value = `#${t}`
+      native.dispatchEvent(new Event("input"))
+    }
+    native.addEventListener("keydown", (e) => e.key === "Enter" && hashed())
+    native.addEventListener("focusout", hashed)
+    inp.append(native)
+    row.append(sw, inp)
+    root.append(row)
+  }
+  let committed = start
+  const read = () => String((root as any).value ?? "")
+  const detail = (e: Event) => asListed((e as CustomEvent).detail?.value ?? read())
+  root.addEventListener("valuechange", (e) => {
+    if (r.hasBefore(n)) return
+    root.removeAttribute("data-empty")
+    r.putValue(n, ctx, detail(e))
+  })
+  root.addEventListener("valuecommit", (e) => {
+    const v = detail(e)
+    if (v === committed) return
+    if (!r.hasBefore(n)) {
+      committed = v
+      void r.fire(n, ctx, v)
+      return
+    }
+    void r.fire(n, ctx, v).then((ok) => {
+      if (ok) {
+        committed = v
+        root.removeAttribute("data-empty")
+        r.putValue(n, ctx, v)
+      } else if (hexKey(committed)) (root as any).value = css(committed)
+    })
+  })
+  r.watch(root, () => {
+    const v = r.valueOf(n, ctx)
+    const k = hexKey(v)
+    if (!k) return
+    root.removeAttribute("data-empty")
+    if (k !== hexKey(read())) {
+      ;(root as any).value = `#${k}`
+      committed = asListed(v)
+    }
+  })
+  return { el: labelled(r, n, ctx, root) }
+}
+
 registerComponent("color", {
   build({ n, ctx, r }) {
+    if (flag(n, "swatches")) return colorSwatches(r, n, ctx)
     const root = h("ui-color-picker", "jot-color")
     root.id = controlId(r, n, ctx)
     root.setAttribute("format", "hex")

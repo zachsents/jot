@@ -2,7 +2,7 @@
 // store, the agent channel (!after / ?before events), escaped-block health, and stacks behaviors.
 // It names no component and no behavior: those are modules in ../components and ../traits that register.
 
-import type { IR, IRNode } from "../../../lang/ir"
+import type { Expr, IR, IRNode, Value } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr, lookup, type Scope } from "../../../lang/eval"
 import { TONES } from "../../../lang/vocab"
 import { Store } from "./store"
@@ -50,12 +50,28 @@ export interface EscapeError {
 export type EscapeState = "pending" | "ok" | "error" | "unsupported"
 
 /** One picture from a host's tool: the image, and when it was taken (ms, or an ISO string). */
+/** A widget's metadata for its host (`meta`): drawn nowhere. `settings` are the controls inside it. */
+export interface WidgetMeta {
+  title?: string
+  aspect?: string
+  ratio?: number
+  empty?: string
+  refresh?: string[]
+  size?: string
+  min?: string
+  max?: string
+  grows?: boolean
+  settings: { id: string; type: string; label?: string; options?: string[]; value?: unknown }[]
+}
+
 export interface FeedFrame {
   blob?: Blob
   url?: string
   at?: number | string
   width?: number
   height?: number
+  /** anything else the tool answered (a session): it rides along with an interactive feed's inputs */
+  [field: string]: unknown
 }
 
 export interface RendererHooks {
@@ -67,14 +83,21 @@ export interface RendererHooks {
   emit(ev: AgentEvent): void | Promise<unknown>
   /** `open:`: the host opens another widget in its own window (without it, an `open` event goes out) */
   open?(req: { widget: string; input: Record<string, unknown>; node: string }): void
+  /** `href:` on a press: the host opens that address (a sandboxed frame may not open tabs itself); without it, the
+   *  page opens it as a link would, an http(s) one in a new tab */
+  openUrl?(url: string): void
   /**
    * `feed tool:`: a picture from the host's tool (Switch: `POST /widgets/{app}/{tool}?as=picture&have=<at>`).
    * Resolves a frame (`{ blob }` or `{ url }`, `at` its time), null when nothing changed since `have`; rejects
-   * with the error. A host without it can't feed `tool:` pictures (a `src:` stream needs no host).
+   * with the error (drawn on the picture, not reported as the widget's fault). Other scalar fields of the frame (a
+   * browser view's `session`) go with an `interactive` feed's input calls. A host without it can't feed `tool:`
+   * pictures (a `src:` stream needs no host).
    */
   picture?(req: { tool: string; args: Record<string, unknown>; have?: string; node: string }): Promise<FeedFrame | null> | null
   /** `widget`: the host draws another widget into `el` and returns its cleanup, or returns false when it can't */
   widget?(el: HTMLElement, req: { app: string; name: string; input: Record<string, unknown> }): (() => void) | false
+  /** `meta`: what the host needs to know about the widget (its title, size, refresh events, settings), on each change */
+  meta?(m: WidgetMeta): void
   approve(ev: AgentEvent): Promise<boolean>
   status?(s: { node: string; kind: string; ok: boolean; message?: string }): void
   /** an escaped block failed (or failed again with a new message) */
@@ -97,6 +120,14 @@ const DATA_STATES = ["running", "ringing", "paused", "alert", "needs", "conflict
 
 /** A value as a condition: false, null, 0, "" and an empty list are false. */
 export const truthy = (v: unknown) => (Array.isArray(v) ? v.length > 0 : !!v)
+
+const FOCUSABLE = "button:not(:disabled), a[href], input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])"
+
+/** Focus an element, or the first thing in it that takes focus (a field's input, a key's button). */
+function focusInto(el: HTMLElement) {
+  const t = el.matches(FOCUSABLE) ? el : el.querySelector<HTMLElement>(FOCUSABLE)
+  t?.focus()
+}
 
 /** Rows of a list get ids they keep while they move (an object row without one gets `r<i>`). */
 const withIds = (rows: unknown[]) => rows.map((r, i) => (r && typeof r === "object" && !Array.isArray(r) && !("id" in (r as object)) ? { id: `r${i}`, ...(r as object) } : r))
@@ -149,6 +180,8 @@ export class WebRenderer {
   private seeds = new Map<string, { from: string; value: unknown }>()
   /** tool calls in flight or failed, per element (its key under its item prefix) */
   private calls = new Map<string, { pending: boolean; error?: string }>()
+  /** the widget's metadata for its host, as its `meta` element last said it (`hooks.meta` hears each change) */
+  meta?: WidgetMeta
 
   constructor(
     host: HTMLElement,
@@ -160,8 +193,19 @@ export class WebRenderer {
     this.userStyle = document.createElement("style")
     host.append(this.styleEl, this.userStyle, this.el)
     this.store.subscribe((changed) => this.onStore(changed))
-    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => this.onTheme())
+    matchMedia("(prefers-color-scheme: dark)").addEventListener("change", this.schemeChanged)
+    // `focus:` moves focus only once someone has pressed or typed in the widget: values that settle as it loads (logic
+    // deriving them, the host's data arriving) never take focus from the page
+    const touch = () => (this.used = true)
+    this.el.addEventListener("pointerdown", touch, { capture: true })
+    this.el.addEventListener("keydown", touch, { capture: true })
   }
+
+  /** Whether someone has pressed or typed in the widget yet (`focus:` waits for it). */
+  private used = false
+
+  /** The system's light/dark changed (removed on destroy, so a gone widget never redraws off the page). */
+  private schemeChanged = () => this.onTheme()
 
   // ------------------------------------------------------------------ theme
 
@@ -200,6 +244,7 @@ export class WebRenderer {
   }
 
   destroy() {
+    matchMedia("(prefers-color-scheme: dark)").removeEventListener("change", this.schemeChanged)
     for (const e of this.cache.values()) e.cleanups.forEach((c) => c())
     this.cache.clear()
     this.updaters.clear()
@@ -799,13 +844,22 @@ export class WebRenderer {
       el.toggleAttribute("data-failed", !!call.error)
       if (call.error) el.dataset.error = call.error
     }
-    if (!states.length && !vis) return
+    const focusOn = n.props.focus !== undefined
+    if (!states.length && !vis && !focusOn) return
+    let wasFocus: boolean | undefined
     this.watch(el, () => {
       const scope = this.scope(ctx)
       for (const st of states) el.toggleAttribute(`data-${st}`, truthy(evalValue(n.props[st], scope)))
       if (vis) {
         const show = (n.props.when === undefined || truthy(evalValue(n.props.when, scope))) && (n.props.unless === undefined || !truthy(evalValue(n.props.unless, scope)))
         ;(entry.outer ?? el).classList.toggle("jot-off", !show)
+      }
+      // `focus:` takes focus as its value turns true, after the frame that change draws (a key it enables, a field it
+      // shows); never on the first draw, and only once someone has used the widget, so it never takes focus as it appears
+      if (focusOn) {
+        const now = truthy(evalValue(n.props.focus, scope))
+        if (now && wasFocus === false && this.used) requestAnimationFrame(() => focusInto(entry.outer ?? el))
+        wasFocus = now
       }
     })
   }
@@ -1138,7 +1192,16 @@ export class WebRenderer {
     const scope = this.scope(ctx)
     const v = evalValue(n.props.args, scope)
     let out: Record<string, unknown> = {}
-    if (v && typeof v === "object" && !Array.isArray(v)) out = { ...(v as Record<string, unknown>) }
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      // an object's values may read data too: an expression, or A2UI's `{"@path": "id"}` (the row's, or `/x` the root's)
+      for (const [k, x] of Object.entries(v as Record<string, unknown>)) {
+        const path = x && typeof x === "object" && !Array.isArray(x) && typeof (x as { "@path"?: unknown })["@path"] === "string" ? String((x as { "@path": string })["@path"]) : undefined
+        if (path !== undefined) {
+          const dotted = path.replace(/^\//, "").replace(/\//g, ".")
+          out[k] = path.startsWith("/") ? lookup(scope.state, dotted) : (lookup(scope.item, dotted) ?? lookup(scope.state, dotted))
+        } else out[k] = isExpr(x as Value) ? evalExpr(x as Expr, scope) : x
+      }
+    }
     else if (typeof v === "string" && v.trim()) {
       const s = v.trim().replace(/^\[(.*)\]$/s, "$1")
       if (s.startsWith("{")) {
@@ -1257,7 +1320,11 @@ export class WebRenderer {
     if (Array.isArray(cur) && !Array.isArray(v) && v !== undefined && v !== null) v = [v]
     const field = n.value && n.value.k === "field" ? n.value.name : undefined
     if (field && ctx.update) ctx.update((row) => setIn(row, field, v) as Record<string, unknown>)
-    else if (n.id) this.setState(n.id, v)
+    else if (field && ctx.collection && ctx.itemKey !== undefined) {
+      // a row context without its own update (a table's cells): rewrite that row in its collection
+      const list = (this.store.get(ctx.collection) as unknown[]) ?? []
+      this.store.set(ctx.collection, list.map((r) => (r && typeof r === "object" && String((r as { id?: unknown }).id) === ctx.itemKey ? setIn(r, field, v) : r)))
+    } else if (n.id) this.setState(n.id, v)
     else if (n.value?.k === "state") this.write(n.value.id, v)
   }
 
@@ -1289,8 +1356,10 @@ export class WebRenderer {
     })
     this.watch(el, () => {
       let v = this.valueOf(n, ctx)
-      // a one-value control bound to a list shows its first (the list's shape is kept on write)
-      if (Array.isArray(v) && !Array.isArray(read())) v = v[0]
+      // a one-value control bound to a list shows its first (the list's shape is kept on write); a control
+      // that holds a list itself (checks, a multiple select) reads back a list, or nothing before its first value
+      const shown = read()
+      if (Array.isArray(v) && shown !== undefined && !Array.isArray(shown)) v = v[0]
       if (v !== undefined && !Object.is(read(), v)) write(v)
     })
   }

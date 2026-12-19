@@ -6,6 +6,21 @@ import type { Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { icon } from "../icons"
 
+/** `href:` on a press (a button, a dialog's trigger): opens that address the way a link does, an http(s) one in a new
+ *  tab, as the press happens; never a javascript: one. The address may come from data (`href:^url`). */
+export function openHref(r: WebRenderer, n: IRNode, ctx: Ctx) {
+  if (n.props.href === undefined) return
+  const href = String(evalValue(n.props.href, r.scope(ctx)) ?? "").trim()
+  if (!href || /^javascript:/i.test(href)) return
+  const a = document.createElement("a")
+  a.href = href
+  if (/^https?:/i.test(href)) {
+    a.target = "_blank"
+    a.rel = "noopener noreferrer"
+  }
+  r.hooks.openUrl ? r.hooks.openUrl(a.href) : a.click()
+}
+
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K]
 export function h(tag: string, cls?: string, text?: string): HTMLElement
 export function h(tag: string, cls?: string, text?: string): HTMLElement {

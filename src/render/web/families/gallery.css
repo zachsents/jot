@@ -1,0 +1,70 @@
+/* gallery: a strip that scrolls sideways, or one framed slide with a track to scrub; the viewer is a modal */
+.jot-gallery { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; }
+.jot-gallery-lane { min-width: 0; }
+.jot-gallery[data-mode="strip"] > .jot-gallery-lane {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  padding-bottom: 2px;
+}
+.jot-gallery[data-mode="strip"] .jot-gallery-item { flex: none; width: 280px; scroll-snap-align: start; min-width: 0; }
+.jot-gallery[data-mode="strip"] .jot-gallery-item[data-picture] { width: auto; }
+.jot-gallery[data-mode="strip"] .jot-gallery-item[data-picture] img {
+  display: block;
+  height: 160px;
+  width: auto;
+  min-width: 96px;
+  max-width: 420px;
+  object-fit: cover;
+  border-radius: var(--border-radius-md, 8px);
+  background: var(--surface-2);
+}
+.jot-gallery-item[data-picture] { cursor: zoom-in; border-radius: var(--border-radius-md, 8px); outline-offset: 2px; }
+.jot-gallery-item[data-picture]:focus-visible { outline: 2px solid var(--c-accent); }
+
+.jot-gallery[data-mode="slider"] > .jot-gallery-lane {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--ratio, 4 / 3);
+  background: var(--surface-2);
+  border-radius: var(--border-radius-lg, 10px);
+  overflow: hidden;
+  outline-offset: 2px;
+}
+.jot-gallery[data-mode="slider"] > .jot-gallery-lane:focus-visible { outline: 2px solid var(--c-accent); }
+.jot-gallery[data-mode="slider"] .jot-gallery-item { position: absolute; inset: 0; display: grid; place-items: center; min-width: 0; min-height: 0; overflow: hidden; }
+.jot-gallery[data-mode="slider"] .jot-gallery-item[hidden] { display: none; }
+.jot-gallery[data-mode="slider"] .jot-gallery-item img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; border-radius: 0; display: block; }
+.jot-gallery-track { display: flex; align-items: center; gap: 12px; }
+.jot-gallery-track > ui-slider { flex: 1 1 auto; min-width: 0; }
+.jot-gallery-count { flex: none; min-width: 4.5ch; text-align: end; font: 500 12px var(--sans); font-variant-numeric: tabular-nums; color: var(--fg-3); }
+.jot-gallery[data-empty] > .jot-gallery-lane { min-height: 80px; }
+
+/* the viewer: full screen, the picture whole, its buttons quiet over a dark ground (the same in light and dark) */
+.jot-gallery-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(10 10 12 / 0.94);
+  color: #f4f4f5;
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+.jot-gallery-viewer::backdrop { background: rgb(0 0 0 / 0.6); }
+.jot-gallery-frame { min-height: 0; display: grid; place-items: center; padding: 56px 24px 8px; }
+.jot-gallery-big { max-width: 100%; max-height: 100%; object-fit: contain; display: block; border-radius: 4px; }
+.jot-gallery-bar { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 10px 16px 18px; }
+.jot-gallery-cap { font: 500 13px var(--sans); font-variant-numeric: tabular-nums; color: rgb(244 244 245 / 0.8); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jot-gallery-viewer .jot-btn-icon { color: #f4f4f5; background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.14); box-shadow: none; }
+.jot-gallery-viewer .jot-btn-icon:hover:not(:disabled) { background: rgb(255 255 255 / 0.16); }
+.jot-gallery-viewer .jot-btn-icon:disabled { opacity: 0.35; }
+.jot-gallery-top { position: absolute; top: 12px; right: 12px; z-index: 1; }

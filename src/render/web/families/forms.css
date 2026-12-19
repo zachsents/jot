@@ -14,6 +14,15 @@
   letter-spacing: 0.005em;
 }
 ui-label.jot-label { cursor: default; user-select: none; }
+/* a label above its control (a slider's, a select's, a combobox's, a labelled field's) is the field label too, so every
+   form control's label reads the same; a checkbox's or switch's own words stay body text */
+.jot-labelled:not(.jot-labelled-inline) > .jot-field-label,
+.jot-slider-head > .jot-field-label,
+:is(ui-select-label, ui-combobox-label).jot-field-label {
+  font: 550 12.5px/1.3 var(--sans);
+  color: var(--fg-2);
+  letter-spacing: 0.005em;
+}
 .jot-flabel[data-required]::after { content: "*"; color: var(--c-danger); margin-left: 1px; }
 .jot-flabel[data-disabled] { opacity: 0.55; }
 .jot-fdesc { font-size: 12px; line-height: 1.4; color: var(--fg-3); }
@@ -359,6 +368,13 @@ ui-color-picker.jot-color { display: flex; flex-direction: column; gap: 10px; wi
 .jot-color-preset > button[aria-selected="true"] { box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14), 0 0 0 2px var(--surface), 0 0 0 3.5px var(--fg-2); }
 .jot-color-preset > button:focus-visible { box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--c-accent); }
 .jot-color[data-disabled] { opacity: 0.55; pointer-events: none; }
+/* `swatches`: only the presets, eight to a row, as squares (`custom` adds the swatch and the hex field under them) */
+.jot-color-swatches .jot-color-presets { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px 4px; justify-items: center; }
+.jot-color-swatches .jot-color-preset > button { width: 24px; height: 24px; border-radius: 6px; }
+.jot-color-swatches .jot-color-swatch { width: 28px; height: 28px; border-radius: 7px; }
+.jot-color-swatches .jot-input.jot-color-hex { height: 28px; text-transform: uppercase; }
+/* no value yet (none of the presets): none is ringed */
+.jot-color-swatches[data-empty] .jot-color-preset > button[aria-selected="true"] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--fg) 16%, transparent); }
 
 /* ---------------------------------------------------------------- cropper */
 .jot-crop-field { aspect-ratio: auto !important; display: flex; flex-direction: column; gap: 6px; width: 100%; }
@@ -422,6 +438,10 @@ ui-field-set.jot-fieldset-root { display: contents; }
 .jot-legend { padding: 0; font: 620 13.5px/1.3 var(--sans); color: var(--fg); letter-spacing: -0.003em; }
 .jot-legend[data-disabled], .jot-fieldset[data-disabled] .jot-fdesc { opacity: 0.55; }
 .jot-field-group { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; min-width: 0; }
+/* a fieldset that only locks or groups (no legend shown, no description) adds no space above its controls, and in a
+   row it's as wide as they are, so it can wrap one control in place */
+.jot-legend.jot-sr + .jot-field-group { margin-top: 0; }
+:is(.jot-row, .jot-wrap) > .jot-fieldset-root > .jot-fieldset { width: auto; flex: 0 1 auto; }
 .jot-field-group.jot-field-grid { display: grid; grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); }
 
 /* ---------------------------------------------------------------- radio and checkbox groups */

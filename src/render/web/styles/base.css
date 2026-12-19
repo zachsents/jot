@@ -193,7 +193,8 @@
   color: var(--fg);
   display: flex;
   flex-direction: column;
-  align-items: center;
+  /* centered, but a child wider than the widget starts at its left edge, so all of it can be scrolled to */
+  align-items: safe center;
   gap: 16px;
   width: 100%;
   -webkit-font-smoothing: antialiased;
@@ -304,6 +305,36 @@
   gap: var(--gap, 8px);
   padding: var(--pady, var(--pad, 0)) var(--padx, var(--pad, 0));
 }
+/* `grid min:` / `divided`: measured columns (layout.ts flowGrid marks each cell); a short last row's cells
+   share its width; the hairlines fall only between cells */
+.jot-grid.jot-grid-flow { display: flex; flex-wrap: wrap; --g: var(--gap, 8px); }
+.jot-grid-flow > * { flex: 1 1 calc((100% - (var(--cols, 1) - 1) * var(--g)) / var(--cols, 1) - 0.1px); min-width: 0; box-sizing: border-box; }
+.jot-grid-flow[data-divided] { --g: 0px; gap: 0; }
+.jot-grid-flow[data-divided] > * { padding: 8px 14px; }
+.jot-grid-flow[data-divided] > [data-row-start] { padding-left: 0; }
+.jot-grid-flow[data-divided] > [data-row-end] { padding-right: 0; }
+.jot-grid-flow[data-divided] > [data-first-row] { padding-top: 0; }
+.jot-grid-flow[data-divided] > [data-last-row] { padding-bottom: 0; }
+.jot-grid-flow[data-divided] > :not([data-row-end]) { border-right: var(--line-w) solid var(--line); }
+.jot-grid-flow[data-divided] > :not([data-last-row]) { border-bottom: var(--line-w) solid var(--line); }
+/* the hairlines are the cells' edges: a stat drops its own tile there */
+.jot-grid-flow[data-divided] > .jot-stat { background: none; border-top: 0; border-left: 0; border-radius: 0; box-shadow: none; }
+.jot-grid-flow[data-divided] > .jot-stat[data-row-end] { border-right: 0; }
+.jot-grid-flow[data-divided] > .jot-stat[data-last-row] { border-bottom: 0; }
+.jot-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--gap, 6px);
+  min-width: 0;
+  padding: var(--pady, var(--pad, 0)) var(--padx, var(--pad, 0));
+}
+.jot-wrap[data-align="end"] { justify-content: flex-end; }
+.jot-wrap[data-align="center"] { justify-content: center; }
+.jot-wrap[data-align="between"] { justify-content: space-between; }
+/* children layered, the last on top */
+.jot-stack { display: grid; min-width: 0; padding: var(--pady, var(--pad, 0)) var(--padx, var(--pad, 0)); }
+.jot-stack > * { grid-area: 1 / 1; min-width: 0; }
 .jot-spacer { flex: 1 1 auto; }
 .jot-divider { border: 0; border-top: var(--line-w) solid var(--line); margin: 2px 0; width: 100%; }
 
@@ -353,6 +384,8 @@
 .jot-image { max-width: 100%; border-radius: var(--border-radius-lg, 10px); display: block; }
 /* no src (its error goes to the agent): a quiet placeholder instead of a broken image */
 .jot-image[data-missing] { min-height: 80px; width: 100%; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); }
+/* a picture that didn't load: its box, empty */
+.jot-image[data-broken] { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line); min-height: 24px; min-width: 24px; }
 .jot-stat {
   display: flex;
   flex-direction: column;
@@ -366,6 +399,10 @@
 .jot-stat-label { font-size: 11.5px; color: var(--fg-3); }
 .jot-stat-value { font-size: 18px; font-weight: 620; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
 .jot-link { color: var(--c-accent-ink); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: var(--c-accent-line); }
+/* a link around its children (a picture you press): a block, no underline, a focus ring around all of it */
+.jot-link.jot-link-box { display: block; color: inherit; text-decoration: none; border-radius: var(--border-radius-lg, 10px); outline-offset: 2px; min-width: 0; }
+.jot-link.jot-link-box:focus-visible { outline: 2px solid var(--c-accent); }
+.jot-link.jot-link-box:hover :is(img, .jot-image) { filter: brightness(1.04); }
 /* inline Markdown in text: the marks, and a `- ` / `1. ` line as a list item with a hanging indent */
 .jot-md-strong { font-weight: 650; }
 .jot-md-del { text-decoration: line-through; text-decoration-color: currentColor; opacity: 0.75; }
@@ -400,6 +437,21 @@
   transition: background 120ms, box-shadow 120ms, transform 60ms;
 }
 .jot-btn[style*="--radius"] { border-radius: var(--radius); }
+/* children as its face: they lay out inside it (a picture, a line or two), the button keeps its press and focus */
+.jot-btn.jot-btn-face { height: auto; padding: 0; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-start; text-align: start; white-space: normal; font: inherit; overflow: hidden; }
+.jot-btn.jot-btn-face[data-variant="ghost"] { background: none; border-color: transparent; box-shadow: none; }
+/* confirm: the first press relabels it for 3 s; the second fires */
+.jot-btn .jot-btn-confirm { display: none; }
+.jot-btn[data-confirming] .jot-btn-confirm { display: inline; }
+.jot-btn[data-confirming] > :not(.jot-btn-confirm) { display: none; }
+.jot-btn[data-confirming] { --b-bg-a: color-mix(in oklab, var(--c-danger-fill) 93%, white); --b-bg-b: var(--c-danger-fill); --b-fg: var(--c-danger-fill-ink); --b-line: color-mix(in oklab, var(--c-danger-fill) 80%, black); }
+/* a control that calls a tool: its failure in words under it */
+/* a button whose call failed: a red ring and red ink (why is in its tooltip or title) */
+.jot-btn[data-failed] { box-shadow: inset 0 0 0 1px var(--c-danger), 0 1px 2px rgb(0 0 0 / 0.08); color: var(--c-danger-ink); }
+.jot-field-error { display: block; flex-basis: 100%; font-size: 12px; line-height: 16px; color: var(--c-danger-ink); }
+.jot-field-error[hidden] { display: none; }
+.jot-field:has(> .jot-field-error:not([hidden])) { flex-wrap: wrap; row-gap: 2px; }
+.jot-input-entry { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .jot-btn:is(:disabled, [aria-disabled="true"]) { opacity: 0.5; cursor: default; }
 .jot-btn:hover { --b-bg-b: var(--b-bg-a); }
 .jot-btn:active, .jot-btn[data-pressed] {
@@ -594,6 +646,10 @@ ui-segmented-control.jot-segmented ui-segmented-control-item:focus-visible { out
 .jot-select-field { display: inline-flex; min-width: 0; }
 ui-select.jot-select { display: inline-flex; align-items: center; gap: 8px; }
 .jot-select-btn { gap: 8px; justify-content: space-between; min-width: 110px; }
+/* a select that grows or spans its line (`grow`, `w:full`): its key fills the space, not only its words */
+.jot-select-fill { display: flex; }
+.jot-select-fill > ui-select.jot-select, .jot-select-fill ui-select-trigger { display: flex; flex: 1 1 auto; min-width: 0; }
+.jot-select-fill .jot-select-btn { flex: 1 1 auto; min-width: 0; }
 .jot-popup, ui-select-content, ui-popover-content, ui-menu-content {
   z-index: 40;
   min-width: max(var(--anchor-width, 0px), 160px);
@@ -859,3 +915,28 @@ ui-tabs.jot-tabs[style*="--radius"] > ui-tabs-list > ui-tabs-indicator {
   background: linear-gradient(var(--btn-grad-a), var(--btn-grad-b));
   box-shadow: inset 0 1px 0 var(--btn-hi), 0 1px 2px rgb(0 0 0 / 0.14), 0 0 0 0.5px var(--line-strong);
 }
+
+/* ==== meter and progress: head, cells, levels, alert, live (status task, controls.ts) ==== */
+/* the head above the bar (Switch's vitals): a red triangle while alerting, the name, the figure at its end,
+   its unit smaller and quieter */
+.jot-meter-head { display: flex; align-items: baseline; gap: 6px; min-width: 0; min-height: 20px; }
+.jot-meter-warn { display: none; flex: none; align-self: center; font-size: 14px; }
+:is(.jot-meter-field, .jot-progress-field)[data-alert] .jot-meter-warn { display: inline-flex; }
+.jot-meter-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 20px; color: var(--fg-2); }
+.jot-meter-figure { flex: none; margin-inline-start: auto; font: 600 15px/20px var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--fg); }
+.jot-meter-unit { margin-inline-start: 0.2em; font-size: 0.72em; font-weight: 500; color: var(--fg-2); }
+/* cells (`segments:N`): hard edges, a small gap, lit in ink (or the tone), red while alerting */
+.jot-meter-cells { display: grid; grid-template-columns: repeat(var(--segments, 20), minmax(0, 1fr)); gap: 2px; height: 8px; }
+.jot-meter-cell { background: var(--line-strong); }
+.jot-meter-cell[data-lit] { background: var(--tone, var(--fg)); }
+.jot-meter-field[data-alert] .jot-meter-cell[data-lit] { background: var(--c-danger); }
+:is(.jot-meter-field, .jot-progress-field)[data-alert] :is(ui-meter-indicator, ui-progress-indicator) {
+  background: linear-gradient(color-mix(in oklab, var(--c-danger) 80%, white), var(--c-danger));
+}
+/* live progress glides between its once-a-second redraws while it runs */
+.jot-progress-field[data-live][data-running] ui-progress-indicator { transition: width 1s linear; }
+/* a labelled segmented control: its label above it */
+.jot-labelled { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.jot-labelled-inline { flex-direction: row; align-items: center; gap: 10px; }
+/* an icon whose name came empty draws nothing and takes no space */
+.jot-icon-wrap:empty { display: none; }

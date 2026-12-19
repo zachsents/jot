@@ -118,9 +118,10 @@ export function componentReporter(r: WebRenderer, n: IRNode, ctx: Ctx, cleanups:
 /**
  * A component error about a value that may still arrive (an image's `src:#art` that the logic sets once it
  * starts): `fail` waits `ms` and goes out only if nothing cleared it meanwhile; `now` reports at once (a value
- * the source spells out, which nothing will fill). A pending failure isn't restarted by a later `fail`.
+ * the source spells out, which nothing will fill). A pending failure isn't restarted by a later `fail`; `skip`
+ * holds one back while the element isn't drawn.
  */
-export function deferredReporter(rep: ReturnType<typeof componentReporter> | null, cleanups: (() => void)[], ms = 2500) {
+export function deferredReporter(rep: ReturnType<typeof componentReporter> | null, cleanups: (() => void)[], ms = 2500, skip?: () => boolean) {
   let timer: ReturnType<typeof setTimeout> | undefined
   const stop = () => {
     clearTimeout(timer)
@@ -137,7 +138,8 @@ export function deferredReporter(rep: ReturnType<typeof componentReporter> | nul
       if (timer) return
       timer = setTimeout(() => {
         timer = undefined
-        rep.fail(message)
+        // nothing to say about what isn't drawn (`when:` has it off): the next change asks again
+        if (!skip?.()) rep.fail(message)
       }, ms)
     },
     clear() {
@@ -174,13 +176,38 @@ registerComponent("shader", {
   },
 })
 
+/** A width-to-height ratio: `1`, `1.5`, `16/9`, `[4/3]`, `"4:3"`. */
+function ratioOf(v: unknown): number | undefined {
+  if (typeof v === "number") return v > 0 && Number.isFinite(v) ? v : undefined
+  if (typeof v !== "string") return undefined
+  const m = /^\[?\s*([\d.]+)\s*(?:[/:]\s*([\d.]+))?\s*\]?$/.exec(v)
+  const x = m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : NaN
+  return Number.isFinite(x) && x > 0 ? x : undefined
+}
+
 registerComponent("canvas", {
   build({ n, ctx, r, cleanups }) {
     const { el } = frame(n, 240)
+    // `ratio:1` (or `aspect:1`): the height follows the width, so it fills a square cell; with `h:` too, that
+    // height is the most it takes (narrower then, centered)
+    const ratio = ratioOf(evalValue(n.props.ratio, r.scope(ctx))) ?? ratioOf(n.style.base.aspect)
+    if (ratio) {
+      cleanups.push(r.claimStyle(el, ["height"])) // the height is the ratio's, not the `h:` token's
+      el.style.height = "auto"
+      el.style.aspectRatio = String(ratio)
+      const h = n.style.base.h
+      if (h !== undefined) {
+        el.style.maxWidth = `calc(${arbitrary(h)} * ${ratio})`
+        el.style.marginInline = "auto"
+      }
+    }
     if (!n.escape?.complete) {
       el.append(n.escape ? streamingCode(n) : document.createElement("div"))
       return { el }
     }
+    // a running canvas has no plate of its own: what the script doesn't paint shows what's behind it
+    el.style.background = "transparent"
+    el.style.boxShadow = "none"
     const rep = reporter(r, n, el, cleanups)
     const c = document.createElement("canvas")
     c.className = "jot-canvas-el"

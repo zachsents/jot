@@ -1,0 +1,109 @@
+/* The house status line, its marks and its times (families/status.ts). Colors are the house tones, so they
+   follow the host's theme: running orange (warning), needs you and ringing the accent, stop and warn red,
+   conflict amber, done green. Sizes follow the text (a mark is 1em). */
+
+/* ---------------------------------------------------------------- marks */
+
+.jot-mark { display: inline-flex; align-items: center; gap: 0.3em; flex: none; line-height: 1; vertical-align: -0.14em; }
+/* nothing to show takes no space (not even a flex gap) */
+.jot-mark:empty { display: none; }
+.jot-glyph { display: inline-flex; flex: none; color: var(--glyph, currentColor); }
+.jot-glyph > svg { display: block; width: 1em; height: 1em; overflow: visible; }
+.jot-glyph-running { --glyph: var(--c-warning); }
+.jot-glyph-needs, .jot-glyph-ringing { --glyph: var(--c-accent); }
+.jot-glyph-stop, .jot-glyph-warn { --glyph: var(--c-danger); }
+.jot-glyph-conflict { --glyph: var(--c-warning); }
+.jot-glyph-done { --glyph: var(--c-positive); }
+/* `mark ^mark tone:muted` inks every glyph in its tone */
+.jot-mark[data-tone] .jot-glyph { --glyph: var(--tone); }
+/* the tooltip around a glyph adds no box of its own */
+ui-tooltip.jot-glyph-tip, ui-tooltip.jot-glyph-tip > ui-tooltip-trigger { display: contents; }
+
+/* the runner: eight poses, one shown at a time, every runner in step with the clock (--phase) */
+.jot-glyph-running g[data-k] {
+  visibility: hidden;
+  animation: jot-run 1s steps(1, end) infinite;
+  animation-delay: calc(var(--k) * 125ms - var(--phase, 0ms));
+}
+@keyframes jot-run {
+  0% { visibility: visible; }
+  12.5%, 100% { visibility: hidden; }
+}
+/* the bell rocks on its crown, then rests */
+.jot-glyph-ringing > svg { transform-box: view-box; transform-origin: 50% 10%; animation: jot-ring 1.8s ease-in-out infinite; }
+@keyframes jot-ring {
+  0%, 36%, 100% { rotate: 0deg; }
+  4% { rotate: 15deg; }
+  10% { rotate: -13deg; }
+  16% { rotate: 9deg; }
+  22% { rotate: -6deg; }
+  28% { rotate: 3deg; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jot-glyph-running g[data-k] { animation: none; }
+  .jot-glyph-running g[data-k="1"] { visibility: visible; }
+  .jot-glyph-ringing > svg { animation: none; }
+}
+
+/* ---------------------------------------------------------------- timer */
+
+.jot-timer { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jot-timer[hidden] { display: none; }
+
+/* ---------------------------------------------------------------- status */
+
+.jot-status { display: flex; flex-direction: column; min-width: 0; }
+/* one line: the label and its detail, then the figures at the end; the detail gives way first, then the
+   label; at a narrow width the figures wrap under it */
+.jot-status-line {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 28px;
+  padding: 4px 0;
+  font-size: 13.5px;
+  line-height: 20px;
+  color: var(--fg);
+  text-decoration: none;
+  border-radius: var(--border-radius-xs, 4px);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jot-status-main { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.jot-status-label { flex: 0 1 auto; min-width: 0; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* the detail sizes from zero: it takes what the label leaves, never pushing the figures off the line */
+.jot-status-detail { flex: 1 1 0; width: 0; min-width: 0; font-size: 12.5px; color: var(--fg-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.jot-status-alerting .jot-status-detail { color: var(--c-danger-ink); }
+.jot-status-end { flex: none; margin-inline-start: auto; display: flex; align-items: baseline; gap: 12px; font-size: 12px; color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jot-status-end[hidden] { display: none; }
+/* the progress rule along the foot */
+.jot-status-rule {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: calc(var(--p, 0) * 100%);
+  border-radius: 1px;
+  background: var(--tone, var(--c-accent));
+  transition: width 300ms ease;
+}
+.jot-status-alerting .jot-status-rule { background: var(--c-danger); }
+.jot-status-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* a link line: lit under the pointer (a little past its text), a ring on keyboard focus */
+a.jot-status-line[href] { cursor: pointer; }
+a.jot-status-line[href]:hover { background: var(--surface-3); box-shadow: 0 0 0 4px var(--surface-3); }
+a.jot-status-line[href]:active { background: color-mix(in oklab, var(--surface-3) 80%, var(--fg)); box-shadow: 0 0 0 4px color-mix(in oklab, var(--surface-3) 80%, var(--fg)); }
+.jot-status-line:focus-visible { box-shadow: 0 0 0 4px var(--surface), 0 0 0 6px var(--color-ring-primary, color-mix(in oklab, var(--c-accent) 70%, transparent)); }
+ui-tooltip.jot-status-tip, ui-tooltip.jot-status-tip > ui-tooltip-trigger { display: contents; }
+.jot-status-note { max-width: min(320px, calc(100vw - 24px)); white-space: normal; line-height: 1.4; }
+/* children: cells under the line, side by side, wrapping when one would be narrower than `min:` (72px) */
+.jot-status-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--cell-min, 72px), 100%), 1fr));
+  gap: 8px 12px;
+  padding: 2px 0 6px;
+  min-width: 0;
+}
+.jot-status-cells:empty { display: none; }

@@ -826,23 +826,133 @@ export function vegaFormat(spec: unknown): { format?: string; expr?: (v: string)
   return {}
 }
 
+/** A list from a prop: a list from data, or one written out (`ticks:[0,50,100]`, `ticks:0,50,100`, `labels:[Mon,Tue]`). */
+function listOf(v: unknown): unknown[] | undefined {
+  if (Array.isArray(v)) return v
+  if (v === undefined || v === null || v === "" || v === false || v === true) return undefined
+  if (typeof v !== "string") return [v]
+  const s = v.trim()
+  const inner = s.startsWith("[") && s.endsWith("]") ? s.slice(1, -1) : s
+  try {
+    const j = JSON.parse(`[${inner}]`)
+    if (Array.isArray(j)) return j
+  } catch {}
+  return inner.split(",").map((p) => {
+    const t = p.trim().replace(/^(["'])(.*)\1$/, "$2")
+    return t === "null" ? null : t !== "" && Number.isFinite(Number(t)) ? Number(t) : t
+  })
+}
+
+const finite = (v: unknown): number | undefined => {
+  const x = typeof v === "number" ? v : typeof v === "string" && v.trim() ? Number(v) : NaN
+  return Number.isFinite(x) ? x : undefined
+}
+
+/** `series:` is wide data (from data, or a list written out); a bare word names the field that colors the series (`series:source`). */
+function isWide(n: IRNode) {
+  const v = n.props.series
+  return isExpr(v) ? v.k !== "str" : typeof v === "string" && v.trim().startsWith("[")
+}
+
+/**
+ * Wide data as long rows: `labels:` (the x of each value) and `series:` (`[{name, values}]`, a list of lists, one
+ * list of numbers, or `{name: values}`), one row per label per series in their order. A missing or null value
+ * stays null, so a line breaks there.
+ */
+function wideRows(labels: unknown[] | undefined, series: unknown, names: { x: string; y: string; color: string }): { rows: Row[]; count: number } {
+  const one = (s: unknown, i: number): { name: string; values: unknown[] } | undefined => {
+    if (Array.isArray(s)) return { name: `Series ${i + 1}`, values: s }
+    if (!s || typeof s !== "object") return undefined
+    const o = s as Row
+    const values = Array.isArray(o.values) ? o.values : Array.isArray(o.data) ? o.data : (listOf(o.values) ?? [])
+    return { name: String(o.name ?? o.label ?? o.title ?? `Series ${i + 1}`), values }
+  }
+  let list: { name: string; values: unknown[] }[] = []
+  if (typeof series === "string") series = listOf(series)
+  if (Array.isArray(series)) {
+    if (series.every((v) => v === null || typeof v !== "object")) list = [{ name: "", values: series }]
+    else list = series.map(one).filter((x): x is { name: string; values: unknown[] } => !!x)
+  } else if (series && typeof series === "object") {
+    const o = series as Row
+    list = "values" in o ? [one(o, 0)!] : Object.entries(o).map(([name, values]) => ({ name, values: Array.isArray(values) ? values : [] }))
+  }
+  const len = Math.max(labels?.length ?? 0, ...list.map((s) => s.values.length))
+  const rows: Row[] = []
+  for (const s of list)
+    for (let i = 0; i < len; i++) {
+      const raw = s.values[i]
+      rows.push({ [names.x]: labels?.[i] ?? i + 1, [names.y]: raw === null || raw === undefined || raw === "" ? null : (finite(raw) ?? null), [names.color]: s.name })
+    }
+  return { rows, count: list.length }
+}
+
+/** What a chart reads from its props as it draws (any of them may come from data: `max:@cap`, `limit:^cap`). */
+export interface ChartLive {
+  highlight?: unknown
+  fmt?: unknown
+  prefix?: string
+  suffix?: string
+  /** the y top */
+  max?: number
+  /** a red rule at this value */
+  limit?: number
+  /** numbers: the y values to mark; words: what to write under each x label, in order ("" for nothing) */
+  ticks?: unknown[]
+  bins?: number
+  horizontal?: boolean
+  /** wide data (`labels:` + `series:`) as long rows: the fields made for them (no color when there's one series; `named` when that one has a name, for the tooltip) */
+  wide?: { x: string; y: string; color?: string; named?: boolean }
+}
+
+/** A round step for `raw`: 1, 2, 2.5, 5 or 10 times a power of ten, the first at least `raw` (Switch's round_step). */
+function roundStep(raw: number): number {
+  const power = 10 ** Math.floor(Math.log10(raw))
+  return ([1, 2, 2.5, 5, 10].find((f) => f * power >= raw * (1 - 1e-9)) ?? 10) * power
+}
+
+/** `bins:` as a count, the way Switch bins: a round step from the spread over the count, the first bin starting on a
+ *  multiple of it, the step grown until that many bins reach the largest value. Exactly that many bins, empty ones too. */
+function binsOf(values: number[], count: number): { step: number; extent: [number, number] } | { maxbins: number } {
+  if (!values.length) return { maxbins: count }
+  const min = Math.min(...values)
+  const max = Math.max(...values)
+  if (min === max) return { step: 1, extent: [min - 0.5, max + 0.5] }
+  let step = roundStep((max - min) / count)
+  let lo = Math.floor(min / step) * step
+  while (lo + count * step < max) {
+    step = roundStep(step * (1 + 1e-6))
+    lo = Math.floor(min / step) * step
+  }
+  return { step, extent: [lo, lo + count * step] }
+}
+
 /** Build a Vega-Lite spec from a chart line. Returns the spec, or a message naming what's missing. */
-export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Record<string, string>, height: number, live: { highlight?: unknown } = {}): { spec?: any; values?: Row[]; missing?: string } {
+export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Record<string, string>, height: number, live: ChartLive = {}): { spec?: any; values?: Row[]; missing?: string } {
   const opts = new Set(n.options ?? [])
   const toneName = typeof n.style.base.tone === "string" && TONES.includes(n.style.base.tone) ? n.style.base.tone : "accent"
   const tone = colors[toneName] || colors.accent || "#3a63f0"
-  const fields = Object.keys(rows[0] ?? {})
-  const has = (f?: string) => !!f && rows.some((r) => r && f in r)
-  let x = fieldProp(n, "x")
-  let y = fieldProp(n, "y") ?? fieldProp(n, "value")
-  let color = fieldProp(n, "color") ?? fieldProp(n, "series")
+  // rows that aren't objects (a list of words read as rows) have no fields: they never throw, they're just missing
+  const fields = rows[0] !== null && typeof rows[0] === "object" ? Object.keys(rows[0]) : []
+  const has = (f?: string) => !!f && rows.some((r) => r !== null && typeof r === "object" && f in r)
+  const wide = live.wide
+  let x = wide ? wide.x : fieldProp(n, "x")
+  let y = wide ? wide.y : (fieldProp(n, "y") ?? fieldProp(n, "value"))
+  let color = wide ? wide.color : (fieldProp(n, "color") ?? fieldProp(n, "series"))
   // `color:danger` is a tone, not a field
   let fixed = tone
+  const toneWord = fieldProp(n, "color")
+  if (wide && toneWord && TONES.includes(toneWord)) fixed = colors[toneWord] || tone
   if (color && !has(color) && TONES.includes(color)) {
     fixed = colors[color] || tone
     color = undefined
   }
-  const need = (label: string, f?: string) => (f && !has(f) ? `${type}: no field "${f}" for ${label} (the rows have: ${fields.filter((k) => k !== "id").join(", ")})` : undefined)
+  // `prefix:` and `suffix:` around every value shown: axis labels, value labels, tooltips
+  const pre = live.prefix ?? ""
+  const suf = live.suffix ?? ""
+  const q = JSON.stringify
+  const affix = (e: string) => `${pre ? `${q(pre)} + ` : ""}${e}${suf ? ` + ${q(suf)}` : ""}`
+  const rowFields = fields.filter((k) => k !== "id")
+  const need = (label: string, f?: string) => (f && !has(f) ? `${type}: no field "${f}" for ${label} (${rowFields.length ? `the rows have: ${rowFields.join(", ")}` : "the rows have no fields"})` : undefined)
   const desc = `${CHART_NAMES[type]}${y ? ` of ${y}` : ""}${x ? ` by ${x}` : ""}`
   const base: any = { description: desc, height: Math.max(40, height - 4) }
   const legend = { orient: "top", title: null, direction: "horizontal" }
@@ -860,7 +970,8 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
       if (miss) return { missing: miss }
       if (!x || !y) return { missing: `${type}: name the fields, like \`${type} @rows x:month y:sales\`` }
       const xt = vegaType(rows, x)
-      const horizontal = type === "bars" && opts.has("horizontal")
+      // `horizontal` is a flag every element takes, so it arrives as a prop
+      const horizontal = type === "bars" && (live.horizontal ?? (opts.has("horizontal") || n.props.horizontal === true))
       const stack = opts.has("stack")
       const cat: any = { field: x, title: null, sort: null }
       if (type === "bars") cat.type = xt === "temporal" ? "ordinal" : xt === "quantitative" ? "ordinal" : "nominal"
@@ -869,16 +980,35 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
       if (type === "bars" || cat.type !== "quantitative") cat.axis = { labelAngle: 0, labelOverlap: true, ...(cat.timeUnit ? { format: cat.timeUnit === "yearmonth" ? "%b %Y" : "%b %d" } : {}) }
       if (cat.type === "temporal") cat.axis = { labelOverlap: true, format: "%b %-d", grid: false, tickCount: 6 }
       if (cat.type === "quantitative") {
-        cat.title = title(x)
+        cat.title = wide && !fieldProp(n, "x") ? null : title(x)
         cat.scale = { zero: false, nice: true }
         // whole-number x (run 1..8, a year) ticks on whole numbers only
         if (rows.every((r) => Number.isInteger(r?.[x!]))) cat.axis = { tickMinStep: 1, format: "d" }
       }
-      const vf = vegaFormat(n.props.fmt)
-      const val: any = { field: y, type: "quantitative", title: title(y), axis: { tickCount: 5, labelOverlap: true, ...(vf.format ? { format: vf.format } : {}), ...(vf.expr ? { labelExpr: vf.expr("datum.value") } : {}) } }
+      const vf = vegaFormat(live.fmt !== undefined ? live.fmt : n.props.fmt)
+      // the y values to mark (`ticks:[0,50,100]`), or the words to write under the x labels (`ticks:["","Mon",""]`)
+      const ticks = live.ticks ?? []
+      const yTicks = ticks.filter((t): t is number => typeof t === "number" && Number.isFinite(t))
+      const xWords = ticks.length && ticks.every((t) => typeof t === "string" || t === null) ? ticks.map((t) => String(t ?? "")) : undefined
+      const axis: any = { tickCount: 5, labelOverlap: true, ...(vf.format ? { format: vf.format } : {}) }
+      if (vf.expr) axis.labelExpr = affix(`(${vf.expr("datum.value")})`)
+      else if (pre || suf) axis.labelExpr = affix("datum.label")
+      if (yTicks.length) {
+        delete axis.tickCount
+        axis.values = yTicks
+      }
+      const yTitle = wide && !fieldProp(n, "y") ? null : title(y)
+      const val: any = { field: y, type: "quantitative", title: yTitle, axis }
+      if (xWords && (cat.type === "nominal" || cat.type === "ordinal") && !cat.timeUnit) {
+        const labels = [...new Set(rows.map((r) => r?.[x!]))]
+        cat.axis = { ...(cat.axis ?? {}), values: labels.filter((_, i) => xWords[i]), labelExpr: `${q(labels.map((_, i) => xWords[i] ?? ""))}[indexof(${q(labels.map(String))}, datum.label)]` }
+      }
       const enc: any = horizontal ? { y: cat, x: val } : { x: cat, y: val }
       if (colorEnc) enc.color = colorEnc
-      enc.tooltip = [{ field: x, type: cat.type, ...(cat.timeUnit ? { timeUnit: cat.timeUnit } : {}) }, vf.expr ? { field: "__fmt", title: title(y) } : { field: y, type: "quantitative", format: vf.format ?? "," }, ...(color ? [{ field: color }] : [])]
+      // a value as shown (its format, prefix and suffix), for tooltips and labels
+      const custom = !!(vf.expr || pre || suf)
+      const shownAs = (v: string) => `isValid(${v}) ? ${affix(vf.expr ? `(${vf.expr(v)})` : `format(${v}, ${q(vf.format ?? ",")})`)} : ''`
+      enc.tooltip = [{ field: x, type: cat.type, ...(cat.timeUnit ? { timeUnit: cat.timeUnit } : {}), ...(wide && !fieldProp(n, "x") ? { title: "Label" } : {}) }, custom ? { field: "__fmt", title: yTitle ?? "Value" } : { field: y, type: "quantitative", format: vf.format ?? ",", ...(yTitle ? {} : { title: "Value" }) }, ...(color ? [{ field: color, ...(wide ? { title: "Series" } : {}) }] : wide?.named ? [{ field: "series", title: "Series" }] : [])]
       let mark: any
       if (type === "bars") {
         mark = { type: "bar", cornerRadiusEnd: 3, ...(colorEnc ? {} : { color: fixed }) }
@@ -886,10 +1016,11 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
         if (colorEnc && stack) val.stack = "zero"
         cat.scale = { paddingInner: colorEnc && !stack ? 0.25 : 0.3, paddingOuter: 0.15 }
       } else if (type === "lines") {
-        mark = { type: "line", interpolate: "monotone", strokeWidth: 2, point: rows.length <= 40 ? { filled: true, size: 28 } : false, ...(colorEnc ? {} : { color: fixed }) }
+        mark = { type: "line", interpolate: "monotone", strokeWidth: 2, point: rows.length <= 40 ? { filled: true, size: 28, ...(colorEnc ? {} : { color: fixed }) } : false, ...(colorEnc ? {} : { color: fixed }) }
         val.scale = { zero: false }
       } else if (type === "area") {
-        mark = { type: "area", interpolate: "monotone", line: { strokeWidth: 2 }, fillOpacity: stack ? 0.55 : 0.18, ...(colorEnc ? {} : { color: fixed }) }
+        // the line along its top takes the area's own color (Vega-Lite's overlay doesn't)
+        mark = { type: "area", interpolate: "monotone", line: { strokeWidth: 2, ...(colorEnc ? {} : { color: fixed }) }, fillOpacity: stack ? 0.55 : 0.18, ...(colorEnc ? {} : { color: fixed }) }
         val.stack = stack ? "zero" : null
       } else {
         mark = { type: "point", filled: true, opacity: 0.75, size: 48, ...(colorEnc ? {} : { color: fixed }) }
@@ -897,17 +1028,64 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
         const size = fieldProp(n, "size")
         if (size) enc.size = { field: size, type: "quantitative", legend: null, scale: { range: [16, 360] } }
       }
+      // a missing value (null) breaks a line or an area there, and its label keeps its place on the axis
+      if (type !== "scatter") mark.invalid = "break-paths-show-domains"
+      // `max:` is the top; `ticks:` and `limit:` past the values stretch the scale to show them
+      const ys = rows.map((r) => r?.[y!]).filter((v): v is number => typeof v === "number" && Number.isFinite(v))
+      let top = ys.length ? Math.max(...ys) : undefined
+      const bottom = ys.length ? Math.min(...ys) : undefined
+      if (stack && colorEnc && type !== "lines" && type !== "scatter") {
+        const sums = new Map<unknown, number>()
+        for (const r of rows) {
+          const v = r?.[y!]
+          if (typeof v === "number" && v > 0) sums.set(r?.[x!], (sums.get(r?.[x!]) ?? 0) + v)
+        }
+        if (sums.size) top = Math.max(...sums.values())
+      }
+      const want = [...yTicks, ...(live.limit !== undefined ? [live.limit] : [])]
+      const scale: any = { ...(val.scale ?? {}) }
+      if (live.max !== undefined) {
+        scale.domainMax = live.max
+        scale.nice = false
+        mark.clip = true
+      } else if (want.length && top !== undefined && Math.max(...want) > top) scale.domainMax = Math.max(...want)
+      if (want.length && bottom !== undefined) {
+        const lo = Math.min(...want)
+        if (lo < (scale.zero === false ? bottom : Math.min(0, bottom))) scale.domainMin = lo
+      }
+      if (Object.keys(scale).length) val.scale = scale
       // `highlight:#v` rings the point (or keeps the bar) whose x is v; `labels` writes each value by its point
       const layers: any[] = [{ mark }]
-      const transform: any[] = vf.expr ? [{ calculate: vf.expr(`datum[${JSON.stringify(y)}]`), as: "__fmt" }] : []
+      const transform: any[] = custom ? [{ calculate: shownAs(`datum[${q(y)}]`), as: "__fmt" }] : []
       const hv = live.highlight
-      const hit = hv === undefined || hv === null || hv === "" ? undefined : `toString(datum[${JSON.stringify(x)}]) == ${JSON.stringify(String(hv))}`
+      const hit = hv === undefined || hv === null || hv === "" ? undefined : `toString(datum[${q(x)}]) == ${q(String(hv))}`
       if (hit && type === "bars") enc.opacity = { condition: { test: hit, value: 1 }, value: 0.35 }
       else if (hit) layers.push({ transform: [{ filter: hit }], mark: { type: "point", filled: false, size: 240, strokeWidth: 2.5, opacity: 1, ...(colorEnc ? {} : { color: fixed }) } })
       if (opts.has("labels")) {
-        const t: any = { field: vf.expr ? "__fmt" : y, ...(vf.expr ? {} : { type: "quantitative", format: vf.format ?? "," }) }
+        // sideways, each label runs past its bar's end: room for the longest one on the right
+        if (horizontal) base.padding = { top: 5, bottom: 5, left: 5, right: Math.min(96, 12 + 6.5 * `${pre}${shown(top ?? 0, formatsOf(live.fmt), 0)}${suf}`.length) }
+        const t: any = { field: custom ? "__fmt" : y, ...(custom ? {} : { type: "quantitative", format: vf.format ?? "," }) }
         const along = horizontal ? { align: "left", dx: 5, baseline: "middle" } : { baseline: "bottom", dy: type === "bars" ? -3 : -8 }
-        layers.push({ mark: { type: "text", fontSize: 11, color: colors["fg-2"] || colors.fg || "#555", ...along }, encoding: { text: t } })
+        layers.push({ ...(live.max !== undefined ? { transform: [{ filter: `datum[${q(y)}] <= ${live.max}` }] } : {}), mark: { type: "text", fontSize: 11, color: colors["fg-2"] || colors.fg || "#555", ...along }, encoding: { text: t } })
+      }
+      // what it shows, said: the series by name for wide data, and the limit
+      const names = color ? [...new Set(rows.map((r) => r?.[color!]))].map(String).filter(Boolean) : []
+      const limitSaid = live.limit !== undefined ? `${pre}${shown(live.limit, formatsOf(live.fmt), 0)}${suf}` : ""
+      base.description = wide
+        ? `${CHART_NAMES[type]} of ${names.join(", ") || yTitle || "values"}${limitSaid ? `, limit ${limitSaid}` : ""}`
+        : `${desc}${limitSaid ? `, limit ${limitSaid}` : ""}`
+      if (live.limit !== undefined) {
+        // the limit: one red rule across the plot (its own datum, none of the data's encodings), over the marks
+        // and under their value labels
+        const rule = {
+          data: { values: [{}] },
+          // the figure's own label says the limit; the rule needs no ARIA of its own
+          mark: { type: "rule", color: colors.danger || "#e5484d", strokeWidth: 1.5, strokeDash: [5, 4], aria: false },
+          encoding: { [horizontal ? "x" : "y"]: { datum: live.limit, type: "quantitative" }, tooltip: { value: `Limit: ${limitSaid}` } },
+        }
+        const written = opts.has("labels") ? [layers.pop()] : []
+        const groups: any[] = [{ encoding: enc, layer: layers }, rule, ...(written.length ? [{ encoding: enc, layer: written }] : [])]
+        return { spec: { ...base, ...(transform.length ? { transform } : {}), layer: groups }, values: rows }
       }
       if (layers.length === 1 && !transform.length) return { spec: { ...base, mark, encoding: enc }, values: rows }
       return { spec: { ...base, ...(transform.length ? { transform } : {}), encoding: enc, layer: layers }, values: rows }
@@ -925,11 +1103,12 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
           description: `${CHART_NAMES.donut} of ${theta} by ${cat}`,
           height: size,
           mark: { type: "arc", innerRadius: Math.round(size * 0.27), outerRadius: Math.round(size * 0.46), padAngle: 0.012, cornerRadius: 3, stroke: colors.surface || "#fff", strokeWidth: 1.5 },
+          ...(pre || suf ? { transform: [{ calculate: `isValid(datum[${q(theta)}]) ? ${affix(`format(datum[${q(theta)}], ${q(vegaFormat(live.fmt).format ?? ",")})`)} : ''`, as: "__fmt" }] } : {}),
           encoding: {
             theta: { field: theta, type: "quantitative", stack: true },
             color: { field: cat, type: "nominal", sort: null, legend: { orient: "right", title: null } },
             order: { field: "__i" },
-            tooltip: [{ field: cat }, { field: theta, type: "quantitative", format: "," }],
+            tooltip: [{ field: cat }, pre || suf ? { field: "__fmt", title: title(theta) } : { field: theta, type: "quantitative", format: "," }],
           },
           view: { stroke: null },
         },
@@ -940,7 +1119,8 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
       const miss = need("x", f)
       if (miss) return { missing: miss }
       if (!f) return { missing: "histogram: name the field, like `histogram @rows x:total bins:20`" }
-      const bins = Number(n.props.bins ?? 20) || 20
+      const given = live.bins ?? finite(n.props.bins)
+      const bin = given !== undefined ? binsOf(rows.map((r) => Number(r?.[f])).filter(Number.isFinite), Math.max(1, Math.round(given))) : { maxbins: 20 }
       return {
         values: rows,
         spec: {
@@ -948,9 +1128,9 @@ export function chartSpec(type: ChartType, n: IRNode, rows: Row[], colors: Recor
           description: `Histogram of ${f}`,
           mark: { type: "bar", color: fixed, cornerRadiusEnd: 2, binSpacing: 1 },
           encoding: {
-            x: { field: f, bin: { maxbins: bins }, type: "quantitative", title: title(f), axis: { labelOverlap: true } },
+            x: { field: f, bin, type: "quantitative", title: title(f), ...("extent" in bin ? { scale: { domain: bin.extent } } : {}), axis: { labelOverlap: true, ...(pre || suf ? { labelExpr: affix("datum.label") } : {}) } },
             y: { aggregate: "count", type: "quantitative", title: "Count", axis: { tickCount: 4 } },
-            tooltip: [{ field: f, bin: { maxbins: bins }, type: "quantitative" }, { aggregate: "count", type: "quantitative", title: "Count" }],
+            tooltip: [{ field: f, bin, type: "quantitative" }, { aggregate: "count", type: "quantitative", title: "Count" }],
           },
         },
       }
@@ -1085,8 +1265,38 @@ registerComponent(CHARTS, {
     let last: unknown[] = []
     let raf = 0
     cleanups.push(() => cancelAnimationFrame(raf))
+    // the props it draws from, read now: any may come from data (`max:@cap`, `limit:^cap`, `labels:@days`)
+    const opts = new Set(n.options ?? [])
+    const wideOn = isWide(n)
+    const liveProps = (): ChartLive => {
+      const p = (k: string) => r.prop(n, ctx, k)
+      const str = (v: unknown) => (v === undefined || v === null || v === false || v === true ? undefined : String(v))
+      return {
+        highlight: p("highlight"),
+        fmt: p("fmt"),
+        prefix: str(p("prefix")),
+        suffix: str(p("suffix")),
+        max: finite(p("max")),
+        limit: finite(p("limit")),
+        ticks: listOf(p("ticks")),
+        bins: finite(p("bins")),
+        horizontal: opts.has("horizontal") || !!p("horizontal"),
+      }
+    }
+    /** Its rows: wide data reshaped (`labels:` + `series:`), or the bound collection (`limit:` here is a rule, not a cut). */
+    const chartRows = (): { rows: Row[]; wide?: ChartLive["wide"] } => {
+      if (!wideOn) {
+        const { limit: _rule, ...props } = n.props
+        return { rows: (n.bind ? r.rows({ ...n, props }) : []) as Row[] }
+      }
+      const names = { x: fieldProp(n, "x") ?? "label", y: fieldProp(n, "y") ?? "value", color: "series" }
+      const w = wideRows(listOf(r.prop(n, ctx, "labels")), r.prop(n, ctx, "series"), names)
+      // a lone series keeps its name for the tooltip (Switch's hover tip names it), though it takes no color
+      const lone = w.count === 1 ? String(w.rows[0]?.[names.color] ?? "") : ""
+      return { rows: w.rows, wide: { x: names.x, y: names.y, color: w.count > 1 ? names.color : undefined, ...(lone && !/^Series \d+$/.test(lone) ? { named: true } : {}) } }
+    }
     const draw = () => {
-      const rows = (n.bind ? r.rows(n) : []) as Row[]
+      const { rows, wide } = chartRows()
       const values = rows.map((row, i) => ({ ...row, __i: i }))
       const label = r.label(n, ctx, "")
       if (!rows.length) {
@@ -1095,11 +1305,11 @@ registerComponent(CHARTS, {
         host.replaceChildren()
         el.dataset.state = "empty"
         el.setAttribute("aria-label", `${label || CHART_NAMES[type]}: no data`)
-        say(type === "sparkline" ? undefined : n.bind ? "No data yet" : `Bind rows: ${type} @rows`)
+        say(type === "sparkline" ? undefined : n.bind || wideOn ? "No data yet" : `Bind rows: ${type} @rows`)
         rep?.ok()
         return
       }
-      const built = chartSpec(type, n, rows, r.colors(), height, { highlight: evalValue(n.props.highlight, r.scope(ctx)) })
+      const built = chartSpec(type, n, rows, r.colors(), height, { ...liveProps(), wide })
       if (!built.spec) {
         handle?.destroy()
         handle = null
@@ -1112,7 +1322,8 @@ registerComponent(CHARTS, {
       }
       say()
       el.dataset.state = "pending"
-      el.setAttribute("aria-label", `${label ? `${label}: ` : ""}${built.spec.description}, ${rows.length} ${rows.length === 1 ? "point" : "points"}`)
+      const points = wide ? new Set(rows.map((row) => row[wide.x])).size : rows.length
+      el.setAttribute("aria-label", `${label ? `${label}: ` : ""}${built.spec.description}, ${points} ${points === 1 ? "point" : "points"}`)
       handle?.destroy()
       const target = h("div", "jot-dchart-canvas")
       host.replaceChildren(target)
@@ -1129,7 +1340,13 @@ registerComponent(CHARTS, {
       })
     }
     r.watch(el, () => {
-      const deps = [n.bind ? r.store.get(n.bind) : null, evalValue(n.props.filter, { state: r.store.values }), evalValue(n.props.limit, { state: r.store.values }), evalValue(n.props.highlight, r.scope(ctx))]
+      const deps = [
+        n.bind ? r.store.get(n.bind) : null,
+        evalValue(n.props.filter, { state: r.store.values }),
+        wideOn ? r.prop(n, ctx, "labels") : null,
+        wideOn ? r.prop(n, ctx, "series") : null,
+        JSON.stringify(liveProps()),
+      ]
       if (deps.every((d, i) => d === last[i]) && last.length) return
       last = deps
       checkAbsent()
@@ -1429,6 +1646,63 @@ const initials = (s: string) =>
     .join("")
     .toUpperCase() || "?"
 
+/** Over rows, a label the item doesn't write itself comes from the row (`item ^label ^value` keeps only its last `^field`). */
+const KV_LABELS = ["label", "name", "key", "title", "field"]
+type KvRec = { sig: string; el: HTMLElement; host: HTMLElement; stop: (() => void)[] }
+
+/** One `item` of a kv as a row: its label, its value (formatted, live), its children after the value, `alert:` marked. */
+function kvRow(r: WebRenderer, c: IRNode, ctx: Ctx, sig: string, overRows: boolean): KvRec {
+  const stop: (() => void)[] = []
+  const watch = (el: Element, fn: () => void) => r.watch(el, fn, stop)
+  const scope = () => r.scope(ctx)
+  const say = (v: unknown) => (v === undefined || v === null ? "" : typeof v === "string" ? v : fmt(v))
+  const put = (el: HTMLElement, text: string) => {
+    if (el.textContent !== text) el.textContent = text
+  }
+  const row = h("div", `jot-kv-row k-${cssKey(c.key)}`)
+  const dt = h("dt", "jot-kv-key")
+  const label = h("span", "jot-kv-label")
+  if (c.text) watch(label, () => put(label, say(evalExpr(c.text!, scope()))))
+  else if (overRows)
+    watch(label, () => {
+      const item = ctx.item?.()
+      put(label, say(KV_LABELS.map((f) => item?.[f]).find((v) => v !== undefined && v !== null && v !== "")))
+    })
+  else label.textContent = c.type === "item" ? "" : c.type
+  if (c.props.icon) dt.append(icon(String(c.props.icon), 14))
+  dt.append(label)
+  const dd = h("dd", "jot-kv-value")
+  const val = h("span", "jot-kv-text")
+  // `fmt:` (and `prefix:`/`suffix:`) on an item formats its value: `item "Tax" #tax fmt:usd`; any of them may come from data
+  const shownBy = c.props.sub ?? c.value ?? (c.id ? ({ k: "state", id: c.id } as const) : undefined)
+  const formatted = c.props.fmt !== undefined || c.props.prefix !== undefined || c.props.suffix !== undefined
+  if (shownBy !== undefined)
+    watch(val, () => {
+      const sc = scope()
+      const v = evalValue(shownBy, sc)
+      put(val, formatted ? `${say(evalValue(c.props.prefix, sc))}${shown(v, formatsOf(evalValue(c.props.fmt, sc)), 0)}${say(evalValue(c.props.suffix, sc))}` : say(v))
+    })
+  else if (c.options?.length) val.textContent = c.options.join(" ")
+  const host = h("span", "jot-kv-host")
+  dd.append(val, host)
+  // `alert:^late`: the value inked red, a warning mark before it that says "alert" (only there while it's true)
+  if (c.props.alert !== undefined) {
+    const mark = h("span", "jot-kv-alert")
+    mark.append(icon("warning", 14), h("span", "jot-kv-sr", "alert: "))
+    watch(row, () => {
+      const v = evalValue(c.props.alert, scope())
+      const on = Array.isArray(v) ? v.length > 0 : !!v
+      row.toggleAttribute("data-alert", on)
+      dd.toggleAttribute("data-alert", on)
+      if (on && mark.parentNode !== dd) dd.prepend(mark)
+      else if (!on) mark.remove()
+    })
+  }
+  r.applyBaseStyle(dd, c, ctx)
+  row.append(dt, dd)
+  return { sig, el: row, host, stop }
+}
+
 registerComponent("kv", {
   build({ n, ctx, r }) {
     const el = h("dl", "jot-kv")
@@ -1437,39 +1711,56 @@ registerComponent("kv", {
   },
   reconcile({ entry, n, ctx, r }) {
     const d = entry.data!
-    const cache = ((d.rows as Map<string, { sig: string; el: HTMLElement; dd: HTMLElement; host: HTMLElement }>) ??= new Map())
-    const items = n.children.filter((c) => c.type !== "data" && c.type !== "def")
-    const els: HTMLElement[] = []
-    for (const c of items) {
-      const sig = JSON.stringify({ ...c, children: c.children.map((x) => x.key) })
-      let rec = cache.get(c.key)
-      if (!rec || rec.sig !== sig) {
-        const row = h("div", `jot-kv-row k-${cssKey(c.key)}`)
-        const dt = h("dt", "jot-kv-key")
-        r.text(dt, { ...c, value: undefined }, ctx, c.type === "item" ? "" : c.type)
-        const dd = h("dd", "jot-kv-value")
-        const val = h("span", "jot-kv-text")
-        // `fmt:` (and `prefix:`/`suffix:`) on an item formats its value: `item "Tax" #tax fmt:usd`
-        const shownBy = c.props.sub ?? c.value ?? (c.id ? ({ k: "state", id: c.id } as const) : undefined)
-        if (shownBy !== undefined && (c.props.fmt !== undefined || c.props.prefix !== undefined || c.props.suffix !== undefined)) {
-          const formats = formatsOf(c.props.fmt)
-          r.watch(val, () => (val.textContent = `${c.props.prefix ?? ""}${shown(evalValue(shownBy, r.scope(ctx)), formats, 0)}${c.props.suffix ?? ""}`))
-        } else if (c.props.sub !== undefined) r.bindText(val, c.props.sub, ctx)
-        else if (c.value) r.bindText(val, c.value, ctx)
-        else if (c.id) r.bindText(val, { k: "state", id: c.id }, ctx)
-        else if (c.options?.length) val.textContent = c.options.join(" ")
-        const host = h("span", "jot-kv-host")
-        dd.append(val, host)
-        r.applyBaseStyle(dd, c, ctx)
-        if (c.props.icon) dt.prepend(icon(String(c.props.icon), 14))
-        row.append(dt, dd)
-        rec = { sig, el: row, dd, host }
-        cache.set(c.key, rec)
-      }
-      r.reconcile(rec.host, c.children, ctx)
-      els.push(rec.el)
+    let cache = d.rows as Map<string, KvRec> | undefined
+    if (!cache) {
+      const made = (cache = new Map<string, KvRec>())
+      d.rows = made
+      entry.cleanups.push(() => {
+        for (const rec of made.values()) rec.stop.forEach((f) => f())
+        made.clear()
+      })
     }
-    r.place(entry.el, els)
-    for (const k of [...cache.keys()]) if (!items.some((c) => c.key === k)) cache.delete(k)
+    const rows = cache
+    const draw = () => {
+      const node = entry.node
+      const items = node.children.filter((c) => c.type !== "data" && c.type !== "def")
+      // over `@rows` each row repeats the items (an object is one row); else they're drawn once
+      const groups = node.bind ? r.itemsOf(node, ctx).map((g) => ({ key: `${g.key}/`, ctx: g.ctx })) : [{ key: "", ctx }]
+      const els: HTMLElement[] = []
+      const live = new Set<string>()
+      for (const g of groups)
+        for (const c of items) {
+          const key = g.key + c.key
+          live.add(key)
+          const sig = JSON.stringify({ ...c, children: c.children.map((x) => x.key) })
+          let rec = rows.get(key)
+          if (!rec || rec.sig !== sig) {
+            rec?.stop.forEach((f) => f())
+            rec = kvRow(r, c, g.ctx, sig, !!node.bind)
+            rows.set(key, rec)
+          }
+          r.reconcile(rec.host, c.children, g.ctx)
+          els.push(rec.el)
+        }
+      r.place(entry.el, els)
+      for (const [k, rec] of rows)
+        if (!live.has(k)) {
+          rec.stop.forEach((f) => f())
+          rows.delete(k)
+        }
+    }
+    draw()
+    // rows that come, go or move redraw it (a row's own fields update in place)
+    if (n.bind && !d.watching) {
+      d.watching = true
+      let last = r.read(n.bind)
+      r.watch(entry.el, () => {
+        const bind = entry.node.bind
+        const now = bind ? r.read(bind) : undefined
+        if (now === last) return
+        last = now
+        draw()
+      })
+    }
   },
 })

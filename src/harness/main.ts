@@ -18,12 +18,18 @@ let toolAnswer: ((ev: AgentEvent) => unknown) | null = null
 /** A stand-in for Switch's picture route (`feed tool:`): given, a feed polls it. */
 let pictureSource: ((req: { tool: string; args: Record<string, unknown>; have?: string }) => unknown) | null = null
 const opened: unknown[] = []
+/** A stand-in for a host that draws other widgets (`widget src:`): given, it draws into the element. */
+let widgetHost: ((el: HTMLElement, req: { app: string; name: string; input: Record<string, unknown> }) => (() => void) | false) | null = null
+/** what `meta` told the host, each change */
+const metas: unknown[] = []
 
 function fresh() {
   renderer?.destroy()
   events.length = 0
   escapeErrors.length = 0
   statuses.length = 0
+  metas.length = 0
+  opened.length = 0
   renderer = new WebRenderer(stage, {
     emit: (ev) => {
       events.push(ev)
@@ -32,7 +38,15 @@ function fresh() {
     open: (req) => {
       opened.push(req)
     },
+    // `href:` on a press: recorded with the widgets `open:` asked for, never a real tab
+    openUrl: (url) => {
+      opened.push({ url })
+    },
     picture: (req) => (pictureSource ? (pictureSource(req) as Promise<any>) : null),
+    widget: (el, req) => (widgetHost ? widgetHost(el, req) : false),
+    meta: (m) => {
+      metas.push(m)
+    },
     approve: async (ev) => {
       events.push(ev)
       return approveAnswer
@@ -78,6 +92,11 @@ const api = {
     pictureSource = fn
   },
   opened,
+  /** Draw `widget src:` as a host would (return a cleanup, or false when it can't; `null` stops). */
+  setWidget(fn: typeof widgetHost) {
+    widgetHost = fn
+  },
+  metas,
   /** The host's data changed (A2UI updateDataModel). */
   setData(value: Record<string, unknown>, path?: string) {
     renderer?.setData(value, path)

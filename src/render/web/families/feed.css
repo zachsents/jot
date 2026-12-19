@@ -1,0 +1,197 @@
+/* feed: a live picture on black, filling its box (cover) at `aspect:` (16/9). What went wrong draws white in the
+   picture's place. Children lie on it as Switch's camera layout lays a column's lines on its picture: the first on a
+   plate at the top left, the rest in a band along its foot, white on translucent black in both themes (the picture
+   is black in both, so these inks are fixed, not the theme's). */
+.jot-feed {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+  background: #000;
+  color: #fff;
+  border-radius: var(--radius, var(--border-radius-lg, 10px));
+  /* a filter makes the feed its overlays' backdrop root: their frosted glass reads only the picture, never the page
+     around its rounded corners (which otherwise hazes the band's corners on a light page) */
+  filter: opacity(1);
+}
+/* a picture covers the box: no black behind it to bleed through its rounded corners */
+.jot-feed[data-live]:not([data-fault]) { background: transparent; }
+/* a hairline inside its edge, so a bright picture (a white page) still has one on a light surface */
+.jot-feed::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--line-w, 1px) color-mix(in oklab, var(--fg) 11%, transparent);
+  pointer-events: none;
+}
+
+.jot-feed-picture {
+  position: absolute;
+  inset: 0;
+}
+.jot-feed-picture > :is(img, video, canvas) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+/* while the source fails, its words show instead of the picture */
+.jot-feed[data-fault] .jot-feed-picture > * { visibility: hidden; }
+
+.jot-feed-error {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 24px;
+  text-align: center;
+  font: 12px/16px var(--sans);
+  color: #fff;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+/* the overlays: white inks on translucent black, whatever the theme, so a child's own tokens read on the picture */
+.jot-feed-plate,
+.jot-feed-band {
+  --fg: #fff;
+  --fg-2: rgb(255 255 255 / 0.84);
+  --fg-3: rgb(255 255 255 / 0.7);
+  --line: rgb(255 255 255 / 0.2);
+  --line-strong: rgb(255 255 255 / 0.36);
+  --surface: #121214;
+  --surface-2: rgb(255 255 255 / 0.08);
+  --surface-3: rgb(255 255 255 / 0.13);
+  --c-neutral: rgb(255 255 255 / 0.84);
+  --c-neutral-ink: #fff;
+  --c-neutral-soft: rgb(255 255 255 / 0.13);
+  --c-neutral-line: rgb(255 255 255 / 0.24);
+  --c-muted: rgb(255 255 255 / 0.6);
+  --c-muted-ink: rgb(255 255 255 / 0.7);
+  --c-muted-soft: rgb(255 255 255 / 0.1);
+  --c-muted-line: rgb(255 255 255 / 0.2);
+  /* every other token a child (or a popover it opens) reaches for, the dark theme's own values written out: the
+     overlay is dark in both themes, and a host's light tokens must not leak into it */
+  --c-accent: #6b8bff;
+  --c-accent-soft: #1d2440;
+  --c-accent-ink: #a9bcff;
+  --c-accent-line: #33407a;
+  --c-positive: #34c56a;
+  --c-positive-soft: #14281c;
+  --c-positive-ink: #7fe0a2;
+  --c-positive-line: #23502f;
+  --c-warning: #f0a23b;
+  --c-warning-soft: #2c2214;
+  --c-warning-ink: #f6c47f;
+  --c-warning-line: #5a421d;
+  --c-danger: #ff6369;
+  --c-danger-soft: #331a1c;
+  --c-danger-ink: #ff9a9e;
+  --c-danger-line: #642c30;
+  --c-info: #3cc0e4;
+  --c-info-soft: #12272e;
+  --c-info-ink: #8adcf2;
+  --c-info-line: #1f4b57;
+  --c-neutral-fill: #d9d9de;
+  --c-neutral-fill-ink: #18181b;
+  --c-warning-fill: #f0a23b;
+  --c-warning-fill-ink: #1a1206;
+  --shadow-sm: 0 1px 0 rgb(255 255 255 / 0.03) inset, 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 16px -4px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 16px 40px -8px rgb(0 0 0 / 0.75);
+  --btn-hi: rgb(255 255 255 / 0.08);
+  --btn-grad-a: #2a2a30;
+  --btn-grad-b: #212126;
+  position: absolute;
+  z-index: 2;
+  color: var(--fg);
+  background: rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color-scheme: dark;
+  min-width: 0;
+}
+/* the plate: flush left near the top, rounded at its right, as Switch's name plate */
+.jot-feed-plate {
+  top: 10px;
+  left: 0;
+  max-width: calc(100% - 10px);
+  padding: 5px 11px 5px 12px;
+  border-radius: 0 7px 7px 0;
+  font-size: 13px;
+  line-height: 18px;
+  overflow: hidden;
+}
+.jot-feed-plate > * { min-width: 0; }
+.jot-feed-plate .jot-row { flex-wrap: nowrap; }
+/* a status on the plate sizes its detail from its words (the plate is as wide as what it holds) */
+.jot-feed-plate .jot-status-detail { flex: 0 1 auto; width: auto; }
+.jot-feed-name {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* the band: along the foot, its cells packed from the left, wrapping */
+.jot-feed-band {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  line-height: 18px;
+}
+.jot-feed-band > * { min-width: 0; }
+.jot-feed :is(.jot-feed-plate, .jot-feed-band, .jot-feed-name)[hidden],
+.jot-feed .jot-feed-error[hidden] { display: none; }
+
+/* an input whose call failed (the core marks it data-failed, its words in data-error): a note at the top right, over
+   the picture, until the next one goes through */
+.jot-feed[data-failed][data-error]::before {
+  content: attr(data-error);
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  max-width: calc(100% - 20px);
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: rgb(0 0 0 / 0.7);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: #fff;
+  font: 12px/16px var(--sans);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+/* interactive: the picture takes presses, the wheel and keys; a ring while the keys go to it */
+.jot-feed-picture[role="application"] {
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+.jot-feed:has(> .jot-feed-picture[role="application"]:focus-visible),
+.jot-feed[data-engaged]:has(> .jot-feed-picture:focus) {
+  box-shadow: var(--focus);
+}

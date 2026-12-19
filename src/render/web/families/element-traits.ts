@@ -1409,9 +1409,13 @@ registerElementTrait("shortcut", {
       else if (target.matches("input, textarea, select, [tabindex]")) target.focus()
       else void r.fire(n, ctx, keys)
     }
+    // only while it's shown and enabled: two keys may share a shortcut (Preview, then Send in its place), and the one
+    // hidden by `when:` or disabled steps aside for the one you can see
+    const live = () =>
+      el.isConnected && !el.closest(".jot-off, [hidden]") && !target.matches(":disabled, [aria-disabled=true]") && (el.checkVisibility?.() ?? true)
     let stop: () => void = () => {}
     try {
-      stop = registerShortcut(keys, run, { description: r.ariaName(n, ctx) } as any) as unknown as () => void
+      stop = registerShortcut(keys, run, { description: r.ariaName(n, ctx), when: live } as any) as unknown as () => void
     } catch {
       // a half-written key name: nothing to register yet
     }
@@ -1422,7 +1426,7 @@ registerElementTrait("shortcut", {
       "keydown",
       (e) => {
         const t = e.target as HTMLElement
-        if (!t?.matches?.("input, textarea") || !el.isConnected || !matchesShortcut(e, keys)) return
+        if (!t?.matches?.("input, textarea") || !live() || !matchesShortcut(e, keys)) return
         if (!/(^|\s|\+)(enter|return)$/i.test(keys.split(" ").find((k) => matchesShortcut(e, k)) ?? "")) return
         e.preventDefault()
         e.stopPropagation()

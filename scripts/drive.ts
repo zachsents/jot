@@ -12,6 +12,18 @@ import { launchChrome, type CDP } from "./chrome"
 
 export const BASE = process.env.JOT_URL ?? "http://127.0.0.1:5179"
 
+/** Punctuation's own key codes (Windows virtual keys): "." by its char code would be 46, which is Delete. */
+const PUNCT: Record<string, [string, number]> = { ".": ["Period", 190], ",": ["Comma", 188], "-": ["Minus", 189], "/": ["Slash", 191], ";": ["Semicolon", 186], "=": ["Equal", 187], "[": ["BracketLeft", 219], "]": ["BracketRight", 221], "\\": ["Backslash", 220], "'": ["Quote", 222], "`": ["Backquote", 192] }
+
+/** A key named by its character: a letter or digit by its code, punctuation by its key, anything else as text only. */
+function charKey(key: string): { code: string; keyCode: number; text?: string } {
+  if (key.length !== 1) return { code: key, keyCode: 0 }
+  if (/[a-z]/i.test(key)) return { code: `Key${key.toUpperCase()}`, keyCode: key.toUpperCase().charCodeAt(0), text: key }
+  if (/[0-9]/.test(key)) return { code: `Digit${key}`, keyCode: key.charCodeAt(0), text: key }
+  const p = PUNCT[key]
+  return p ? { code: p[0], keyCode: p[1], text: key } : { code: "", keyCode: 0, text: key }
+}
+
 const KEYS: Record<string, { code: string; keyCode: number; text?: string }> = {
   Enter: { code: "Enter", keyCode: 13, text: "\r" },
   " ": { code: "Space", keyCode: 32, text: " " },
@@ -48,7 +60,8 @@ export class Driver {
     await cdp.send("Page.addScriptToEvaluateOnNewDocument", {
       source: `(() => { const W = window.WebSocket; window.WebSocket = function (url, proto) { if (String(proto).includes("vite-hmr")) return { readyState: 0, addEventListener() {}, removeEventListener() {}, send() {}, close() {} }; return new W(url, proto) }; window.WebSocket.prototype = W.prototype; Object.assign(window.WebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }) })()`,
     })
-    await cdp.send("Page.navigate", { url: `${opts.base ?? BASE}${opts.path ?? "/harness.html"}` })
+    // JOT_URL read when a driver opens (not only at import), so a script may set it after importing this
+    await cdp.send("Page.navigate", { url: `${opts.base ?? process.env.JOT_URL ?? BASE}${opts.path ?? "/harness.html"}` })
     if (!(await cdp.waitFor("!!window.jot || document.documentElement.dataset.ready === '1'", 30000))) throw new Error("the page didn't load")
     return d
   }
@@ -101,7 +114,10 @@ export class Driver {
   }
 
   async focus(selector: string) {
-    await this.eval(`document.querySelector(${JSON.stringify(selector)})?.focus()`)
+    // a custom element that isn't focusable itself (ui-slider-thumb) passes focus to its first focusable part
+    await this.eval(
+      `(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return; e.focus(); if (!e.contains(document.activeElement)) e.querySelector("input, button, select, textarea, [tabindex]:not([tabindex='-1']), [contenteditable='true']")?.focus() })()`,
+    )
     await this.frames()
   }
 
@@ -114,7 +130,7 @@ export class Driver {
 
   /** Press a key (real key events through the browser's input pipeline). */
   async key(key: string, mods: { shift?: boolean; ctrl?: boolean; alt?: boolean; meta?: boolean } = {}) {
-    const k = KEYS[key] ?? { code: key.length === 1 ? `Key${key.toUpperCase()}` : key, keyCode: key.length === 1 ? key.toUpperCase().charCodeAt(0) : 0, text: key.length === 1 ? key : undefined }
+    const k = KEYS[key] ?? charKey(key)
     const modifiers = (mods.alt ? 1 : 0) | (mods.ctrl ? 2 : 0) | (mods.meta ? 4 : 0) | (mods.shift ? 8 : 0)
     const base = { key, code: k.code, windowsVirtualKeyCode: k.keyCode, nativeVirtualKeyCode: k.keyCode, modifiers }
     await this.cdp.send("Input.dispatchKeyEvent", { type: k.text && !mods.ctrl && !mods.meta ? "keyDown" : "rawKeyDown", ...base, text: mods.ctrl || mods.meta ? undefined : k.text, unmodifiedText: k.text })
