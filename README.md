@@ -63,7 +63,7 @@ Their demos are mostly prose answers with a widget inside, and Markdown is alrea
   - group behaviors (roving, typeahead, sortable, select, multiselect, grid, spatial, transfer, lasso, virtual, stick, wheel, swipe, editable, recover, autoscroll);
   - element behaviors (dismissable, trap, float, movable, resizable, hold, repeat, pan, connect, drag, fling, shortcut, history, undo, persist, announce, findable, collapse and more).
 
-  All are built on `@ui-sdk/core`, and all stack on one list. The full list with what each draws on gpui and SwiftUI is in the [spec](docs/SPEC.md).
+  37 are built on `@ui-sdk/core`; `+trap` is Jot's own (Tab cycling plus a focus guard, with the package's `keepFocus` to give focus back), because the package's focus trap only runs inside a popup and its helpers aren't exported. All of them stack on one list. The full list with what each draws on gpui and SwiftUI is in the [spec](docs/SPEC.md).
 - **Escapes**: when the vocabulary runs out, the agent writes a fenced block in a language it already knows.
   - WGSL shaders
   - sandboxed JS logic and canvas: QuickJS compiled to wasm, given only the capabilities it's handed
@@ -79,7 +79,7 @@ Their demos are mostly prose answers with a widget inside, and Markdown is alrea
 
   Live mode repairs only the broken blocks, at most 3 times, with a quiet "fixing" state.
 - **The IR** is A2UI v1.0 plus `traits`, `events`, `style`, `parts` and escape fields; see [docs/IR.md](docs/IR.md). The compiler reports, per subtree, what degrades on gpui and SwiftUI.
-- **One compiler, in Rust** ([compiler/](compiler/)). The web, node and bun run it as wasm: 375 KB, 134 KB gzipped, with no imports, so wasmtime and wasm3 run the same file. gpui links the crate and Swift calls its C ABI, so every platform gets the same IR for the same Jot. In Chrome a typical widget compiles in 0.08 ms (the median of the repo's 193) and the biggest, 9,548 characters, in 0.6 ms. A golden corpus of every Jot source in the repo, 1,264 cases and 163,611 streamed prefixes, pins its output.
+- **One compiler, in Rust** ([compiler/](compiler/)). The web, node and bun run it as wasm: 375 KB, 134 KB gzipped, with no imports, so wasmtime and wasm3 run the same file. gpui links the crate and Swift calls its C ABI, so every platform gets the same IR for the same Jot. In Chrome a typical widget compiles in 0.08 ms (the median of the repo's 193) and the biggest, 9,548 characters, in 0.6 ms. A golden corpus of every Jot source in the repo, 1,312 cases and 163,351 streamed prefixes, pins its output.
 
 ## Use it from Claude
 
