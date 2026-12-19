@@ -167,6 +167,17 @@ const evs = await call("events", { id })
 check("!save shows up in events", /!save/.test(evs.text), evs.text)
 check("!save comes back to the model as a message (ui/message)", messages.some((m) => m.includes("!save")), messages.join(" | ").slice(0, 300))
 
+// 2b. an agent already blocked in `events` gets the click there, and the chat gets no second copy
+const cursor0 = (evs.sc?.events ?? []).at(-1)?.id
+messages.length = 0
+const waited = call("events", { id, since: cursor0, wait: 20 })
+await sleep(800)
+await click(ctx, saveSel)
+const got = await waited
+await sleep(2500)
+check("a waiting events call returns the click", /!save/.test(got.text), got.text)
+check("…and no chat message duplicates it", !messages.some((m) => m.includes("!save")), messages.join(" | ").slice(0, 300))
+
 // 3. ?erase waits for approve; the agent refuses, then allows
 const eraseSel = await evalIn(ctx, `(() => { const b = [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === 'Erase'); b.id ||= 'jot-test-erase'; return '#' + b.id })()`)
 await click(ctx, eraseSel)

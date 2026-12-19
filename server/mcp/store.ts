@@ -60,6 +60,8 @@ export interface WidgetRec {
 export class Store extends EventEmitter {
   widgets = new Map<string, WidgetRec>()
   events: JotEvent[] = []
+  /** agents blocked in `events` with a wait, by widget id ("*" for any widget) */
+  waiters = new Map<string, number>()
   private nextWidget = 1
   private nextEvent = 1
   private nextSeq = 1
@@ -147,6 +149,8 @@ export class Store extends EventEmitter {
     }
     let out = from()
     if (out.length || !opts.wait) return out
+    const key = opts.widget ?? "*"
+    this.waiters.set(key, (this.waiters.get(key) ?? 0) + 1)
     await new Promise<void>((resolve) => {
       const done = () => {
         clearTimeout(timer)
@@ -159,8 +163,14 @@ export class Store extends EventEmitter {
       const timer = setTimeout(done, opts.wait)
       this.on("event", on)
     })
+    this.waiters.set(key, (this.waiters.get(key) ?? 1) - 1)
     out = from()
     return out
+  }
+
+  /** Whether an agent is blocked in `events` with a wait that this widget's next event would answer. */
+  listening(w: WidgetRec) {
+    return (this.waiters.get(w.id) ?? 0) + (this.waiters.get("*") ?? 0) > 0
   }
 
   /** Whether a view has synced in the last few seconds. */

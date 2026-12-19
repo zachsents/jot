@@ -107,7 +107,7 @@ export function createJotServer(opts: { store?: Store; preview?: () => Promise<P
     "events",
     {
       title: "What people did",
-      description: "Actions people took on widgets (!actions and ?actions waiting for approve), oldest first. `since` is the last event id you saw; `wait` holds up to that many seconds for the next one.",
+      description: "Actions people took on widgets (!actions and ?actions waiting for approve), oldest first. `since` is the last event id you saw; `wait` holds up to that many seconds for the next one; while you wait, the widget doesn't also post the event into the chat.",
       inputSchema: { id: z.string().optional(), since: z.string().optional(), wait: z.number().min(0).max(300).optional() },
       annotations: { readOnlyHint: true },
     },
@@ -233,10 +233,12 @@ export function createJotServer(opts: { store?: Store; preview?: () => Promise<P
     async ({ id, cursor, ...body }) => {
       const w = store.get(id)
       if (!w) return fail(`no widget ${id}`)
+      // read before the events land: they wake the waiting agent, which then stops listening
+      const listening = store.listening(w)
       const ids = store.sync(w, body as any)
       const commands = w.commands.filter((c) => c.seq > (cursor ?? 0))
       const decisions = store.events.filter((e) => e.widget === w.id && e.kind === "before" && e.allow !== undefined).map((e) => ({ event: e.id, allow: e.allow, note: e.note }))
-      return text("ok", { ids, commands, decisions, cursor: w.commands.at(-1)?.seq ?? cursor ?? 0 })
+      return text("ok", { ids, commands, decisions, listening, cursor: w.commands.at(-1)?.seq ?? cursor ?? 0 })
     },
   )
 

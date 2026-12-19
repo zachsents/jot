@@ -29,7 +29,6 @@ const widget = new Widget(stage, {
     pendingEvents.push(ev)
     lastActivity = Date.now()
     void sync()
-    say(`[jot ${id ?? ""}] ${describe(ev)}. state: ${JSON.stringify(ev.state)}`)
   },
   approve(ev) {
     lastActivity = Date.now()
@@ -106,14 +105,16 @@ async function sync() {
     const sc = res.structuredContent as any
     if (!sc) return
     // events got ids: ?actions now wait on the agent under that id
+    // an agent blocked in `events` already gets these; a chat message would only be a second copy
+    // (and in hosts that draft it into the composer, a stale one)
     sc.ids?.forEach((eid: string, i: number) => {
       const ev = evs[i]
       const lw = localWaits.find((w) => w.ev === ev)
       if (lw) {
         waiting.set(eid, lw.resolve)
         localWaits.splice(localWaits.indexOf(lw), 1)
-        say(`[jot ${id}] waiting for your OK: ${describe(ev)} (event ${eid}). Call approve with event "${eid}" and allow true or false.`, true)
-      }
+        if (!sc.listening) say(`[jot ${id}] waiting for your OK: ${describe(ev)} (event ${eid}). Call approve with event "${eid}" and allow true or false.`, true)
+      } else if (!sc.listening) say(`[jot ${id}] ${describe(ev)}. state: ${JSON.stringify(ev.state)}`)
     })
     for (const d of sc.decisions ?? []) {
       const r = waiting.get(d.event)

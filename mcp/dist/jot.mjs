@@ -13973,13 +13973,19 @@ function parseTemplate(s) {
     if (open > i)
       parts.push(s.slice(i, open));
     let close = s.indexOf("}", open);
-    if (close < 0)
+    if (close < 0) {
+      if (/^\{\s*[#^\w(]/.test(s.slice(open)) && !/[\s;]$/.test(s))
+        break;
+      parts.push(s.slice(open));
       break;
+    }
     let inner = s.slice(open + 1, close), toks = lexLine(inner, 0, []), r = readExpr(toks, 0);
     if (r)
       parts.push(r.expr);
     i = close + 1;
   }
+  if (parts.every((p) => typeof p === "string"))
+    return { k: "str", v: parts.join("") };
   return { k: "tpl", parts };
 }
 
@@ -14182,7 +14188,7 @@ var FENCE_TYPES = {
   "opacity",
   "center"
 ]);
-var FLAGS = /* @__PURE__ */ new Set(["grow", "wrap", "mono", "center"]), pascal = (s) => s.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
+var FLAGS = /* @__PURE__ */ new Set(["grow", "wrap", "mono", "center"]), GLOBAL_FLAGS = /* @__PURE__ */ new Set(["multiple", "required", "disabled", "readonly", "vertical", "horizontal"]), pascal = (s) => s.replace(/(^|-)([a-z])/g, (_, __, c) => c.toUpperCase());
 function componentPlatforms(type) {
   let d = COMPONENTS[type];
   if (!d)
@@ -14211,6 +14217,7 @@ var chartNotes = (swift, web = "Vega-Lite (compiled from the Jot line), drawn by
     }
   },
   column: {
+    a2ui: "TableColumn",
     doc: 'a table column: header text, then the cell\'s value; its own children are a cell template drawn per row. `align:end mono w:[120px]`. `column "Status" ^status` / `column "Done"` + child `checkbox ^done`',
     impl: "self",
     platforms: {
@@ -15029,7 +15036,7 @@ defineTraits({
     sdk: "createStickToBottom",
     doc: "a log that follows new rows unless the reader scrolled up, with a jump-to-latest button: `list @messages +stick h:[320px]`",
     platforms: {
-      web: ["native", "@ui-sdk/core createStickToBottom; role=log when nothing selects"],
+      web: ["native", "@ui-sdk/core createStickToBottom; new rows announced politely; a Jump to latest button when scrolled up"],
       gpui: ["native", "ui-sdk-gpui create_stick_to_bottom"],
       swiftui: ["native", "ScrollView + defaultScrollAnchor(.bottom) / scrollPosition; the jump button is a plain overlay"]
     }
@@ -15306,23 +15313,27 @@ function compile(source, opts = {}) {
       node.def = a.defOf;
     if (a.fence)
       node.escape = { ...a.fence };
-    let toks = a.head, options = [], styleHolder = { style: node.style, placement: void 0 }, scope = node.style.base;
+    let toks = a.head, options = [], piped = !1, flagWords = COMPONENTS[type]?.flags, styleHolder = { style: node.style, placement: void 0 }, scope = node.style.base;
     for (let i = 0;i < toks.length; i++) {
       let tok = toks[i], prevPipe = toks[i - 1]?.t === "pipe", nextPipe = toks[i + 1]?.t === "pipe";
       switch (tok.t) {
         case "str":
           if (prevPipe || nextPipe)
-            options.push(tok.v);
+            options.push(tok.v), piped = !0;
           else if (!node.text)
             node.text = parseTemplate(tok.v);
-          else
-            node.props.sub = parseTemplate(tok.v);
+          else {
+            let t = parseTemplate(tok.v);
+            node.props.sub = t.k === "str" ? t.v : t;
+          }
           break;
         case "word":
           if (FLAGS.has(tok.v) && !prevPipe && !nextPipe)
             scope[tok.v] = !0;
-          else
-            options.push(tok.v);
+          else if (!prevPipe && !nextPipe && (GLOBAL_FLAGS.has(tok.v) || flagWords?.includes(tok.v)))
+            node.props[tok.v] = !0;
+          else if (options.push(tok.v), prevPipe || nextPipe)
+            piped = !0;
           break;
         case "pipe":
           break;
@@ -15330,7 +15341,7 @@ function compile(source, opts = {}) {
         case "field":
         case "num": {
           if (tok.t === "num" && (prevPipe || nextPipe)) {
-            options.push(String(tok.v));
+            options.push(String(tok.v)), piped = !0;
             break;
           }
           if (tok.t === "id" && toks[i + 1]?.t !== "op") {
@@ -15407,9 +15418,15 @@ function compile(source, opts = {}) {
         else if (def.state === "boolean")
           d = !1;
         else if (def.state === "string")
-          d = node.options?.[0] ?? "";
+          d = piped ? node.options?.[0] ?? "" : "";
+        else if (def.state === "list")
+          d = [];
         else
           d = null;
+      if (def.state === "list" && typeof d === "string")
+        d = d.split(",").map((x) => x.trim()).filter(Boolean);
+      if (def.state === "list" && d !== null && !Array.isArray(d))
+        d = [d];
       state[node.id] = { id: node.id, kind: def.state, default: d, node: node.key };
     } else if (node.id && !state[node.id])
       state[node.id] = { id: node.id, kind: "any", default: node.default ?? null, node: node.key };
@@ -15687,7 +15704,7 @@ function toSurface(ir, opts = {}) {
       id += "_";
     return used.add(id), id;
   }, dataModel = {};
-  for (let [id, st] of Object.entries(ir.state))
+  for (let [id, st] of Object.entries(ir.state).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0))
     if (st.default !== null && st.default !== void 0)
       dataModel[id] = st.default;
   for (let [name, rows] of Object.entries(ir.data))
@@ -15799,7 +15816,7 @@ function toSurface(ir, opts = {}) {
   }, tops = ir.nodes.filter((n) => n.type !== "data");
   if (tops.length === 1)
     emit(tops[0], "root");
-  else {
+  else if (tops.length > 1) {
     let root = { id: "root", component: "Column" };
     used.add("root"), comps.push(root), root.children = tops.map((n) => emit(n));
   }
@@ -22234,6 +22251,7 @@ import { EventEmitter } from "node:events";
 class Store extends EventEmitter {
   widgets = /* @__PURE__ */ new Map;
   events = [];
+  waiters = /* @__PURE__ */ new Map;
   nextWidget = 1;
   nextEvent = 1;
   nextSeq = 1;
@@ -22306,7 +22324,8 @@ class Store extends EventEmitter {
     }, out = from();
     if (out.length || !opts.wait)
       return out;
-    return await new Promise((resolve) => {
+    let key = opts.widget ?? "*";
+    return this.waiters.set(key, (this.waiters.get(key) ?? 0) + 1), await new Promise((resolve) => {
       let done = () => {
         clearTimeout(timer), this.off("event", on), resolve();
       }, on = (ev) => {
@@ -22314,7 +22333,10 @@ class Store extends EventEmitter {
           done();
       }, timer = setTimeout(done, opts.wait);
       this.on("event", on);
-    }), out = from(), out;
+    }), this.waiters.set(key, (this.waiters.get(key) ?? 1) - 1), out = from(), out;
+  }
+  listening(w) {
+    return (this.waiters.get(w.id) ?? 0) + (this.waiters.get("*") ?? 0) > 0;
   }
   open(w) {
     return Date.now() - w.seen < 6000;
@@ -22541,7 +22563,7 @@ function createJotServer(opts = {}) {
     return draw(w, !1);
   }), server.registerTool("events", {
     title: "What people did",
-    description: "Actions people took on widgets (!actions and ?actions waiting for approve), oldest first. `since` is the last event id you saw; `wait` holds up to that many seconds for the next one.",
+    description: "Actions people took on widgets (!actions and ?actions waiting for approve), oldest first. `since` is the last event id you saw; `wait` holds up to that many seconds for the next one; while you wait, the widget doesn't also post the event into the chat.",
     inputSchema: { id: string2().optional(), since: string2().optional(), wait: number2().min(0).max(300).optional() },
     annotations: { readOnlyHint: !0 }
   }, async ({ id, since, wait }) => {
@@ -22620,8 +22642,8 @@ ${JSON.stringify(a2ui)}`, { a2ui, report: c.report });
     let w = store.get(id);
     if (!w)
       return fail(`no widget ${id}`);
-    let ids = store.sync(w, body), commands = w.commands.filter((c) => c.seq > (cursor ?? 0)), decisions = store.events.filter((e) => e.widget === w.id && e.kind === "before" && e.allow !== void 0).map((e) => ({ event: e.id, allow: e.allow, note: e.note }));
-    return text("ok", { ids, commands, decisions, cursor: w.commands.at(-1)?.seq ?? cursor ?? 0 });
+    let listening = store.listening(w), ids = store.sync(w, body), commands = w.commands.filter((c) => c.seq > (cursor ?? 0)), decisions = store.events.filter((e) => e.widget === w.id && e.kind === "before" && e.allow !== void 0).map((e) => ({ event: e.id, allow: e.allow, note: e.note }));
+    return text("ok", { ids, commands, decisions, listening, cursor: w.commands.at(-1)?.seq ?? cursor ?? 0 });
   }), server.registerTool("view_get", {
     title: "View load",
     description: "Used by the Jot view itself: a widget's source and state (the latest one without an id).",
