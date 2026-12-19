@@ -9,6 +9,7 @@ import { Store } from "./store"
 import { cssKey, styleSheetFor, tokenDecls } from "./style"
 import { componentImpl, elementTrait, isGroupTrait, type Built, type Ctx, type Entry } from "./registry"
 import LogicWorker from "../escapes/workers/logic.worker.ts?worker"
+import { watchdog } from "../escapes/watchdog"
 
 export type { Ctx, Entry } from "./registry"
 
@@ -73,7 +74,7 @@ export class WebRenderer {
   private styleEl: HTMLStyleElement
   private userStyle: HTMLStyleElement
   ir?: IR
-  private logic?: { worker: Worker; source: string }
+  private logic?: { worker: Worker; source: string; stop?: () => void }
   /** sandboxes that hear state, events and theme colors (canvas workers, shaders) */
   readonly sinks = new Set<{ state?(s: Record<string, unknown>): void; event?(action: string, payload: unknown): void; colors?(c: Record<string, string>): void }>()
   private colorsCache: Record<string, string> | null = null
@@ -209,6 +210,7 @@ export class WebRenderer {
   }
 
   private startLogic(source: string) {
+    this.logic?.stop?.()
     this.logic?.worker.terminate()
     const worker = new LogicWorker()
     worker.onmessage = (e) => {
@@ -231,7 +233,11 @@ export class WebRenderer {
       if (b) this.escapeFailed(b.key, e.message || "the logic script crashed")
     }
     worker.postMessage({ t: "start", source, state: this.plainState() })
-    this.logic = { worker, source }
+    const stop = watchdog(worker, (message) => {
+      const b = this.logicBlocks[0]
+      if (b) this.escapeFailed(b.key, message)
+    })
+    this.logic = { worker, source, stop }
   }
 
   // ------------------------------------------------------------------ escaped blocks

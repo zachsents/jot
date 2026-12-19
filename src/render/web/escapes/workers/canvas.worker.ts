@@ -150,6 +150,7 @@ const tick = () => {
 
 self.addEventListener("message", (e: MessageEvent) => {
   const m = e.data
+  if (m.t === "ping") return post({ t: "pong" })
   if (m.t === "init") {
     canvas = m.canvas
     ctx = canvas!.getContext("2d")

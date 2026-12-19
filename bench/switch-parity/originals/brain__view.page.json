@@ -1,0 +1,43 @@
+{
+  "_source": "reconstructed from code: switch/packages/gateway/src/views.ts:166-196 messagesOf (page form); page prepared by page.ts preparePage/withHeight:191; made by show_widget brain.ts:633-663 after preview_html",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_note": "The page sits in the data model so a client can swap its own theme into it.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "view",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/mcp/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "view",
+        "components": [
+          {
+            "id": "root",
+            "component": "McpApp",
+            "title": "Print bed heat map",
+            "htmlContent": {
+              "@path": "/page"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "view",
+        "path": "/",
+        "value": {
+          "page": "<!-- agent-written self-contained HTML (<=512000 chars), prepared by packages/gateway/src/page.ts: bootstrap script + <style id=theme> with Switch's --color-* vars + <meta name=\"switch-height\" content=\"320\"> (height clamped 80..2000) -->"
+        }
+      }
+    }
+  ]
+}

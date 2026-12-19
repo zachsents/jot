@@ -3,6 +3,9 @@
 import "../render/web/styles/base.css"
 import { compile, toWire } from "../lang/compile"
 import { WebRenderer, type AgentEvent, type EscapeError } from "../render/web"
+import { setQuietErrors } from "../render/web/escapes/components"
+import { toA2UI, fromA2UI } from "../lang/a2ui"
+import { LiveSession, serverGenerator, type Generator, type LiveStatus } from "../live/session"
 
 const stage = document.getElementById("stage")!
 let renderer: WebRenderer | null = null
@@ -52,6 +55,51 @@ const api = {
   settled: (t?: number, g?: number) => renderer?.settled(t, g),
   /** the root element of the widget */
   root: () => renderer?.el ?? null,
+  toA2UI,
+  fromA2UI,
+  /** Render A2UI messages (the wire IR) directly. */
+  renderA2UI(messages: unknown[]) {
+    const r = fresh()
+    const ir = fromA2UI(messages)
+    r.render(ir)
+    return { ir }
+  },
+  /**
+   * Live mode against the server's model: write a widget, run its blocks, repair. `first` replaces the
+   * model's first answer with a given widget (a deliberately broken one), so the repair turns are real.
+   */
+  async live(prompt: string, opts: { model?: string; first?: string; maxRepairs?: number } = {}) {
+    const r = fresh()
+    const real = serverGenerator()
+    let turn = 0
+    const gen: Generator = async function* (req, signal) {
+      if (turn++ === 0 && opts.first) {
+        // stream the canned widget in small pieces, as a model would
+        for (let i = 0; i < opts.first.length; i += 12) yield opts.first.slice(i, i + 12)
+        return
+      }
+      yield* real(req, signal)
+    }
+    const statuses: LiveStatus[] = []
+    const t0 = performance.now()
+    const session = new LiveSession(
+      gen,
+      {
+        update: (src) => r.render(compile(src).ir),
+        check: async () => {
+          await r.settled(10000, 1500)
+          const states = r.escapeStates()
+          return r.escapeErrors().map((e) => ({ ...e, source: states.find((s) => s.nodeId === e.nodeId)?.source }))
+        },
+        quiet: (on) => setQuietErrors(r, on),
+      },
+      (s) => statuses.push(JSON.parse(JSON.stringify(s))),
+      opts.maxRepairs,
+    )
+    ;(api as any).session = session
+    const status = await session.run(prompt, opts.model)
+    return { status, statuses, attempts: session.attempts, source: session.source, ms: Math.round(performance.now() - t0), errorsShown: r.el.querySelectorAll(".jot-escape-error").length }
+  },
 }
 ;(window as any).jot = api
 document.documentElement.dataset.ready = "1"

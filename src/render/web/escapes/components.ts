@@ -11,6 +11,7 @@ import type { WebRenderer } from "../core/renderer"
 import { mountChart } from "./chart"
 import { mountShader, uniformFields } from "./shader"
 import CanvasWorker from "./workers/canvas.worker.ts?worker"
+import { watchdog } from "./watchdog"
 
 function frame(n: IRNode, fallback = 200) {
   const el = document.createElement("div")
@@ -147,6 +148,7 @@ registerComponent("canvas", {
       e.preventDefault()
       rep.fail(e.message || "the canvas script crashed")
     }
+    cleanups.push(watchdog(worker, (m) => rep.fail(m)))
     let started = false
     const dpr = () => Math.min(2, devicePixelRatio || 1)
     const start = () => {

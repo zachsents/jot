@@ -1,0 +1,118 @@
+{
+  "_source": "reconstructed from code: switch/packages/gateway/src/views.ts:86-140 surfaceOf (components form, kept as blob; served by gateway.ts:1954-1958 GET /widgets/brain/<hash>); made by show_widget brain.ts:633-663",
+  "_surfaces": [
+    "chat",
+    "space"
+  ],
+  "_note": "Surface id is always 'view', catalog BASIC; surfaceOf adds catalogId SWITCH to each Switch part. The widget's name is the blob hash; title is kept beside it (listed by GET /widgets with refresh []). No tool, no refresh: static once made.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "view",
+        "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "view",
+        "components": [
+          {
+            "id": "root",
+            "component": "Column",
+            "children": [
+              "head",
+              "grid",
+              "chart"
+            ]
+          },
+          {
+            "id": "head",
+            "component": "Text",
+            "text": "# Filament use this week"
+          },
+          {
+            "id": "grid",
+            "component": "Grid",
+            "columns": 2,
+            "children": [
+              "printing",
+              "spent"
+            ],
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "printing",
+            "component": "Field",
+            "label": "Hours printing",
+            "value": {
+              "@path": "/hours"
+            },
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "spent",
+            "component": "Field",
+            "label": "Grams used",
+            "value": {
+              "@path": "/grams"
+            },
+            "alert": {
+              "@path": "/low"
+            },
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          },
+          {
+            "id": "chart",
+            "component": "BarChart",
+            "labels": {
+              "@path": "/days"
+            },
+            "series": {
+              "@path": "/series"
+            },
+            "suffix": " g",
+            "height": 120,
+            "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "view",
+        "path": "/",
+        "value": {
+          "hours": "31.5",
+          "grams": "842",
+          "low": true,
+          "days": [
+            "Mon",
+            "Tue",
+            "Wed",
+            "Thu",
+            "Fri",
+            "Sat",
+            "Sun"
+          ],
+          "series": [
+            {
+              "name": "PLA",
+              "values": [
+                120,
+                95,
+                160,
+                40,
+                210,
+                130,
+                87
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

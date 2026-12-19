@@ -172,6 +172,30 @@ export class Driver {
     writeFileSync(path, Buffer.from(r.data, "base64"))
   }
 
+  /** Screenshot an element and measure its pixels: distinct colors (5-bit), brightness spread, mean. */
+  async pixels(selector: string) {
+    const box = await this.eval(`(() => { const r = document.querySelector(${JSON.stringify(selector)}).getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height } })()`)
+    const shot = await this.cdp.send("Page.captureScreenshot", { format: "png", clip: { ...box, scale: 1 } })
+    const stats = await this.eval(`(async () => {
+      const img = new Image(); img.src = "data:image/png;base64,${shot.data}"; await img.decode()
+      const c = document.createElement("canvas"); c.width = img.width; c.height = img.height
+      const g = c.getContext("2d"); g.drawImage(img, 0, 0)
+      const d = g.getImageData(0, 0, c.width, c.height).data
+      const colors = new Set(); let min = 765, max = 0, sum = 0, n = 0
+      for (let i = 0; i < d.length; i += 4 * 7) {
+        const v = d[i] + d[i + 1] + d[i + 2]; colors.add((d[i] >> 3) << 10 | (d[i + 1] >> 3) << 5 | (d[i + 2] >> 3))
+        min = Math.min(min, v); max = Math.max(max, v); sum += v; n++
+      }
+      return { colors: colors.size, spread: max - min, mean: sum / n }
+    })()`)
+    return { ...(stats as { colors: number; spread: number; mean: number }), png: shot.data as string }
+  }
+
+  /** A real shader frame has thousands of colors; a flat, black or error frame has few. */
+  static notFlat(p: { colors: number; spread: number }) {
+    return p.colors >= 300 && p.spread >= 200
+  }
+
   /** Console errors and uncaught exceptions seen so far. */
   logs() {
     return this.cdp.logs

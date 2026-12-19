@@ -1,0 +1,197 @@
+{
+ "measuredAt": "2026-12-19T01:48:19.791Z",
+ "tokenizers": {
+  "claude": {
+   "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
+   "model": "anthropic/claude-sonnet-5.5"
+  },
+  "o200k": {
+   "label": "o200k_base (tiktoken), cross-check"
+  }
+ },
+ "stress": [
+  {
+   "id": "adversarial",
+   "title": "Adversarial and malformed input fails gracefully",
+   "passed": 13,
+   "total": 13,
+   "ms": 23068,
+   "notes": "",
+   "checks": [
+    {
+     "name": "compile never throws (30 hand-written + 400 mutations)",
+     "ok": true,
+     "detail": "0 threw"
+    },
+    {
+     "name": "every diagnostic is structured { line, level, message }",
+     "ok": true,
+     "detail": "0 not"
+    },
+    {
+     "name": "render never throws",
+     "ok": true,
+     "detail": "0 threw"
+    },
+    {
+     "name": "logic has no document, fetch or importScripts",
+     "ok": true,
+     "detail": "{\"a\":\"no document\",\"b\":\"no fetch\",\"c\":\"no importScripts\"}"
+    },
+    {
+     "name": "the page is intact",
+     "ok": true
+    },
+    {
+     "name": "logic stuck in a loop: a structured escape error {block,nodeId,line,message}",
+     "ok": true,
+     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797644835280}"
+    },
+    {
+     "name": "canvas that throws every frame: a structured escape error {block,nodeId,line,message}",
+     "ok": true,
+     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.005100000023841858\",\"at\":1797644839112}"
+    },
+    {
+     "name": "shader that doesn't compile: a structured escape error {block,nodeId,line,message}",
+     "ok": true,
+     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797644842822}"
+    },
+    {
+     "name": "chart that isn't JSON: a structured escape error {block,nodeId,line,message}",
+     "ok": true,
+     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797644846489}"
+    },
+    {
+     "name": "nothing escaped the HTML sandbox",
+     "ok": true
+    },
+    {
+     "name": "CSS couldn't restyle the page outside the widget",
+     "ok": true
+    },
+    {
+     "name": "Object.prototype is clean",
+     "ok": true
+    },
+    {
+     "name": "no uncaught exceptions on the page",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "deep",
+   "title": "Deeply nested tree (120 levels)",
+   "passed": 5,
+   "total": 5,
+   "ms": 830,
+   "notes": "",
+   "checks": [
+    {
+     "name": "compiles with no warnings",
+     "ok": true
+    },
+    {
+     "name": "the bottom renders at full depth",
+     "ok": true,
+     "detail": "DOM depth 169"
+    },
+    {
+     "name": "renders in under 1.5s",
+     "ok": true,
+     "detail": "50ms"
+    },
+    {
+     "name": "streams in line by line without throwing",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "escapes",
+   "title": "All escape hatches in one widget",
+   "passed": 11,
+   "total": 11,
+   "ms": 4638,
+   "notes": "",
+   "checks": [
+    {
+     "name": "no escaped-block errors",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "shader draws a real frame",
+     "ok": true,
+     "detail": "732 colors, spread 765"
+    },
+    {
+     "name": "canvas draws",
+     "ok": true,
+     "detail": "154 colors"
+    },
+    {
+     "name": "chart draws",
+     "ok": true
+    },
+    {
+     "name": "logic ticks state",
+     "ok": true,
+     "detail": "ticks 13"
+    },
+    {
+     "name": "scoped CSS applies inside the widget",
+     "ok": true
+    },
+    {
+     "name": "scoped CSS stays inside the widget",
+     "ok": true
+    },
+    {
+     "name": "HTML renders, sanitized (no script, no handlers)",
+     "ok": true
+    },
+    {
+     "name": "raw IR JSON renders as a node",
+     "ok": true
+    },
+    {
+     "name": "shader keeps animating with its slider's state",
+     "ok": true
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "prefixes",
+   "title": "Streaming: correct render at every token prefix",
+   "passed": 2,
+   "total": 2,
+   "ms": 1071,
+   "notes": "",
+   "checks": [
+    {
+     "name": "6 documents, 1571 token prefixes, all render and stay consistent",
+     "ok": true,
+     "detail": "0 documents failed"
+    },
+    {
+     "name": "no console errors while streaming",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  }
+ ]
+}

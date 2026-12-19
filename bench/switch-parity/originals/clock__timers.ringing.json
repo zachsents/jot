@@ -1,0 +1,84 @@
+{
+  "_source": "reconstructed from code: switch/extensions/clock/src/app.ts:334-378 (widget + a2ui), data model = `state` tool app.ts:254-263 via view() app.ts:79-101; host appends updateDataModel {surfaceId, value: structuredContent} (packages/gateway/src/gateway.ts:1686-1691, no `path`)",
+  "_surfaces": [
+    "space"
+  ],
+  "_note": "State: a timer that ran out (ringing:true, running:false, remainingMs 0, hand mark shown until toggle/reset dismisses it) beside a paused stopwatch.",
+  "messages": [
+    {
+      "version": "1.0",
+      "createSurface": {
+        "surfaceId": "timers",
+        "catalogId": "https://switch.example/catalogs/v1/catalog.json"
+      }
+    },
+    {
+      "version": "1.0",
+      "updateComponents": {
+        "surfaceId": "timers",
+        "components": [
+          {
+            "id": "root",
+            "component": "List",
+            "catalogId": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
+            "children": {
+              "componentId": "line",
+              "path": "/clocks"
+            }
+          },
+          {
+            "id": "line",
+            "component": "Line",
+            "label": {
+              "@path": "name"
+            },
+            "running": {
+              "@path": "running"
+            },
+            "ringing": {
+              "@path": "ringing"
+            },
+            "left": {
+              "@path": "remainingMs"
+            },
+            "elapsed": {
+              "@path": "elapsedMs"
+            },
+            "asOf": {
+              "@path": "/asOf"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "version": "1.0",
+      "updateDataModel": {
+        "surfaceId": "timers",
+        "value": {
+          "asOf": 1797613200000,
+          "clocks": [
+            {
+              "id": 3,
+              "name": "Pasta",
+              "kind": "timer",
+              "durationMs": 600000,
+              "remainingMs": 0,
+              "running": false,
+              "ringing": true,
+              "endsAt": null
+            },
+            {
+              "id": 4,
+              "name": "Stopwatch",
+              "kind": "stopwatch",
+              "elapsedMs": 1394000,
+              "running": false,
+              "laps": []
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

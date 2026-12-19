@@ -61,6 +61,7 @@ const api = {
 
 self.addEventListener("message", (e: MessageEvent) => {
   const m = e.data
+  if (m.t === "ping") return post({ t: "pong" })
   if (m.t === "state") {
     for (const k of Object.keys(m.state)) state[k] = m.state[k]
     if (started) recompute()
