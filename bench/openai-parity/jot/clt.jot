@@ -1,0 +1,33 @@
+title "3. See what happens as sample size grows" size:lg
+card
+  slider #n 1..100 =5 unit:" people" "Sample size"
+  row align:between size:xs tone:muted
+    text "1"
+    text "30"
+    text "60"
+    text "100"
+  data @bins
+    ```json
+    [{"id":"b0","a":0,"b":0.8,"p":0}]
+    ```
+  chart @bins h:[300px]
+    ```vega-lite
+    {
+      "layer": [
+        {"mark": {"type": "bar", "color": "#4db39e", "cornerRadiusTopLeft": 2, "cornerRadiusTopRight": 2},
+         "encoding": {"x": {"field": "a", "type": "quantitative", "title": "Average spending per sample", "axis": {"values": [0, 8, 16, 24], "format": "$d", "grid": false, "labelFontSize": 16, "titleFontSize": 16}}, "x2": {"field": "b"}, "y": {"field": "p", "type": "quantitative", "axis": null, "scale": {"domain": [0, 1.05]}}, "y2": {"datum": 0}}},
+        {"mark": {"type": "rule", "color": "#d9a066", "strokeWidth": 3, "strokeDash": [6, 4]}, "encoding": {"x": {"datum": 8}}}
+      ]
+    }
+    ```
+```js
+derive("bins", (s) => {
+  const k = s.n, rows = []
+  for (let i = 0; i < 31; i++) {
+    const a = i * 0.8, x = a + 0.4
+    rows.push({ id: "b" + i, a, b: a + 0.7, p: Math.exp((k - 1) * Math.log(x) - (x * k) / 8) })
+  }
+  const top = Math.max(...rows.map((r) => r.p))
+  return rows.map((r) => ({ ...r, p: r.p / top }))
+})
+```

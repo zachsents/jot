@@ -1,0 +1,23 @@
+### 3. See what happens as sample size grows
+
+```js
+const [n, setN] = useState(5)
+const k = n
+const bins = Array.from({ length: 31 }, (_, i) => {
+  const a = i * 0.8, x = a + 0.4
+  return { a, b: a + 0.8, p: Math.exp((k - 1) * Math.log(x) - (x * k) / 8) }
+})
+const top = Math.max(...bins.map((r) => r.p))
+const rows = bins.map((r) => ({ ...r, p: r.p / top }))
+```
+
+<card>
+  <slider label="Sample size" min={1} max={100} unit=" people" value={n} onChange={setN}/>
+  <box direction="row" align="between">
+    <text>1</text>
+    <text>30</text>
+    <text>60</text>
+    <text>100</text>
+  </box>
+  <chart type="bar" data={rows} x="a" x2="b" y="p" xTitle="Average spending per sample" mean={8}/>
+</card>

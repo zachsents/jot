@@ -1,0 +1,57 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/clt.png",
+ "source": "frame at 0:34 of the 'Central limit theorem' learning video (vimeo 1233627618), light mode",
+ "compile": {
+  "warnings": [],
+  "lines": 33
+ },
+ "tokens": {
+  "iui": {
+   "claude": 333,
+   "o200k": 266,
+   "chars": 698
+  },
+  "jot": {
+   "claude": 652,
+   "o200k": 492,
+   "chars": 1281
+  },
+  "jotWire": {
+   "claude": 1096,
+   "o200k": 741,
+   "chars": 2062
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/clt.png",
+  "width": 700,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/clt.png",
+ "match": "partial",
+ "notes": "Slider card, tick labels, green bars, dashed orange mean line and axes draw, and the bars change with the slider. The bars are the exact sampling distribution, not a random draw, and the slider is Jot's house slider. [guess] their chart takes x2, xTitle and mean props for the bin ends, the axis title and the dashed mean line.",
+ "gaps": [
+  {
+   "gap": "pill slider and tick marks",
+   "kind": "vocab",
+   "detail": "Their slider is a flat grey pill with 1/30/60/100 labels under it. A `ticks:1|30|60|100` prop and `variant:pill` on slider would match."
+  },
+  {
+   "gap": "value label font",
+   "kind": "limit",
+   "detail": "Jot shows the slider value in its mono house style; theirs is bold sans."
+  },
+  {
+   "gap": "histogram of random samples and y gridlines",
+   "kind": "limit",
+   "detail": "Theirs is a noisy simulated draw with faint gridlines; ours is the exact gamma density, via a Vega-Lite layer, and carries a Vega-Lite badge."
+  }
+ ]
+}
