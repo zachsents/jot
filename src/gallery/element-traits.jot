@@ -1,0 +1,209 @@
+// --- dismissable: Escape or a press outside closes the tip (its #id goes false)
+card "Workspace" w:[380px]
+  row gap:2
+    text "Need a hint?" grow tone:muted
+    button "Show tip" toggles:#tip
+  col #tip =on +dismissable !dismissed bg:info border:info pad:3 gap:1
+    text "Tip" weight:semibold
+    text "Press Escape, or click anywhere outside this box, to dismiss it." size:sm
+
+// --- trap: a custom modal region holds focus until it closes
+card "Report.pdf" w:[380px]
+  row gap:2
+    text "Last edited today" grow tone:muted
+    button "Rename…" toggles:#rename
+  col #rename =off +trap +dismissable border:true pad:3 gap:2 label:"Rename file"
+    input #filename "New name"
+    row gap:2
+      spacer
+      button "Cancel" set:#rename to:false variant:ghost
+      button "Save" tone:accent set:#rename to:false !rename
+
+// --- float: a box that floats beside the button that toggles it, flipping at the edges
+card "Design doc" w:[380px]
+  row gap:2
+    text "Invite people to this doc" grow
+    button "Share" toggles:#share
+  col #share =off +float :below +dismissable gap:2 w:[260px] label:"Share"
+    text "Anyone with the link can view" size:sm tone:muted
+    input #invite "Email address"
+    button "Send invite" tone:accent !invite
+
+// --- movable: drag the note, or focus it and press the arrows (Shift for big steps)
+card "Board" w:[420px]
+  col h:[200px] bg:neutral pad:3
+    col #note +movable step:4 !moved w:[170px] bg:warning border:warning pad:3 gap:1 shadow:sm
+      text "Buy oat milk" weight:medium
+      text "at {#where}" size:sm tone:muted
+  ```js
+  derive("where", s => s.note ? `${s.note.x}, ${s.note.y}` : "0, 0")
+  ```
+
+// --- resizable: pull the edges or the corner; Tab to a handle and use the arrows
+card "Sticky note" #size +resizable !resized w:[280px]
+  text "Pull the corner to resize. Tab to a handle and press the arrows." size:sm tone:muted
+  text "{#dims}" mono size:sm
+  ```js
+  derive("dims", s => s.size ? `${s.size.width} × ${s.size.height}` : "drag the corner")
+  ```
+
+// --- hold: the action fires only after a long press
+card "Danger zone" w:[380px]
+  row gap:3
+    col grow gap:0
+      text "Delete this project" weight:medium
+      text "Hold the button (or Space) to confirm" size:sm tone:muted
+    button "Delete" tone:danger +hold delay:1200 !delete
+
+// --- repeat: press + or − once to step, hold to keep stepping
+card "Tickets" w:[320px]
+  row gap:2
+    text "Quantity" grow
+    button icon:minus label:"Fewer" dec:#qty min:0 +repeat
+    text "{#qty}" #qty =2 mono w:[40px] center size:lg
+    button icon:plus label:"More" inc:#qty max:99 +repeat
+
+// --- pad: press or drag on the pad, or focus its thumb and use the arrows
+card "Mixer" w:[320px]
+  col #mix +pad label:"Mix" xlabel:"Warmth" ylabel:"Energy" h:[180px] !mixed
+  text "{#mixText}" size:sm tone:muted
+  ```js
+  derive("mixText", s => s.mix ? `Warmth ${Math.round(s.mix.x * 100)}% · Energy ${Math.round(s.mix.y * 100)}%` : "Warmth 50% · Energy 50%")
+  ```
+
+// --- pan: drag or scroll to move around; pinch, Ctrl+scroll or + − 0 to zoom
+card "Floor plan" #view +pan h:[240px] w:[420px] label:"Floor plan"
+  grid cols:3 gap:3 w:[600px]
+    col bg:warning border:warning pad:4 gap:0
+      text "Kitchen" weight:medium
+      text "12 m²" size:sm tone:muted
+    col bg:info border:info pad:4 gap:0
+      text "Living room" weight:medium
+      text "28 m²" size:sm tone:muted
+    col bg:positive border:positive pad:4 gap:0
+      text "Garden" weight:medium
+      text "40 m²" size:sm tone:muted
+    col bg:accent border:accent pad:4 gap:0
+      text "Bedroom" weight:medium
+      text "16 m²" size:sm tone:muted
+    col bg:neutral border:true pad:4 gap:0
+      text "Bath" weight:medium
+      text "6 m²" size:sm tone:muted
+    col bg:danger border:danger pad:4 gap:0
+      text "Studio" weight:medium
+      text "14 m²" size:sm tone:muted
+
+// --- connect: drag from one port to another, or focus a port, Enter, arrows, Enter
+card "Pipeline" w:[460px]
+  row #wires +connect gap:8 align:between !wired label:"Pipeline"
+    col gap:4
+      text "Prompt" port
+      text "Context" port
+    col gap:4
+      text "Model" port
+    col gap:4
+      text "Answer" port
+      text "Log" port
+  text "{#wireCount} connections · Delete on a port unplugs it" size:sm tone:muted
+  ```js
+  derive("wireCount", s => (s.wires || []).length)
+  ```
+
+// --- spans: drag empty track to book, drag a booking to move it, pull its ends
+data @bookings
+  ```json
+  [
+    {"id": "b1", "track": "Atlas", "start": 9.5, "end": 11, "title": "Standup"},
+    {"id": "b2", "track": "Birch", "start": 13, "end": 15, "title": "Design review"},
+    {"id": "b3", "track": "Cedar", "start": 10, "end": 12.5, "title": "Interviews"}
+  ]
+  ```
+card "Rooms" @bookings +spans Atlas | Birch | Cedar min:9 max:17 step:0.5 unit:h title:"Booking" w:[520px] !booked label:"Room bookings"
+
+// --- preview: hover or arrow through tones to try them; click, Enter or Space keeps one
+card "Theme" w:[380px]
+  row #tone =accent +preview accent | positive | warning | danger !tone label:"Tone"
+  row gap:2 pad:3 bg:#tone
+    badge "Preview" tone:#tone
+    text "This box follows the tone you're trying." size:sm
+  button "Save theme" tone:#tone
+
+// --- drag: drag the card (or press the arrows) and the agent hears how far
+col w:[300px] gap:3
+  card "Drag me" #delta +drag !dragged
+    text "Let go to send the offset. Escape cancels a drag." size:sm tone:muted
+  text "Last drag: {#deltaText}" size:sm tone:muted
+  ```js
+  derive("deltaText", s => s.delta ? `${s.delta.dx}, ${s.delta.dy}` : "none yet")
+  ```
+
+// --- fling: throw the card; a short throw springs back, a long one flies off
+col w:[340px] gap:3
+  card "Lunch with Maya" #swiped +fling !swiped
+    text "Thu 12:30 · Alfama" weight:medium
+    text "Throw it left to archive or right to keep, or press ← →." size:sm tone:muted
+  row gap:2
+    text "Last: {#swiped}" size:sm tone:muted grow
+    button "Bring it back" set:#swiped to:"" variant:ghost size:sm
+
+// --- shortcut: ⌘K / Ctrl+K jumps to search, ⌘↵ / Ctrl+Enter sends
+card "Docs" w:[400px]
+  input #query "Search docs" +shortcut key:"mod+k"
+  row gap:2
+    text "Ask the team" grow tone:muted
+    button "Send" tone:accent +shortcut key:"mod+enter" !send
+
+// --- history: Enter runs a command; ArrowUp and ArrowDown bring back earlier ones
+card "Console" w:[420px]
+  input #cmd "Type a command and press Enter" +history !run
+  text "Last run: {#lastRun}" mono size:sm tone:muted
+  ```js
+  on("run", e => set("lastRun", e.value))
+  ```
+
+// --- undo: ⌘Z / Ctrl+Z undoes changes made inside the card, ⇧⌘Z redoes
+card "Text style" +undo !undo w:[380px]
+  switch #bold "Bold"
+  slider #fontSize 10..32 =16 "Size"
+  segmented #align left | center | right
+  text "⌘Z / Ctrl+Z undoes · ⇧⌘Z / Ctrl+Y redoes" size:sm tone:muted
+
+// --- persist: these settings come back after a reload
+card "Settings" +persist persist:"gallery" w:[360px]
+  switch #notify "Notifications" =on
+  segmented #density compact | comfortable =comfortable
+
+// --- announce: screen readers hear the count whenever it changes
+card "Cart" w:[340px]
+  row gap:2
+    text "{#items} items in your cart" #items =0 +announce grow
+    button "Add" inc:#items
+    button "Clear" set:#items to:0 variant:ghost
+
+// --- findable: find-in-page (⌘F) reaches the hidden answer and opens it
+card "FAQ" w:[420px]
+  row gap:2
+    text "Do you ship to Madeira?" weight:medium grow
+    button "Answer" toggles:#faq variant:ghost
+  col #faq =off +findable !found
+    text "Yes: customs forms are included, and delivery to the islands takes 3 to 5 days."
+
+// --- collapse: the details open and close with an animated height
+card "Order #1042" w:[380px]
+  row gap:2
+    text "3 items · $86.00" grow
+    button "Details" toggles:#details variant:ghost
+  col #details =off +collapse gap:1
+    row
+      text "Ceramic mug × 2" grow
+      text "$36.00" mono
+    row
+      text "Linen napkins" grow
+      text "$50.00" mono
+
+// --- avoidkeyboard: on a phone, the composer stays above the on-screen keyboard
+card "Chat" w:[380px]
+  text "Maya: see you at 12:30?" size:sm
+  row +avoidkeyboard gap:2
+    input #reply "Message" grow
+    button icon:send label:"Send" tone:accent !reply
