@@ -57,6 +57,16 @@ registerComponent(["row", "col", "grid", "stack", "wrap"], {
   },
 })
 
+// a plain list (no group behaviors): rows of a collection or of its children, drawn like +roving's list
+registerComponent("list", {
+  build({ n }) {
+    const el = h("div", "jot-list jot-group-vertical")
+    el.setAttribute("role", "list")
+    if (n.props.label) el.setAttribute("aria-label", String(n.props.label))
+    return { el, host: el }
+  },
+})
+
 registerComponent("divider", {
   build({ n }) {
     const el = h("hr", "jot-divider")

@@ -550,6 +550,7 @@ export class WebRenderer {
           const li = document.createElement(grouped ? "jot-item" : "div") as HTMLElement
           li.setAttribute("value", it.key)
           li.className = `jot-item k-${cssKey(n.key)}-item`
+          if (!grouped && n.type === "list") li.setAttribute("role", "listitem")
           const inner = document.createElement("div")
           inner.className = "jot-item-body"
           li.append(inner)
