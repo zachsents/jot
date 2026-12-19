@@ -290,6 +290,104 @@ try {
   await d.settledErrors(8000, 300)
   check("tabs: with no default the first tab is picked, and #view says so, even once the logic starts", (await d.state()).view === "A" && (await ev<string>(`[...document.querySelectorAll("ui-tabs-tab button")].map((b) => b.getAttribute("aria-selected")).join()`)) === "true,false", JSON.stringify(await d.state()))
 
+  // ------------------------------------------------------------------ 20. a control with its #id reads @name as its options
+  await d.render(`select #pick @fruits "Fruit"\nsegmented #size @sizes "Size"`, { data: { fruits: [{ id: "a", name: "Apple" }, { id: "p", name: "Pear" }], sizes: [{ value: "s", label: "S" }, { value: "m", label: "M" }] } })
+  await d.frames(3)
+  check("select #pick @fruits: the rows are its options", (await ev<string>(`[...document.querySelectorAll("ui-select-item")].map((e) => e.textContent.trim()).join()`)) === "Apple,Pear", await ev<string>(`[...document.querySelectorAll("ui-select-item")].map((e) => e.textContent.trim()).join()`))
+  check("segmented #size @sizes: the rows are its segments", (await ev<string>(`[...document.querySelectorAll("ui-segmented-control-item")].map((e) => e.textContent.trim()).join()`)) === "S,M")
+  check("select #pick @fruits: #pick holds the choice", "pick" in (await d.state()), JSON.stringify(await d.state()))
+
+  // ------------------------------------------------------------------ 21. two lone reads: the label, then the value
+  await d.render(`kv @facts\n  item ^k ^v`, { data: { facts: [{ k: "Plan", v: "Pro" }, { k: "Seats", v: 3 }] } })
+  await d.frames(3)
+  check("kv item ^k ^v: each row's first read is its label, the second its value", (await ev<string>(`[...document.querySelectorAll(".jot-kv-row")].map((r) => r.querySelector(".jot-kv-label").textContent + "=" + r.querySelector(".jot-kv-text").textContent).join()`)) === "Plan=Pro,Seats=3", await ev<string>(`[...document.querySelectorAll(".jot-kv-row")].map((r) => r.textContent).join("|")`))
+
+  // ------------------------------------------------------------------ 22. a multiple combobox holds a list from its default
+  await d.render(`combobox #langs "Languages" multiple =Rust Rust | Go | Zig`)
+  await d.frames(3)
+  check("combobox multiple =Rust: the value is a list", JSON.stringify((await d.state()).langs) === '["Rust"]', JSON.stringify((await d.state()).langs))
+  check("combobox multiple =Rust: one chip", (await ev<string>(`[...document.querySelectorAll("ui-combobox-chip")].map((e) => e.textContent.trim()).join()`)).startsWith("Rust"))
+
+  // ------------------------------------------------------------------ 23. an image `when:` keeps off says nothing about its src
+  await d.render(`col @now
+  image ^art when:^art w:12 aspect:1
+  text ^title`, { data: { now: [{ art: "", title: "Local file" }] } })
+  await d.frames(3)
+  await Bun.sleep(2800)
+  check("image when:^art with no art: no 'no src' error goes out while it's off", !(await d.errors()).some((e: any) => /no src/.test(e.message)) && !(await ev<boolean>(`!!document.querySelector(".jot-image[data-missing]")`)), JSON.stringify(await d.errors()))
+
+  // ------------------------------------------------------------------ 24. a picture that doesn't load keeps its box, empty
+  await d.render(`image src:"data:image/png;base64,AAAA" w:12 aspect:1 alt:"Cover"`)
+  await d.frames(3)
+  await Bun.sleep(600)
+  const broken = await ev<{ broken: boolean; src: string; w: number; h: number }>(`(() => { const i = document.querySelector(".jot-image"); const b = i.getBoundingClientRect(); return { broken: i.hasAttribute("data-broken"), src: i.getAttribute("src"), w: b.width, h: b.height } })()`)
+  check("image that fails to load: an empty box of its size, no broken-image mark", broken.broken && broken.src.startsWith("data:image/gif") && broken.w > 20 && Math.abs(broken.w - broken.h) < 2, broken)
+
+  // ------------------------------------------------------------------ 25. href: on a press (a button, a dialog's trigger)
+  await d.render(`button "Policy" href:@url !read\ndialog "Cancellation policy" trigger:"Cancellation" href:"https://example.com/policy"\n  text "Free until 48 hours before"\nbutton "Nope" href:"javascript:alert(1)"`, { data: { url: "https://example.com/terms" } as any })
+  await d.click(".jot-btn")
+  const urlsA = await ev<unknown[]>(`jot.opened.map(o => o.url).filter(Boolean)`)
+  check("href: a button opens its page (from data) and still fires its action", JSON.stringify(urlsA) === `["https://example.com/terms"]` && (await events("read")).length === 1, JSON.stringify({ urlsA, read: await events("read") }))
+  await d.click("ui-dialog-trigger .jot-btn")
+  await d.frames(3)
+  const urlsB = await ev<unknown[]>(`jot.opened.map(o => o.url).filter(Boolean)`)
+  check("href: a dialog's trigger opens the page as the dialog opens", urlsB[1] === "https://example.com/policy" && (await ev<boolean>(`document.querySelector("ui-dialog-content").hasAttribute("data-open")`)), JSON.stringify(urlsB))
+  await d.key("Escape")
+  await ev(`[...document.querySelectorAll(".jot-btn")].find((b) => b.textContent.includes("Nope")).click()`)
+  check("href: a javascript: address is never opened", (await ev<unknown[]>(`jot.opened.map(o => o.url).filter(Boolean)`)).length === 2)
+
+  // ------------------------------------------------------------------ 26. a select takes disabled: like any control
+  await d.render(`row\n  select #to placeholder:"To" Draft | Notes disabled:#lock\n  button "Go" disabled:#lock !go\ncheckbox #lock "Lock"`)
+  const selOff = () => ev<boolean>(`document.querySelector(".jot-select-btn").disabled`)
+  check("select disabled: live while the lock is off", !(await selOff()))
+  await ev(`jot.renderer.setState("lock", true)`)
+  await d.frames(2)
+  await ev(`document.querySelector(".jot-select-btn").click()`)
+  await d.frames(3)
+  check("select disabled: locked with the button, and a press doesn't open it", (await selOff()) && (await ev<boolean>(`document.querySelector(".jot-btn:not(.jot-select-btn)").disabled`)) && !(await ev<boolean>(`!!document.querySelector("ui-select-content[data-open]")`)))
+
+  // ------------------------------------------------------------------ 27. a hidden key steps aside for the shown one sharing its shortcut
+  await d.render(`button "Preview" unless:#review +shortcut key:"mod+enter" !preview\nbutton "Send" when:#review +shortcut key:"mod+enter" !send\ncheckbox #review "Review"`)
+  await ev(`document.activeElement?.blur()`)
+  await d.key("Enter", { meta: true })
+  check("shared shortcut: while Preview shows, it runs Preview", (await events("preview")).length === 1 && (await events("send")).length === 0, JSON.stringify((await d.events()).map((e) => e.action)))
+  await ev(`jot.renderer.setState("review", true)`)
+  await d.frames(2)
+  await ev(`document.activeElement?.blur()`)
+  await d.key("Enter", { meta: true })
+  check("shared shortcut: once Send shows in its place, the same keys run Send (the hidden Preview steps aside)", (await events("preview")).length === 1 && (await events("send")).length === 1, JSON.stringify((await d.events()).map((e) => e.action)))
+
+  // ------------------------------------------------------------------ 28. a grown select fills its space, key and all
+  await d.render(`row w:[420px]\n  select #a grow North | South\n  button "Go" !go`)
+  const fill = await ev<{ key: number; row: number }>(`({ key: document.querySelector(".jot-select-btn").getBoundingClientRect().width, row: document.querySelector(".jot-row").getBoundingClientRect().width })`)
+  check("select grow: its key takes the room the button leaves", fill.key > 260, JSON.stringify(fill))
+
+  // ------------------------------------------------------------------ 29. a fieldset that only locks sits in a row like its control
+  await d.render(`row\n  fieldset disabled:#hold\n    button "Delete" !forget\n  button "Edit" !edit\ncheckbox #hold "Hold"`)
+  const tops = await ev<number[]>(`[...document.querySelectorAll(".jot-row .jot-btn")].map((b) => Math.round(b.getBoundingClientRect().top))`)
+  check("fieldset in a row: as wide as its control, on the same line, no space above", tops.length === 2 && tops[0] === tops[1], JSON.stringify(tops))
+
+  // ------------------------------------------------------------------ 30. focus: takes focus as its value turns true, once the widget's been used
+  await d.render(`checkbox #asked "Asked" =true\nbutton "Edit" focus:#asked !edit\ntextarea #text focus:#editing\ncheckbox #editing "Editing"`)
+  await d.frames(3)
+  const focused = () => ev<string>(`(() => { const a = document.activeElement; return a ? (a.closest(".jot-btn, textarea, button")?.textContent?.trim() || a.tagName) : "" })()`)
+  check("focus: a widget that draws with the value already true takes no focus", (await ev<string>(`document.activeElement?.tagName ?? ""`)) === "BODY", await focused())
+  await ev(`jot.renderer.setState("asked", false)`)
+  await d.frames(2)
+  await ev(`jot.renderer.setState("asked", true)`)
+  await d.frames(3)
+  check("focus: a value that turns true before anyone uses the widget takes no focus (it never steals the page's)", (await ev<string>(`document.activeElement?.tagName ?? ""`)) === "BODY", await focused())
+  // someone presses in it (the checkbox: now false), then the value turns true
+  await d.click("ui-checkbox, [role=checkbox]")
+  await d.frames(2)
+  await ev(`document.activeElement?.blur()`)
+  await ev(`jot.renderer.setState("asked", true)`)
+  await d.frames(3)
+  check("focus: turning true moves focus to the key", (await focused()) === "Edit", await focused())
+  await ev(`jot.renderer.setState("editing", true)`)
+  await d.frames(3)
+  check("focus: and a field takes it the same way", (await ev<string>(`document.activeElement?.tagName ?? ""`)) === "TEXTAREA", await focused())
+
   check("no console errors", d.logs().filter((l: any) => /error/i.test(JSON.stringify(l))).length === 0, JSON.stringify(d.logs().slice(0, 3)))
 } finally {
   await d.close()

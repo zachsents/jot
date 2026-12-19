@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-19T06:36:14.045Z",
+ "measuredAt": "2026-12-19T10:40:22.062Z",
  "tokenizers": {
   "claude": {
    "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
@@ -15,7 +15,7 @@
    "title": "Adversarial and malformed input fails gracefully",
    "passed": 13,
    "total": 13,
-   "ms": 23208,
+   "ms": 23004,
    "notes": "",
    "checks": [
     {
@@ -45,22 +45,22 @@
     {
      "name": "logic stuck in a loop: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797662392441}"
+     "detail": "{\"block\":\"logic\",\"nodeId\":\"n1\",\"nodeLine\":1,\"message\":\"the script ran for over 3s without yielding (an endless loop?), so it was stopped\",\"at\":1797676806848}"
     },
     {
      "name": "canvas that throws every frame: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.012200000047683715\",\"at\":1797662396357}"
+     "detail": "{\"block\":\"canvas\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"boom 0.011599999964237212\",\"at\":1797676810571}"
     },
     {
      "name": "shader that doesn't compile: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797662399953}"
+     "detail": "{\"block\":\"shader\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"line 1: cannot convert value of type 'abstract-int' to type 'vec4<f32>'\",\"at\":1797676814228}"
     },
     {
      "name": "chart that isn't JSON: a structured escape error {block,nodeId,line,message}",
      "ok": true,
-     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797662403597}"
+     "detail": "{\"block\":\"chart\",\"nodeId\":\"n1\",\"line\":1,\"nodeLine\":1,\"message\":\"not valid JSON: Expected property name or '}' in JSON at position 1 (line 1 column 2)\",\"at\":1797676817895}"
     },
     {
      "name": "nothing escaped the HTML sandbox",
@@ -86,7 +86,7 @@
    "title": "Deeply nested tree (120 levels)",
    "passed": 5,
    "total": 5,
-   "ms": 1457,
+   "ms": 1331,
    "notes": "",
    "checks": [
     {
@@ -101,7 +101,7 @@
     {
      "name": "renders in under 1.5s",
      "ok": true,
-     "detail": "96ms"
+     "detail": "101ms"
     },
     {
      "name": "streams in line by line without throwing",
@@ -119,7 +119,7 @@
    "title": "All escape hatches in one widget",
    "passed": 12,
    "total": 12,
-   "ms": 5920,
+   "ms": 5082,
    "notes": "",
    "checks": [
     {
@@ -130,7 +130,7 @@
     {
      "name": "the planted <script> is reported back to the agent",
      "ok": true,
-     "detail": "[{\"block\":\"html\",\"nodeId\":\"n39\",\"line\":1,\"nodeLine\":39,\"message\":\"line 1: html blocks don't run scripts (the <script> is removed); put behavior in a ```js logic block or use +traits; line 1: inline handlers like onerror= are removed; use !actions or a js logic block\",\"at\":1797662346853}]"
+     "detail": "[{\"block\":\"html\",\"nodeId\":\"n39\",\"line\":1,\"nodeLine\":39,\"message\":\"line 1: html blocks don't run scripts (the <script> is removed); put behavior in a ```js logic block or use +traits; line 1: inline handlers like onerror= are removed; use !actions or a js logic block\",\"at\":1797676756830}]"
     },
     {
      "name": "shader draws a real frame",
@@ -140,7 +140,7 @@
     {
      "name": "canvas draws",
      "ok": true,
-     "detail": "162 colors"
+     "detail": "137 colors"
     },
     {
      "name": "chart draws",
@@ -183,11 +183,11 @@
    "title": "Streaming: correct render at every token prefix",
    "passed": 2,
    "total": 2,
-   "ms": 6210,
+   "ms": 7138,
    "notes": "",
    "checks": [
     {
-     "name": "129 documents, 24254 token prefixes, all render and stay consistent",
+     "name": "172 documents, 32578 token prefixes, all render and stay consistent",
      "ok": true,
      "detail": "0 documents failed"
     },
@@ -203,7 +203,7 @@
    "title": "Every group behavior on one 200-row list",
    "passed": 45,
    "total": 45,
-   "ms": 19486,
+   "ms": 17183,
    "notes": "11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer.",
    "checks": [
     {
@@ -376,7 +376,7 @@
     {
      "name": "transfer: the move is reported to the agent",
      "ok": true,
-     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797662368302,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
+     "detail": "{\"kind\":\"after\",\"action\":\"move\",\"node\":\"n9\",\"type\":\"list\",\"line\":9,\"state\":{\"all\":[\"r1\",\"r4\",\"r3\",\"r6\",\"r7\",\"r8\",\"r9\",\"r10\",\"r11\",\"r12\",\"r13\",\"r14\",\"r15\",\"r16\",\"r17\",\"r18\",\"r19\",\"r20\",\"r21\",\"r22\",\"r23\",\"r24\",\"r25\",\"r26\",\"r27\",\"r28\",\"r29\",\"r30\",\"r31\",\"r32\",\"r33\",\"r34\",\"r35\",\"r36\",\"r37\",\"r38\",\"r39\",\"r40\",\"r41\",\"r42\",\"r43\",\"r44\",\"r45\",\"r46\",\"r47\",\"r48\",\"r49\",\"r50\",\"r51\",\"r52\",\"r53\",\"r54\",\"r55\",\"r56\",\"r57\",\"r58\",\"r59\",\"r60\",\"r61\",\"r62\",\"r63\",\"r64\",\"r65\",\"r66\",\"r67\",\"r68\",\"r69\",\"r70\",\"r71\",\"r72\",\"r73\",\"r74\",\"r75\",\"r76\",\"r77\",\"r78\",\"r79\",\"r80\",\"r81\",\"r82\",\"r83\",\"r84\",\"r85\",\"r86\",\"r87\",\"r88\",\"r89\",\"r90\",\"r91\",\"r92\",\"r93\",\"r94\",\"r95\",\"r96\",\"r97\",\"r98\",\"r99\",\"r100\",\"r101\",\"r102\",\"r103\",\"r104\",\"r105\",\"r106\",\"r107\",\"r108\",\"r109\",\"r110\",\"r111\",\"r112\",\"r113\",\"r114\",\"r115\",\"r116\",\"r117\",\"r118\",\"r119\",\"r120\",\"r121\",\"r122\",\"r123\",\"r124\",\"r125\",\"r126\",\"r127\",\"r128\",\"r129\",\"r130\",\"r131\",\"r132\",\"r133\",\"r134\",\"r135\",\"r136\",\"r137\",\"r138\",\"r139\",\"r140\",\"r141\",\"r142\",\"r143\",\"r144\",\"r145\",\"r146\",\"r147\",\"r148\",\"r149\",\"r150\",\"r151\",\"r152\",\"r153\",\"r154\",\"r155\",\"r156\",\"r157\",\"r158\",\"r159\",\"r160\",\"r161\",\"r162\",\"r163\",\"r164\",\"r165\",\"r166\",\"r167\",\"r168\",\"r169\",\"r170\",\"r171\",\"r172\",\"r173\",\"r174\",\"r175\",\"r176\",\"r177\",\"r178\",\"r179\",\"r180\",\"r181\",\"r182\",\"r183\",\"r184\",\"r185\",\"r186\",\"r187\",\"r188\",\"r189\",\"r190\",\"r191\",\"r192\",\"r193\",\"r194\",\"r195\",\"r196\",\"r197\",\"r198\",\"r199\"],\"other\":[{\"id\":\"o2\",\"name\":\"Pear\"},{\"id\":\"r0\",\"name\":\"Apricot 1\"},{\"id\":\"o1\",\"name\":\"Oat\"},{\"id\":\"o3\",\"name\":\"Rye\"}],\"picked\":[]},\"at\":1797676776383,\"value\":{\"item\":{\"id\":\"r0\",\"name\":\"Apricot 1\"},\"from\":\"all\",\"to\":\"other\",\"index\":1}}"
     },
     {
      "name": "transfer: the drag preview is gone",
@@ -385,7 +385,7 @@
     {
      "name": "autoscroll: holding a drag at the bottom edge scrolls the virtual list",
      "ok": true,
-     "detail": "scrollTop 293"
+     "detail": "scrollTop 325"
     },
     {
      "name": "autoscroll: the drop lands past the first screen",
@@ -428,7 +428,7 @@
    "title": "Large @data collections (2k list, 20k virtual list, 10k table)",
    "passed": 8,
    "total": 8,
-   "ms": 2355,
+   "ms": 1916,
    "notes": "",
    "checks": [
     {
@@ -439,7 +439,7 @@
     {
      "name": "2,000-row list renders in under 3s",
      "ok": true,
-     "detail": "805ms"
+     "detail": "625ms"
     },
     {
      "name": "End reaches the last of 2,000",
@@ -454,12 +454,12 @@
     {
      "name": "20,000-row +virtual list renders in under 1.5s",
      "ok": true,
-     "detail": "239ms"
+     "detail": "232ms"
     },
     {
      "name": "10,000-row table renders in under 1.5s",
      "ok": true,
-     "detail": "131ms"
+     "detail": "74ms"
     },
     {
      "name": "10,000-row table virtualizes its cells",
@@ -478,22 +478,22 @@
    "title": "Every gallery block on one screen",
    "passed": 6,
    "total": 6,
-   "ms": 3328,
+   "ms": 3519,
    "notes": "",
    "checks": [
     {
-     "name": "108 blocks compile",
+     "name": "151 blocks compile",
      "ok": true
     },
     {
      "name": "dozens of component types on screen",
      "ok": true,
-     "detail": "86 types"
+     "detail": "104 types"
     },
     {
      "name": "renders in under 4s",
      "ok": true,
-     "detail": "458ms"
+     "detail": "600ms"
     },
     {
      "name": "no component broke",
@@ -504,6 +504,78 @@
      "name": "no escaped-block errors",
      "ok": true,
      "detail": "[]"
+    },
+    {
+     "name": "no console errors",
+     "ok": true,
+     "detail": ""
+    }
+   ]
+  },
+  {
+   "id": "live",
+   "title": "Live parts at scale: 60 status lines, 24 timers, 8 feeds at 4 fps, 3 models",
+   "passed": 13,
+   "total": 13,
+   "ms": 6370,
+   "notes": "The picture route is a stand-in that draws a new 160×90 JPEG for every call, so every poll is a frame to decode, show and revoke. Models load the site's demo files (/media).",
+   "checks": [
+    {
+     "name": "compiles with no warnings",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "renders in under 3 s",
+     "ok": true,
+     "detail": "196ms"
+    },
+    {
+     "name": "60 status lines on screen",
+     "ok": true
+    },
+    {
+     "name": "every running timer ticks (24 on screen)",
+     "ok": true,
+     "detail": "24 of 24 moved"
+    },
+    {
+     "name": "all 8 feeds show a frame",
+     "ok": true,
+     "detail": "8 showing"
+    },
+    {
+     "name": "each feed is asked at least 5 times in 2.6 s (every 250 ms, one call at a time)",
+     "ok": true,
+     "detail": "[9,9,9,9,9,9,9,9]"
+    },
+    {
+     "name": "never two calls in flight for one feed",
+     "ok": true
+    },
+    {
+     "name": "frame URLs are revoked as frames are replaced (at most 2 live per feed)",
+     "ok": true,
+     "detail": "8 live of 64 made"
+    },
+    {
+     "name": "all 3 models load and draw",
+     "ok": true,
+     "detail": "[\"ready\",\"ready\",\"ready\"]"
+    },
+    {
+     "name": "no errors reported",
+     "ok": true,
+     "detail": "[]"
+    },
+    {
+     "name": "after the widget goes, no feed polls again",
+     "ok": true
+    },
+    {
+     "name": "after the widget goes, every frame URL is revoked",
+     "ok": true,
+     "detail": "0 left"
     },
     {
      "name": "no console errors",
@@ -571,7 +643,7 @@
      "passed": 12,
      "total": 12
     },
-    "ms": 5284
+    "ms": 5049
    },
    "checks": [
     {
@@ -683,7 +755,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 9673
+    "ms": 9938
    },
    "checks": [
     {
@@ -707,7 +779,7 @@
     {
      "name": "the elapsed time follows",
      "ok": true,
-     "detail": "0:03"
+     "detail": "0:01"
     },
     {
      "name": "Space pauses and the position holds",
@@ -792,7 +864,7 @@
      "passed": 12,
      "total": 12
     },
-    "ms": 4838
+    "ms": 4445
    },
    "checks": [
     {
@@ -902,7 +974,7 @@
      "passed": 14,
      "total": 14
     },
-    "ms": 9495
+    "ms": 8900
    },
    "checks": [
     {
@@ -1011,7 +1083,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 7169
+    "ms": 5775
    },
    "checks": [
     {
@@ -1124,7 +1196,7 @@
      "passed": 14,
      "total": 14
     },
-    "ms": 6015
+    "ms": 4439
    },
    "checks": [
     {
@@ -1238,7 +1310,7 @@
      "passed": 11,
      "total": 11
     },
-    "ms": 8200
+    "ms": 5587
    },
    "checks": [
     {
@@ -1342,7 +1414,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 12029
+    "ms": 7838
    },
    "checks": [
     {
@@ -1362,7 +1434,7 @@
     {
      "name": "add: typing and Enter appends a todo, clears the field and keeps focus there",
      "ok": true,
-     "detail": "{\"viaEnter\":{\"id\":\"imxu1pn6n6lox\",\"title\":\"Buy balloons\",\"done\":false},\"draft\":\"\"}"
+     "detail": "{\"viaEnter\":{\"id\":\"imxuaaso1tw8s\",\"title\":\"Buy balloons\",\"done\":false},\"draft\":\"\"}"
     },
     {
      "name": "add: blank Enter adds nothing; the + button adds the typed todo",
@@ -1382,7 +1454,7 @@
     {
      "name": "reorder by keyboard: Space, ArrowDown twice, Space moves the first todo to third and reports !reorder",
      "ok": true,
-     "detail": "t2,t3,t1,t4,imxu1pn6n6lox,imxu1po7js9gn"
+     "detail": "t2,t3,t1,t4,imxuaaso1tw8s,imxuaata845zh"
     },
     {
      "name": "reorder by keyboard: focus stays on the moved todo",
@@ -1392,17 +1464,17 @@
     {
      "name": "reorder by keyboard: Escape cancels a move",
      "ok": true,
-     "detail": "t2,t3,t1,t4,imxu1pn6n6lox,imxu1po7js9gn"
+     "detail": "t2,t3,t1,t4,imxuaaso1tw8s,imxuaata845zh"
     },
     {
      "name": "reorder by drag: dragging the fourth row onto the first moves it to the top",
      "ok": true,
-     "detail": "t4,t2,t3,t1,imxu1pn6n6lox,imxu1po7js9gn"
+     "detail": "t4,t2,t3,t1,imxuaaso1tw8s,imxuaata845zh"
     },
     {
      "name": "filter: active (click) shows only open todos, done (ArrowRight) only finished ones, all (arrows) everything",
      "ok": true,
-     "detail": "t4,imxu1pn6n6lox,imxu1po7js9gn | t1,t2,t3 | t4,t2,t3,t1,imxu1pn6n6lox,imxu1po7js9gn"
+     "detail": "t4,imxuaaso1tw8s,imxuaata845zh | t1,t2,t3 | t4,t2,t3,t1,imxuaaso1tw8s,imxuaata845zh"
     },
     {
      "name": "?clear waits for approval: the request goes out and nothing is removed yet",
@@ -1416,7 +1488,7 @@
     {
      "name": "?clear approved: the done todos are gone, counts read 3 left · 0 done, the button disables",
      "ok": true,
-     "detail": "t4,imxu1pn6n6lox,imxu1po7js9gn 3 left · 0 done"
+     "detail": "t4,imxuaaso1tw8s,imxuaata845zh 3 left · 0 done"
     },
     {
      "name": "no console errors",
@@ -1458,7 +1530,7 @@
      "passed": 11,
      "total": 11
     },
-    "ms": 4156
+    "ms": 3781
    },
    "checks": [
     {
@@ -1564,7 +1636,7 @@
      "passed": 13,
      "total": 13
     },
-    "ms": 5547
+    "ms": 4583
    },
    "checks": [
     {
@@ -1673,7 +1745,7 @@
      "passed": 16,
      "total": 16
     },
-    "ms": 8652
+    "ms": 5919
    },
    "checks": [
     {
@@ -1796,7 +1868,7 @@
      "passed": 12,
      "total": 12
     },
-    "ms": 3019
+    "ms": 2654
    },
    "checks": [
     {
@@ -1822,7 +1894,7 @@
     {
      "name": "the Pro card is highlighted: its own border, the tag and a solid button",
      "ok": true,
-     "detail": "{\"border\":[\"rgb(213, 213, 207)\",\"rgb(195, 208, 251)\",\"rgb(213, 213, 207)\"],\"tag\":[\"\",\"Most popular\",\"\"],\"cta\":[\"outline\",\"solid\",\"outline\"]}"
+     "detail": "{\"border\":[\"rgb(213, 213, 207)\",\"oklab(0.861894 0.00204542 -0.0614761)\",\"rgb(213, 213, 207)\"],\"tag\":[\"\",\"Most popular\",\"\"],\"cta\":[\"outline\",\"solid\",\"outline\"]}"
     },
     {
      "name": "a click on Bill yearly takes 20% off every price",
@@ -1908,7 +1980,7 @@
      "passed": 9,
      "total": 9
     },
-    "ms": 6060
+    "ms": 4688
    },
    "checks": [
     {
@@ -2005,7 +2077,7 @@
      "passed": 11,
      "total": 11
     },
-    "ms": 9210
+    "ms": 7827
    },
    "checks": [
     {
@@ -2021,7 +2093,7 @@
     {
      "name": "shader 0 draws a real frame",
      "ok": true,
-     "detail": "1156 colors, spread 719"
+     "detail": "1127 colors, spread 720"
     },
     {
      "name": "logic derives a 24-month forecast (12 actual, 12 projected)",
@@ -2050,7 +2122,7 @@
     {
      "name": "the shader is bound to the slider: 0% growth dims the hero",
      "ok": true,
-     "detail": "106.5 -> 70.3"
+     "detail": "106.3 -> 70.1"
     },
     {
      "name": "the chart redraws the projection",
@@ -2064,7 +2136,7 @@
     {
      "name": "End sets 15%: the run rate and the hero climb",
      "ok": true,
-     "detail": "$1.08M 189.8"
+     "detail": "$1.08M 190.9"
     },
     {
      "name": "a press on the track sets the growth there",
@@ -2116,7 +2188,7 @@
      "passed": 14,
      "total": 14
     },
-    "ms": 6052
+    "ms": 4171
    },
    "checks": [
     {
@@ -2330,6 +2402,10 @@
      "passes": 19,
      "incomplete": [
       {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
        "id": "color-contrast",
        "nodes": 1
       }
@@ -2339,6 +2415,10 @@
      "violations": [],
      "passes": 19,
      "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
       {
        "id": "color-contrast",
        "nodes": 1
@@ -3260,6 +3340,10 @@
      "passes": 17,
      "incomplete": [
       {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
        "id": "color-contrast",
        "nodes": 1
       }
@@ -3269,6 +3353,10 @@
      "violations": [],
      "passes": 17,
      "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
       {
        "id": "color-contrast",
        "nodes": 1
@@ -3544,6 +3632,86 @@
    }
   },
   {
+   "component": "gallery/canvas/canvas-gauge",
+   "kind": "gallery",
+   "title": "canvas: canvas-gauge",
+   "role": "img, group, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/canvas/canvas-clock",
+   "kind": "gallery",
+   "title": "canvas: canvas-clock",
+   "role": "img",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/canvas/canvas-orbits",
+   "kind": "gallery",
+   "title": "canvas: canvas-orbits",
+   "role": "img",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": []
+    }
+   }
+  },
+  {
    "component": "gallery/content/text",
    "kind": "gallery",
    "title": "content: text",
@@ -3624,6 +3792,10 @@
      "passes": 13,
      "incomplete": [
       {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
        "id": "color-contrast",
        "nodes": 1
       }
@@ -3632,6 +3804,130 @@
     "dark": {
      "violations": [],
      "passes": 13,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/content/markdown",
+   "kind": "gallery",
+   "title": "content: markdown",
+   "role": "checkbox, link, button, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 21,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 21,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/content/markdown-data",
+   "kind": "gallery",
+   "title": "content: markdown-data",
+   "role": "link",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/content/diff",
+   "kind": "gallery",
+   "title": "content: diff",
+   "role": "listitem, button, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/content/diff-code",
+   "kind": "gallery",
+   "title": "content: diff-code",
+   "role": "listitem, list, button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 16,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 16,
      "incomplete": [
       {
        "id": "color-contrast",
@@ -4110,6 +4406,126 @@
     "dark": {
      "violations": [],
      "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/kv-rows",
+   "kind": "gallery",
+   "title": "data: kv-rows",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/lines-wide",
+   "kind": "gallery",
+   "title": "data: lines-wide",
+   "role": "graphics-symbol, graphics-object, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/bars-horizontal",
+   "kind": "gallery",
+   "title": "data: bars-horizontal",
+   "role": "graphics-object, graphics-symbol, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/data/area-cap",
+   "kind": "gallery",
+   "title": "data: area-cap",
+   "role": "graphics-symbol, graphics-object, img, graphics-document",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
      "incomplete": [
       {
        "id": "color-contrast",
@@ -5430,6 +5846,96 @@
    }
   },
   {
+   "component": "gallery/forms/color-swatches",
+   "kind": "gallery",
+   "title": "forms: color-swatches",
+   "role": "option, group, listbox, img, textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 19,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/focus",
+   "kind": "gallery",
+   "title": "forms: focus",
+   "role": "button, textbox",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/forms/href",
+   "kind": "gallery",
+   "title": "forms: href",
+   "role": "button, heading, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
    "component": "gallery/group-traits/roving",
    "kind": "gallery",
    "title": "group-traits: roving",
@@ -6270,6 +6776,765 @@
    }
   },
   {
+   "component": "gallery/live/status",
+   "kind": "gallery",
+   "title": "live: status",
+   "role": "img, timer, tooltip, link",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 15,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/status-cells",
+   "kind": "gallery",
+   "title": "live: status-cells",
+   "role": "img, tooltip, timer",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/mark",
+   "kind": "gallery",
+   "title": "live: mark",
+   "role": "img, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/timer",
+   "kind": "gallery",
+   "title": "live: timer",
+   "role": "timer",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/progress-live",
+   "kind": "gallery",
+   "title": "live: progress-live",
+   "role": "timer, progressbar",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/meter-segments",
+   "kind": "gallery",
+   "title": "live: meter-segments",
+   "role": "img, meter",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/feed",
+   "kind": "gallery",
+   "title": "live: feed",
+   "role": "img",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/feed-resin",
+   "kind": "gallery",
+   "title": "live: feed-resin",
+   "role": "img",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/feed-interactive",
+   "kind": "gallery",
+   "title": "live: feed-interactive",
+   "role": "application",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 10,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/feed-still",
+   "kind": "gallery",
+   "title": "live: feed-still",
+   "role": "img",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/model",
+   "kind": "gallery",
+   "title": "live: model",
+   "role": "img, status",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/model-glb",
+   "kind": "gallery",
+   "title": "live: model-glb",
+   "role": "img, status",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/model-finish",
+   "kind": "gallery",
+   "title": "live: model-finish",
+   "role": "img, status",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/model-gltf",
+   "kind": "gallery",
+   "title": "live: model-gltf",
+   "role": "img, status",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/model-live",
+   "kind": "gallery",
+   "title": "live: model-live",
+   "role": "group, slider, radio, img, status, checkbox +1",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/model-error",
+   "kind": "gallery",
+   "title": "live: model-error",
+   "role": "img, status",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/pick",
+   "kind": "gallery",
+   "title": "live: pick",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/pick-data",
+   "kind": "gallery",
+   "title": "live: pick-data",
+   "role": "button",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/pick-inline",
+   "kind": "gallery",
+   "title": "live: pick-inline",
+   "role": "button, tooltip",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/swatch",
+   "kind": "gallery",
+   "title": "live: swatch",
+   "role": "img, tooltip, listitem, list",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 14,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/gallery",
+   "kind": "gallery",
+   "title": "live: gallery",
+   "role": "button, group, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 17,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/widget",
+   "kind": "gallery",
+   "title": "live: widget",
+   "role": "group",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    },
+    "dark": {
+     "violations": [],
+     "passes": 11,
+     "incomplete": []
+    }
+   }
+  },
+  {
+   "component": "gallery/live/grid",
+   "kind": "gallery",
+   "title": "live: grid",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 7,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 7,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/slider-rows",
+   "kind": "gallery",
+   "title": "live: slider-rows",
+   "role": "group, slider",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 13,
+     "incomplete": [
+      {
+       "id": "aria-allowed-attr",
+       "nodes": 1
+      },
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/segmented-data",
+   "kind": "gallery",
+   "title": "live: segmented-data",
+   "role": "radio, radiogroup",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 12,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/icon-data",
+   "kind": "gallery",
+   "title": "live: icon-data",
+   "role": "",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 8,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "component": "gallery/live/meta",
+   "kind": "gallery",
+   "title": "live: meta",
+   "role": "link",
+   "notes": "light: clean; dark: clean",
+   "ok": true,
+   "axe": {
+    "light": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    },
+    "dark": {
+     "violations": [],
+     "passes": 9,
+     "incomplete": [
+      {
+       "id": "color-contrast",
+       "nodes": 1
+      }
+     ]
+    }
+   }
+  },
+  {
    "component": "gallery/overlays/dialog",
    "kind": "gallery",
    "title": "overlays: dialog",
@@ -6732,6 +7997,6 @@
    "light",
    "dark"
   ],
-  "ms": 266314
+  "ms": 328969
  }
 }

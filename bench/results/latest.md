@@ -1,6 +1,6 @@
 # Jot benchmark results
 
-Measured 2026-12-19T06:36:14.045Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
+Measured 2026-12-19T10:40:22.062Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
 
 The JSX/MDX baselines are hand-written (idiomatic React with a headless component library), so they're a fair guess at what a model writes, not a measurement of one. The A2UI column is the same widget as the A2UI v1.0 JSON Jot compiles to, which is what an agent writes for Switch today. The Intelligent UI column is OpenAI's ChatGPT format (Markdown + JSX primitives + JS), reconstructed from their article; bench/iui/FORMAT.md marks every rule as stated or guessed, and guesses lean toward fewer tokens. Host data is passed to every form the same way and never counted.
 
@@ -35,17 +35,18 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 
 | Test | Passed | Time | Notes |
 |---|---|---:|---|
-| Adversarial and malformed input fails gracefully | 13/13 | 23.2s |  |
-| Deeply nested tree (120 levels) | 5/5 | 1.5s |  |
-| All escape hatches in one widget | 12/12 | 5.9s |  |
-| Streaming: correct render at every token prefix | 2/2 | 6.2s |  |
-| Every group behavior on one 200-row list | 45/45 | 19.5s | 11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer. |
-| Large @data collections (2k list, 20k virtual list, 10k table) | 8/8 | 2.4s |  |
-| Every gallery block on one screen | 6/6 | 3.3s |  |
+| Adversarial and malformed input fails gracefully | 13/13 | 23.0s |  |
+| Deeply nested tree (120 levels) | 5/5 | 1.3s |  |
+| All escape hatches in one widget | 12/12 | 5.1s |  |
+| Streaming: correct render at every token prefix | 2/2 | 7.1s |  |
+| Every group behavior on one 200-row list | 45/45 | 17.2s | 11 group traits plus +hold and +announce on the rows, and a second list on the same board. With +multiselect stacked, Space selects (it doesn't pick up), so Space-carry reorder is driven on the second list and the big list reorders with Alt+Arrow and the pointer. |
+| Large @data collections (2k list, 20k virtual list, 10k table) | 8/8 | 1.9s |  |
+| Every gallery block on one screen | 6/6 | 3.5s |  |
+| Live parts at scale: 60 status lines, 24 timers, 8 feeds at 4 fps, 3 models | 13/13 | 6.4s | The picture route is a stand-in that draws a new 160×90 JPEG for every call, so every poll is a frame to decode, show and revoke. Models load the site's demo files (/media). |
 
 ## Accessibility
 
-123 of 123 pass: axe-core 4.14.1 (wcag2a, wcag2aa, wcag21a, wcag21aa) on every scenario and gallery block in light and dark, and a keyboard-only Tab sweep on each scenario (gallery blocks aren't swept).
+164 of 164 pass: axe-core 4.14.1 (wcag2a, wcag2aa, wcag21a, wcag21aa) on every scenario and gallery block in light and dark, and a keyboard-only Tab sweep on each scenario (gallery blocks aren't swept).
 
 | Component | Pass | Role | Keyboard | Notes |
 |---|---|---|---|---|
@@ -64,9 +65,16 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | scenario/settings | yes | option, button, switch, radio, combobox, radiogroup +2 | yes | light: clean; dark: clean; keyboard: 10 stops for 12 interactive |
 | scenario/signup | yes | textbox, radio, button, tooltip, meter, radiogroup +1 | yes | light: clean; dark: clean; keyboard: 7 stops for 9 interactive |
 | scenario/todo | yes | listitem, checkbox, radio, button, textbox, tooltip +2 | yes | light: clean; dark: clean; keyboard: 9 stops for 11 interactive |
+| gallery/canvas/canvas-gauge | yes | img, group, slider | not swept | light: clean; dark: clean |
+| gallery/canvas/canvas-clock | yes | img | not swept | light: clean; dark: clean |
+| gallery/canvas/canvas-orbits | yes | img | not swept | light: clean; dark: clean |
 | gallery/content/text | yes | link | not swept | light: clean; dark: clean |
 | gallery/content/fmt | yes | group, slider, button | not swept | light: clean; dark: clean |
 | gallery/content/html | yes | group, slider | not swept | light: clean; dark: clean |
+| gallery/content/markdown | yes | checkbox, link, button, tooltip | not swept | light: clean; dark: clean |
+| gallery/content/markdown-data | yes | link | not swept | light: clean; dark: clean |
+| gallery/content/diff | yes | listitem, button, list | not swept | light: clean; dark: clean |
+| gallery/content/diff-code | yes | listitem, list, button | not swept | light: clean; dark: clean |
 | gallery/data/table | yes | gridcell, checkbox, row, columnheader, rowgroup, textbox +1 | not swept | light: clean; dark: clean |
 | gallery/data/column | yes | gridcell, row, columnheader, rowgroup, grid | not swept | light: clean; dark: clean |
 | gallery/data/bars | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
@@ -83,6 +91,10 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | gallery/data/avatars | yes | group | not swept | light: clean; dark: clean |
 | gallery/data/kv | yes |  | not swept | light: clean; dark: clean |
 | gallery/data/lines-highlight | yes | graphics-symbol, radio, graphics-object, img, graphics-document, radiogroup | not swept | light: clean; dark: clean |
+| gallery/data/kv-rows | yes |  | not swept | light: clean; dark: clean |
+| gallery/data/lines-wide | yes | graphics-symbol, graphics-object, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/bars-horizontal | yes | graphics-object, graphics-symbol, img, graphics-document | not swept | light: clean; dark: clean |
+| gallery/data/area-cap | yes | graphics-symbol, graphics-object, img, graphics-document | not swept | light: clean; dark: clean |
 | gallery/element-traits/dismissable | yes | button | not swept | light: clean; dark: clean |
 | gallery/element-traits/trap | yes | button, dialog, textbox | not swept | light: clean; dark: clean |
 | gallery/element-traits/float | yes | button, textbox | not swept | light: clean; dark: clean |
@@ -128,6 +140,9 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | gallery/forms/calendar | yes | gridcell, row, columnheader, rowgroup, button, grid +2 | not swept | light: clean; dark: clean |
 | gallery/forms/slider-ticks | yes | group, slider | not swept | light: clean; dark: clean |
 | gallery/forms/checks-strike | yes | checkbox, group | not swept | light: clean; dark: clean |
+| gallery/forms/color-swatches | yes | option, group, listbox, img, textbox | not swept | light: clean; dark: clean |
+| gallery/forms/focus | yes | button, textbox | not swept | light: clean; dark: clean |
+| gallery/forms/href | yes | button, heading, tooltip | not swept | light: clean; dark: clean |
 | gallery/group-traits/roving | yes | option, listbox | not swept | light: clean; dark: clean |
 | gallery/group-traits/typeahead | yes | option, listbox | not swept | light: clean; dark: clean |
 | gallery/group-traits/sortable | yes | option, listbox | not swept | light: clean; dark: clean |
@@ -157,6 +172,33 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | gallery/lists/pagination | yes | listitem, button, navigation, list | not swept | light: clean; dark: clean |
 | gallery/lists/timeline | yes | listitem, list | not swept | light: clean; dark: clean |
 | gallery/lists/stepper | yes | button, group, listitem, textbox, radio, list +1 | not swept | light: clean; dark: clean |
+| gallery/live/status | yes | img, timer, tooltip, link | not swept | light: clean; dark: clean |
+| gallery/live/status-cells | yes | img, tooltip, timer | not swept | light: clean; dark: clean |
+| gallery/live/mark | yes | img, tooltip | not swept | light: clean; dark: clean |
+| gallery/live/timer | yes | timer | not swept | light: clean; dark: clean |
+| gallery/live/progress-live | yes | timer, progressbar | not swept | light: clean; dark: clean |
+| gallery/live/meter-segments | yes | img, meter | not swept | light: clean; dark: clean |
+| gallery/live/feed | yes | img | not swept | light: clean; dark: clean |
+| gallery/live/feed-resin | yes | img | not swept | light: clean; dark: clean |
+| gallery/live/feed-interactive | yes | application | not swept | light: clean; dark: clean |
+| gallery/live/feed-still | yes | img | not swept | light: clean; dark: clean |
+| gallery/live/model | yes | img, status | not swept | light: clean; dark: clean |
+| gallery/live/model-glb | yes | img, status | not swept | light: clean; dark: clean |
+| gallery/live/model-finish | yes | img, status | not swept | light: clean; dark: clean |
+| gallery/live/model-gltf | yes | img, status | not swept | light: clean; dark: clean |
+| gallery/live/model-live | yes | group, slider, radio, img, status, checkbox +1 | not swept | light: clean; dark: clean |
+| gallery/live/model-error | yes | img, status | not swept | light: clean; dark: clean |
+| gallery/live/pick | yes | button | not swept | light: clean; dark: clean |
+| gallery/live/pick-data | yes | button | not swept | light: clean; dark: clean |
+| gallery/live/pick-inline | yes | button, tooltip | not swept | light: clean; dark: clean |
+| gallery/live/swatch | yes | img, tooltip, listitem, list | not swept | light: clean; dark: clean |
+| gallery/live/gallery | yes | button, group, slider | not swept | light: clean; dark: clean |
+| gallery/live/widget | yes | group | not swept | light: clean; dark: clean |
+| gallery/live/grid | yes |  | not swept | light: clean; dark: clean |
+| gallery/live/slider-rows | yes | group, slider | not swept | light: clean; dark: clean |
+| gallery/live/segmented-data | yes | radio, radiogroup | not swept | light: clean; dark: clean |
+| gallery/live/icon-data | yes |  | not swept | light: clean; dark: clean |
+| gallery/live/meta | yes | link | not swept | light: clean; dark: clean |
 | gallery/overlays/dialog | yes | button, textbox, heading, paragraph, tooltip | not swept | light: clean; dark: clean |
 | gallery/overlays/alert | yes | button, heading, paragraph | not swept | light: clean; dark: clean |
 | gallery/overlays/drawer | yes | button, heading, paragraph, tooltip | not swept | light: clean; dark: clean |
