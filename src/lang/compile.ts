@@ -22,6 +22,14 @@ export interface Compiled {
   report: Report
 }
 
+/**
+ * Loads the compiler. Await it once before the first compile(); after that compile() is synchronous.
+ * Safe to call any number of times. (A no-op until the compiler moves to Rust/wasm.)
+ */
+export function init(): Promise<void> {
+  return Promise.resolve()
+}
+
 const emptyStyle = (): Style => ({ base: {}, states: {} })
 
 function parseScalar(v: string): string | number | boolean {
