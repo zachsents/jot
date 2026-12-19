@@ -50,11 +50,13 @@ const derived = []
 const timers = new Map()
 let nextTimer = 1
 let started = false
+// a derive that returns a new list (or object) with the same contents hasn't changed
+const same = (a, b) => Object.is(a, b) || (a !== null && b !== null && typeof a === "object" && typeof b === "object" && enc(a) === enc(b))
 const recompute = () => {
   for (const [id, fn] of derived) {
     try {
       const v = fn(state)
-      if (!Object.is(state[id], v)) {
+      if (!same(state[id], v)) {
         state[id] = v
         host.set(id, enc(v))
       }

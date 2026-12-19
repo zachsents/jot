@@ -30,7 +30,7 @@ import { TONES } from "../../../lang/vocab"
 import { arbitrary, cssKey } from "../core/style"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { mountChart } from "../escapes/chart"
+import { mountChart, type ChartHandle } from "../escapes/chart"
 import { componentReporter, deferredReporter } from "../escapes/components"
 import { btn, h, icon, partClass, withTooltip } from "../components/dom"
 
@@ -1260,7 +1260,8 @@ registerComponent(CHARTS, {
         if (r.store.get(n.bind!) === undefined) absent.fail(`@${n.bind} doesn't exist: fill it with a \`data @${n.bind}\` fence, or set it from logic`)
       }, ABSENT_GRACE)
     }
-    let handle: { destroy(): void } | null = null
+    let handle: ChartHandle | null = null
+    let shownSpec = ""
     cleanups.push(() => handle?.destroy())
     let last: unknown[] = []
     let raf = 0
@@ -1321,16 +1322,21 @@ registerComponent(CHARTS, {
         return
       }
       say()
-      el.dataset.state = "pending"
       const points = wide ? new Set(rows.map((row) => row[wide.x])).size : rows.length
       el.setAttribute("aria-label", `${label ? `${label}: ` : ""}${built.spec.description}, ${points} ${points === 1 ? "point" : "points"}`)
-      handle?.destroy()
-      const target = h("div", "jot-dchart-canvas")
-      host.replaceChildren(target)
       // the house sans for axes and legends (the page's body font may be anything)
       const font = getComputedStyle(r.el).fontFamily
       built.spec.config = { font, ...(built.spec.config ?? {}) }
-      handle = mountChart(target, JSON.stringify(built.spec), values, type === "heatmap" ? 140 : height, (s) => {
+      const specText = JSON.stringify(built.spec)
+      // only the rows changed: the view takes the new data in place (a remount per change, under logic
+      // that sets rows often, would never finish drawing)
+      if (handle && specText === shownSpec) return handle.update(values)
+      el.dataset.state = "pending"
+      handle?.destroy()
+      shownSpec = specText
+      const target = h("div", "jot-dchart-canvas")
+      host.replaceChildren(target)
+      handle = mountChart(target, specText, values, type === "heatmap" ? 140 : height, (s) => {
         el.dataset.state = s.ok ? "ok" : "error"
         if (s.ok) rep?.ok()
         else {

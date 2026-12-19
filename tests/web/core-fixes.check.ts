@@ -290,6 +290,20 @@ try {
   await d.settledErrors(8000, 300)
   check("tabs: with no default the first tab is picked, and #view says so, even once the logic starts", (await d.state()).view === "A" && (await ev<string>(`[...document.querySelectorAll("ui-tabs-tab button")].map((b) => b.getAttribute("aria-selected")).join()`)) === "true,false", JSON.stringify(await d.state()))
 
+  // ------------------------------------------------------------------ 19b. a chart over rows a derive makes (jot-model)
+  {
+    const sales = [{ region: "N", revenue: 3 }, { region: "S", revenue: 5 }, { region: "N", revenue: 4 }, { region: "E", revenue: 2 }]
+    const src = `card "c" w:[420px]\n  bars @byRegion x:region y:total h:[180px]\n  ${F}js\n  derive("byRegion", (s) => Object.values((s.sales || []).reduce((m, r) => { m[r.region] = m[r.region] || { region: r.region, total: 0 }; m[r.region].total += r.revenue; return m }, {})))\n  ${F}`
+    await ev(`(() => { window.__sets = 0; jot.render(${q(src)}, ${JSON.stringify({ data: { sales } })}); jot.renderer.store.subscribe((c) => { if (c.has("byRegion")) window.__sets++ }); return 1 })()`)
+    await d.settledErrors(8000, 900)
+    check("derive: a derived list settles (its own set isn't echoed back into another derive)", (await ev<number>("window.__sets")) <= 2, String(await ev<number>("window.__sets")))
+    check("chart: bars over a derived collection draw their bars", (await ev<number>(`document.querySelectorAll(".jot-dchart svg .mark-rect path").length`)) === 3 && (await ev<string>(`document.querySelector(".jot-dchart").dataset.state`)) === "ok")
+    const before = await ev<number>(`(window.__svg = document.querySelector(".jot-dchart svg"), 1)`)
+    await ev(`jot.renderer.setState("sales", ${JSON.stringify([...sales, { region: "W", revenue: 9 }])})`)
+    await Bun.sleep(600)
+    check("chart: new rows redraw in place (same view, one more bar)", before === 1 && (await ev<boolean>(`document.querySelector(".jot-dchart svg") === window.__svg`)) && (await ev<number>(`document.querySelectorAll(".jot-dchart svg .mark-rect path").length`)) === 4)
+  }
+
   // ------------------------------------------------------------------ 20. a control with its #id reads @name as its options
   await d.render(`select #pick @fruits "Fruit"\nsegmented #size @sizes "Size"`, { data: { fruits: [{ id: "a", name: "Apple" }, { id: "p", name: "Pear" }], sizes: [{ value: "s", label: "S" }, { value: "m", label: "M" }] } })
   await d.frames(3)

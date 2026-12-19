@@ -153,6 +153,8 @@ export class WebRenderer {
   readonly shared = new Map<string, unknown>()
   /** ids a person (or the logic) changed; defaults no longer follow the stream for them */
   readonly touched = new Set<string>()
+  /** values the logic just set: it has them already, so the store's change isn't sent back to it */
+  private fromLogic = new Map<string, unknown>()
   private cache = new Map<string, Entry>()
   private seen = new Set<string>()
   private updaters = new Set<Updater>()
@@ -364,6 +366,7 @@ export class WebRenderer {
       const m = e.data
       if (m.t === "set") {
         this.touched.add(m.id)
+        this.fromLogic.set(m.id, m.v)
         this.store.set(m.id, m.v)
       } else if (m.t === "error") {
         this.hooks.status?.({ node: "logic", kind: "logic", ok: false, message: m.message })
@@ -582,8 +585,16 @@ export class WebRenderer {
 
   private onStore(changed: Set<string>) {
     const snapshot: Record<string, unknown> = {}
-    for (const k of changed) snapshot[k] = this.store.values[k]
-    this.logic?.worker.postMessage({ t: "state", state: this.plain(snapshot) })
+    const toLogic: Record<string, unknown> = {}
+    for (const k of changed) {
+      snapshot[k] = this.store.values[k]
+      // the logic's own set isn't echoed back: a copy of a derived list would re-run its derive, which
+      // returns another new list, and the two would trade sets forever (a chart never got to draw)
+      const own = this.fromLogic.has(k) && this.fromLogic.get(k) === this.store.values[k]
+      this.fromLogic.delete(k)
+      if (!own) toLogic[k] = snapshot[k]
+    }
+    if (Object.keys(toLogic).length) this.logic?.worker.postMessage({ t: "state", state: this.plain(toLogic) })
     this.sinks.forEach((s) => s.state?.(snapshot))
     this.runUpdaters()
   }

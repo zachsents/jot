@@ -10,11 +10,21 @@ const handlers = new Map<string, ((ev: any) => void)[]>()
 const derived: [string, (s: any) => unknown][] = []
 let started = false
 
+// a derive that returns a new list (or object) with the same contents hasn't changed
+const same = (a: unknown, b: unknown) => {
+  if (Object.is(a, b)) return true
+  if (a === null || b === null || typeof a !== "object" || typeof b !== "object") return false
+  try {
+    return JSON.stringify(a) === JSON.stringify(b)
+  } catch {
+    return false
+  }
+}
 const recompute = () => {
   for (const [id, fn] of derived) {
     try {
       const v = fn(state)
-      if (!Object.is(state[id], v)) {
+      if (!same(state[id], v)) {
         state[id] = v
         post({ t: "set", id, v })
       }
