@@ -1,0 +1,13 @@
+{
+  "id": "todo",
+  "title": "Todo list",
+  "prompt": "Make a todo list where I can add items, check them off, reorder them by dragging or with the keyboard, filter all/active/done, see how many are left, and clear the done ones after I approve.",
+  "data": {
+    "todos": [
+      { "id": "t1", "title": "Book the venue", "done": false },
+      { "id": "t2", "title": "Send invites", "done": true },
+      { "id": "t3", "title": "Order the cake", "done": false },
+      { "id": "t4", "title": "Pick a playlist", "done": false }
+    ]
+  }
+}

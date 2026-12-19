@@ -1,0 +1,6 @@
+{
+  "id": "signup",
+  "title": "Sign-up form",
+  "prompt": "Build a sign-up form with name, email and a password (show/hide and a strength meter), a plan choice, a terms checkbox, validation when I submit, and submitting only after my approval.",
+  "data": {}
+}

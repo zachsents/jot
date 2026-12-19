@@ -1,0 +1,21 @@
+card "Create your account" w:[420px]
+  field "Name"
+    input #name placeholder:"Ada Lovelace" required
+  field "Email" "We send a confirmation link"
+    input #email kind:email placeholder:"you@example.com" required
+  field "Password" "{#hint}"
+    password #pw new required min:8
+    meter #strength max:4 tone:#tone label:"Password strength"
+  radio #plan "Plan" row =free
+    item "Free" "1 project" value:free
+    item "Pro" "$12 a month" value:pro
+    item "Team" "$40 a month" value:team
+  field required
+    checkbox #terms "I agree to the terms and privacy policy"
+  button "Create account" tone:accent ?submit
+  ```js
+  const score = (pw) => [/.{8}/, /[A-Z]/, /\d/, /[^A-Za-z0-9]/].filter((r) => r.test(pw)).length
+  derive("strength", (s) => score(s.pw))
+  derive("hint", (s) => s.pw ? ["Too short", "Weak", "Fair", "Good", "Strong"][score(s.pw)] : "At least 8 characters")
+  derive("tone", (s) => ["danger", "danger", "warning", "accent", "positive"][score(s.pw)])
+  ```

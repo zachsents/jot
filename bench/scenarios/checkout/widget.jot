@@ -1,0 +1,48 @@
+card "Checkout" w:[880px]
+  grid cols:2 gap:6
+    col gap:4
+      fieldset "Shipping address"
+        field "Full name"
+          input #name required
+        field "Street"
+          input #street required
+        row gap:3
+          field "City"
+            input #city required
+          field "Postal code"
+            input #zip required
+      radio #delivery "Delivery" =standard
+        item "Standard" "3 to 5 business days · free" value:standard
+        item "Express" "Tomorrow · $9" value:express
+      fieldset "Payment"
+        field "Card number"
+          input #card placeholder:"4242 4242 4242 4242" pattern:"[0-9 ]{15,19}" required
+        row gap:3
+          field "Expiry"
+            input #exp placeholder:"MM/YY" pattern:"[0-9]{2}/[0-9]{2}" required
+          field "CVC"
+            input #cvc placeholder:"123" pattern:"[0-9]{3,4}" required
+    col gap:3
+      text "Order summary" weight:semibold
+      list @items
+        row gap:3
+          col grow gap:0
+            text ^name weight:medium
+            text "${^price} each" size:sm tone:muted
+          number ^qty 1..9 label:^name w:[120px]
+          text "${^price * ^qty}" mono
+      row
+        text "Subtotal" grow tone:muted
+        text "${#subtotal}" mono
+      row
+        text "Delivery" grow tone:muted
+        text "${#shipping}" mono
+      divider
+      row
+        text "Total" grow weight:semibold
+        text "${#subtotal + #shipping}" mono weight:semibold
+      button "Place order" tone:accent type:submit ?place_order
+  ```js
+  derive("subtotal", (s) => s.items.reduce((sum, i) => sum + i.price * i.qty, 0))
+  derive("shipping", (s) => (s.delivery === "express" ? 9 : 0))
+  ```

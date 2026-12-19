@@ -1,0 +1,6 @@
+{
+  "id": "settings",
+  "title": "App settings",
+  "prompt": "Build a settings card with notification switches, a language select, a theme picker and a text size slider, a danger zone to restore defaults or delete the account (both need my approval), and Reset/Save buttons.",
+  "data": {}
+}

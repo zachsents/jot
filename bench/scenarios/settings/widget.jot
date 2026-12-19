@@ -1,0 +1,37 @@
+card "Settings" w:[460px]
+  section "Notifications"
+    switch #digest "Weekly digest" "A summary every Monday" =on
+    switch #mentions "Mentions" "When someone mentions you" =on
+    switch #news "Product news"
+  section "Preferences"
+    row
+      label "Language" for:#lang
+      spacer
+      select #lang English | "Français" | Deutsch | "Español"
+    row
+      label "Theme" for:#theme
+      spacer
+      segmented #theme system | light | dark
+    slider #scale 80..140 =100 step:10 unit:"%" "Text size"
+  section "Danger zone" tone:danger
+    row gap:3
+      col grow gap:0
+        text "Restore defaults" weight:medium
+        text "Every setting goes back to how it shipped" size:sm tone:muted
+      button "Restore" tone:danger variant:soft ?restore
+    row gap:3
+      col grow gap:0
+        text "Delete account" weight:medium
+        text "Your data is removed for good" size:sm tone:muted
+      button "Delete" tone:danger ?delete_account
+  row align:end
+    button "Reset" variant:ghost !reset
+    button "Save" tone:accent !save
+  ```js
+  const factory = { ...state }
+  let saved = { ...state }
+  const load = (s) => { for (const k in s) set(k, s[k]) }
+  on("save", () => (saved = { ...state }))
+  on("reset", () => load(saved))
+  on("restore", () => load(factory))
+  ```

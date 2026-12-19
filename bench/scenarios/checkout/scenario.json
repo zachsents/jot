@@ -1,0 +1,12 @@
+{
+  "id": "checkout",
+  "title": "Checkout",
+  "prompt": "Build a checkout: a shipping address, standard or express delivery, card details, an order summary of my cart with quantities and live totals, and a Place order button that waits for my approval.",
+  "data": {
+    "items": [
+      { "id": "mug", "name": "Stoneware mug", "price": 24, "qty": 2 },
+      { "id": "kettle", "name": "Pour-over kettle", "price": 68, "qty": 1 },
+      { "id": "beans", "name": "Single-origin beans", "price": 18, "qty": 3 }
+    ]
+  }
+}

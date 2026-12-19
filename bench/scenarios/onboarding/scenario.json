@@ -1,0 +1,6 @@
+{
+  "id": "onboarding",
+  "title": "Onboarding stepper",
+  "prompt": "Make a four-step onboarding: profile (name, role), team (size, email invites), interests (topic checkboxes), notifications (digest switch, quiet hours slider), with Back/Next and a Get started button that tells you everything I picked.",
+  "data": {}
+}

@@ -1,0 +1,28 @@
+card "Todos" w:[420px]
+  row gap:2
+    input #draft "What needs doing?" grow !add
+    button icon:plus label:"Add todo" !add
+  segmented #show all | active | done
+  list @todos filter:#match +sortable !reorder
+    row gap:2
+      icon grip tone:muted
+      checkbox ^done
+      text ^title grow
+    > item :checked tone:muted
+  row
+    text "{#left} left · {#finished} done" size:sm tone:muted
+    spacer
+    button "Clear done" variant:ghost disabled:#none ?clear
+  ```js
+  derive("left", (s) => s.todos.filter((t) => !t.done).length)
+  derive("finished", (s) => s.todos.filter((t) => t.done).length)
+  derive("none", (s) => !s.todos.some((t) => t.done))
+  derive("match", (s) => ({ all: "", active: "false", done: "true" })[s.show])
+  on("add", () => {
+    const title = state.draft.trim()
+    if (!title) return
+    push("todos", { title, done: false })
+    set("draft", "")
+  })
+  on("clear", () => set("todos", state.todos.filter((t) => !t.done)))
+  ```

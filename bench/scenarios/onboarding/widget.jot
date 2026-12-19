@@ -1,0 +1,18 @@
+card "Welcome aboard" w:[640px]
+  text "Four quick steps to set up your workspace" tone:muted
+  stepper #step finish:"Get started" !onboard
+    step "Profile" "About you"
+      field "Display name"
+        input #name placeholder:"Ada Lovelace"
+      select #role "Role" Engineer | Designer | Product | Other
+    step "Team" "Your people"
+      radio #size "Team size" row =solo
+        item "Just me" value:solo
+        item "2 to 10" value:small
+        item "11 or more" value:large
+      tokens #invites "Invite by email" "Enter or a comma adds one" placeholder:"name@company.com"
+    step "Interests" "Your topics"
+      checks #topics "Topics" Design | Engineering | Research | Marketing =Design
+    step "Notifications" "Staying in touch"
+      switch #digest "Weekly digest" "A summary every Monday" =on
+      slider #quiet 18..23 =21 unit:":00" "Quiet hours start"
