@@ -149,7 +149,7 @@ const site = {
 }
 ;(window as any).__jotSite = site
 
-// the prototype's scripting API (scripts/check-repair.ts, check-escapes.ts, record-live.ts)
+// the prototype's scripting API (scripts/record-live.ts)
 ;(window as any).__shorthand = {
   compile,
   toWire,
