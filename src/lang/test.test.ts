@@ -66,3 +66,10 @@ test("a last line with no newline is partial while streaming, whole once final",
   expect(fenced.ir.nodes[0].partial).toBeUndefined()
   expect(compile("chart @rows\n  ```vega-lite\n  {}\n").ir.nodes[0].escape?.complete).toBe(false)
 })
+
+test("an option that starts with a digit is one label", () => {
+  const { ir } = compile("segmented #r 7d | 30d | 90d =30d\nsegmented #q a | 1000+ | b\nselect #m 2026-07 | 2026-08\n", { final: true })
+  expect(ir.nodes.map((n) => n.options)).toEqual([["7d", "30d", "90d"], ["a", "1000+", "b"], ["2026-07", "2026-08"]])
+  expect(ir.nodes[0].value).toBeUndefined()
+  expect([ir.state.r.default, ir.state.m.default]).toEqual(["30d", "2026-07"])
+})

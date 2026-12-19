@@ -27,7 +27,7 @@ Jot is a terse UI language an agent writes instead of HTML, JSX or MDX. It compi
 | `key:value` | a semantic token (`tone:danger size:sm gap:2 w:[372px]`) or a prop (`step:0.5 icon:plus sort:#by`); values can be `#id` or `^field` |
 | `[raw]` | an arbitrary value: `w:[372px]` `bg:[#0b1020]` |
 | `1..14` | a range |
-| `a \| b \| c` | options (words, numbers or "strings") |
+| `a \| b \| c` | options (words, numbers, labels like `7d` or `2026-07`, or "strings") |
 | `multiple` `required` | a bare flag word is a boolean prop |
 | `> part` | a part: `select #room > popup :above`; on its own line, `> item :selected tone:accent` styles the parent's part; `#room > popup ...` styles a part of an element declared elsewhere |
 | `grow` `mono` `wrap` `center` | style flags |

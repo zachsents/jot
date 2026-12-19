@@ -260,6 +260,27 @@ fn number_end(b: &[u8], i: usize) -> usize {
     j
 }
 
+/// The end of a bare run from i: the next space, `|`, `=` or `//` (a comment), or the end of the line.
+fn run_end(src: &str, i: usize) -> usize {
+    let b = src.as_bytes();
+    let mut j = i;
+    while j < b.len() {
+        let c = char_at(src, j).unwrap();
+        if js::is_space(c) || c == '|' || c == '=' || (c == '/' && j + 1 < b.len() && b[j + 1] == b'/') {
+            break;
+        }
+        j += c.len_utf8();
+    }
+    j
+}
+
+/// Whether a `|` comes right before `src[start..end]` or right after it (spaces aside): it's in an option list.
+fn next_to_pipe(src: &str, start: usize, end: usize) -> bool {
+    let before = src[..start].chars().rev().find(|c| !js::is_space(*c));
+    let after = src[end..].chars().find(|c| !js::is_space(*c));
+    before == Some('|') || after == Some('|')
+}
+
 fn js_number(s: &str) -> f64 {
     s.parse::<f64>().unwrap_or(f64::NAN)
 }
@@ -332,6 +353,14 @@ pub fn lex_line(src: &str, line: usize, diags: &mut Vec<Diagnostic>) -> Vec<Tok>
         }
         if c.is_ascii_digit() || (c == '-' && matches!(next, Some(x) if x.is_ascii_digit())) {
             let end = number_end(b, i);
+            // an option that starts with a digit (`7d | 30d`, `1000+`, `2026-07 | 2026-08`) is one label: the
+            // run up to the next space, `|` or `=`, when it's more than a number and a `|` is next to it
+            let run = run_end(src, i);
+            if end < run && next_to_pipe(src, i, run) {
+                toks.push(Tok::Word(String::from(&src[i..run])));
+                i = run;
+                continue;
+            }
             let m = &src[i..end];
             i = end;
             if let Some(at) = m.find("..") {

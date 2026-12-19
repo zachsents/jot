@@ -9,7 +9,7 @@
 //
 // Files (read by `cargo test` too, see compiler/tests/golden.rs):
 //   cases.jsonl     one case per line: {"name", "source", "opts"}
-//   extra/*.jot     sources kept only for the corpus (model output from a live run the site no longer shows)
+//   extra/*.jot     sources kept only for the corpus: model output the site no longer shows, and fixed bugs' cases
 //   expected.txt    four lines per case: its name, then compile(source, opts) as JSON ({ir, report}),
 //                   toWire(ir) and toA2UI(ir), each exactly as JSON.stringify writes it; a streaming or
 //                   no-data variant, a mutation or a case over 100 KB keeps "fnv32:" and the hash instead
@@ -105,7 +105,7 @@ function sources(): { cases: Case[]; prefixes: Case[] } {
     both(`live ${f}`, read(`bench/results/live/${f}`))
     prefixSet(`live ${f}`, read(`bench/results/live/${f}`))
   }
-  // model output kept for the corpus alone (the site's old replay of a live run)
+  // kept for the corpus alone: the site's old replay of a live run, and the cases of bugs since fixed
   for (const f of readdirSync(join(dir, "extra")).filter((f) => f.endsWith(".jot")).sort()) {
     both(`extra ${f}`, readFileSync(join(dir, "extra", f), "utf8"))
     prefixSet(`extra ${f}`, readFileSync(join(dir, "extra", f), "utf8"))

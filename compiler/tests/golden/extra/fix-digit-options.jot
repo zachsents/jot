@@ -1,0 +1,7 @@
+segmented #r 7d | 30d | 90d =30d
+segmented #q a | 1000+ | b
+select #m 2026-07 | 2026-08
+segmented #s 1x|2x
+toggles #z 10" | 12" | 15"
+progress 75
+slider #v 1..10=3

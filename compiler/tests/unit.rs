@@ -130,3 +130,22 @@ fn javascript_object_key_order() {
     let parsed = jot::json::parse(r#"{"b":1,"2":2,"a":3,"1":4,"__proto__":5,"b":6}"#).unwrap();
     assert_eq!(parsed.to_json(), r#"{"1":4,"2":2,"b":6,"a":3,"__proto__":5}"#);
 }
+
+#[test]
+fn an_option_that_starts_with_a_digit_is_one_label() {
+    let c = done("segmented #r 7d | 30d | 90d =30d\nsegmented #q a | 1000+ | b\nselect #m 2026-07 | 2026-08\nsegmented #s 1x|2x\nsegmented #n 1 | 2.5 | 3\n");
+    let opts = |i: usize| node(&c, &[i]).at("options").to_json();
+    assert_eq!(opts(0), r#"["7d","30d","90d"]"#);
+    assert!(node(&c, &[0]).at("value").is_undefined());
+    assert_eq!(c.ir.at("state").at("r").at("default"), &Value::str("30d"));
+    assert_eq!(opts(1), r#"["a","1000+","b"]"#);
+    assert_eq!(opts(2), r#"["2026-07","2026-08"]"#);
+    assert_eq!(c.ir.at("state").at("m").at("default"), &Value::str("2026-07"));
+    assert_eq!(opts(3), r#"["1x","2x"]"#);
+    assert_eq!(opts(4), r#"["1","2.5","3"]"#);
+    // outside an option list a number reads as before
+    let s = done("slider #v 1..10=3\nprogress 75\n");
+    assert_eq!(node(&s, &[0]).at("range").to_json(), "[1,10]");
+    assert_eq!(s.ir.at("state").at("v").at("default"), &Value::Num(3.0));
+    assert_eq!(node(&s, &[1]).at("value").to_json(), r#"{"k":"num","v":75}"#);
+}
