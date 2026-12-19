@@ -2,7 +2,7 @@ text "Both cities look cool on Sunday, with Portland a few degrees warmer than S
 def city "Seattle, WA" "53°"
   card pad:5
     text ^text
-    row gap:2 align:start
+    row align:start
       text ^sub size:2xl weight:bold
       text "F / C" tone:muted
     slot
@@ -17,7 +17,7 @@ city "Seattle, WA" "53°"
   select #msea =Temperature | Precipitation | Wind
   chart @seaHours h:[120px]
     ```vega-lite
-    {"autosize":{"type":"fit","contains":"padding","resize":true},"layer":[{"mark":{"type":"area","line":{"color":"#fff"},"point":{"color":"#fff"},"interpolate":"monotone","color":"#8a7a4a"}},{"mark":{"type":"text","dy":-14,"color":"#fff"},"encoding":{"text":{"field":"t","type":"quantitative"}}}],"encoding":{"x":{"field":"h","type":"ordinal","title":null,"sort":null,"axis":{"labelAngle":0,"grid":false,"domain":false}},"y":{"field":"t","type":"quantitative","axis":null,"scale":{"domain":[40,56]}}}}
+    {"layer":[{"mark":{"type":"area","line":{"color":"#fff"},"point":{"color":"#fff"},"interpolate":"monotone","color":"#8a7a4a"}},{"mark":{"type":"text","dy":-14,"color":"#fff"},"encoding":{"text":{"field":"t"}}}],"encoding":{"x":{"field":"h","sort":null,"title":null,"axis":{"labelAngle":0,"domain":false}},"y":{"field":"t","type":"quantitative","axis":null,"scale":{"domain":[40,56]}}}}
     ```
 city "Portland, OR" "56°"
   text "Areas Of Fog then Mostly Sunny" size:lg
@@ -30,5 +30,5 @@ city "Portland, OR" "56°"
   select #mpor =Temperature | Precipitation | Wind
   chart @porHours h:[120px]
     ```vega-lite
-    {"autosize":{"type":"fit","contains":"padding","resize":true},"layer":[{"mark":{"type":"area","line":{"color":"#fff"},"point":{"color":"#fff"},"interpolate":"monotone","color":"#8a7a4a"}},{"mark":{"type":"text","dy":-14,"color":"#fff"},"encoding":{"text":{"field":"t","type":"quantitative"}}}],"encoding":{"x":{"field":"h","type":"ordinal","title":null,"sort":null,"axis":{"labelAngle":0,"grid":false,"domain":false}},"y":{"field":"t","type":"quantitative","axis":null,"scale":{"domain":[38,60]}}}}
+    {"layer":[{"mark":{"type":"area","line":{"color":"#fff"},"point":{"color":"#fff"},"interpolate":"monotone","color":"#8a7a4a"}},{"mark":{"type":"text","dy":-14,"color":"#fff"},"encoding":{"text":{"field":"t"}}}],"encoding":{"x":{"field":"h","sort":null,"title":null,"axis":{"labelAngle":0,"domain":false}},"y":{"field":"t","type":"quantitative","axis":null,"scale":{"domain":[38,60]}}}}
     ```

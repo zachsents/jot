@@ -13,14 +13,14 @@
    "chars": 869
   },
   "jot": {
-   "claude": 950,
-   "o200k": 614,
-   "chars": 1936
+   "claude": 851,
+   "o200k": 555,
+   "chars": 1704
   },
   "jotWire": {
-   "claude": 2238,
-   "o200k": 1316,
-   "chars": 4326
+   "claude": 2080,
+   "o200k": 1250,
+   "chars": 4040
   },
   "data": {
    "claude": 685,
