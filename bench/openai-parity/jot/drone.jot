@@ -1,0 +1,29 @@
+grid cols:3 gap:4
+  col gap:2
+    col aspect:[4/3] bg:[#e5e7eb] radius:3
+    text "Creative" weight:semibold size:lg
+    text "Real estate, weddings, tourism, advertising" tone:muted size:sm
+  col gap:2
+    col aspect:[4/3] bg:[#e5e7eb] radius:3
+    text "Commercial" weight:semibold size:lg
+    text "Construction, land surveying, agriculture" tone:muted size:sm
+  col gap:2
+    col aspect:[4/3] bg:[#e5e7eb] radius:3
+    text "Industrial" weight:semibold size:lg
+    text "Utilities, insurance, infrastructure inspections" tone:muted size:sm
+text "These categories overlap, but they help explain why the market has such different customers, pricing models, and competitive dynamics."
+title "2. How big is the market?" size:lg
+text "Market estimates vary substantially depending on whether they include just photography services or the broader commercial drone industry."
+grid cols:2 gap:4
+  col gap:2
+    text "U.S. drone photography services, 2025" tone:muted size:sm
+    title "$617M" size:2xl
+    row gap:2
+      text "Deep Market Insights estimate" tone:muted
+      badge "Deep Market I..." size:xs
+  col gap:2
+    text "Broader U.S. commercial drone market, 2026" tone:muted size:sm
+    title "$4.1B" size:2xl
+    row gap:2
+      text "Grand View Research estimate" tone:muted
+      badge "Grand View Re..." size:xs

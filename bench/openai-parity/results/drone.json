@@ -1,0 +1,52 @@
+{
+ "page": "gpt-6",
+ "theirs": "theirs/drone.png",
+ "source": "frame at 0:34 of the 'Understanding drone photography' learning video (vimeo 1233623735), light mode",
+ "compile": {
+  "warnings": [],
+  "lines": 29
+ },
+ "tokens": {
+  "iui": {
+   "claude": 395,
+   "o200k": 259,
+   "chars": 1078
+  },
+  "jot": {
+   "claude": 551,
+   "o200k": 393,
+   "chars": 1322
+  },
+  "jotWire": {
+   "claude": 1353,
+   "o200k": 885,
+   "chars": 3029
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/drone.png",
+  "width": 560,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/drone.png",
+ "match": "partial",
+ "notes": "Three cards with titles and captions, both paragraphs, the section heading, two stats and their source chips all draw. The three photos are neutral grey placeholders (no public image URLs known), and the chips have no favicon. The chips wrap under their label in Jot's narrower column.",
+ "gaps": [
+  {
+   "gap": "photos",
+   "kind": "limit",
+   "detail": "Placeholders only: grey boxes with aspect 4/3 stand in for the three drone photos; Jot has no image search and we have no public URLs."
+  },
+  {
+   "gap": "source chips with favicon",
+   "kind": "vocab",
+   "detail": "Theirs are pills with a small logo. A `badge` with `image:` or `avatar` inside, or a `chip` component, would match."
+  }
+ ]
+}

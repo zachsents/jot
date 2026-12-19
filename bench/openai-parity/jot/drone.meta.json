@@ -1,8 +1,22 @@
 {
  "page": "gpt-6",
  "theirs": "drone.png",
- "width": 640,
+ "width": 560,
  "bg": "#ffffff",
  "light": true,
- "source": "frame at 0:34 of the 'Understanding drone photography' learning video (vimeo 1233623735), light mode"
+ "source": "frame at 0:34 of the 'Understanding drone photography' learning video (vimeo 1233623735), light mode",
+ "match": "partial",
+ "notes": "Three cards with titles and captions, both paragraphs, the section heading, two stats and their source chips all draw. The three photos are neutral grey placeholders (no public image URLs known), and the chips have no favicon. The chips wrap under their label in Jot's narrower column.",
+ "gaps": [
+  {
+   "gap": "photos",
+   "kind": "limit",
+   "detail": "Placeholders only: grey boxes with aspect 4/3 stand in for the three drone photos; Jot has no image search and we have no public URLs."
+  },
+  {
+   "gap": "source chips with favicon",
+   "kind": "vocab",
+   "detail": "Theirs are pills with a small logo. A `badge` with `image:` or `avatar` inside, or a `chip` component, would match."
+  }
+ ]
 }
