@@ -242,7 +242,7 @@
     "select": {
       "family": "forms",
       "state": "string",
-      "doc": "a select from options, children `item`s or a bound `@collection`; `multiple` (its value a list: `=\"a,b\"` picks two), `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
+      "doc": "a select from options, children `item`s or a bound `@collection` (`select #room @rooms`: with its own #id, the rows are its options, `^label`/`^name` shown, `^value`/`^id` held; alone, `select @room` is `#room`); `multiple` (its value a list: `=\"a,b\"` picks two), `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
       "a2ui": "Select",
       "parts": ["trigger", "popup", "item"],
       "sdk": "select",
@@ -1163,7 +1163,7 @@
     },
     "status": {
       "family": "live",
-      "doc": "a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage), `alert:` inks the detail, `href:` makes the whole line one link (a new tab), `note:` a hover note; flags draw marks as on `mark` (`running:^running needs:^needsYou`), and an object as its value gives every piece (`status @line`); children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
+      "doc": "a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage; with `max:` it's over that, so `max:100` reads 1 as 1%), `alert:` inks the detail, `href:` makes the whole line one link (a new tab), `note:` a hover note; flags draw marks as on `mark` (`running:^running needs:^needsYou`), and an object as its value gives every piece (`status @line`); children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
       "a2ui": "Status",
       "impl": "self",
       "parts": ["mark", "label", "detail", "values", "rule", "cells"],
@@ -1200,7 +1200,7 @@
     },
     "feed": {
       "family": "live",
-      "doc": "a live picture: frames polled from a tool (`tool:camera args:^args every:1000`, Switch's way: unchanged frames cost nothing, a frame older than 10 s is dropped), or a stream `src:` (MJPEG, a still refreshed every `every:` ms, HLS, or WebRTC with `kind:whep`); `aspect:` (16/9); `interactive` sends presses, wheel scrolls and keys to its `!action` as `{kind, x, y, dy, text, key}` in the picture's pixels; children overlay it, the first on a plate at the top left and the rest in a band along its foot; errors draw on the picture and go to the agent: `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
+      "doc": "a live picture: frames polled from a tool (`tool:camera args:^args every:1000`, Switch's way: unchanged frames cost nothing, a frame older than 10 s is dropped), or a stream `src:` (MJPEG, a still refreshed every `every:` ms, HLS, or WebRTC with `kind:whep`); `aspect:` (16/9); `interactive` sends presses, wheel scrolls and keys to its `!action` as `{kind, x, y, dy, text, key}` in the picture's pixels, with what the tool's answer said besides its frame (a browser view's `session`); children overlay it, the first on a plate at the top left and the rest in a band along its foot; the tool's errors (nothing held, a camera offline) draw on the picture, and only the feed's own faults (no source, a stream that won't play) go to the agent: `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
       "a2ui": "Feed",
       "impl": "self",
       "flags": ["interactive"],
@@ -1759,9 +1759,9 @@
     "end": "end"
   },
   "states": ["checked", "unchecked", "open", "selected", "highlighted", "pressed", "hover", "focus", "disabled", "dragging", "moving", "empty", "running", "ringing", "paused", "alert", "needs", "conflict", "pending", "failed"],
-  "styleKeys": ["tone", "size", "weight", "variant", "w", "h", "minw", "maxw", "minh", "maxh", "gap", "pad", "padx", "pady", "radius", "align", "justify", "cols", "bg", "fg", "grow", "wrap", "mono", "border", "shadow", "aspect", "opacity", "center", "strike"],
+  "styleKeys": ["tone", "size", "weight", "variant", "w", "h", "minw", "maxw", "minh", "maxh", "gap", "pad", "padx", "pady", "radius", "align", "justify", "cols", "bg", "fg", "grow", "wrap", "mono", "border", "shadow", "aspect", "opacity", "center", "strike", "truncate"],
   "tones": ["neutral", "accent", "positive", "warning", "danger", "info", "muted"],
-  "flags": ["grow", "wrap", "mono", "center", "strike"],
+  "flags": ["grow", "wrap", "mono", "center", "strike", "truncate"],
   "globalFlags": ["multiple", "required", "disabled", "readonly", "vertical", "horizontal"],
   "a2ui": {
     "catalog": "https://jotui.sents.dev/catalog/v1.json",
