@@ -1078,7 +1078,31 @@ registerElementTrait("spans", {
       if (!inst.store.get().draft && JSON.stringify(src) !== JSON.stringify(cur)) inst.store.set({ spans: src })
     })
     const stopKeep = own(wrap, entry.host ?? el)
+    // a read-only view fits its labels to its width: a scale label that would touch the one before it hides
+    // (the last one wins over its neighbor), and a range too narrow for its text shows none
+    let fitter: ResizeObserver | undefined
+    if (ro) {
+      const fit = () => {
+        const ticks = [...scaleTrack.children] as HTMLElement[]
+        ticks.forEach((t) => (t.style.visibility = ""))
+        let prev: DOMRect | undefined
+        ticks.forEach((t, i) => {
+          const b = t.getBoundingClientRect()
+          const last = ticks.at(-1)!.getBoundingClientRect()
+          if ((prev && b.left < prev.right + 6) || (i < ticks.length - 1 && i > 0 && b.right > last.left - 6)) t.style.visibility = "hidden"
+          else prev = b
+        })
+        for (const rec of spanEls.values()) {
+          rec.el.removeAttribute("data-tight")
+          if (rec.el.scrollWidth > rec.el.clientWidth + 1) rec.el.setAttribute("data-tight", "")
+        }
+      }
+      fitter = new ResizeObserver(() => fit())
+      fitter.observe(wrap)
+      inst.store.subscribe(() => requestAnimationFrame(fit))
+    }
     return () => {
+      fitter?.disconnect()
       unsub()
       for (const rec of spanEls.values()) rec.unbind()
       unbinds.forEach((u) => u())

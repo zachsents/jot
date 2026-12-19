@@ -219,7 +219,9 @@
 .jot-span[data-tone="info"] { background: var(--c-info-fill); border-color: transparent; color: var(--c-info-fill-ink); }
 .jot-span[data-tone="muted"] { background: var(--c-muted-fill); border-color: transparent; color: var(--c-muted-fill-ink); }
 .jot-spans[data-readonly] .jot-spans-track { cursor: default; touch-action: auto; user-select: text; }
-.jot-spans[data-readonly] .jot-span { cursor: default; }
+.jot-spans[data-readonly] .jot-span { cursor: default; min-width: 0; padding: 0; }
+.jot-spans[data-readonly] .jot-span > span { padding-inline: 6px; }
+.jot-spans[data-readonly] .jot-span[data-tight] > span { visibility: hidden; }
 .jot-spans-mark { position: absolute; top: -3px; bottom: -3px; width: 3px; translate: -50% 0; border-radius: 2px; background: var(--c-warning); z-index: 3; pointer-events: none; }
 .jot-span-title { font-size: 12px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .jot-span-time { font: 500 10.5px var(--mono); opacity: 0.88; white-space: nowrap; }
