@@ -1,0 +1,196 @@
+// The overlays family: dialogs, sheets, hints, notices, disclosures and the navigation chrome around them.
+
+// --- dialog: a modal with a focus trap, opened by any `button toggles:#id`; Escape, an outside press, Cancel or Save closes it
+card "Profile" w:[380px]
+  row gap:3
+    avatar "AL"
+    col grow
+      text "Ada Lovelace" weight:semibold
+      text "ada@analytical.engine" tone:muted size:sm
+    button "Edit" toggles:#edit
+  dialog #edit "Edit profile" "Changes show on your public page"
+    input #name "Name"
+    input #mail "Email"
+    row gap:2
+      button "Cancel" close
+      button "Save" tone:accent !save
+
+// --- alert: confirm or cancel; confirming waits for the agent's approval (`?delete`), Escape cancels, an outside press doesn't
+card "report-q3.pdf" w:[380px]
+  row gap:2
+    icon code tone:muted
+    text "2.4 MB · edited today" grow tone:muted
+    alert #del "Delete report-q3.pdf?" "It moves to the trash for 30 days, then it's gone for good." confirm:"Delete" tone:danger trigger:"Delete" ?delete
+
+// --- drawer: a sheet from the right; drag it back toward the edge, press outside or Escape to close
+card "Shop" w:[380px]
+  row gap:2
+    text "2 items in your cart" grow
+    drawer #cart "Your cart" "Free shipping over $50" side:right trigger:"Open cart"
+      row gap:3
+        avatar "☕"
+        col grow
+          text "Pour-over kettle"
+          text "$34" tone:muted size:sm
+      row gap:3
+        avatar "🫘"
+        col grow
+          text "Single-origin beans"
+          text "$18" tone:muted size:sm
+      divider
+      row
+        text "Total" grow weight:semibold
+        text "$52" mono weight:semibold
+      button "Checkout" tone:accent !checkout
+
+// --- drawer: a bottom sheet with snap points; the grip steps between them (Up, Down, Home, End)
+card "Map" w:[380px]
+  row gap:2
+    text "12 places nearby" grow tone:muted
+    drawer #places "Places nearby" "Drag the sheet, or press the grip, to see more" snap:[0.4,0.9] trigger:"Browse"
+      text "Blue Bottle Coffee · 0.2 mi"
+      text "Tartine Bakery · 0.4 mi"
+      text "Dolores Park · 0.5 mi"
+      text "Ferry Building · 2.3 mi"
+
+// --- tooltip: a hint on hover or keyboard focus, wrapping its child; `> popup :above` places it, and it flips at the edges
+card "Share" w:[380px]
+  row gap:2
+    input #link placeholder:"https://jot.dev/s/7f3a" grow
+    tooltip "Copy link" > popup :above
+      button icon:copy label:"Copy" !copy
+    tooltip "Anyone with the link can view"
+  row gap:2
+    text "Status" grow tone:muted
+    tooltip "Rebuilt 4 minutes ago from main"
+      badge "Live" tone:positive
+
+// --- hovercard: rest the pointer (or keyboard focus) on the link to preview it
+card "Thread" w:[380px]
+  row gap:1
+    text "Reply from"
+    hovercard "Ada Lovelace" href:"#"
+      row gap:3
+        avatar "AL"
+        col
+          text "Ada Lovelace" weight:semibold
+          text "Analyst · London" tone:muted size:sm
+      text "Wrote the first published algorithm for a machine." size:sm
+  text "Loops are just notes that repeat, with a different note each time." tone:muted
+
+// --- toast: shows when its #id turns true, then resets it; an action button sends `!undo`
+card "Settings" w:[380px]
+  switch #public "Public profile" =on
+  row gap:2 align:end
+    button "Archive" set:#archived
+    button "Save" tone:accent set:#saved
+  toast #saved "Saved" "Your changes are live" tone:positive
+  toast #archived "Archived 3 threads" action:"Undo" !undo
+
+// --- accordion: `item` titles open their panels; `multiple` lets several stay open, `#open` holds the open titles
+card "FAQ" w:[420px]
+  accordion #open =Shipping multiple !toggle
+    item "Shipping" "Arrives in 3 to 5 days"
+      text "Orders placed before 2pm ship the same day from our Lisbon warehouse."
+    item "Returns" "Free within 30 days"
+      text "Send it back in its original box and we refund you the day it arrives."
+    item "Warranty"
+      text "Two years on every kettle, five on grinders."
+
+// --- collapsible: one disclosure; Enter or Space opens it, the body is findable with the browser's find
+card "Invoice #2041" w:[380px]
+  row
+    text "Total" grow
+    text "$1,240.00" mono weight:semibold
+  collapsible #more "Show line items"
+    row
+      text "Design retainer" grow
+      text "$1,000.00" mono
+    row
+      text "Hosting" grow
+      text "$240.00" mono
+
+// --- carousel: slides from `@collection`; Previous, Next, the dots, arrow keys in the slides, autoplay with `play:5`
+data @shots
+  ```json
+  [{"id":"a","title":"Lisbon","sub":"Golden hour over Alfama","emoji":"🌅"},{"id":"b","title":"Porto","sub":"Rabelo boats on the Douro","emoji":"⛵"},{"id":"c","title":"Sintra","sub":"Pena Palace in the fog","emoji":"🏰"},{"id":"d","title":"Algarve","sub":"Benagil sea cave","emoji":"🌊"}]
+  ```
+card "Featured" w:[420px]
+  carousel @shots #page "Featured places" play:5 !slide
+    col gap:1 pad:4 bg:muted
+      text ^emoji size:2xl
+      text ^title weight:semibold size:lg
+      text ^sub tone:muted
+
+// --- nav: `item` groups open flyouts of links (arrows move inside), plain `link`s sit in the bar
+card "Site header" w:[560px]
+  nav "Main"
+    item "Products"
+      link "Analytics" "Dashboards for every team" href:"#" icon:zap
+      link "Automation" "Flows that run themselves" href:"#" icon:sparkle
+      link "Security" "SSO, audit logs and roles" href:"#" icon:eye
+      link "Integrations" "Connect the tools you use" href:"#" icon:globe
+    item "Resources"
+      link "Docs" href:"#"
+      link "Changelog" href:"#"
+      link "Status" href:"#"
+    link "Pricing" href:"#" !pricing
+
+// --- menubar: one Tab stop; arrows move between menus, Down opens, submenus open to the side
+card "Untitled.jot" w:[480px]
+  menubar "Editor"
+    menu "File"
+      item "New" shortcut:"⌘N" !new
+      item "Open…" shortcut:"⌘O" !open
+      divider
+      item "Export"
+        item "PDF" !pdf
+        item "Markdown" !markdown
+    menu "Edit"
+      item "Undo" shortcut:"⌘Z" !undo
+      item "Redo" shortcut:"⇧⌘Z" !redo
+    menu "View"
+      checkbox #wrap "Word wrap"
+      checkbox #mini "Minimap"
+  text "Press Tab to reach the bar, then the arrow keys." tone:muted size:sm
+
+// --- toolbar: buttons, toggles and separators with one Tab stop and arrow keys between them
+card "Notes" w:[420px]
+  toolbar "Formatting"
+    toggle #bold icon:code label:"Code"
+    toggle #quote icon:braces label:"Block"
+    divider
+    button icon:copy label:"Copy" !copy
+    button icon:trash label:"Delete" !delete
+    divider
+    button "Share" icon:send !share
+  text "Arrow keys move along the bar; Space presses." tone:muted size:sm
+
+// --- scroll: a region with slim scrollbars; `stick` keeps the end in view as lines stream in
+card "Build log" w:[420px]
+  scroll "Build log" h:[180px] mono
+    text "▲ Next.js 15.2"
+    text "Creating an optimized production build"
+    text "Compiled successfully in 4.2s"
+    text "Linting and checking validity of types"
+    text "Collecting page data"
+    text "Generating static pages (0/24)"
+    text "Generating static pages (24/24)"
+    text "Finalizing page optimization"
+    text "Route (app)              Size     First Load JS"
+    text "┌ ○ /                    5.2 kB   92 kB"
+    text "├ ○ /pricing             1.1 kB   88 kB"
+    text "└ ƒ /api/hook            0 B      0 B"
+    text "Done in 11.8s" tone:positive
+
+// --- split: drag the handle or focus it and use the arrow keys; `!resize` reports the sizes on release
+card "Workspace" w:[560px]
+  split #layout h:[220px] !resize
+    pane "Files" size:30 min:20
+      text "page.tsx"
+      text "layout.tsx"
+      text "globals.css"
+    pane "page.tsx" min:40
+      text "export default function Page() {" mono size:sm
+      text "  return <Hero />" mono size:sm
+      text "}" mono size:sm
