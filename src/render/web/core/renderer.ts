@@ -585,13 +585,21 @@ export class WebRenderer {
   }
 
   private sig(n: IRNode, ctx: Ctx) {
+    return JSON.stringify(this.drawnFrom(n, false)) + (ctx.itemKey ?? "")
+  }
+
+  /**
+   * What a node is drawn from. A component that draws its own children draws them from its whole subtree, so all
+   * of it counts: an item streaming into a listbox's last `section`, two levels down, rebuilds the listbox.
+   */
+  private drawnFrom(n: IRNode, whole: boolean): Record<string, unknown> {
     const { children, ...rest } = n
     const r: Record<string, unknown> = { ...rest }
     const impl = componentImpl(n.type)
-    if (impl?.ownsChildren) r.kids = children.map((c) => this.sig(c, ctx))
-    if (this.isItemHost(n)) r.kids = children.map((c) => c.key)
+    if (whole || impl?.ownsChildren) r.kids = children.map((c) => this.drawnFrom(c, true))
+    else if (this.isItemHost(n)) r.kids = children.map((c) => c.key)
     if (impl?.sig) r.extra = impl.sig(n, this)
-    return JSON.stringify(r) + (ctx.itemKey ?? "")
+    return r
   }
 
   private ensure(n: IRNode, ctx: Ctx): HTMLElement | null {
