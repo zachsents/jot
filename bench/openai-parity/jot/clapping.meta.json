@@ -6,7 +6,7 @@
  "crop": 98,
  "source": "their frame theirs/clapping.png",
  "match": "close",
- "notes": "Step tiles select, Next pulse steps 1 to 6 and wraps, and the hand cards switch between Clap and Rest. Which hand claps on a step is worked out in a small logic block, and the hands are emoji. [guess] Their tiles are buttons with a `selected` prop and their hand cards take `tone`.",
+ "notes": "Step tiles select, Next pulse steps 1 to 6 and wraps, and the hand cards switch between Clap and Rest. The beat bars are meters (progress in their form); which hand claps on a step is worked out in a small logic block, and the hands are emoji. [guess] Their tiles are buttons with a `selected` prop.",
  "gaps": [
   {
    "gap": "hand icon",
@@ -17,6 +17,11 @@
    "gap": "styles that depend on a step",
    "kind": "vocab",
    "detail": "Clap or Rest and each card's colors come from a derive in a logic block. A lookup token like `pick:#step` over a row's list would drop the block."
+  },
+  {
+   "gap": "tinted card",
+   "kind": "vocab",
+   "detail": "Their card takes `tone` and tints its fill and border for free; Jot's card ignores tone, so the logic hands it bg and border colors. `tone:` on card (the soft fill and tone line) would match."
   },
   {
    "gap": "tile padding",
