@@ -55,6 +55,10 @@ npx -y -p github:zachsents/jot jot-mcp --http 3001
 
 To watch a file without an agent, `jot serve file.jot` redraws it on every save and prints what the widget sends.
 
+### Theming
+
+The view follows its host's look: the host's `theme` and standard style variables (colors, fonts, corners, border width, shadows) become Jot's tokens, with Jot's own look wherever the host gives none, and again whenever the host changes them. What Claude Desktop sends, which token takes which variable, and screenshots in light and dark: [THEMING.md](THEMING.md). The [gallery](https://jotui.sents.dev/gallery?host=claude) shows every component under a few host themes.
+
 ### What we tested
 
 On a Mac mini, by hand and with scripted checks:
@@ -80,7 +84,7 @@ git clone https://github.com/zachsents/jot && cd jot && npm install
 
 - **Compiler**: `src/lang/compile.ts`. `init()` once, then `compile(source, { data, final })` returns `{ ir, report }`. It's the Rust compiler (`compiler/`) as wasm, so `init()` loads it; it's safe to call more than once. Compiling never throws on bad Jot: problems come back in `report.diagnostics` as `{ line, level, message }`. `toWire(ir)` is the IR as JSON. A native host can skip the wasm: link the crate from Rust, or call its C ABI (`compiler/include/jot.h`) from Swift or anything that links C. Every way gives the same bytes.
 - **Renderer**: `src/render/web/index.ts`. `new WebRenderer(element, hooks)`, then `render(ir)`. Call `render` again with each longer prefix while the model streams: every prefix renders, and what people already set is kept. `escapeErrors()` lists what's broken now, `plainState()` reads every `#id`, `destroy()` cleans up.
-- **Styles**: `src/render/web/styles/base.css`, light and dark from the system.
+- **Styles**: `src/render/web/styles/base.css`, light and dark from the system. Every token takes the MCP Apps host's standard variable where one is set (`--color-text-primary` and the rest), so a widget picks up its host's look: see [THEMING.md](THEMING.md).
 
 ### The IR
 
