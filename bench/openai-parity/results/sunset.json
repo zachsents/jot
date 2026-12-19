@@ -1,0 +1,72 @@
+{
+ "page": "iui",
+ "theirs": "theirs/sunset.png",
+ "source": "their frame theirs/sunset.png",
+ "compile": {
+  "warnings": [],
+  "lines": 100
+ },
+ "tokens": {
+  "iui": {
+   "claude": 2920,
+   "o200k": 2173,
+   "chars": 5956
+  },
+  "jot": {
+   "claude": 3230,
+   "o200k": 2456,
+   "chars": 6699
+  },
+  "jotWire": {
+   "claude": 4888,
+   "o200k": 3256,
+   "chars": 9381
+  },
+  "data": {
+   "claude": 0,
+   "o200k": 0,
+   "chars": 0
+  }
+ },
+ "shot": {
+  "file": "jot/sunset.png",
+  "width": 360,
+  "escapeErrors": [],
+  "warnings": 0
+ },
+ "side": "side/sunset.png",
+ "match": "partial",
+ "notes": "Prose, the sea illustration, the orbit diagram, the three season labels and the interactive dial all draw, and the slider and season buttons drive the date and bearing. Jot text has no inline bold, so the bold phrases and bullet leads are plain. [guess] The month slider has no label, and we take it to show no value without a prop.",
+ "gaps": [
+  {
+   "gap": "inline bold in prose",
+   "kind": "vocab",
+   "detail": "Their prose bolds phrases mid-sentence (23.4° axial tilt, 60°). Jot text is one run; inline marks (Markdown `**` inside text) would match."
+  },
+  {
+   "gap": "bulleted list",
+   "kind": "vocab",
+   "detail": "Their bullets have a hanging indent and a bold lead. Jot writes them as text lines starting with a dot; a `bullets` component (or Markdown lists in text) would match."
+  },
+  {
+   "gap": "state in html fences",
+   "kind": "vocab",
+   "detail": "Their dial is SVG with live {expr} attributes. Jot's html fence can't read state, so the dial is a canvas script; `{#id}` interpolation in html attributes would let it stay SVG."
+  },
+  {
+   "gap": "full-width pill segmented",
+   "kind": "vocab",
+   "detail": "Their Winter/Spring/Summer are three wide outlined pills. Jot's segmented is a compact inline group; `w:full` stretching its items (or `variant:pill`) would match."
+  },
+  {
+   "gap": "date formatting",
+   "kind": "vocab",
+   "detail": "Day of year to \"June 21\" needs a derive in logic; a `fmt:date` on text would drop it."
+  },
+  {
+   "gap": "house look",
+   "kind": "limit",
+   "detail": "Jot's slider has an accent fill and thin track, cards have a surface fill, and code blocks carry a JS badge."
+  }
+ ]
+}

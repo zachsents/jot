@@ -1,0 +1,100 @@
+text "The Sun appears to set in different locations throughout the year because of Earth’s 23.4° axial tilt. In the Northern Hemisphere, the Sun sets farther northwest in summer and farther southwest in winter. It sets almost directly west during the spring and autumn equinoxes."
+title "How the sunset moves throughout the year"
+card
+  html
+    ```html
+    <svg viewBox="0 0 330 237" style="display:block;width:100%;border-radius:8px">
+    <defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#7ea6cb"/><stop offset="1" stop-color="#fbdcb6"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop offset="0" stop-color="#456f8e"/><stop offset="1" stop-color="#25445f"/></linearGradient></defs>
+    <rect width="330" height="141" fill="url(#sky)"/><rect y="140" width="330" height="97" fill="url(#sea)"/>
+    <g fill="none" stroke="#fff" stroke-opacity=".25"><path d="M10 152q80 -4 160 0t150 0M10 164q80 -4 160 0t150 0M10 176q80 -4 160 0t150 0M10 192q80 -4 160 0t150 0M10 210q80 -4 160 0t150 0"/></g>
+    <g fill="none" stroke-width="2" stroke-dasharray="4 4"><path d="M14 47Q40 60 51 115" stroke="#f08a4b"/><path d="M127 47Q153 60 165 115" stroke="#f7b745"/><path d="M240 47Q266 60 278 115" stroke="#f8d457"/></g>
+    <circle cx="51" cy="128" r="12.5" fill="#f0884c"/><circle cx="165" cy="128" r="12.5" fill="#fbb843"/><circle cx="278" cy="128" r="12.5" fill="#fcd454"/>
+    <g stroke-width="2"><path d="M44 148h15M38 157h27M32 167h39" stroke="#c97b4e"/><path d="M158 148h15M152 157h27M146 167h39" stroke="#d9a54a"/><path d="M271 148h15M265 157h27M259 167h39" stroke="#d8bf5a"/></g>
+    <g font-size="11" font-weight="600" text-anchor="middle"><g fill="#2c4660"><text x="51" y="24">December</text><text x="165" y="24">March / Sept.</text><text x="278" y="24">June</text></g><g fill="#fff"><text x="51" y="201">SW</text><text x="165" y="201">W</text><text x="278" y="201">NW</text></g></g>
+    <path d="M0 220C60 205 110 232 160 232S260 208 330 211V237H0Z" fill="#d6bf97"/>
+    </svg>
+    ```
+  caption "Looking west over the Pacific Ocean from the California coast."
+  grid cols:3
+    col center
+      text "Winter" weight:bold
+      text "Southwest" tone:muted
+    col center
+      text "Equinox" weight:bold
+      text "Due west" tone:muted
+    col center
+      text "Summer" weight:bold
+      text "Northwest" tone:muted
+title "Why Earth’s tilt causes this"
+html
+  ```html
+  <svg viewBox="0 0 360 210" style="display:block;width:100%" font-size="11" text-anchor="middle" fill="#fff">
+  <ellipse cx="180" cy="120" rx="130" ry="80" fill="none" stroke="#777" stroke-dasharray="5 5"/>
+  <circle cx="180" cy="120" r="40" fill="none" stroke="#5a4613" stroke-width="5"/><circle cx="180" cy="120" r="34" fill="#f9c22e"/><text x="180" y="124" fill="#8a5a10" font-weight="600">Sun</text>
+  <g id="earth"><circle cx="50" cy="120" r="24" fill="#4a9bd1"/><path d="M29 110l10-9 9 5-3 10 3 11-8 11-9-6-4-12z" fill="#71bd8a"/><path d="M50 84v74" stroke="#999" stroke-dasharray="3 3"/><path d="M32 161L70 76" stroke="#fff" stroke-width="2"/><path d="M42 89a30 30 0 0 1 17 -4" fill="none" stroke="#fff"/><text x="72" y="79" text-anchor="start">23.4°</text></g>
+  <use href="#earth" x="260"/>
+  <text x="50" y="178" font-size="12" font-weight="700">June</text><text x="50" y="195">Tilted toward Sun</text>
+  <text x="310" y="178" font-size="12" font-weight="700">December</text><text x="310" y="195">Tilted away</text>
+  </svg>
+  ```
+text "• Summer: The Northern Hemisphere tilts toward the Sun. The Sun travels a longer, higher path across the sky and sets farther north."
+text "• Winter: The Northern Hemisphere tilts away from the Sun. The Sun follows a shorter, lower path and sets farther south."
+text "• Spring and autumn: Neither hemisphere tilts toward the Sun, so it sets approximately due west."
+title "How much does it move?"
+text "Along the San Francisco Bay Area coast, the sunset direction changes by approximately 60° over the course of a year."
+card
+  row align:between
+    col
+      text "Simulated date" tone:muted
+      text "{#date}" size:xl weight:bold
+    col align:end
+      text "Sunset bearing" tone:muted
+      text "{#bearing}°" size:xl weight:bold
+  canvas h:[195px]
+    ```js
+    const P = (b, r = 129) => { const a = ((b - 270) * Math.PI) / 180; return [w / 2 + r * Math.sin(a), 155 - r * Math.cos(a)] }
+    frame(() => {
+      const c = w / 2, [sx, sy] = P(state.bearing), arc = []
+      clear("transparent")
+      rect(0, 0, w, h, "#fff", 8)
+      circle(c, 155, 129, "#eef4f7")
+      circle(c, 155, 129, "#9aa4a8", 1)
+      rect(0, 156, w, 40, "#fff")
+      line(c - 136, 155, c - 129, 155, "#9aa4a8")
+      line(c + 129, 155, c + 136, 155, "#9aa4a8")
+      for (let b = 240; b <= 300; b += 5) arc.push(P(b))
+      path(arc, "rgb(240 200 140 / .7)", 5)
+      for (const b of [210, 240, 300, 330]) line(...P(b), ...P(b, 121), "#888")
+      for (let k = 0; k < 15; k++) line(c, 150 - k * 9, c, 146 - k * 9, "#aaa")
+      for (let k = 0; k < 16; k++) { const t = k / 16, u = t + 0.035; line(c + (sx - c) * t, 155 + (sy - 155) * t, c + (sx - c) * u, 155 + (sy - 155) * u, "#f0a03a", 3) }
+      circle(c, 155, 5, "#111")
+      circle(sx, sy, 10, "#f9c22e")
+      circle(sx, sy, 10, "#e8a92a", 1)
+      text("W · 270°", c, 12, "#222", 12)
+      text("Winter", c - 89, 31, "#222", 12)
+      text("Summer", c + 90, 31, "#222", 12)
+      text("S", c - 129, 171, "#222", 12)
+      text("N", c + 129, 171, "#222", 12)
+    })
+    ```
+  slider #day 0..364 =171 w:full
+  row align:between
+    text "Jan" tone:muted
+    text "Apr" tone:muted
+    text "Jul" tone:muted
+    text "Oct" tone:muted
+    text "Dec" tone:muted
+  segmented #season Winter | Spring | Summer =Summer
+  caption "Move the slider to see how the sunset shifts along the horizon throughout the year. Bearings are approximate."
+text "The effect is particularly noticeable on the coast because you have an unobstructed horizon and fixed landmarks against which to compare the Sun’s position each evening."
+```js
+const M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const L = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+const at = { Winter: 354, Spring: 79, Summer: 171 }
+const bearing = (d) => Math.round(270 + 30 * Math.sin((2 * Math.PI * (d - 79)) / 365))
+let last = state.season
+derive("day", (s) => (s.season === last ? s.day : at[(last = s.season)]))
+derive("season", (s) => (last = bearing(s.day) < 255 ? "Winter" : bearing(s.day) > 285 ? "Summer" : "Spring"))
+derive("bearing", (s) => bearing(s.day))
+derive("date", (s) => { let d = s.day, m = 0; while (d >= L[m]) d -= L[m++]; return `${M[m]} ${d + 1}` })
+```

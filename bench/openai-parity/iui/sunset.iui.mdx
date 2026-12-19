@@ -1,0 +1,85 @@
+The Sun appears to set in different locations throughout the year because of Earth’s **23.4° axial tilt.** In the Northern Hemisphere, the Sun sets farther northwest in summer and farther southwest in winter. It sets almost directly west during the spring and autumn equinoxes.
+
+### How the sunset moves throughout the year
+
+<card>
+  <html>
+<svg viewBox="0 0 330 237" style="display:block;width:100%;border-radius:8px">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop offset="0" stop-color="#7ea6cb"/><stop offset="1" stop-color="#fbdcb6"/></linearGradient><linearGradient id="sea" x2="0" y2="1"><stop offset="0" stop-color="#456f8e"/><stop offset="1" stop-color="#25445f"/></linearGradient></defs>
+<rect width="330" height="141" fill="url(#sky)"/><rect y="140" width="330" height="97" fill="url(#sea)"/>
+<g fill="none" stroke="#fff" stroke-opacity=".25"><path d="M10 152q80 -4 160 0t150 0M10 164q80 -4 160 0t150 0M10 176q80 -4 160 0t150 0M10 192q80 -4 160 0t150 0M10 210q80 -4 160 0t150 0"/></g>
+<g fill="none" stroke-width="2" stroke-dasharray="4 4"><path d="M14 47Q40 60 51 115" stroke="#f08a4b"/><path d="M127 47Q153 60 165 115" stroke="#f7b745"/><path d="M240 47Q266 60 278 115" stroke="#f8d457"/></g>
+<circle cx="51" cy="128" r="12.5" fill="#f0884c"/><circle cx="165" cy="128" r="12.5" fill="#fbb843"/><circle cx="278" cy="128" r="12.5" fill="#fcd454"/>
+<g stroke-width="2"><path d="M44 148h15M38 157h27M32 167h39" stroke="#c97b4e"/><path d="M158 148h15M152 157h27M146 167h39" stroke="#d9a54a"/><path d="M271 148h15M265 157h27M259 167h39" stroke="#d8bf5a"/></g>
+<g font-size="11" font-weight="600" text-anchor="middle"><g fill="#2c4660"><text x="51" y="24">December</text><text x="165" y="24">March / Sept.</text><text x="278" y="24">June</text></g><g fill="#fff"><text x="51" y="201">SW</text><text x="165" y="201">W</text><text x="278" y="201">NW</text></g></g>
+<path d="M0 220C60 205 110 232 160 232S260 208 330 211V237H0Z" fill="#d6bf97"/>
+</svg>
+  </html>
+
+  Looking west over the Pacific Ocean from the California coast.
+
+  <box direction="row">
+    {[["Winter", "Southwest"], ["Equinox", "Due west"], ["Summer", "Northwest"]].map(([s, d]) => <box key={s} align="center"><text>**{s}**</text><text>{d}</text></box>)}
+  </box>
+</card>
+
+### Why Earth’s tilt causes this
+
+<html>
+<svg viewBox="0 0 360 210" style="display:block;width:100%" font-size="11" text-anchor="middle" fill="#fff">
+<ellipse cx="180" cy="120" rx="130" ry="80" fill="none" stroke="#777" stroke-dasharray="5 5"/>
+<circle cx="180" cy="120" r="40" fill="none" stroke="#5a4613" stroke-width="5"/><circle cx="180" cy="120" r="34" fill="#f9c22e"/><text x="180" y="124" fill="#8a5a10" font-weight="600">Sun</text>
+<g id="earth"><circle cx="50" cy="120" r="24" fill="#4a9bd1"/><path d="M28 112l14 -12 10 6 -4 14 2 14 -10 10 -12 -10z" fill="#71bd8a"/><path d="M50 84v74" stroke="#999" stroke-dasharray="3 3"/><path d="M32 161L70 76" stroke="#fff" stroke-width="2"/><path d="M42 89a30 30 0 0 1 17 -4" fill="none" stroke="#fff"/><text x="82" y="80">23.4°</text></g>
+<use href="#earth" x="260"/>
+<text x="50" y="178" font-size="12" font-weight="700">June</text><text x="50" y="195">Tilted toward Sun</text>
+<text x="310" y="178" font-size="12" font-weight="700">December</text><text x="310" y="195">Tilted away</text>
+</svg>
+</html>
+
+- **Summer:** The Northern Hemisphere tilts toward the Sun. The Sun travels a longer, higher path across the sky and sets farther north.
+- **Winter:** The Northern Hemisphere tilts away from the Sun. The Sun follows a shorter, lower path and sets farther south.
+- **Spring and autumn:** Neither hemisphere tilts toward the Sun, so it sets approximately due west.
+
+### How much does it move?
+
+Along the San Francisco Bay Area coast, the sunset direction changes by approximately **60°** over the course of a year.
+
+```js
+const [day, setDay] = useState(171)
+const bearing = Math.round(270 + 30 * Math.sin((2 * Math.PI * (day - 79)) / 365))
+const season = bearing < 255 ? "Winter" : bearing > 285 ? "Summer" : "Spring"
+const at = { Winter: 354, Spring: 79, Summer: 171 }
+const a = ((bearing - 270) * Math.PI) / 180, sx = 165 + 129 * Math.sin(a), sy = 155 - 129 * Math.cos(a)
+```
+
+<card>
+  <box direction="row" align="between">
+    <box><text>Simulated date</text><text>**{new Date(2026, 0, day + 1).toLocaleDateString("en-US", { month: "long", day: "numeric" })}**</text></box>
+    <box align="end"><text>Sunset bearing</text><text>**{bearing}°**</text></box>
+  </box>
+  <html>
+  <svg viewBox="0 0 330 195" style="background:#fff;border-radius:8px" font-size="12" text-anchor="middle">
+  <path d="M36 155A129 129 0 0 1 294 155Z" fill="#eef4f7" stroke="#9aa4a8"/>
+  <path d="M100.5 43.3A129 129 0 0 1 229.5 43.3" fill="none" stroke="#f0c88c" stroke-width="5"/>
+  <path d="M53.3 90.5L60.2 94.5M100.5 43.3L104.5 50.2M229.5 43.3L225.5 50.2M276.7 90.5L269.8 94.5" stroke="#888"/>
+  <path d="M165 155V26" stroke="#aaa" stroke-dasharray="4 5"/>
+  <line x1="165" y1="155" x2={sx} y2={sy} stroke="#f0a03a" stroke-width="3" stroke-dasharray="5 4"/>
+  <circle cx="165" cy="155" r="5"/>
+  <circle cx={sx} cy={sy} r="10" fill="#f9c22e" stroke="#e8a92a"/>
+  <text x="165" y="16">W · 270°</text><text x="76" y="35">Winter</text><text x="255" y="35">Summer</text><text x="36" y="175">S</text><text x="294" y="175">N</text>
+  </svg>
+  </html>
+  <slider min={0} max={364} value={day} onChange={setDay}/>
+  <box direction="row" align="between">
+    {["Jan", "Apr", "Jul", "Oct", "Dec"].map(m => <text key={m}>{m}</text>)}
+  </box>
+  <radio value={season} onChange={(s) => setDay(at[s])}>
+    <option>Winter</option>
+    <option>Spring</option>
+    <option>Summer</option>
+  </radio>
+
+  Move the slider to see how the sunset shifts along the horizon throughout the year. Bearings are approximate.
+</card>
+
+The effect is particularly noticeable on the coast because you have an unobstructed horizon and fixed landmarks against which to compare the Sun’s position each evening.
