@@ -1,6 +1,6 @@
 # Jot benchmark results
 
-Measured 2026-12-19T02:43:08.501Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken), cross-check (cross-check).
+Measured 2026-12-19T02:43:08.501Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
 
 The JSX/MDX baselines are hand-written (idiomatic React with a headless component library), so they're a fair guess at what a model writes, not a measurement of one. The A2UI column is the same widget as the A2UI v1.0 JSON Jot compiles to, which is what an agent writes for Switch today. Host data is passed to every form the same way and never counted.
 
