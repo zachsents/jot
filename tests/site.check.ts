@@ -294,9 +294,12 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
     check(`${tag}: the integrate page renders (sections, code with copy buttons, the example host, a link to the spec)`, h.h2 >= 2 && h.code >= 6 && h.copy === h.code && h.host && h.spec, JSON.stringify(h))
     if (first) {
       await cdp.send("Browser.grantPermissions", { permissions: ["clipboardReadWrite", "clipboardSanitizedWrite"], origin: new URL(SITE).origin }).catch(() => {})
-      await cdp.eval(`document.querySelector(".md .copy-btn").click()`)
-      await Bun.sleep(300)
-      const copied = await cdp.eval<any>(`({ label: document.querySelector(".md .copy-btn").getAttribute("aria-label"), text: await navigator.clipboard.readText().catch(() => ""), code: document.querySelector(".md .md-code pre").textContent })`)
+      // a real click: the clipboard takes writes only from a user's gesture, in a focused page
+      await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true }).catch(() => {})
+      const r = await cdp.eval<any>(`(() => { const b = document.querySelector(".md .copy-btn"); b.scrollIntoView({ block: "center" }); const r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } })()`)
+      for (const type of ["mousePressed", "mouseReleased"]) await cdp.send("Input.dispatchMouseEvent", { type, x: r.x, y: r.y, button: "left", clickCount: 1 })
+      await Bun.sleep(400)
+      const copied = await cdp.eval<any>(`(async () => ({ label: document.querySelector(".md .copy-btn").getAttribute("aria-label"), text: await navigator.clipboard.readText().catch(() => ""), code: document.querySelector(".md .md-code pre").textContent }))()`)
       check(`${tag}: a copy button copies its block and says so`, copied.label === "Copied" && copied.text.trim() === copied.code.trim(), JSON.stringify({ label: copied.label, same: copied.text.trim() === copied.code.trim() }))
       await cdp.eval(`document.querySelector('.md a[href="/spec"]').click()`)
       check(`${tag}: the spec link goes to /spec without a reload`, await cdp.waitFor(`location.pathname === "/spec" && document.documentElement.dataset.ready === "1"`, 15000))
