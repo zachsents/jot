@@ -767,3 +767,62 @@ table.data.parity-table tbody th { white-space: nowrap; }
 @media (max-width: 420px) {
   .tagline { display: none; }
 }
+
+/* /model/api: pricing, the account, how to call it */
+.page-api .api-pricing { max-width: 860px; }
+.page-api .api-pricing table.data th { width: 150px; }
+.page-api .api-pricing table.data td.n { width: 170px; }
+.api-testnote { margin: 0 0 18px; padding: 9px 12px; max-width: 860px; font-size: 13px; color: var(--c-warning-ink); background: var(--c-warning-soft); border-radius: 10px; }
+.api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: 860px; align-items: start; }
+.api-grid-full { grid-column: 1 / -1; }
+.api-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm); min-width: 0; }
+.api-card h3 { margin: 0; font-size: 14px; font-weight: 650; }
+.api-card-p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--fg-2); }
+.api-card-p b { color: var(--fg); font-weight: 600; }
+.api-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.api-field .jot-input { width: 100%; }
+.api-field-inline { flex: 0 1 220px; }
+.api-label { font-size: 12.5px; font-weight: 550; color: var(--fg-2); }
+.api-hint { margin: 0; font-size: 12px; color: var(--fg-3); }
+.api-row { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.api-error { margin: 0; font-size: 13px; color: var(--c-danger-ink); }
+.api-ok { font-size: 13px; color: var(--c-positive-ink); }
+.api-row > .api-error, .api-row > .api-ok, .api-limit > .api-error, .api-limit > .api-ok { align-self: center; }
+.api-secret { width: 100%; }
+.api-secret > .jot-input { padding-left: 10px; padding-right: 38px; font-family: var(--mono); font-size: 12.5px; }
+.api-eye { position: absolute; right: 3px; }
+.api-check { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--fg-2); cursor: pointer; user-select: none; }
+.api-checkbox { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; padding: 0; border: 1px solid var(--line-strong); border-radius: 4px; background: var(--surface); color: var(--c-accent-fill-ink, #fff); cursor: pointer; }
+.api-checkbox[data-checked] { background: var(--c-accent-fill, var(--c-accent)); border-color: transparent; }
+.api-checkbox:focus-visible { box-shadow: var(--focus); outline: none; }
+.api-checkbox-mark { display: inline-flex; }
+.api-newkey { max-width: 860px; border-color: var(--c-accent); }
+.api-keybox { display: flex; align-items: center; gap: 6px; padding: 6px 6px 6px 12px; border: 1px solid var(--line-strong); border-radius: 8px; background: var(--surface-2); min-width: 0; }
+.api-keybox code { flex: 1; min-width: 0; font: 12.5px var(--mono); color: var(--fg); overflow-wrap: anywhere; }
+.api-dash { display: flex; flex-direction: column; gap: 14px; max-width: 960px; }
+.api-dash-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.api-dash-head > div:first-child { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.api-who { font-size: 14px; font-weight: 600; }
+.api-badge-ok { --tone-ink: var(--c-positive-ink); --tone-soft: var(--c-positive-soft); --tone-line: transparent; }
+.api-badge-bad { --tone-ink: var(--c-danger-ink); --tone-soft: var(--c-danger-soft); --tone-line: transparent; }
+.api-badge-test { --tone-ink: var(--c-warning-ink); --tone-soft: var(--c-warning-soft); --tone-line: transparent; }
+.api-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.api-stat-sub { font-size: 12px; color: var(--fg-3); font-variant-numeric: tabular-nums; }
+.api-limit { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+.api-limit-input { font-variant-numeric: tabular-nums; }
+.api-keys { display: flex; flex-direction: column; gap: 12px; }
+.api-keys table.data code { font: 12px var(--mono); }
+.page-api .bench-sec .api-keys table.data td, .page-api .bench-sec .api-keys table.data th { vertical-align: middle; }
+.api-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.api-backdrop { position: fixed; inset: 0; z-index: 60; background: rgb(0 0 0 / 0.32); }
+.api-dialog { text-align: left; white-space: normal; position: fixed; z-index: 61; top: 50%; left: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); max-height: none; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.api-dialog-title { margin: 0; font-size: 15px; font-weight: 650; }
+.api-dialog-p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--fg-2); }
+.api-dialog-row { justify-content: flex-end; margin-top: 6px; }
+.api-terms { margin: 0; padding-left: 18px; max-width: 760px; font-size: 13.5px; line-height: 1.6; color: var(--fg-2); }
+.api-terms li + li { margin-top: 4px; }
+@media (max-width: 760px) {
+  .api-grid { grid-template-columns: minmax(0, 1fr); }
+  .api-stats { grid-template-columns: minmax(0, 1fr); }
+  .page-api .api-pricing table.data th, .page-api .api-pricing table.data td.n { width: auto; }
+}
