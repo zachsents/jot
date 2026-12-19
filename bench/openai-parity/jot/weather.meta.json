@@ -5,7 +5,7 @@
  "bg": "#212121",
  "source": "their frame theirs/weather.png",
  "match": "close",
- "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
+ "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Jot's cards are one def and theirs two cards of Markdown; the differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
  "gaps": [
   {
    "gap": "inline bold and bullets in prose",

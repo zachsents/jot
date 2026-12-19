@@ -2,21 +2,45 @@ For **Sunday**, both Seattle and Portland are looking pleasantly dry, with sunsh
 
 ### Seattle vs. Portland
 
-```js
-const cities = [["Seattle, WA", "53°F", "🌤️ Fog → Sun", "38°F", "2%", "1–5 PM"], ["Portland, OR", "56°F", "☀️ Mostly sunny", "39°F", "3%", "9 AM–5 PM"]]
-```
-
 <box direction="row">
-  {cities.map(([name, temp, cond, low, rain, sun]) => <card key={name}>
-    <text>{name}</text>
-    <text>**{temp}**</text>
-    <text>{cond}</text>
-    <text>Low: {low}</text>
-    <text>Rain chance</text>
-    <text>{rain}</text>
-    <text>Best sunshine</text>
-    <text>{sun}</text>
-  </card>)}
+<card>
+Seattle, WA
+
+**53°F**
+
+🌤️ Fog → Sun
+
+Low: 38°F
+
+---
+
+Rain chance
+
+2%
+
+Best sunshine
+
+1–5 PM
+</card>
+<card>
+Portland, OR
+
+**56°F**
+
+☀️ Mostly sunny
+
+Low: 39°F
+
+---
+
+Rain chance
+
+3%
+
+Best sunshine
+
+9 AM–5 PM
+</card>
 </box>
 
 ### Which city wins?

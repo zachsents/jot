@@ -4,23 +4,23 @@
  "source": "their frame theirs/weather.png",
  "compile": {
   "warnings": [],
-  "lines": 33
+  "lines": 27
  },
  "tokens": {
   "iui": {
-   "claude": 577,
-   "o200k": 354,
-   "chars": 1320
+   "claude": 465,
+   "o200k": 265,
+   "chars": 1082
   },
   "jot": {
-   "claude": 653,
-   "o200k": 407,
-   "chars": 1424
+   "claude": 613,
+   "o200k": 377,
+   "chars": 1322
   },
   "jotWire": {
-   "claude": 1315,
-   "o200k": 840,
-   "chars": 2824
+   "claude": 1330,
+   "o200k": 860,
+   "chars": 2841
   },
   "data": {
    "claude": 0,
@@ -36,7 +36,7 @@
  },
  "side": "side/weather.png",
  "match": "close",
- "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
+ "notes": "Two city cards side by side with every figure, then the Markdown sections and bullets, all present in both forms. Jot's cards are one def and theirs two cards of Markdown; the differences are house look: boxed stats, smaller type, and inline bold needs html blocks.",
  "gaps": [
   {
    "gap": "inline bold and bullets in prose",
