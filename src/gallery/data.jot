@@ -134,3 +134,44 @@ data @runs
 card "Eight 5Ks" w:[520px]
   lines @runs x:run y:secs highlight:#run labels fmt:mmss h:[200px]
   segmented #run =8 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
+
+// --- kv-rows: `kv @fields` repeats its item for every row, and `alert:^alert` inks a value red with a warning mark
+data @fields
+  ```json
+  [{"label":"Plan","value":"Pro, billed yearly"},{"label":"Seats","value":"18 of 20"},{"label":"Card","value":"Expired Mar 2026","alert":true},{"label":"Next invoice","value":"$240.00"},{"label":"Balance due","value":"$42.50","alert":true}]
+  ```
+card "Billing" w:[400px]
+  kv @fields
+    item ^label ^value alert:^alert
+
+// --- lines-wide: wide data (`labels:` + `series:`); a null breaks its line, `ticks:` and `max:` set the scale, `limit:` draws a red rule, `suffix:` the unit
+data @weekdays
+  ```json
+  ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
+  ```
+data @uptime
+  ```json
+  [{"name":"API","values":[99.9,99.7,98.2,null,99.1,99.8,99.9]},{"name":"Web","values":[99.5,99.6,99.4,99.2,97.8,99.0,99.3]}]
+  ```
+card "Uptime this week" w:[560px]
+  lines labels:@weekdays series:@uptime ticks:[96,98,100] max:100 limit:99 suffix:"%" h:[220px]
+
+// --- bars-horizontal: `horizontal` turns the bars; one series of wide data, its values labelled with a `suffix:`, and a `limit:` rule
+data @regions
+  ```json
+  ["North","South","East","West","Central"]
+  ```
+data @latency
+  ```json
+  [{"name":"p95","values":[148,268,131,305,158]}]
+  ```
+card "p95 latency by region" w:[520px]
+  bars labels:@regions series:@latency horizontal labels suffix:" ms" limit:250 h:[220px]
+
+// --- area-cap: chart props from data: `max:@storage.quota` tops the scale, `limit:@storage.cap` draws the rule
+data @storage
+  ```json
+  {"weeks":["W1","W2","W3","W4","W5","W6","W7","W8"],"series":[{"name":"Used","values":[42,48,51,58,63,66,71,76]}],"cap":80,"quota":100}
+  ```
+card "Storage" w:[520px]
+  area labels:@storage.weeks series:@storage.series max:@storage.quota limit:@storage.cap suffix:" GB" h:[200px]

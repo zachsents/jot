@@ -111,3 +111,27 @@ card "Roth IRA" w:[360px]
 // --- checks-strike: `:checked strike` crosses off what's done
 card "Packing" w:[300px]
   checks #packed Passport | Charger | Sunscreen | "Rain jacket" =Passport :checked strike tone:muted
+
+// --- color-swatches: only the presets, eight to a row; `custom` adds a hex field; its value is the hex as listed
+card "Filament color" w:[300px]
+  color #filament swatches custom 000000 | FFFFFF | 8E8E8E | 289646 | F0E6D2 | C0C0C0 | C81E23 | F0781E | F0D228 | 009696 | 1E5AC8 | 14235A | 783CAA | F08CB4 | 6E4628 | E1CDA5 | C8A03C
+  text "Picked: {#filament}" size:sm tone:muted
+
+// --- focus: focus follows the work: Preview hands it to Edit, Edit gives it back to the text (`focus:` takes focus as its value turns true, once you've used the widget, never as it appears)
+card "Note" w:[420px]
+  textarea #draft placeholder:"Write a note, then Preview" rows:3 focus:#editing
+  row gap:2
+    button "Edit" disabled:#editing focus:#review !edit
+    button "Preview" tone:accent disabled:#review !preview
+```js
+set("editing", true)
+on("preview", () => (set("review", true), set("editing", false)))
+on("edit", () => (set("review", false), set("editing", true)))
+```
+
+// --- href: a key that opens a page as a link does (`href:`, an http one in a new tab), and a dialog whose trigger opens one too as it opens
+card "Booking" w:[420px]
+  row gap:2
+    button "Read the spec" icon:external href:"https://jotui.sents.dev/spec"
+    dialog "Cancellation policy" trigger:"Cancellation policy" href:"https://example.com/policy"
+      text "Free cancellation until 48 hours before arrival."

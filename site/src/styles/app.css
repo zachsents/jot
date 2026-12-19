@@ -339,8 +339,10 @@ ui-segmented-control.seg ui-segmented-control-item:focus-visible { outline: none
 }
 .stage-inner { padding: 36px 24px 72px; display: flex; justify-content: center; }
 .stage-inner > .jot-root { max-width: 100%; }
-/* a fixed-width widget shrinks to fit a narrow stage instead of spilling out */
-.stage-inner > .jot-root > *, .tile-widget > .jot-root > * { max-width: 100%; }
+/* a fixed-width widget shrinks to fit a narrow stage instead of spilling out; a fixed-width grid of columns (a
+   kanban board) keeps its width and the stage scrolls sideways, as a board does on a phone */
+.stage-inner > .jot-root > :not(.jot-grid[style*="width"]), .tile-widget > .jot-root > :not(.jot-grid[style*="width"]) { max-width: 100%; }
+.tile-widget, .stage-inner { justify-content: safe center; }
 .stage-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0 12px 12px; pointer-events: none; }
 .stage-foot > * { pointer-events: auto; max-width: 100%; }
 .partial-note { font-size: 11.5px; color: var(--fg-2); pointer-events: none; text-align: center; padding: 3px 10px; border-radius: 999px; background: color-mix(in oklab, var(--surface) 92%, transparent); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
