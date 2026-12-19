@@ -7,9 +7,9 @@ name: compiler
 
 on:
   push:
-    paths: ["compiler/**", "src/lang/**", "scripts/wasm.ts", ".github/workflows/compiler.yml"]
+    paths: ["compiler/**", "src/lang/**", "scripts/wasm.ts", "scripts/golden*.ts", ".github/workflows/compiler.yml"]
   pull_request:
-    paths: ["compiler/**", "src/lang/**", "scripts/wasm.ts", ".github/workflows/compiler.yml"]
+    paths: ["compiler/**", "src/lang/**", "scripts/wasm.ts", "scripts/golden*.ts", ".github/workflows/compiler.yml"]
   workflow_dispatch:
 
 jobs:
@@ -19,10 +19,10 @@ jobs:
       run:
         working-directory: compiler
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Toolchain (compiler/rust-toolchain.toml)
         run: rustup show && rustc --version && cargo --version
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: |
             ~/.cargo/registry
@@ -32,7 +32,7 @@ jobs:
           restore-keys: cargo-
       - name: Build the .wasm (into src/lang/jot.wasm)
         run: sh build-wasm.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: jot-wasm
           path: |

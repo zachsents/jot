@@ -2,7 +2,7 @@
 // The host gets everything the widget does (events, approvals, state, failed blocks) and can drive it
 // back (new source, state, presses), so an agent can do anything a person can do on it.
 import "../render/web/styles/base.css"
-import { compile } from "../lang/compile"
+import { compile, init } from "../lang/compile"
 import { WebRenderer, type AgentEvent, type EscapeError } from "../render/web"
 import { setQuietErrors } from "../render/web/escapes/components"
 
@@ -16,6 +16,9 @@ export interface WidgetHost {
   /** escaped blocks that failed, once the render has settled (empty when all are clean) */
   errors(errs: EscapeError[]): void
 }
+
+// the compiler is wasm: start loading it now, in the background (a show() before it's ready loads it at once)
+init().catch(() => {})
 
 export type Command =
   | { t: "source"; source: string; data?: Record<string, unknown[]> }

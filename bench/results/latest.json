@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-19T03:43:40.748Z",
+ "measuredAt": "2026-12-19T05:33:19.965Z",
  "tokenizers": {
   "claude": {
    "label": "Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens)",
@@ -423,11 +423,11 @@
   "claude": {
    "jot": 7497,
    "jsx": 25703,
-   "a2ui": 20209,
+   "a2ui": 20210,
    "tree": 17412,
    "iui": 9548,
    "vsJsx": 0.708321985760417,
-   "vsA2ui": 0.629026671285071,
+   "vsA2ui": 0.6290450272142504,
    "vsTree": 0.569434872501723,
    "vsIui": 0.2148093841642229
   },
@@ -775,7 +775,7 @@
     "claude": {
      "jot": 343,
      "jsx": 2731,
-     "a2ui": 1059,
+     "a2ui": 1060,
      "tree": 860,
      "iui": 674
     },
@@ -789,7 +789,7 @@
     "chars": {
      "jot": 874,
      "jsx": 7455,
-     "a2ui": 2385,
+     "a2ui": 2387,
      "tree": 1850,
      "iui": 1669
     }

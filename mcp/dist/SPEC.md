@@ -27,7 +27,7 @@ Jot is a terse UI language an agent writes instead of HTML, JSX or MDX. It compi
 | `key:value` | a semantic token (`tone:danger size:sm gap:2 w:[372px]`) or a prop (`step:0.5 icon:plus sort:#by`); values can be `#id` or `^field` |
 | `[raw]` | an arbitrary value: `w:[372px]` `bg:[#0b1020]` |
 | `1..14` | a range |
-| `a \| b \| c` | options (words, numbers or "strings") |
+| `a \| b \| c` | options (words, numbers, labels like `7d` or `2026-07`, or "strings") |
 | `multiple` `required` | a bare flag word is a boolean prop |
 | `> part` | a part: `select #room > popup :above`; on its own line, `> item :selected tone:accent` styles the parent's part; `#room > popup ...` styles a part of an element declared elsewhere |
 | `grow` `mono` `wrap` `center` | style flags |
@@ -46,7 +46,7 @@ stat-card "Revenue" "$12.4k"
   sparkline @trend y:v
 ```
 
-`def name` declares a component from Jot. Its first string arrives as `^text`, its second as `^sub`; tokens and events on an instance land on the def's root; `slot` is where an instance's children go. `#ids` inside a def are local to each instance.
+`def name` declares a component from Jot. Its first string arrives as `^text`, its second as `^sub`; tokens, an `@collection` and events on an instance land on the def's root (a parameter can hold one too: `rows:@people` read as `list ^rows`); `slot` is where an instance's children go. `#ids` inside a def are local to each instance.
 
 ## Fenced blocks: what the vocabulary can't say
 
@@ -178,7 +178,7 @@ card "Stays"
 - `dialog`: a modal dialog: title, description, children are its body; opened by `trigger:"…"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it. `dialog #edit "Edit profile" "Saved to your account" trigger:"Edit"`
 - `alert`: a confirm/cancel alert dialog; confirming fires its events (`?x` waits for approval). `alert #del "Delete file?" "This can't be undone" confirm:"Delete" tone:danger ?delete`
 - `drawer`: a sheet from an edge (`side:bottom|right|left|top`), drag to dismiss, `snap:[0.5,1]` snap points; children are its body. `drawer #cart "Cart" side:right trigger:"Cart"`
-- `tooltip`: a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip "Copy link"` + child `button icon:copy !copy`
+- `tooltip`: a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip "Copy link"` + child `button icon:copy !copy`; or `tip:"…"` on any element: `stat "Revenue" "$12.4k" tip:"Last 30 days"`
 - `hovercard`: a link that previews its children in a card while the pointer rests on it. `hovercard "Ada Lovelace" href:"/people/ada"`
 - `toast`: a notification that shows when its #id turns true (then resets it); `action:"Undo"` + `!undo`, `sticky`, `duration:6000`. `toast #saved "Saved" "Your changes are live" tone:positive`
 - `accordion`: stacked disclosures: `item "Title"` children whose own children are the panel; `multiple`; `#open` holds the open titles. `accordion #open multiple =Shipping`

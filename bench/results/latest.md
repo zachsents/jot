@@ -1,6 +1,6 @@
 # Jot benchmark results
 
-Measured 2026-12-19T03:43:40.748Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
+Measured 2026-12-19T05:33:19.965Z. Tokenizers: Claude tokenizer (claude-sonnet-5.5, Messages API usage.input_tokens) (primary), o200k_base (tiktoken) (cross-check).
 
 The JSX/MDX baselines are hand-written (idiomatic React with a headless component library), so they're a fair guess at what a model writes, not a measurement of one. The A2UI column is the same widget as the A2UI v1.0 JSON Jot compiles to, which is what an agent writes for Switch today. The Intelligent UI column is OpenAI's ChatGPT format (Markdown + JSX primitives + JS), reconstructed from their article; bench/iui/FORMAT.md marks every rule as stated or guessed, and guesses lean toward fewer tokens. Host data is passed to every form the same way and never counted.
 
@@ -8,7 +8,7 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 
 | Tokenizer | Jot | JSX | Intelligent UI | A2UI JSON | Tree IR JSON | saved vs JSX | saved vs Intelligent UI | saved vs A2UI |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Claude | 7497 | 25703 | 9548 | 20209 | 17412 | **71%** | **21%** | **63%** |
+| Claude | 7497 | 25703 | 9548 | 20210 | 17412 | **71%** | **21%** | **63%** |
 | o200k | 5411 | 16841 | 6724 | 13187 | 10912 | **68%** | **20%** | **59%** |
 
 ## Scenarios
@@ -27,7 +27,7 @@ The JSX/MDX baselines are hand-written (idiomatic React with a headless componen
 | Kanban board | 486 | 1542 | 424 | 1511 | 68% | -15% | 68% | 347/1011/307/967 | – | – |
 | File browser | 749 | 1739 | 763 | 1540 | 57% | 2% | 51% | 531/1126/523/997 | – | – |
 | Pricing plans | 475 | 1118 | 503 | 1691 | 58% | 6% | 72% | 339/726/350/1109 | – | – |
-| Onboarding stepper | 343 | 2731 | 674 | 1059 | 87% | 49% | 68% | 236/1850/475/660 | – | – |
+| Onboarding stepper | 343 | 2731 | 674 | 1060 | 87% | 49% | 68% | 236/1850/475/660 | – | – |
 | Growth model | 1187 | 2116 | 1785 | 1891 | 44% | 34% | 37% | 869/1445/1212/1270 | – | – |
 | Orders table | 230 | 1882 | 338 | 943 | 88% | 32% | 76% | 165/1169/237/614 | – | – |
 
