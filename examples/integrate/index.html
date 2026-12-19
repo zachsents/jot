@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Jot: a minimal host</title>
+  </head>
+  <body>
+    <div id="widget"></div>
+    <pre id="log"></pre>
+    <script type="module">
+      import { show } from "./host.ts"
+      import { sent } from "./agent.ts"
+      show(`card "Order" w:[320px]
+  number #qty "Quantity" 1..9 =2 !qty
+  button "Buy" tone:accent ?buy
+  shader h:[60px]
+    \`\`\`wgsl
+    fn frag(uv: vec2f) -> vec4f { return vec4f(uv, auto, 1.0); }
+    \`\`\`
+`)
+      window.jotExample = { sent }
+    </script>
+  </body>
+</html>

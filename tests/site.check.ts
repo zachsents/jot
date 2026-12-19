@@ -1,6 +1,7 @@
 // The site, end to end in headless Chrome: every route at 1440x900 and 390x844, light and dark. No console
 // errors, nothing wider than the phone, the gallery draws every block (tiles = blocks, none threw), the
-// split view streams to completion, the outbox approves a ?action, bench handles both no data and data.
+// split view streams to completion and a ?action waits for Approve, bench draws every scenario's widget and
+// handles both no data and data, the integrate page renders with a copy button on every code block.
 // Screenshots (the viewport, and the full page) go to ~/scratch/task-e9ade727d3a3/site/.
 //
 //   bun tests/site.check.ts            (dev server on :5179; JOT_URL overrides)
@@ -14,7 +15,7 @@ import { check, done } from "./web/assert"
 const OUT = process.env.SHOTS ?? join(process.env.HOME!, "scratch/task-e9ade727d3a3/site")
 mkdirSync(OUT, { recursive: true })
 const ONLY = process.env.ONLY?.split(",")
-const ROUTES = ["", "why", "gallery", "live", "bench", "spec"].filter((r) => !ONLY || ONLY.includes(r || "home"))
+const ROUTES = ["", "why", "gallery", "bench", "integrate", "spec"].filter((r) => !ONLY || ONLY.includes(r || "home"))
 const SIZES = [
   { name: "desk", w: 1440, h: 900 },
   { name: "phone", w: 390, h: 844 },
@@ -66,7 +67,6 @@ async function shot(c: CDP, file: string, full = false, maxHeight = 7000) {
 
 try {
   await c0()
-  if (process.env.LIVE) await liveRun()
 } finally {
   await close()
 }
@@ -100,21 +100,24 @@ async function one(size: (typeof SIZES)[number], scheme: (typeof SCHEMES)[number
     const ok = await cdp.waitFor(`document.querySelector(".split")?.dataset.done === "1"`, 60000)
     const info = await cdp.eval<any>(`(async () => { const v = await __jotSite.view(); return { done: v?.done, src: v?.source?.length, total: v?.total } })()`)
     check(`${tag}: the split view streams to completion`, ok && info.done, info)
-    const ir = await cdp.eval<string>(`document.querySelector(".sv-ir")?.textContent ?? ""`)
-    check(`${tag}: the IR panel shows the A2UI wire`, ir.includes("createSurface"))
+    const panes = await cdp.eval<number>(`document.querySelectorAll(".split > .pane").length`)
+    check(`${tag}: two panes, the source and the render`, panes === 2, panes)
+    const band = await cdp.eval<any>(`({ stats: [...document.querySelectorAll(".tokens-band .stat-v")].map(s => s.textContent), bars: document.querySelectorAll(".tokens-band .bar-row").length })`)
+    check(`${tag}: the token comparison sits above the demo`, band.stats.length >= 2 && band.bars >= 3, JSON.stringify(band))
     if (size.name === "desk" && scheme === "light") {
-      // a ?approve waits in the outbox; Approve lets it through
+      // a ?approve waits in the bar under the widget; Approve lets it through
       const has = await cdp.eval<boolean>(`!![...document.querySelectorAll(".sv-stage-inner button, .sv-stage-inner [role=button]")].find(b => /book/i.test(b.textContent))`)
       if (has) {
         await cdp.eval(`[...document.querySelectorAll(".sv-stage-inner button, .sv-stage-inner [role=button]")].find(b => /book/i.test(b.textContent)).click()`)
         await Bun.sleep(300)
-        const pending = await cdp.eval<number>(`document.querySelectorAll(".sv-outbox .ev-pending").length`)
-        check(`${tag}: ?approve waits in the outbox`, pending === 1, pending)
+        const pending = await cdp.eval<number>(`(async () => (await __jotSite.view()).pending.length)()`)
+        const bar = await cdp.eval<boolean>(`!document.querySelector(".sv-approval").hidden`)
+        check(`${tag}: ?approve waits for an answer`, pending === 1 && bar, pending)
         await shot(cdp, `${tag}-approval.png`)
         await cdp.eval(`document.querySelector(".sv-approval [data-decide=approve]").click()`)
         await Bun.sleep(200)
-        const tag2 = await cdp.eval<string>(`document.querySelector(".sv-outbox .ev-tag")?.textContent ?? ""`)
-        check(`${tag}: Approve records it as approved`, tag2 === "approved", tag2)
+        const last = await cdp.eval<any>(`(async () => (await __jotSite.view()).sent.at(-1))()`)
+        check(`${tag}: Approve lets it through`, last?.decision === "approved", JSON.stringify(last))
       }
       // every example streams
       const ids = await cdp.eval<string[]>(`[...document.querySelectorAll(".ex-picker .tab")].map(t => t.dataset.id)`)
@@ -151,24 +154,18 @@ async function one(size: (typeof SIZES)[number], scheme: (typeof SCHEMES)[number
       await cdp.eval(`document.querySelector(".tile-src-btn")?.click()`)
     }
   }
-  if (route === "live") {
-    await cdp.waitFor(`!/checking/.test(document.querySelector("#live-note")?.textContent ?? "checking")`, 10000)
-    const st = await cdp.eval<any>(`({ note: document.querySelector("#live-note").textContent, chips: document.querySelectorAll("#chips .chip-btn").length, complex: [...document.querySelectorAll("#chips .chip-btn")].some(b => /most complex/.test(b.textContent)) })`)
-    check(`${tag}: prompt box, model picker and suggestions`, st.chips >= 4 && st.complex, st)
-    const replays = await cdp.eval<number>(`document.querySelectorAll("#replays .replay").length`)
-    if (replays && size.name === "desk" && scheme === "light") {
-      await cdp.eval(`document.querySelector("#replays .replay").click()`)
-      const ok = await cdp.waitFor(`/Repaired|Clean|Failed after/.test(document.querySelector(".outcome strong")?.textContent ?? "")`, 120000)
-      const out = await cdp.eval<string>(`document.querySelector(".outcome strong")?.textContent ?? ""`)
-      check(`${tag}: a recorded run replays to its outcome ("${out}")`, ok, out)
-      await cdp.eval(`document.querySelector(".split").scrollIntoView({ block: "start" })`)
-      await shot(cdp, `${tag}-replay.png`)
-      await cdp.eval(`scrollTo(0, 0)`)
-    }
-  }
   if (route === "bench") {
     const n = await cdp.eval<number>(`document.querySelectorAll(".bench-sec").length`)
-    check(`${tag}: six sections`, n === 6, n)
+    check(`${tag}: seven sections`, n === 7, n)
+    const b = await cdp.eval<any>(`(async () => { const b = await __jotSite.bench(); return { ...b, dom: document.querySelectorAll(".wtile .tile-widget > .jot-root").length, links: document.querySelectorAll("#b-scen .row-link").length } })()`)
+    check(`${tag}: every scenario's widget drew (${b.rendered}/${b.tiles})`, b.tiles > 0 && b.rendered === b.tiles && b.dom === b.tiles && b.thrown.length === 0, JSON.stringify({ tiles: b.tiles, rendered: b.rendered, dom: b.dom, thrown: b.thrown }))
+    check(`${tag}: every table row links to its widget`, b.links === b.tiles, b.links)
+    if (b.escapeErrors.length && size.name === "desk" && scheme === "light")
+      console.log(`      note: escaped-block errors in bench widgets: ${b.escapeErrors.map((e: any) => `${e.id}: ${e.message.slice(0, 80)}`).join(" | ")}`)
+  }
+  if (route === "integrate") {
+    const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, code: document.querySelectorAll(".md .md-code").length, copy: document.querySelectorAll(".md .md-code .copy-btn").length, host: [...document.querySelectorAll(".md pre")].some(p => p.textContent.includes("new WebRenderer")), spec: !!document.querySelector('.md a[href="#/spec"]') })`)
+    check(`${tag}: the integrate page renders (sections, code with copy buttons, the example host, a link to the spec)`, h.h2 >= 2 && h.code >= 6 && h.copy === h.code && h.host && h.spec, JSON.stringify(h))
   }
   if (route === "spec") {
     const h = await cdp.eval<any>(`({ h2: document.querySelectorAll(".md h2").length, tables: document.querySelectorAll(".md table").length, jot: document.querySelectorAll(".md .is-jot .hl-comp").length, ext: [...document.querySelectorAll('.md a[href^="http"]')].every(a => a.target === "_blank") })`)
@@ -199,54 +196,5 @@ async function one(size: (typeof SIZES)[number], scheme: (typeof SCHEMES)[number
     await Bun.sleep(150)
     await shot(cdp, `${tag}-data-full.png`, true)
     await cdp.eval(`__jotSite.setResults(null)`)
-  }
-}
-
-/** LIVE=1: a real model run on the live page (the "most complex widget" suggestion), screenshots while it
- *  writes, while it repairs and at the end. SAVE_REPLAY=name also writes it to src/app/replays/name.json. */
-async function liveRun() {
-  cdp.logs = []
-  await setup(cdp, 1440, 900, "light")
-  await open(cdp, "live")
-  const on = await cdp.waitFor(`/Enter writes it/.test(document.querySelector("#live-note")?.textContent ?? "")`, 10000)
-  if (!on) return check("live: the model server is up", false, await cdp.eval(`document.querySelector("#live-note")?.textContent`))
-  await cdp.eval(`(() => { const b = [...document.querySelectorAll("#chips .chip-btn")].find(b => /most complex/.test(b.textContent)); b.click(); document.querySelector("#go").click() })()`)
-  const t0 = Date.now()
-  let shotWriting = false
-  let shotFixing = false
-  let last = ""
-  while (Date.now() - t0 < 420000) {
-    const st = await cdp.eval<any>(`(() => { const s = document.querySelector(".sv-status"); return { state: s?.dataset.state, text: s?.textContent?.trim(), repairing: document.querySelectorAll(".jot-escape[data-repairing]").length } })()`)
-    if (st.text !== last) console.log(`      live: ${st.text} (${Math.round((Date.now() - t0) / 1000)} s)`), (last = st.text)
-    if (!shotWriting && st.state === "streaming" && Date.now() - t0 > 8000) {
-      await shot(cdp, "live-run-writing.png")
-      shotWriting = true
-    }
-    if (!shotFixing && st.repairing) {
-      await Bun.sleep(400)
-      await cdp.eval(`document.querySelector(".jot-escape[data-repairing]")?.scrollIntoView({ block: "center" })`)
-      await shot(cdp, "live-run-fixing.png")
-      shotFixing = true
-    }
-    if (st.state === "done" || st.state === "failed") break
-    await Bun.sleep(500)
-  }
-  const run = await cdp.eval<any>(`(async () => { const m = window.__shorthand; const v = await __jotSite.view(); return { outcome: document.querySelector(".outcome strong")?.textContent, attempts: [...document.querySelectorAll(".att")].length, src: v?.source?.length } })()`)
-  console.log(`      live outcome: ${run.outcome}, ${run.attempts} attempts, ${run.src} chars`)
-  check("live: the run finished (clean, repaired or failed at the cap)", /Clean|Repaired|Failed after/.test(run.outcome ?? ""), run)
-  await Bun.sleep(1500)
-  await shot(cdp, "live-run-final.png")
-  await cdp.eval(`document.querySelector(".pane-aside")?.scrollIntoView({ block: "start" })`)
-  await shot(cdp, "live-run-attempts.png")
-  const errs = consoleErrors(cdp.logs)
-  check("live: no console errors", errs.length === 0, errs.slice(0, 4).join(" | "))
-  if (process.env.SAVE_REPLAY) {
-    const rec = await cdp.eval<any>(`(async () => { return await __jotSite.lastRun() })()`)
-    if (rec?.turns?.length) {
-      const file = join(import.meta.dir, "../src/app/replays", `${process.env.SAVE_REPLAY}.json`)
-      mkdirSync(join(import.meta.dir, "../src/app/replays"), { recursive: true })
-      writeFileSync(file, JSON.stringify(rec, null, 1))
-      console.log(`      saved ${file}`)
-    }
   }
 }

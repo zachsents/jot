@@ -1,12 +1,12 @@
 // The site's screenshots and recordings for the README and the report, from a built site (JOT_URL).
 //   JOT_URL=http://127.0.0.1:4796 bun scripts/media.ts [shots|stream|reorder|all]
+// (the self-repair recording is scripts/record-repair.ts, on the harness)
 // Writes docs/media/site/*.png, docs/media/stream.mp4, docs/media/reorder.mp4.
 import { mkdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { Driver } from "./drive"
 import { Recorder } from "./record"
 import { DATA } from "../src/examples/data"
-import { BROKEN, RUNS } from "../bench/live"
 
 const root = new URL("..", import.meta.url).pathname
 const out = join(root, "docs/media")
@@ -14,7 +14,7 @@ const site = join(out, "site")
 mkdirSync(site, { recursive: true })
 const what = process.argv[2] ?? "all"
 
-const ROUTES = ["", "why", "gallery", "live", "bench", "spec"]
+const ROUTES = ["", "why", "gallery", "bench", "integrate", "spec"]
 const DEVICES = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } }
 
 async function shots() {
@@ -24,7 +24,7 @@ async function shots() {
       try {
         for (const r of ROUTES) {
           await d.eval(`location.hash = "#/${r}"`)
-          await Bun.sleep(r === "" ? 4500 : r === "gallery" ? 3500 : 1800)
+          await Bun.sleep(r === "" ? 4500 : r === "gallery" || r === "bench" ? 3500 : 1800)
           const name = `${r || "home"}-${device}-${dark ? "dark" : "light"}.png`
           await d.shot(join(site, name))
           console.log(`shot ${name}`)
@@ -80,25 +80,6 @@ async function reorder() {
   }
 }
 
-/** Live self-repair on the site: a deliberately broken widget streams in, its four failing blocks go back
- *  to the real model, and the fixes land while the blocks show "fixing". */
-async function repair() {
-  const d = await Driver.open({ path: "/", width: 1280, height: 860 })
-  try {
-    await d.eval(`location.hash = "#/live"`)
-    await Bun.sleep(1500)
-    const rec = await Recorder.start(d.cdp, 1280, 860)
-    await Bun.sleep(500)
-    const run = RUNS.find((r) => r.id === "broken")!
-    const res = await d.eval<any>(`__shorthand.live(${JSON.stringify(run.prompt)}, ${JSON.stringify(run.model)}, ${JSON.stringify(BROKEN)}).then(r => ({ outcome: r?.outcome, attempts: r?.attempts?.length, errors: r?.attempts?.map(a => a.errors?.length ?? 0) }))`)
-    await Bun.sleep(2500)
-    console.log(`repair.mp4 ${JSON.stringify(res)}: ${await rec.save(join(out, "repair.mp4"))} frames`)
-  } finally {
-    await d.close()
-  }
-}
-
 if (what === "shots" || what === "all") await shots()
-if (what === "repair" || what === "all") await repair()
 if (what === "stream" || what === "all") await stream()
 if (what === "reorder" || what === "all") await reorder()

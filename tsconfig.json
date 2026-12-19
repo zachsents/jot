@@ -12,6 +12,6 @@
     "isolatedModules": true,
     "noUnusedLocals": false
   },
-  "include": ["src", "scripts", "server", "bench"],
+  "include": ["src", "scripts", "server", "bench", "examples"],
   "exclude": ["src/**/*.test.ts"]
 }

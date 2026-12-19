@@ -21,13 +21,13 @@
       "permanent": false
     },
     {
-      "source": "/live",
-      "destination": "/#/live",
+      "source": "/bench",
+      "destination": "/#/bench",
       "permanent": false
     },
     {
-      "source": "/bench",
-      "destination": "/#/bench",
+      "source": "/integrate",
+      "destination": "/#/integrate",
       "permanent": false
     },
     {

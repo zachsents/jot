@@ -4,8 +4,8 @@ import { esc, ic, pct } from "../ui"
 
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`
 
-export function whyHTML(opts: { standalone?: boolean } = {}) {
-  const h = headline()
+export function whyHTML(opts: { standalone?: boolean; number?: boolean } = {}) {
+  const h = opts.number === false ? null : headline()
   const number = h
     ? ` In <a href="#/bench">the benchmark</a> it takes <strong class="num">${pct(h.saved)} fewer tokens</strong> than the same widgets in hand-written JSX.`
     : ""
@@ -17,7 +17,7 @@ export function whyHTML(opts: { standalone?: boolean } = {}) {
     <p>It's terse, so it's cheaper to write.${number} Every prefix renders, so you watch the widget build while it streams. It compiles to native widgets: gpui on the Mac, SwiftUI on the iPhone, and the web.</p>
     <p>When the vocabulary runs out, the agent drops into a language it already knows: CSS, sandboxed JS, WGSL shaders, Vega-Lite charts.</p>
     </div>
-    ${opts.standalone ? `<p class="why-next"><a class="ab" href="#/">${ic("play", 14)}<span>Watch one stream</span></a><a class="ab" href="#/spec">${ic("book", 14)}<span>Read the spec</span></a></p>` : ""}
+    ${opts.standalone ? `<p class="why-next"><a class="ab" href="#/">${ic("play", 14)}<span>Watch one stream</span></a><a class="ab" href="#/spec">${ic("book", 14)}<span>Read the spec</span></a><a class="ab" href="#/integrate">${ic("layers", 14)}<span>Use it</span></a></p>` : ""}
   </article>`
 }
 

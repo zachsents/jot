@@ -1,11 +1,10 @@
-// The Jot site: hash routes, so it hosts as static files. #/ (why + the streaming split view), #/why,
-// #/gallery, #/live, #/bench, #/spec.
+// The Jot site: hash routes, so it hosts as static files. #/ (why, tokens and the streaming split view),
+// #/why, #/gallery, #/bench, #/integrate, #/spec.
 import "../render/web/styles/base.css"
 import "./app.css"
 import "@ui-sdk/web/tooltip"
 
-import { compile, toWire } from "../lang/compile"
-import { serverGenerator, type Generator } from "../live/session"
+import { compile, init, toWire } from "../lang/compile"
 import * as landing from "./pages/landing"
 import * as why from "./pages/why"
 import { setResults, type Results } from "./results"
@@ -16,15 +15,15 @@ const ROUTES: Record<string, { title: string; load: () => Promise<Page> }> = {
   "": { title: "Jot: you jot, it renders", load: async () => landing },
   why: { title: "Why Jot", load: async () => why },
   gallery: { title: "Gallery · Jot", load: () => import("./pages/gallery") },
-  live: { title: "Live · Jot", load: () => import("./pages/live") },
   bench: { title: "Bench · Jot", load: () => import("./pages/bench") },
+  integrate: { title: "Integrate · Jot", load: () => import("./pages/integrate") },
   spec: { title: "Spec · Jot", load: () => import("./pages/spec") },
 }
 const NAV = [
   ["", "Overview"],
   ["gallery", "Gallery"],
-  ["live", "Live"],
   ["bench", "Bench"],
+  ["integrate", "Integrate"],
   ["spec", "Spec"],
 ]
 
@@ -113,15 +112,15 @@ async function route() {
   unmount = page.mount(main, next.sub)
   document.documentElement.dataset.ready = "1"
 }
-addEventListener("hashchange", route)
 applyTheme()
-route()
+// the compiler is wasm: load it once, then route
+init().then(() => {
+  addEventListener("hashchange", route)
+  route()
+})
 
 // ------------------------------------------------------------------ hooks for checks and scripts
 
-async function liveMod() {
-  return import("./pages/live")
-}
 const site = {
   get route() {
     return current.route
@@ -129,14 +128,11 @@ const site = {
   async gallery() {
     return (await import("./pages/gallery")).galleryState
   },
-  /** the last live run, in the replay format */
-  async lastRun() {
-    const r = (await liveMod()).liveState.lastRun
-    return r ? JSON.parse(JSON.stringify(r)) : null
+  async bench() {
+    return (await import("./pages/bench")).benchState
   },
-  /** the split view on the page (landing or live) */
+  /** the landing page's split view */
   async view() {
-    if (current.route === "live") return (await liveMod()).liveState.view
     return landing.view
   },
   /** swap the bench results (null: not measured) and redraw */
@@ -149,7 +145,7 @@ const site = {
 }
 ;(window as any).__jotSite = site
 
-// the prototype's scripting API (scripts/record-live.ts)
+// the prototype's scripting API: drive the landing page's split view
 ;(window as any).__shorthand = {
   compile,
   toWire,
@@ -168,36 +164,4 @@ const site = {
     return landing.view?.total ?? 0
   },
   escapeErrors: () => landing.view?.renderer?.escapeErrors() ?? [],
-  liveRun: null as unknown,
-  async setGenerator(fn: Generator | null) {
-    ;(await liveMod()).liveState.generator = fn
-  },
-  /** A live run on the site's live page. `first` replaces the model's first answer (a deliberately broken
-   *  widget), so the repairs that follow are the model's own. */
-  async live(prompt: string, model?: string, first?: string) {
-    if (first) {
-      const real = serverGenerator()
-      let turn = 0
-      const gen: Generator = async function* (req, signal) {
-        if (turn++ === 0) {
-          for (let i = 0; i < first.length; i += 12) {
-            yield first.slice(i, i + 12)
-            await new Promise((r) => setTimeout(r, 25))
-          }
-          return
-        }
-        yield* real(req, signal)
-      }
-      ;(await liveMod()).liveState.generator = gen
-    }
-    if (current.route !== "live") {
-      location.hash = "#/live"
-      await route()
-    }
-    const m = await liveMod()
-    m.liveState.health = { live: true }
-    const run = await m.liveState.runLive?.(prompt, model)
-    ;(window as any).__shorthand.liveRun = run
-    return run
-  },
 }
