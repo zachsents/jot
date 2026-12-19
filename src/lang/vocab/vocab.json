@@ -207,7 +207,7 @@
     "slider": {
       "family": "forms",
       "state": "number",
-      "doc": "a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly): `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000`",
+      "doc": "a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000`",
       "parts": ["track", "thumb", "value"],
       "sdk": "slider",
       "a2ui": "Slider",

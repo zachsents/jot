@@ -37,7 +37,7 @@ try {
   check("md: live: the value inside the mark updates", (await html(".jot-col > .jot-text:nth-child(6) strong")) === "7")
 
   // ------------------------------------------------------------------ 2. fmt:
-  await d.render(`col w:[600px]\n  text "{#a} raised" fmt:usd\n  text "Run {#run} in {#s}" fmt:_,mmss\n  stat "Share" #p fmt:pct\n  stat "Big" #big fmt:compact prefix:"~"\n  text "Day {#doy}" fmt:date\n  text "At {#h}" fmt:time\n  slider #a 0..5000 =1234.5 step:0.5 prefix:"$" fmt:2 ticks:0,2500,5000 "Budget"\n  slider #n2 1..100 =5 suffix:" people" ticks:4\n  number #run =8\n  number #s =1540\n  number #p =0.42\n  number #big =12400\n  number #doy =172\n  number #h =18.5`, { final: true })
+  await d.render(`col w:[600px]\n  text "{#a} raised" fmt:usd\n  text "Run {#run} in {#s}" fmt:_,mmss\n  stat "Share" #p fmt:pct\n  stat "Big" #big fmt:compact prefix:"~"\n  text "Day {#doy}" fmt:date\n  text "At {#h}" fmt:time\n  slider #a 0..5000 =1234.5 step:0.5 prefix:"$" fmt:2 ticks:0,2500,5000 "Budget"\n  slider #n2 1..100 =5 suffix:" people" ticks:4\n  slider #r 0..12 =6 suffix:"%" ticks:0,6,12\n  number #run =8\n  number #s =1540\n  number #p =0.42\n  number #big =12400\n  number #doy =172\n  number #h =18.5`, { final: true })
   const t = (i: number) => text(`.jot-col > :nth-child(${i})`)
   check("fmt:usd on a text's value", (await t(1)) === "$1,234.50 raised", await t(1))
   check("fmt:_,mmss: one format per value, `_` skips", (await t(2)) === "Run 8 in 25:40", await t(2))
@@ -51,6 +51,7 @@ try {
   const tk = await ev<{ l: number; m: number; r: number; tl: number; tr: number }>(`(() => { const ts = [...document.querySelectorAll(".jot-col > :nth-child(7) .jot-slider-tick")].map(e => e.getBoundingClientRect()); const tr = document.querySelector(".jot-col > :nth-child(7) ui-slider-track").getBoundingClientRect(); return { l: ts[0].left, m: ts[1].left + ts[1].width / 2, r: ts[2].right, tl: tr.left, tr: tr.right } })()`)
   check("slider: ticks sit under their values, the end ones inside", Math.abs(tk.l - tk.tl) < 2 && Math.abs(tk.r - tk.tr) < 2 && Math.abs(tk.m - (tk.tl + tk.tr) / 2) < 3, JSON.stringify(tk))
   check("slider: suffix: and ticks:4 (evenly, no suffix on ticks)", (await text(".jot-col > :nth-child(8) .jot-slider-value")) === "5 people" && JSON.stringify(await ev<string[]>(`[...document.querySelectorAll(".jot-col > :nth-child(8) .jot-slider-tick")].map(e => e.textContent)`)) === JSON.stringify(["1", "34", "67", "100"]))
+  check("slider: a glued suffix labels the ticks too", JSON.stringify(await ev<string[]>(`[...document.querySelectorAll(".jot-col > :nth-child(9) .jot-slider-tick")].map(e => e.textContent)`)) === JSON.stringify(["0%", "6%", "12%"]))
   await set("a", 20)
   check("fmt: live, and whole dollars drop the cents", (await t(1)) === "$20 raised")
 

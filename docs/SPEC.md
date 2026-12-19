@@ -134,7 +134,7 @@ card "Stays"
 - `toggle`: a button that stays pressed; `icon:` for an icon-only one: `toggle #pin "Pin" icon:star`
 - `switch`: an on/off switch beside its label: `switch #wifi "Wi-Fi" =on`
 - `checkbox`: a checkbox with its label and an optional description; `^field` binds it to a row: `checkbox #terms "I agree to the terms" "Required to continue"`
-- `slider`: a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly): `slider #nights 1..14 =5 "Nights"` / `slider #save 0..7000 =500 prefix:"$" fmt:int ticks:0,3500,7000`
+- `slider`: a slider over a range with its value shown; `step:`, `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 "Nights"` / `slider #save 0..7000 =500 prefix:"$" fmt:int ticks:0,3500,7000`
 - `segmented`: a segmented control; tone names as options draw swatches: `segmented #sort price | rating | distance`
 - `select`: a select from options, children `item`s or a bound `@collection`; `multiple` (its value a list: `="a,b"` picks two), `placeholder:`, `> popup :above`: `select #room "Room" single | double | suite`
 - `input`: a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events: `input #email kind:email placeholder:"you@example.com" required`

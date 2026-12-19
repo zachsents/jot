@@ -244,11 +244,13 @@ registerComponent("slider", {
       const list = typeof raw === "number" || /^\d+$/.test(String(raw)) ? undefined : String(raw).split(/[,|\s]+/).filter(Boolean).map(Number).filter(Number.isFinite)
       const count = list ? 0 : Math.max(2, Math.min(21, Number(raw) || 2))
       const at = list ?? Array.from({ length: count }, (_, i) => min + ((max - min) * i) / (count - 1))
+      // a unit glued to the number (`%`, `°`, `B`) labels the ticks too; a spaced word (` people`) only the value
+      const tickUnit = /^\S/.test(unit) ? unit : ""
       const row = h("div", "jot-slider-ticks")
       row.setAttribute("aria-hidden", "true")
       const span = max - min || 1
       for (const t of at) {
-        const tick = h("span", "jot-slider-tick", `${pre}${shown(Math.round(t * 1000) / 1000, formats, 0)}`)
+        const tick = h("span", "jot-slider-tick", `${pre}${shown(Math.round(t * 1000) / 1000, formats, 0)}${tickUnit}`)
         const p = Math.max(0, Math.min(1, (t - min) / span))
         tick.style.setProperty("--at", String(p))
         row.append(tick)
