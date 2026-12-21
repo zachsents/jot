@@ -1,4 +1,4 @@
-// --- combobox: type to filter a list, then choose; a section groups options
+// --- combobox: Type to filter the list. Select an option. Sections group the options.
 card "Ship to" w:[380px]
   combobox #city "City" placeholder:"Search cities…" !city
     section "Europe"
@@ -9,11 +9,11 @@ card "Ship to" w:[380px]
       item "New York" sub:"United States"
       item "São Paulo" sub:"Brazil"
 
-// --- combobox multiple: chips for several values; creatable offers what you typed
+// --- combobox multiple: Chips show multiple values. `creatable` adds the text you enter as an option.
 card "Labels" w:[380px]
   combobox #labels "Labels" bug | feature | docs | design | performance =bug multiple creatable !labels
 
-// --- autocomplete: free text with suggestions from a collection
+// --- autocomplete: Enter free text or select a suggestion from the collection.
 card "Search" w:[380px]
   autocomplete #q "Destination" icon:search placeholder:"Where to?" @places !search
   data @places
@@ -21,7 +21,7 @@ card "Search" w:[380px]
     [{"name": "Lisbon"}, {"name": "Lyon"}, {"name": "Ljubljana"}, {"name": "London"}, {"name": "Los Angeles"}, {"name": "Porto"}]
     ```
 
-// --- listbox: an inline list, type to jump; sections group it
+// --- listbox: Type to find an item in the inline list. Sections group the options.
 card "Toppings" w:[300px]
   listbox #toppings multiple =basil !toppings
     section "Herbs"
@@ -31,7 +31,7 @@ card "Toppings" w:[300px]
       item "Mozzarella" value:mozzarella
       item "Parmesan" value:parmesan
 
-// --- command: a palette; running an item fires its !action
+// --- command: Select a command in the palette to trigger its !action.
 command "Type a command or search…"
   section "Suggestions"
     item "New document" icon:plus shortcut:"mod+shift+n" !new_doc
@@ -42,7 +42,7 @@ command "Type a command or search…"
     item "Notifications" icon:bell !notifications
     item "Preferences" icon:settings shortcut:"mod+," !preferences
 
-// --- tree: nested items; arrows expand and collapse, checks tick whole branches
+// --- tree: Arrows expand or collapse nested items. A checkbox selects an entire branch.
 card "Project" w:[340px]
   tree #files checks !files
     item "src" icon:code open
@@ -54,7 +54,7 @@ card "Project" w:[340px]
       item "SPEC.md" icon:pencil
     item "package.json" icon:braces
 
-// --- tree +sortable: drag a row up, down and sideways to nest it, or Space, arrows, Space
+// --- tree +sortable: Drag a row vertically to move it or sideways to nest it. With the keyboard, use Space, arrows, then Space.
 card "Outline" w:[340px]
   tree #section @outline +sortable open !outline
   data @outline
@@ -62,7 +62,7 @@ card "Outline" w:[340px]
     [{"label": "Welcome", "children": [{"label": "Who we are"}, {"label": "How to read this"}]}, {"label": "How we work", "children": [{"label": "Working hours"}, {"label": "Meetings"}]}, {"label": "Time off"}]
     ```
 
-// --- mention: typing @ opens people, / opens commands
+// --- mention: Type @ for people or / for commands.
 card "Message" w:[420px]
   mention #msg "Reply" trigger:@ @people !mention
     section "/"
@@ -74,7 +74,7 @@ card "Message" w:[420px]
     [{"id": "hollis", "name": "Hollis Grant"}, {"id": "ines", "name": "Inès Moreau"}, {"id": "kofi", "name": "Kofi Mensah"}, {"id": "wren", "name": "Wren Takahashi"}]
     ```
 
-// --- waterfall: request timings; nested spans collapse, Enter selects one
+// --- waterfall: The chart shows request times. Collapse nested spans or press Enter to select one.
 card "Page load" w:[560px]
   waterfall #span @spans name:"Request" mark:820 !inspect
   data @spans
@@ -87,10 +87,10 @@ card "Page load" w:[560px]
      {"id": "img", "label": "hero.avif", "start": 330, "end": 1240, "tone": "warning"}]
     ```
 
-// --- pagination: page links with previous and next
+// --- pagination: Page links include Previous and Next.
 pagination #page pages:12 =4 !page
 
-// --- timeline: events on a line, with status
+// --- timeline: The timeline shows each event and its status.
 card "Order #4821" w:[380px]
   timeline "Order progress"
     event "Order placed" "Paid with Visa •• 4242" time:"9:41" status:complete
@@ -98,7 +98,7 @@ card "Order #4821" w:[380px]
     event "Out for delivery" "With Marta, arriving 2–4 PM" time:"13:15" status:current
     event "Delivered" status:upcoming
 
-// --- stepper: step children are panels, with Back and Next
+// --- stepper: Each step contains a panel. Use Back and Next to change panels.
 card "Checkout" w:[520px]
   stepper #step finish:"Place order" !checkout
     step "Address" "Where it ships"

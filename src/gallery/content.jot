@@ -1,6 +1,6 @@
 // The content family: text with inline Markdown, formatted values, copy to the clipboard, state in HTML.
 
-// --- text: Markdown inside a string: bold, em, strike, highlight, code and links; a `- ` or `1. ` string is a list item
+// --- text: Strings support Markdown for bold, emphasis, strikethrough, highlights, code and links. Start list items with `- ` or `1. `.
 card "Launch notes" w:[460px]
   text "The beta opens ~~Tuesday~~ ==Thursday==, and *Support* signs off. See the [spec](https://jotui.sents.dev/spec)."
   "- **Faster:** charts draw in half the time"
@@ -8,7 +8,7 @@ card "Launch notes" w:[460px]
   "1. Open the widget"
   "2. Drag the slider"
 
-// --- fmt: a value formatted where it's shown: currency, percent, compact, decimals, mm:ss, dates and times
+// --- fmt: Format values at the point of display. Options include currency, percent, compact notation, decimals, mm:ss, dates and times.
 card "Formats" w:[460px]
   slider #amt 0..20000 =12480 step:10 prefix:"$" fmt:int ticks:0,10000,20000 "Budget"
   grid cols:3 gap:2
@@ -19,14 +19,14 @@ card "Formats" w:[460px]
   text "Day {#doy} is **{#doy}**; at 10 s a day that's {#doy * 10}" fmt:int,date,mmss
   button "Copy the budget" icon:copy copy:"Budget: ${#amt}" tone:accent
 
-// --- html: an html fence reads state with {#id}, live (escaped, then sanitized)
+// --- html: An HTML fence reads live state through {#id}. Jot escapes the value before it sanitizes the HTML.
 card "Dial" w:[300px]
   slider #deg 0..360 =60 unit:"°" "Angle"
   ```html
   <svg viewBox="-50 -50 100 100" width="120" height="120"><circle r="44" fill="none" stroke="currentColor" opacity=".2" stroke-width="6"/><line y2="-40" stroke="#f5a623" stroke-width="5" stroke-linecap="round" transform="rotate({#deg})"/></svg>
   ```
 
-// --- markdown: Markdown from a ```md fence: headings, marks, links, lists with tasks, a quote, a table and code with a copy button
+// --- markdown: The ```md fence includes headings, marks, links, task lists, a quote, a table and code with a copy button.
 card "Release notes" w:[560px]
   markdown
     ```md
@@ -54,7 +54,7 @@ card "Release notes" w:[560px]
     ~~~
     ```
 
-// --- markdown-data: Markdown from data (`markdown @notes`): it draws again whenever the value changes
+// --- markdown-data: `markdown @notes` renders the Markdown again each time the data changes.
 data @notes
   ```json
   "## Standup, Tuesday\n\n**Ana** shipped the importer and opened [the review](https://jotui.sents.dev/spec).\n\n**Ben** is on the *diff* folds. Next:\n\n1. Keyboard unfold\n2. Side by side past 720px"
@@ -62,7 +62,7 @@ data @notes
 card "Notes" w:[460px]
   markdown @notes
 
-// --- diff: what changed in a document, word by word (`prose`); unchanged stretches fold (press one to open it), and past 720px it's side by side
+// --- diff: `prose` shows word-level changes. Press a collapsed section to show unchanged text. Above 720px, the versions appear side by side.
 data @edits
   ```json
   [{"k":"=","t":"Launch plan","s":"h1","a":1,"b":1},{"k":"=","t":"We ship the new charts to every workspace in two waves, starting with the teams that asked for wide data.","a":2,"b":2},{"k":"=","t":"Goals","s":"h2","a":3,"b":3},{"k":"=","t":"Charts read wide data: labels and series, the way a spreadsheet holds them","s":"li","a":4,"b":4},{"k":"=","t":"A missing value breaks the line instead of drawing a slope that never happened","s":"li","a":5,"b":5},{"k":"=","t":"A limit shows as a red rule the eye finds first","s":"li","a":6,"b":6},{"k":"=","t":"Timeline","s":"h2","a":7,"b":7},{"k":"~","t":"The beta opens on Thursday for design partners, and support signs off by Friday.","p":[["The beta opens on ",0],["Tuesday",-1],["Thursday",1],[" for ",0],["internal teams",-1],["design partners",1],[", and support signs off by Friday.",0]],"a":8,"b":8},{"k":"-","t":"Docs follow a week later.","a":9},{"k":"+","t":"Docs ship the same day, with a gallery of every chart.","b":9},{"k":"=","t":"General availability follows once the error rate stays under 0.1% for a week.","a":10,"b":10},{"k":"=","t":"Risks","s":"h2","a":11,"b":11},{"k":"=","t":"Dashboards that used limit: as a row count need a one-line change","s":"li","a":12,"b":12},{"k":"=","t":"Very long series may need sampling on slow devices","s":"li","a":13,"b":13},{"k":"=","t":"Owners","s":"h2","a":14,"b":14},{"k":"~","t":"Ana leads the rollout; Ben owns the docs.","p":[["Ana leads the rollout; ",0],["Dev",-1],["Ben",1],[" owns the docs.",0]],"a":15,"b":15},{"k":"=","t":"Questions go to the charts channel.","a":16,"b":16}]
@@ -70,7 +70,7 @@ data @edits
 card w:[780px]
   diff "Launch plan" @edits prose before:"v3" after:"v4"
 
-// --- diff-code: a code diff: line numbers in the gutter, three lines kept around each change, the versions interleaved when it's narrow
+// --- diff-code: The gutter shows line numbers. Each change includes three lines of context. Narrow views interleave the versions.
 data @patch
   ```json
   [{"k":"=","t":"import { mountChart } from \"./chart\"","a":1,"b":1},{"k":"=","t":"","a":2,"b":2},{"k":"=","t":"export function bars(n: Node, rows: Row[]) {","a":3,"b":3},{"k":"=","t":"  const opts = new Set(n.options ?? [])","a":4,"b":4},{"k":"~","t":"  const horizontal = n.props.horizontal === true","p":[["  const horizontal = ",0],["opts.has(\"horizontal\")",-1],["n.props.horizontal === true",1]],"a":5,"b":5},{"k":"=","t":"  const stack = opts.has(\"stack\")","a":6,"b":6},{"k":"=","t":"  const enc = horizontal ? { y: cat, x: val } : { x: cat, y: val }","a":7,"b":7},{"k":"=","t":"  if (color) enc.color = { field: color, sort: null }","a":8,"b":8},{"k":"=","t":"  const mark = { type: \"bar\", cornerRadiusEnd: 3 }","a":9,"b":9},{"k":"=","t":"  const layers = [{ mark }]","a":10,"b":10},{"k":"=","t":"  const legend = { orient: \"top\", title: null }","a":11,"b":11},{"k":"=","t":"  enc.tooltip = [{ field: x }, { field: y, format: \",\" }]","a":12,"b":12},{"k":"=","t":"  if (color) enc.color.legend = legend","a":13,"b":13},{"k":"=","t":"  if (labels) layers.push(text(enc))","a":14,"b":14},{"k":"=","t":"  if (highlight) layers.push(ring(highlight))","a":15,"b":15},{"k":"=","t":"  const spec = { encoding: enc, layer: layers }","a":16,"b":16},{"k":"-","t":"  return mountChart(spec, rows)","a":17},{"k":"+","t":"  if (limit === undefined) return mountChart(spec, rows)","b":17},{"k":"+","t":"  const rule = { mark: \"rule\", encoding: { y: { datum: limit } } }","b":18},{"k":"+","t":"  return mountChart({ layer: [spec, rule] }, rows)","b":19},{"k":"=","t":"}","a":18,"b":20}]

@@ -32,4 +32,4 @@ export function formatMs(ms: number): string {
 }
 
 /** What a compile time's tooltip says. */
-export const COMPILE_TIME_TIP = "Jot to IR in this browser, by the Rust compiler as wasm"
+export const COMPILE_TIME_TIP = "The Rust compiler runs as wasm in this browser. This time covers compilation from Jot to IR."

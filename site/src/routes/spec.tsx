@@ -4,6 +4,6 @@ import { Doc } from "../components/doc"
 import { seo } from "../lib/seo"
 
 export const Route = createFileRoute("/spec")({
-  head: () => seo({ title: "Spec · Jot", path: "/spec", description: "The Jot language: elements, traits, state, events, data, escapes, streaming. Everything an agent needs to write it." }),
+  head: () => seo({ title: "Spec · Jot", path: "/spec", description: "Use the Jot language reference to write widgets. It covers elements, traits, state, events, data, escapes and streaming." }),
   component: () => <Doc source={spec} file="SPEC.md" />,
 })

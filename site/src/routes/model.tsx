@@ -13,9 +13,9 @@ import { seo } from "../lib/seo"
 export const Route = createFileRoute("/model")({
   head: () =>
     seo({
-      title: "Model · Jot",
+      title: "Models · Jot",
       path: "/model",
-      description: "jot-2b and jot-0.8b: small open models that write Jot from a prompt, fine-tuned from Qwen3.5. Their eval against Claude Sonnet 5.5, and a demo that runs one in your browser.",
+      description: "Run jot-2b or jot-0.8b in your browser. These small open Qwen3.5 fine-tunes generate Jot from a prompt. Compare results with Claude Sonnet 5.5.",
     }),
   component: ModelPage,
 })
@@ -56,8 +56,8 @@ function Quality() {
             <th scope="col" className="n">Compiles</th>
             <th scope="col" className="n">Passes Jot's checker</th>
             <th scope="col" className="n">Judge score (of 5)</th>
-            <th scope="col" className="n">Judge gives 4 or 5</th>
-            <th scope="col" className="n">Side by side vs Sonnet: wins or ties</th>
+            <th scope="col" className="n">Score of 4 or 5</th>
+            <th scope="col" className="n">Wins or ties against Sonnet</th>
           </tr>
         </thead>
         <tbody>
@@ -95,10 +95,10 @@ function Speed() {
         <thead>
           <tr>
             <th scope="col">Model</th>
-            <th scope="col">Where</th>
+            <th scope="col">Environment</th>
             <th scope="col" className="n">First token</th>
-            <th scope="col" className="n">First drawn line</th>
-            <th scope="col" className="n">Whole widget</th>
+            <th scope="col" className="n">First rendered line</th>
+            <th scope="col" className="n">Complete widget</th>
             <th scope="col" className="n">Tokens/s</th>
           </tr>
         </thead>
@@ -153,12 +153,12 @@ const SERVE = `llama-server -hf zachsents/jot-2b:Q8_0 -c 4096 --port 8090`
 const VIEW = `npx -y -p github:zachsents/jot jot serve widget.jot`
 
 const TOC = [
-  ["m-try", "Try it"],
+  ["m-try", "Browser demo"],
   ["m-results", "Results"],
-  ["m-race", "Race"],
+  ["m-race", "Speed test"],
   ["m-sbs", "Side by side"],
-  ["m-run", "Run it"],
-  ["m-made", "How it was made"],
+  ["m-run", "Local setup"],
+  ["m-made", "Training data and method"],
 ] as const
 
 function ModelPage() {
@@ -167,10 +167,10 @@ function ModelPage() {
     <div className="page page-bench page-model">
       <header className="page-head">
         <div>
-          <h1>Model</h1>
+          <h1>Jot models</h1>
           <p className="lede">
-            Two small open models that write Jot from a short request: <ExtLink href={HF.big}>jot-2b</ExtLink> and <ExtLink href={HF.small}>jot-0.8b</ExtLink>. They're Qwen3.5 fine-tuned on 19,804 widgets
-            Claude wrote, and they run on your own machine, or in this tab.
+            <ExtLink href={HF.big}>jot-2b</ExtLink> and <ExtLink href={HF.small}>jot-0.8b</ExtLink> are small open models that generate Jot from a short prompt.
+            We fine-tuned Qwen3.5 on 19,804 widgets that Claude generated. You can run either model locally or in this tab.
           </p>
         </div>
         <nav className="toc" aria-label="Sections">
@@ -184,61 +184,61 @@ function ModelPage() {
 
       <Section
         id="m-try"
-        title="Try it in your browser"
-        lede="The model runs here, in this tab, with llama.cpp compiled to wasm (on WebGPU where your browser has it). Nothing goes to a server. The first run downloads the model from Hugging Face."
+        title="Run a model in your browser"
+        lede="On the first run, your browser downloads the model from Hugging Face. Inference runs in this tab with a wasm build of llama.cpp. It uses WebGPU when available. Your prompt and the output stay in your browser."
       >
         <ModelDemo />
       </Section>
 
-      <Section id="m-results" title="Results" lede="300 held-out test requests, against Claude Sonnet 5.5 with Jot's own system prompt.">
+      <Section id="m-results" title="Results" lede="We compared both models with Claude Sonnet 5.5 on 300 held-out requests. Sonnet used the Jot system prompt.">
         <Quality />
         <p className="fine">
-          Every answer goes through Jot's checker, is drawn in a browser, and gets a 1 to 5 score from a judge (Claude Sonnet 5.5, looking at the screenshot and the source). Then Claude Opus 5.5 sees both widgets for the same request,
-          in random order, and picks the better one or calls a tie.
+          Jot checked each response. A browser rendered each widget. Claude Sonnet 5.5 scored each widget from 1 to 5 based on its screenshot and source.
+          For each request, we sent both widgets to Claude Opus 5.5 in random order. Opus returned a winner or a tie.
         </p>
         <p className="md-loses">
-          <b>Where it loses:</b> side by side, Sonnet's widget is still preferred 53% of the time over jot-2b's, and 64% over jot-0.8b's. jot-2b does best on requests that come with data (56% wins or ties) and worse on the rest (42%).
-          The small models pass the checker more often, since they only ever saw widgets that passed it, but they lose on design: on jot-2b's low scores the judge's most common complaints are sections left empty or missing, and
-          data bound wrong or ignored.
+          <b>Design results:</b> Sonnet won 53% of comparisons against jot-2b and 64% against jot-0.8b. The jot-2b win or tie rate was 56% for requests with data and 42% for other requests.
+          The small models passed the checker more often because the training set contained only widgets that passed. Design issues reduced their scores.
+          Low scores for jot-2b usually reflected empty or missing sections, incorrect data bindings or unused data.
         </p>
         <h3 className="md-h3">Speed</h3>
         <Speed />
         <p className="fine">
-          One request at a time, the way an app calls it; medians over 30 test requests. On a GPU, jot-2b writes a whole widget about 5× faster than the API. On a Mac, it starts drawing sooner but finishes later, so jot-0.8b is
-          the one to use there.
+          The table shows medians for 30 requests. We sent one request at a time, as an app does. On a GPU, jot-2b generated a complete widget about 5× faster than the API.
+          On a Mac, the first line appeared sooner with jot-2b, but the full widget took longer. Use jot-0.8b on a Mac.
         </p>
       </Section>
 
-      <Section id="m-race" title="Race" lede="The same request sent to both at the same instant, each streaming into Jot's renderer in real time. A timer stops when its widget is fully drawn. Recorded with the earlier version (v3) of both models.">
+      <Section id="m-race" title="Speed test" lede="We sent the same request to both models at the same time. Jot rendered both streams in real time. Each timer stopped when Jot finished the widget. The video shows the earlier version (v3) of both Jot models.">
         <figure className="md-video">
           <video src="/model/race.mp4" poster="/model/race-poster.jpg" width={1920} height={1080} controls muted playsInline preload="metadata" />
           <figcaption>
             <span>
-              Three prompts with jot-2b on an A100 (vLLM): 2.9 s vs 9.8 s, 1.1 s vs 3.6 s, 2.2 s vs 8.2 s against Claude Sonnet 5.5. Then jot-0.8b on an M4 Mac mini (llama.cpp): 10.1 s vs 9.7 s, and Sonnet's table is the
-              better one. One take each, prompts fixed before any run.
+              We chose the prompts before the test and recorded each run once. On an A100 with vLLM, jot-2b ran against Claude Sonnet 5.5 on three prompts.
+              Times: 2.9 s vs 9.8 s, 1.1 s vs 3.6 s, 2.2 s vs 8.2 s. On an M4 Mac mini with llama.cpp, jot-0.8b took 10.1 s vs 9.7 s for Sonnet. Sonnet produced the better table.
             </span>
             <span className="dim">
-              These three A100 prompts went jot-2b's way: two of Sonnet's widgets draw empty because it indented its sample data wrong. Across the 300 test requests, Sonnet's widget was preferred 63% of the time over v3's (53% over the current jot-2b).
+              The three A100 prompts favored jot-2b. Two Sonnet widgets were empty because the sample data had incorrect indentation. Across 300 test requests, Sonnet won 63% of comparisons against v3 and 53% against the current jot-2b.
             </span>
           </figcaption>
         </figure>
       </Section>
 
-      <Section id="m-sbs" title="Side by side" lede="Eight test requests picked at random, in the same mix of verdicts as the whole test set: Sonnet's widget on the left, jot-2b's on the right.">
+      <Section id="m-sbs" title="Side by side" lede="We selected eight requests at random in proportion to the verdicts in the full test set. Each pair shows Sonnet on the left and jot-2b on the right.">
         <SideBySides />
       </Section>
 
-      <Section id="m-run" title="Run it">
+      <Section id="m-run" title="Local setup">
         <div className="md-run-grid">
           <div>
             <p className="md-p">
-              Weights on Hugging Face: <ExtLink href={HF.big}>zachsents/jot-2b</ExtLink> (bf16 safetensors for transformers and vLLM, and a Q8_0 GGUF for llama.cpp) and <ExtLink href={HF.small}>zachsents/jot-0.8b</ExtLink> (Q8_0 GGUF).
-              Apache-2.0, like the Qwen models they come from. With llama.cpp (a build that knows Qwen3.5):
+              Download a Q8_0 GGUF for llama.cpp from <ExtLink href={HF.big}>zachsents/jot-2b</ExtLink> or <ExtLink href={HF.small}>zachsents/jot-0.8b</ExtLink> on Hugging Face. The jot-2b repo also includes bf16 safetensors for transformers and vLLM.
+              Both models use Apache-2.0, like the original Qwen models. Start the server with a llama.cpp build that supports Qwen3.5:
             </p>
             <Code lang="sh" text={SERVE} />
             <p className="md-p">
-              Send the raw prompt below to <code>/completion</code> with <code>temperature: 0</code> and stop at <code>{"<|im_end|>"}</code>. The data part is optional: one block per collection, its first three rows as JSON. The
-              answer is plain Jot. To see it, save it as <code>widget.jot</code> and run Jot's live preview, or hand it to the <code>render</code> tool of <ExtLink href={`${REPO}#readme`}>jot-mcp</ExtLink>.
+              Send the raw prompt to <code>/completion</code> with <code>temperature: 0</code>. Stop at <code>{"<|im_end|>"}</code>. Data is optional. For each collection, include one block with the first three rows as JSON.
+              The response contains plain Jot. Save it as <code>widget.jot</code>. Run this command for a live preview. Alternatively, pass it to the <code>render</code> tool in <ExtLink href={`${REPO}#readme`}>jot-mcp</ExtLink>.
             </p>
             <Code lang="sh" text={VIEW} />
           </div>
@@ -246,21 +246,32 @@ function ModelPage() {
         </div>
       </Section>
 
-      <Section id="m-made" title="How it was made">
+      <Section id="m-made" title="Training data and method">
         <p className="md-p">
-          Claude Haiku 5.5 wrote UI requests across many kinds of widget, domain and size, some with data. Claude Opus 5.5 answered each with Jot's own prompt, then Sonnet 5.5 for a later round aimed at where jot-2b fell short (mostly data). Every
-          answer went through Jot's checker, a render in headless Chrome and a judge; anything that failed or scored 3 or less went back with what was wrong. Only widgets that passed everything and scored 4 or 5 were kept: 19,804
-          from 32,641 answers, about 15.9M tokens. Then a full fine-tune of each model on one A100, 2 epochs (63 minutes for the 2B).
+          Claude Haiku 5.5 generated requests for widgets of different types and sizes across many domains. Some requests included data. Claude Opus 5.5 generated the responses with the Jot prompt. A later round with Sonnet 5.5 targeted common jot-2b errors, mainly with data.
         </p>
         <p className="md-p">
-          More data helped most. jot-2b's judge score and side-by-side share went {DATA_STEPS.map((d) => `${d.judgeMean.toFixed(2)} and ${d.winOrTie}% at ${d.samples.toLocaleString("en-US")} samples`).join(", then ")}. The last step
-          is the aimed round, and most of its gain is on requests with data.
+          We checked each response with Jot and rendered each widget in headless Chrome. A judge scored each widget. For failures or scores of 3 or less, we returned the response with an error report.
+        </p>
+        <p className="md-p">
+          We kept widgets that passed all checks and scored 4 or 5. This gave us 19,804 widgets from 32,641 responses, or about 15.9M tokens. We ran a full fine-tune of each model on one A100 for 2 epochs (63 minutes for the 2B).
+        </p>
+        <p className="md-p">
+          More training data produced the largest gains for jot-2b. These results show the mean score and the win or tie rate at each dataset size:
+        </p>
+        <ul className="md-p">
+          {DATA_STEPS.map((d) => (
+            <li key={d.samples}>{d.samples.toLocaleString("en-US")} samples: {d.judgeMean.toFixed(2)} and {d.winOrTie}%</li>
+          ))}
+        </ul>
+        <p className="md-p">
+          The last round targeted common errors. Most of the gain came from requests with data.
         </p>
         <p className="fine">
           <ExtLink href={HF.big}>
             The model card <Icon name="arrow-right" size={12} />
           </ExtLink>{" "}
-          has the full numbers and the training details.
+          lists all results and training details.
         </p>
       </Section>
     </div>

@@ -16,7 +16,7 @@ import appCss from "../styles/app.css?url"
 
 export const Route = createRootRoute({
   head: () => {
-    const s = seo({ title: "Jot: you jot, it renders", path: "/" })
+    const s = seo({ title: "Jot: a UI language for agents", path: "/" })
     return {
       meta: [
         { charSet: "utf-8" },
@@ -76,7 +76,7 @@ function Shell() {
         <Outlet />
       </main>
       <footer className="foot">
-        <span>Jot is MIT licensed.</span>
+        <span>Jot uses the MIT license.</span>
         <ExtLink href={REPO}>GitHub</ExtLink>
         <ExtLink href="https://ui-sdk.dev">UI SDK</ExtLink>
         <ExtLink href="https://a2ui.org">A2UI</ExtLink>

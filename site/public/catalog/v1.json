@@ -1,7 +1,7 @@
 {
  "catalogId": "https://jotui.sents.dev/catalog/v1.json",
  "extends": "https://a2ui.org/specification/v1_0/catalogs/basic/catalog.json",
- "doc": "Jot's A2UI v1.0 catalog: a superset of the basic catalog. Clients that don't know a field ignore it. Spec: https://github.com/zachsents/jot/blob/main/docs/IR.md",
+ "doc": "Jot's A2UI v1.0 catalog: a superset of the basic catalog. Clients ignore unsupported fields. Spec: https://github.com/zachsents/jot/blob/main/docs/IR.md",
  "fields": {
   "traits": "behaviors on the component, by name (see behaviors)",
   "events": "[{ name, approve? }]: an action fired after a change; approve: true makes it a before hook that waits for the agent",
@@ -18,7 +18,7 @@
  "components": {
   "Accordion": {
    "jot": "accordion",
-   "doc": "stacked disclosures: `item \"Title\"` children whose own children are the panel; `multiple`; `#open` holds the open titles. `accordion #open multiple =Shipping`",
+   "doc": "Each `item \"Title\"` contains a panel. Use `multiple` to keep several panels open. The `#open` list stores their titles. `accordion #open multiple =Shipping`",
    "parts": [
     "item",
     "trigger",
@@ -28,7 +28,7 @@
   },
   "Alert": {
    "jot": "alert",
-   "doc": "a confirm/cancel alert dialog; confirming fires its events (`?x` waits for approval). `alert #del \"Delete file?\" \"This can't be undone\" confirm:\"Delete\" tone:danger ?delete`",
+   "doc": "Choose confirm or cancel. Confirmation triggers events. Use `?x` to require approval. `alert #del \"Delete file?\" \"This can't be undone\" confirm:\"Delete\" tone:danger ?delete`",
    "state": "boolean",
    "parts": [
     "trigger",
@@ -42,16 +42,16 @@
   },
   "Area": {
    "jot": "area",
-   "doc": "an area chart, like `lines` (`highlight:`, `labels`, `fmt:`, `labels:` + `series:`, `ticks:` `max:` `limit:` `prefix:` `suffix:` too); `stack` stacks the series. `area @usage x:day y:gb color:plan stack`"
+   "doc": "Area charts support the same options as `lines`: `highlight:`, `labels`, `fmt:`, `labels:` + `series:`, `ticks:` `max:` `limit:` `prefix:` `suffix:`. Use `stack` to stack series. `area @usage x:day y:gb color:plan stack`"
   },
   "AudioPlayer": {
    "jot": "audio",
-   "doc": "an audio player: play/pause, a seek slider, time and mute; the first string is the title, a second the artist. `audio \"Episode 12\" \"The data issue\" src:\"/media/ep12.mp3\"`",
+   "doc": "The player includes play/pause, a seek slider, time and mute. The first string sets the title. The second sets the artist. `audio \"Episode 12\" \"The data issue\" src:\"/media/ep12.mp3\"`",
    "basic": true
   },
   "Autocomplete": {
    "jot": "autocomplete",
-   "doc": "free text with suggestions (`a | b`, `item` children or `@rows`); the value is the text, `!action` on choosing a suggestion or Enter. `autocomplete #city \"City\" Lisbon | Porto | Faro !go`",
+   "doc": "Enter free text. Suggestions come from `a | b`, `item` children or `@rows`. The field stores the text. Enter or a selection triggers `!action`. `autocomplete #city \"City\" Lisbon | Porto | Faro !go`",
    "parts": [
     "input",
     "popup",
@@ -67,7 +67,7 @@
   },
   "Avatars": {
    "jot": "avatars",
-   "doc": "an overlapping group of avatars from `@people` (each row's `avatar`/`photo`/`image` or its `name` initials), `max:4` then +N. `avatars @team max:4`",
+   "doc": "Rows in `@people` supply `avatar`, `photo` or `image` for each overlapping avatar. Jot uses initials from `name` as a fallback. Use `max:4` to show +N after four avatars. `avatars @team max:4`",
    "collection": true
   },
   "Badge": {
@@ -76,11 +76,11 @@
   },
   "Bars": {
    "jot": "bars",
-   "doc": "a bar chart: `x:` category, `y:` value, or wide data as `labels:` and `series:` (`[{name, values}]`); `color:field` groups (add `stack` to stack), `horizontal` turns it; `h:` height; `highlight:#v` keeps the bar whose x is v bright, `labels` writes each value, `fmt:` `prefix:` `suffix:` format them, `max:` the top, `limit:` a red rule: `bars @sales x:month y:revenue color:region stack h:[220px]` / `bars labels:@days series:@series suffix:\" g\"`"
+   "doc": "Set `x:` for categories and `y:` for values. For wide data, use `labels:` and `series:` (`[{name, values}]`). Group bars with `color:field` or add `stack` to stack them. Use `horizontal` for horizontal bars and `h:` for height. The `highlight:#v` prop highlights the bar at x = v. Use `labels` to show values and `fmt:`, `prefix:` or `suffix:` to format them. Set the upper bound with `max:` and a red line with `limit:`. `bars @sales x:month y:revenue color:region stack h:[220px]` / `bars labels:@days series:@series suffix:\" g\"`"
   },
   "Button": {
    "jot": "button",
-   "doc": "a button; `!action` reports, `?action` waits for approval, `toggles:#id` flips a boolean, `inc:#n` steps a number, `copy:` puts text on the clipboard (`copy:#list`, or a string that reads `{#id}`), `confirm:\"Confirm\"` asks for a second press first (it relabels for 3 s), `open:` opens another widget (`open:reader/document args:doc`), `href:` opens a page as a link does (`href:^url`, an http one in a new tab); with children, they are its face: `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list` / `button \"Delete\" confirm:\"Confirm\" !forget`",
+   "doc": "Use `!action` to report an action or `?action` to require approval. Use `toggles:#id` to invert a boolean or `inc:#n` to increment a number. A `copy:` button copies text to the clipboard (`copy:#list` or a string with `{#id}`). With `confirm:\"Confirm\"`, the label changes for 3 s and the user must press again. Use `open:` for another widget (`open:reader/document args:doc`). Use `href:` for a page (`href:^url`). HTTP links open in a new tab. Children supply the button content. `button \"Save\" tone:accent !save` / `button icon:trash label:\"Delete\" ?delete` / `button \"Copy list\" icon:copy copy:#list` / `button \"Delete\" confirm:\"Confirm\" !forget`",
    "basic": true,
    "parts": [
     "icon"
@@ -89,7 +89,7 @@
   },
   "Calendar": {
    "jot": "calendar",
-   "doc": "a month grid; `mode:range` (a [start, end] list) or `mode:multiple` (a list), `months:2`, `min:` `max:`: `calendar #stay mode:range months:2`",
+   "doc": "Use `mode:range` for a [start, end] list or `mode:multiple` for a list of dates. The month grid supports `months:2`, `min:` and `max:`. `calendar #stay mode:range months:2`",
    "state": "string",
    "parts": [
     "day",
@@ -99,7 +99,7 @@
   },
   "Canvas": {
    "jot": "canvas",
-   "doc": "a sandboxed draw script in a `js` fence (ESCAPES.md): shapes filled and stroked, SVG paths, gradients, transforms, stretched and rotated text, a `still` layer under `frame(fn, { fps })`; `h:[280px]` tall, or `ratio:1` so its height follows its width (`ratio:16/9`); transparent where it doesn't paint: `canvas ratio:1`",
+   "doc": "Place a sandboxed script in a `js` fence (ESCAPES.md). It supports shape fills and strokes, SVG paths, gradients, transforms and stretched or rotated text. Use a `still` layer under `frame(fn, { fps })`. Set a fixed height with `h:[280px]` or scale with width using `ratio:1` or `ratio:16/9`. Unpainted areas remain transparent. `canvas ratio:1`",
    "escape": [
     "js",
     "javascript"
@@ -120,7 +120,7 @@
   },
   "Carousel": {
    "jot": "carousel",
-   "doc": "slides with previous/next, indicators and autoplay (`play:5` seconds, `loop`, `per:2`); children are slides, or one slide per row of `@collection`; `#page` from 1. `carousel @photos \"Featured\" play:5`",
+   "doc": "Supply slides as children or use one slide per `@collection` row. The carousel includes Previous, Next and indicators. Options include autoplay (`play:5` seconds), `loop` and `per:2`. The first `#page` is 1. `carousel @photos \"Featured\" play:5`",
    "state": "number",
    "parts": [
     "slide",
@@ -142,7 +142,7 @@
   },
   "CheckBox": {
    "jot": "checkbox",
-   "doc": "a checkbox with its label and an optional description; `^field` binds it to a row; with `args:` it's the tool's: a press calls its action (dimmed while the call runs, the error under it if it fails) and only the data that comes back checks it: `checkbox #terms \"I agree to the terms\" \"Required to continue\"` / `checkbox ^done \"{^label}\" \"{^detail}\" args:id !todo_toggle`",
+   "doc": "Add a label and an optional description. Use `^field` to bind a row. With `args:`, a press calls the tool action. The checkbox dims during the call and shows errors below it. Only the returned data sets the check mark. `checkbox #terms \"I agree to the terms\" \"Required to continue\"` / `checkbox ^done \"{^label}\" \"{^detail}\" args:id !todo_toggle`",
    "basic": true,
    "state": "boolean",
    "parts": [
@@ -152,7 +152,7 @@
   },
   "ChoicePicker": {
    "jot": "checks",
-   "doc": "several of several options; its value is the list checked, in option order; `=a` or `=\"a,b\"` checks some at first, `row` lays them out in a line: `checks #days mon | tue | wed`",
+   "doc": "Select multiple options. The list retains option order. Use `=a` or `=\"a,b\"` for initial values. Use `row` for a horizontal layout. `checks #days mon | tue | wed`",
    "basic": true,
    "state": "list",
    "parts": [
@@ -175,7 +175,7 @@
   },
   "Collapsible": {
    "jot": "collapsible",
-   "doc": "one disclosure: a trigger and a body that shows while #id is true. `collapsible #more \"Show details\"`",
+   "doc": "A trigger controls one panel. The body appears when #id is true. `collapsible #more \"Show details\"`",
    "state": "boolean",
    "parts": [
     "trigger",
@@ -185,7 +185,7 @@
   },
   "Color": {
    "jot": "color",
-   "doc": "a color picker: a saturation/brightness area, a hue slider, a hex input and presets (options, else a house palette); its value is hex; `swatches` draws only the presets, 8 to a row (`custom` adds the hex field): `color #brand \"Brand\" =\"#3a63f0\"` / `color #color swatches custom 000000 | FFFFFF | 1E5AC8`",
+   "doc": "The picker includes saturation and brightness controls, a hue slider, a hex field and presets. Options override the default palette. The value is hex. Use `swatches` to show only presets, 8 per row. Add `custom` for a hex field. `color #brand \"Brand\" =\"#3a63f0\"` / `color #color swatches custom 000000 | FFFFFF | 1E5AC8`",
    "state": "string",
    "parts": [
     "area",
@@ -197,11 +197,11 @@
   },
   "TableColumn": {
    "jot": "column",
-   "doc": "a table column: header text, then the cell's value; its own children are a cell template drawn per row. `align:end mono w:[120px]`. `column \"Status\" ^status` / `column \"Done\"` + child `checkbox ^done`"
+   "doc": "Specify the header text before the cell value. Children define the cell template for each row. Style options: `align:end mono w:[120px]`. `column \"Status\" ^status` / `column \"Done\"` + child `checkbox ^done`"
   },
   "Combobox": {
    "jot": "combobox",
-   "doc": "type to filter, then choose: options from `a | b`, `item` children, `section \"Group\"` children or `@rows` (`^label`/`^name`); `multiple` shows chips, `creatable` offers the query; `!action` on choose. `combobox #fruit \"Fruit\" apple | banana | cherry !pick`",
+   "doc": "Type to filter the options. Select an option to trigger `!action`. Supply `a | b`, `item` children, `section \"Group\"` children or `@rows` (`^label`/`^name`). Use `multiple` for chips and `creatable` to include the query as an option. `combobox #fruit \"Fruit\" apple | banana | cherry !pick`",
    "parts": [
     "input",
     "popup",
@@ -213,7 +213,7 @@
   },
   "Command": {
    "jot": "command",
-   "doc": "a command palette: a search field over `item \"Label\" icon:x shortcut:\"mod+k\" !action` children, grouped by `section \"Group\"`; running an item fires its `!action` (and the palette's). Works inline or in a dialog. `command \"Search commands…\"`",
+   "doc": "The command palette searches `item \"Label\" icon:x shortcut:\"mod+k\" !action` children by `section \"Group\"`. A selection triggers `!action` on both the item and the palette. Use it inline or in a dialog. `command \"Search commands…\"`",
    "parts": [
     "input",
     "item",
@@ -223,7 +223,7 @@
   },
   "Cropper": {
    "jot": "cropper",
-   "doc": "crop an image: drag or arrow-key the selection, resize from its handles, zoom, rotate and flip; `src:`, `aspect:1`, `circle`, `frame` (pan the image under a fixed frame); its value is the crop { x y width height rotation flipX flipY }: `cropper #crop src:\"https://…/photo.jpg\" aspect:1 circle`",
+   "doc": "Set the image with `src:`. Drag the selection or use arrow keys. Resize with the handles. You can zoom, rotate or flip the image. Options include `aspect:1`, `circle` and `frame` (pan under a fixed frame). The value is { x y width height rotation flipX flipY }. `cropper #crop src:\"https://…/photo.jpg\" aspect:1 circle`",
    "parts": [
     "viewport",
     "selection",
@@ -241,7 +241,7 @@
   },
   "DateTimeInput": {
    "jot": "date",
-   "doc": "type a date or pick it from a calendar popup; `min:` `max:` (ISO dates), `range` for a start and end (a list), `> popup :above`; its value is an ISO date: `date #due \"Due\" =2026-12-24`",
+   "doc": "Enter a date or select one from the calendar popup. Use ISO dates for `min:` and `max:`. The value is an ISO date. Use `range` for a list with start and end dates. Position the popup with `> popup :above`. `date #due \"Due\" =2026-12-24`",
    "basic": true,
    "state": "string",
    "parts": [
@@ -254,7 +254,7 @@
   },
   "DateInput": {
    "jot": "dateinput",
-   "doc": "a date typed one segment at a time in the locale's order; `time` (or `granularity:minute`) adds the time; its value is ISO: `dateinput #birthday \"Birthday\"`",
+   "doc": "Enter each segment in locale order. Use `time` or `granularity:minute` to include the time. The value uses ISO format. `dateinput #birthday \"Birthday\"`",
    "state": "string",
    "parts": [
     "segment"
@@ -263,7 +263,7 @@
   },
   "Dialog": {
    "jot": "dialog",
-   "doc": "a modal dialog: title, description, children are its body; opened by `trigger:\"…\"` or any `button toggles:#id`; a `button … close` or `!action` inside closes it; `href:` makes its trigger open that page too, as it opens. `dialog #edit \"Edit profile\" \"Saved to your account\" trigger:\"Edit\"`",
+   "doc": "Supply a title and description. Children form the modal body. Use `trigger:\"…\"` or any `button toggles:#id` to open the dialog. With `href:`, the trigger also opens a page. A `button … close` or `!action` inside closes the dialog. `dialog #edit \"Edit profile\" \"Saved to your account\" trigger:\"Edit\"`",
    "state": "boolean",
    "parts": [
     "trigger",
@@ -276,7 +276,7 @@
   },
   "Diff": {
    "jot": "diff",
-   "doc": "a diff of rows `{k, t, p, s, a, b}` from `@rows` (or `rows:^rows`): `k` is `=` same, `-` gone, `+` new or `~` changed, `t` the text, `p` word runs `[[text, -1|0|1]]`, `s` a style (h1 h2 h3 li code), `a`/`b` the line numbers before and after; unchanged stretches fold (a press unfolds them), `prose` sets text in a reading measure, and a wide one shows before and after side by side: `diff @rows prose`",
+   "doc": "Supply rows `{k, t, p, s, a, b}` with `@rows` or `rows:^rows`. The `k` field marks unchanged (`=`), removed (`-`), new (`+`) or changed (`~`) text. Use `t` for text, `p` for word runs `[[text, -1|0|1]]` and `s` for style (h1 h2 h3 li code). The `a` and `b` fields give the old and new line numbers. Press a collapsed section to show unchanged lines. Use `prose` to limit line length. Wide views show both versions side by side. `diff @rows prose`",
    "parts": [
     "row",
     "fold"
@@ -294,7 +294,7 @@
   },
   "Drawer": {
    "jot": "drawer",
-   "doc": "a sheet from an edge (`side:bottom|right|left|top`), drag to dismiss, `snap:[0.5,1]` snap points; children are its body. `drawer #cart \"Cart\" side:right trigger:\"Cart\"`",
+   "doc": "Select an edge with `side:bottom|right|left|top`. Children form the body. Drag to close the drawer. Set snap points with `snap:[0.5,1]`. `drawer #cart \"Cart\" side:right trigger:\"Cart\"`",
    "state": "boolean",
    "parts": [
     "trigger",
@@ -316,7 +316,7 @@
   },
   "Feed": {
    "jot": "feed",
-   "doc": "a live picture: frames polled from a tool (`tool:camera args:^args every:1000`, Switch's way: unchanged frames cost nothing, a frame older than 10 s is dropped), or a stream `src:` (MJPEG, a still refreshed every `every:` ms, HLS, or WebRTC with `kind:whep`); `aspect:` (16/9); `interactive` sends presses, wheel scrolls and keys to its `!action` as `{kind, x, y, dy, text, key}` in the picture's pixels, with what the tool's answer said besides its frame (a browser view's `session`); children overlay it, the first on a plate at the top left and the rest in a band along its foot; the tool's errors (nothing held, a camera offline) draw on the picture, and only the feed's own faults (no source, a stream that won't play) go to the agent: `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
+   "doc": "Poll a tool for frames (`tool:camera args:^args every:1000`). Switch skips unchanged frames at no cost and discards frames older than 10 s. Alternatively, use `src:` for MJPEG, a still every `every:` ms, HLS or WebRTC with `kind:whep`. Set `aspect:` (16/9). With `interactive`, clicks, wheel input and keystrokes trigger `!action` with `{kind, x, y, dy, text, key}` in image pixels. Events include other tool response fields such as a browser view’s `session`. The first child overlays the top left. Other children form a band at the bottom. Tool errors such as an offline camera or no active hold appear on the picture. Only feed errors such as a missing source or playback failure reach the agent. `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
    "parts": [
     "picture",
     "plate",
@@ -326,7 +326,7 @@
   },
   "Field": {
    "jot": "field",
-   "doc": "labels, describes and validates the control inside it: errors show after a submit attempt or when you leave a filled field, from the browser's checks (`required`, `kind:email`) or from `error:\"…\"` / `error:#id`; a `?submit`/`!submit` button waits until every field is valid: `field \"Email\" \"We never share it\"` with `input #email kind:email required` inside",
+   "doc": "The field labels and describes its control. It validates the control with browser checks (`required`, `kind:email`) or `error:\"…\"` / `error:#id`. Errors appear after a submit attempt or when you leave a nonempty field. A `?submit`/`!submit` button requires valid values in every field. `field \"Email\" \"We never share it\"` with `input #email kind:email required` inside",
    "parts": [
     "label",
     "description",
@@ -336,7 +336,7 @@
   },
   "FieldSet": {
    "jot": "fieldset",
-   "doc": "groups fields under a legend and an optional description; `disabled:` disables every control in it: `fieldset \"Shipping\" \"Where we send your order\"` with `field`s inside",
+   "doc": "Group fields under a legend with an optional description. Use `disabled:` to disable all controls in the group. `fieldset \"Shipping\" \"Where we send your order\"` with `field`s inside",
    "parts": [
     "legend",
     "description"
@@ -345,7 +345,7 @@
   },
   "File": {
    "jot": "file",
-   "doc": "files from a drop zone, a paste or the picker, listed with remove buttons; `accept:\"image/*,.pdf\"`, `multiple`, `max:` files, `size:` max bytes; its value is a list of { name size type }: `file #docs \"Attachments\" accept:\".pdf,image/*\" multiple`",
+   "doc": "Drop, paste or select files. Each file has a remove button. Use `accept:\"image/*,.pdf\"`, `multiple`, `max:` for the file count and `size:` for the byte limit. The value is a list of { name size type }. `file #docs \"Attachments\" accept:\".pdf,image/*\" multiple`",
    "parts": [
     "dropzone",
     "trigger",
@@ -356,7 +356,7 @@
   },
   "Gallery": {
    "jot": "gallery",
-   "doc": "pictures (or any parts) one after another, edge to edge: a strip that scrolls sideways (a picture 160 px tall at its own width, at most 420; anything else 280 wide), or `slider`: one at a time in one frame, with a track to scrub through them (a Z-stack, a timelapse, a before/after series; `#id` holds the one shown, from 1); a press on a picture opens the gallery's pictures full screen at that one (arrows step, Escape closes); children are its parts, or repeat per row of `@collection`: `gallery @photos` + `image src:^url alt:^caption` / `gallery @layers slider`",
+   "doc": "The horizontal strip shows pictures or other components edge to edge. Pictures retain their proportions at 160 px high, with a maximum width of 420. Other components use a width of 280. Use `slider` for one frame with a seek track, such as a Z-stack, timelapse or before/after series. The `#id` stores the current frame number from 1. Press a picture to open the full-screen gallery there. Arrow keys change pictures. Escape closes the gallery. Supply children directly or repeat them for each `@collection` row. `gallery @photos` + `image src:^url alt:^caption` / `gallery @layers slider`",
    "state": "number",
    "parts": [
     "item",
@@ -367,7 +367,7 @@
   },
   "Grid": {
    "jot": "grid",
-   "doc": "a grid: `cols:3`, or as many columns as fit at `min:` px each (a short last row's cells stretch); `divided` draws hairlines between cells: `grid cols:3 gap:2` / `grid min:220 divided`"
+   "doc": "Set the column count with `cols:3` or the minimum width in pixels with `min:`. The last row stretches to fill the grid. Use `divided` for thin lines between cells. `grid cols:3 gap:2` / `grid min:220 divided`"
   },
   "Heading": {
    "jot": "heading",
@@ -375,7 +375,7 @@
   },
   "Heatmap": {
    "jot": "heatmap",
-   "doc": "a calendar heatmap: one square per day by week (columns) and weekday (rows), shaded by `y:`. `heatmap @days x:date y:count tone:positive`"
+   "doc": "Each square represents a day. Columns group weeks and rows group weekdays. The `y:` value sets the shade. `heatmap @days x:date y:count tone:positive`"
   },
   "Histogram": {
    "jot": "histogram",
@@ -383,7 +383,7 @@
   },
   "Hovercard": {
    "jot": "hovercard",
-   "doc": "a link that previews its children in a card while the pointer rests on it. `hovercard \"Ada Lovelace\" href:\"/people/ada\"`",
+   "doc": "Hover over the link to preview its children in a card. `hovercard \"Ada Lovelace\" href:\"/people/ada\"`",
    "parts": [
     "trigger",
     "popup"
@@ -399,7 +399,7 @@
   },
   "Icon": {
    "jot": "icon",
-   "doc": "an icon from the uniform set: `icon bed` (or `icon ^kind`; a name that comes empty draws nothing)",
+   "doc": "Select a standard icon with `icon bed` or `icon ^kind`. An empty name hides the icon.",
    "basic": true
   },
   "Image": {
@@ -409,7 +409,7 @@
   },
   "TextField": {
    "jot": "input",
-   "doc": "a one-line text field; `kind:email|url|tel|search`, `placeholder:`, `icon:`, `required` (validated inside a `field`); Enter fires its events; with `args:` Enter calls its action with the text under `field:` (`value`), waits, and clears when the call succeeds: `input #email kind:email placeholder:\"you@example.com\" required` / `input placeholder:\"Add a step\" args:list=move-in field:label !todo_add`",
+   "doc": "A single-line field supports `kind:email|url|tel|search`, `placeholder:` and `icon:`. A `field` validates `required`. Enter triggers events. With `args:`, Enter calls the action with text under `field:` (default `value`). The input clears only after success. `input #email kind:email placeholder:\"you@example.com\" required` / `input placeholder:\"Add a step\" args:list=move-in field:label !todo_add`",
    "basic": true,
    "state": "string",
    "parts": [
@@ -438,24 +438,24 @@
   },
   "Kv": {
    "jot": "kv",
-   "doc": "a key/value list: children `item \"Label\" \"value\"` (or `item \"Label\" ^field`, or the item's own children as the value; `fmt:` `prefix:` `suffix:` format it); over `@rows` its `item` repeats per row; `alert:` on an item inks its value and marks it: `kv` + `item \"Plan\" \"Pro\"` / `kv @fields` + `item ^label ^value alert:^alert`"
+   "doc": "Supply key/value pairs as `item \"Label\" \"value\"` or `item \"Label\" ^field`. Children can supply the value. Format it with `fmt:`, `prefix:` and `suffix:`. With `@rows`, Jot repeats the `item` for each row. Use `alert:` to change the value color and add a mark. `kv` + `item \"Plan\" \"Pro\"` / `kv @fields` + `item ^label ^value alert:^alert`"
   },
   "Label": {
    "jot": "label",
-   "doc": "a form label; `for:#id` names that control and a press on it reaches it: `label \"Plan\" for:#plan`",
+   "doc": "Use `for:#id` to associate the label with a control. Press the label to activate the control. `label \"Plan\" for:#plan`",
    "uiSdk": "label"
   },
   "Lines": {
    "jot": "lines",
-   "doc": "a line chart: `x:` (dates, numbers or categories) and `y:`, `color:field` for one line per series, or wide data as `labels:` and `series:` (`[{name, values}]`, a null breaks the line); `highlight:#v` rings the point whose x is v, `labels` writes each value by its point, `fmt:` `prefix:` `suffix:` format the values (axis, labels, tooltip), `ticks:` the y values to mark, `max:` the y top, `limit:` a red rule: `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss` / `lines labels:@days series:@series max:100 limit:100 suffix:%`"
+   "doc": "Use dates, numbers or categories for `x:`. Set `y:` for values and `color:field` for separate series. Wide data uses `labels:` and `series:` (`[{name, values}]`). A null value breaks the line. Use `highlight:#v` to circle the point at x = v and `labels` to label each point. The `fmt:`, `prefix:` and `suffix:` props format axis values, labels and tooltips. Set y-axis ticks with `ticks:` and the upper bound with `max:`. Use `limit:` for a red line. `lines @visits x:day y:count color:source` / `lines @runs x:run y:secs highlight:#run fmt:mmss` / `lines labels:@days series:@series max:100 limit:100 suffix:%`"
   },
   "Link": {
    "jot": "link",
-   "doc": "a link; external links open in a new tab; with children, they are the link (a picture you press): `link \"Docs\" href:\"https://ui-sdk.dev\"` / `link href:@url` + child `image src:@image`"
+   "doc": "External links open in a new tab. Child elements, such as an image, form the clickable area. `link \"Docs\" href:\"https://ui-sdk.dev\"` / `link href:@url` + child `image src:@image`"
   },
   "List": {
    "jot": "list",
-   "doc": "a list over `@collection`; its children repeat per row (`^field` reads it); stack behaviors: `list @todos +sortable +typeahead`",
+   "doc": "Jot repeats the children for each `@collection` row. Use `^field` to read the row. Combine traits to add behaviors. `list @todos +sortable +typeahead`",
    "basic": true,
    "state": "order",
    "parts": [
@@ -465,7 +465,7 @@
   },
   "Listbox": {
    "jot": "listbox",
-   "doc": "an inline list to choose one (or several with `multiple`); type to jump, `section \"Group\"` children group options. `listbox #size \"Size\" small | medium | large !pick`",
+   "doc": "Select one item in the inline list or use `multiple` for several. Type to find an item. Use `section \"Group\"` children to group options. `listbox #size \"Size\" small | medium | large !pick`",
    "parts": [
     "item",
     "group"
@@ -483,11 +483,11 @@
   },
   "Mark": {
    "jot": "mark",
-   "doc": "a status glyph: `running` (a runner that moves), `needs` (a hand: it needs you; or `needsYou`), `ringing`, `stop`, `warn` (or `alert`), `conflict`, `done`; named (`mark warn`), from data (`mark ^mark`, empty draws nothing), or one per flag, each drawn while true (`mark running:^running needs:^needsYou conflict:^conflict`); it has a tooltip and an accessible name: `mark ^mark` / `mark running:^running ringing:^ringing`"
+   "doc": "Each glyph has a tooltip and an accessible name. Use `running` for an animated runner or `needs` (also `needsYou`) for a hand that indicates required input. Other names: `ringing`, `stop`, `warn` (or `alert`), `conflict`, `done`. Supply a name (`mark warn`) or data (`mark ^mark`). An empty value hides the glyph. Each true flag adds its glyph (`mark running:^running needs:^needsYou conflict:^conflict`). `mark ^mark` / `mark running:^running ringing:^ringing`"
   },
   "Markdown": {
    "jot": "markdown",
-   "doc": "Markdown: headings, paragraphs, **bold** *em* `code` [links](url), lists, quotes, tables, rules and code blocks; from its string, a value (`markdown ^body`, `markdown @notes`) or a ```md fence under it; links open in a new tab and raw HTML stays text: `markdown ^notes`",
+   "doc": "Use a string, a value (`markdown ^body`, `markdown @notes`) or a nested ```md fence. Markdown supports headings, paragraphs, **bold** *em* `code` [links](url), lists, quotes, tables, rules and code blocks. Links open in a new tab. Jot displays raw HTML as text. `markdown ^notes`",
    "escape": [
     "md",
     "markdown"
@@ -495,7 +495,7 @@
   },
   "Mention": {
    "jot": "mention",
-   "doc": "a message field where typing the trigger (`trigger:@`, default `@`) opens a menu of `@rows` or `item` children; a `section \"/\"` child adds a trigger of its own. `!action` on choose. `mention #msg \"Message\" trigger:@ @people !mention`",
+   "doc": "Type the trigger (`trigger:@`, default `@`) in the message field to open a menu. Supply `@rows` or `item` children. Each `section \"/\"` child adds a trigger. A selection triggers `!action`. `mention #msg \"Message\" trigger:@ @people !mention`",
    "parts": [
     "input",
     "popup",
@@ -506,7 +506,7 @@
   },
   "Menu": {
    "jot": "menu",
-   "doc": "a menu button; children are `item`s (nested items are submenus), `divider`s, `checkbox` items: `menu icon:more label:\"Actions\"`",
+   "doc": "A menu button accepts `item`, `divider` and `checkbox` children. Nested items form submenus. `menu icon:more label:\"Actions\"`",
    "state": "boolean",
    "parts": [
     "trigger",
@@ -517,7 +517,7 @@
   },
   "Menubar": {
    "jot": "menubar",
-   "doc": "an app menu bar: `menu \"File\"` children each holding `item \"New\" shortcut:\"⌘N\" !new`, `divider`, nested items (submenus), `checkbox` items. `menubar \"App\"`",
+   "doc": "Add a `menu \"File\"` child for each menu. Menus support `item \"New\" shortcut:\"⌘N\" !new`, `divider` and `checkbox` items. Nested items form submenus. `menubar \"App\"`",
    "parts": [
     "trigger",
     "popup",
@@ -527,11 +527,11 @@
   },
   "Meta": {
    "jot": "meta",
-   "doc": "what the host needs to know about the widget, drawn nowhere: `title:`, `aspect:` (wide square tall), `ratio:`, `empty:hide`, `refresh:` (the events that reload it, comma-separated, `*.x` for any app's), `size:` `min:` `max:` as cols×rows (`4x3`), `grows`; controls inside it are per-placement settings the host shows in its own settings and passes to the widget's tool: `meta title:\"Web page\" ratio:1.6 refresh:browser.preview` + `select #every \"Refresh\" 5m | 30m | 60m =30m`"
+   "doc": "Jot passes metadata to the host without a visible element. Set `title:`, `aspect:` (wide square tall), `ratio:`, `empty:hide` or `grows`. Use `refresh:` for comma-separated reload events (`*.x` matches any app). Specify `size:`, `min:` and `max:` in columns × rows (`4x3`). The host displays child controls in its settings for each placement. It passes their values to the widget tool. `meta title:\"Web page\" ratio:1.6 refresh:browser.preview` + `select #every \"Refresh\" 5m | 30m | 60m =30m`"
   },
   "Meter": {
    "jot": "meter",
-   "doc": "a meter, 0..1 or `max:` (a number, `^field`, `@name` or `#id`); its label and figure sit in a head above the bar; `segments:20` draws it as cells (any value above zero lights one); options name its levels in order (`meter @pressure normal | warn | critical segments:3`); `figure:` is the number it shows when that isn't the value, `fmt:` `prefix:` `suffix:` show it (the suffix smaller), `alert:` lights it red with a triangle: `meter ^price / 400` / `meter #cpu max:100 \"CPU\"` / `meter @load max:@cores \"Load\" segments:20 fmt:short alert:@alerting.load`",
+   "doc": "The range is 0..1 by default. Set `max:` to a number, `^field`, `@name` or `#id`. The label and figure appear above the bar. Use `segments:20` for cells. Any positive value activates at least one cell. Options name the levels in order (`meter @pressure normal | warn | critical segments:3`). Use `figure:` to display a different number. Format it with `fmt:`, `prefix:` and `suffix:`. The suffix uses smaller text. The `alert:` prop adds a red indicator with a triangle. `meter ^price / 400` / `meter #cpu max:100 \"CPU\"` / `meter @load max:@cores \"Load\" segments:20 fmt:short alert:@alerting.load`",
    "parts": [
     "track",
     "indicator"
@@ -540,7 +540,7 @@
   },
   "Model": {
    "jot": "model",
-   "doc": "a 3D model to turn and zoom: `src:` a glTF, GLB or STL file (`name:` names it); drag, a finger, or the arrow keys turn it; Ctrl/⌘ with the wheel, a pinch, or + and − zoom (a plain wheel scrolls the page); 0 resets; `autorotate` spins it while nobody touches it; `up:z` for Z-up files (STL's default); `color:` (a hex) and `material:` (matte, silk, glossy, metal, resin, or Switch's names like pla_matte); a 4:3 box unless `h:` or `aspect:`; `live` re-runs its `!action` (80 ms after its `args:` change, one call at a time, always with the newest values) and takes `src:`, `name:` and `error:` back from the result; a file that fails to load says why, on the model and to the agent: `model src:^src up:z autorotate` / `model src:@src color:@color live !part_build args:script,params,sliders`",
+   "doc": "Load a 3D model in glTF, GLB or STL format with `src:`. Set `name:` for its name. Rotate by drag, touch or arrow keys. Zoom with Ctrl/⌘ and the wheel, a pinch or + and −. The wheel alone scrolls the page. Press 0 to reset. Use `autorotate` for rotation while the model is idle and `up:z` for Z-up files (the STL default). Set `color:` in hex. Choose `material:` from matte, silk, glossy, metal, resin or Switch names such as pla_matte. The default frame is 4:3 unless you set `h:` or `aspect:`. With `live`, Jot calls `!action` 80 ms after `args:` changes. Jot sends one call at a time with the latest values. The result supplies `src:`, `name:` and `error:`. Jot displays file load errors on the model and sends them to the agent. `model src:^src up:z autorotate` / `model src:@src color:@color live !part_build args:script,params,sliders`",
    "parts": [
     "view",
     "error"
@@ -548,7 +548,7 @@
   },
   "Nav": {
    "jot": "nav",
-   "doc": "site navigation: `item \"Products\"` children whose `link \"Title\" \"Blurb\" href:\"…\"` children open in a flyout; `link` children are top-level links. `nav \"Main\"`",
+   "doc": "Nest `link \"Title\" \"Blurb\" href:\"…\"` under `item \"Products\"` for a flyout. Direct `link` children appear at the top level. `nav \"Main\"`",
    "parts": [
     "trigger",
     "popup",
@@ -558,7 +558,7 @@
   },
   "Number": {
    "jot": "number",
-   "doc": "a number field with − and + buttons, arrow keys and a drag-to-scrub label; a range clamps it, `step:`, `unit:`: `number #qty \"Quantity\" 0..99 =1 step:1`",
+   "doc": "Use − and + buttons or arrow keys to change the number. You can also drag the label. A range limits the value. Set `step:` and `unit:` as needed. `number #qty \"Quantity\" 0..99 =1 step:1`",
    "state": "number",
    "parts": [
     "decrement",
@@ -569,7 +569,7 @@
   },
   "Otp": {
    "jot": "otp",
-   "doc": "a one-time code in boxes; `length:` (6), `letters` or `alphanumeric`; filling every box fires its events: `otp #code length:6 !verify`",
+   "doc": "Each box holds part of a one-time code. Set `length:` (6), `letters` or `alphanumeric`. The last entry triggers events when all boxes contain a character. `otp #code length:6 !verify`",
    "state": "string",
    "parts": [
     "slot"
@@ -578,7 +578,7 @@
   },
   "Pagination": {
    "jot": "pagination",
-   "doc": "page links with previous and next; `#id` holds the page (from 1), `pages:` the count (or `total:` and `size:`). `pagination #page pages:12 !page`",
+   "doc": "Page links include Previous and Next. The `#id` stores the page number, starting at 1. Set the count with `pages:` or with `total:` and `size:`. `pagination #page pages:12 !page`",
    "parts": [
     "item",
     "current"
@@ -591,12 +591,12 @@
   },
   "Panel": {
    "jot": "panel",
-   "doc": "a panel shown while its #id is true; pair with `+dismissable` and a `button toggles:#id`: `panel #help +dismissable > popup :below`",
+   "doc": "The panel appears when its #id is true. Use it with `+dismissable` and `button toggles:#id`. `panel #help +dismissable > popup :below`",
    "state": "boolean"
   },
   "Pick": {
    "jot": "pick",
-   "doc": "a key cell that opens a popover of choice groups and calls its action with `args:` plus the picks: Set waits until every group has a pick, shows a spinner while the call runs, closes when it succeeds and shows the error when it fails; groups are its children (a `segmented #type PLA | PETG` for words, a `color #color swatches custom 000000 | FFFFFF` for swatches) or `groups:^groups` from data (`{key, choices, swatches, custom}`); `swatch:` `title:` and `current:` (the picks it opens on), `strong`; the picks stay in the pick (never in the data); with no groups the key is a reading that opens nothing; `press:` true draws it as an outlined key (an action), which calls at once when it has no groups: `pick ^label swatch:^swatch title:^title current:^current args:^args !set_filament`",
+   "doc": "Press a key cell to open a popover with choice groups. Set requires a selection in each group. It calls the action with `args:` and the selections. A spinner shows progress. Success closes the popover. Failure displays the error. Use `segmented #type PLA | PETG` for text or `color #color swatches custom 000000 | FFFFFF` for colors. Alternatively, supply `groups:^groups` from data (`{key, choices, swatches, custom}`). Props include `swatch:`, `title:`, `current:` for initial selections and `strong`. Selections stay local to the picker. Without groups, the cell displays a value and opens nothing. When `press:` is true, the cell displays an outlined action key. With no groups, that key calls the action immediately. `pick ^label swatch:^swatch title:^title current:^current args:^args !set_filament`",
    "parts": [
     "key",
     "popup",
@@ -617,7 +617,7 @@
   },
   "Progress": {
    "jot": "progress",
-   "doc": "progress, 0..1 (or a percentage), or of `max:` (a number or from data); no value is indeterminate; live: `at:` ms of `of:` ms from `asof:` (ms since epoch; without it, from when it was first drawn), moving each second while `running:` is true: `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`",
+   "doc": "Use 0..1, a percentage or a value relative to `max:` (a number or data reference). Omit the value for indeterminate progress. For live updates, set `at:` and the duration `of:` in ms. The start time is `asof:` (ms since epoch) or the first render. Progress updates each second while `running:` is true. `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`",
    "parts": [
     "track",
     "indicator"
@@ -640,11 +640,11 @@
   },
   "Scatter": {
    "jot": "scatter",
-   "doc": "a scatter plot: `x:` `y:` numbers, `color:` series, `size:` a field for bubble size; `highlight:`, `labels`, `fmt:` as on `lines`. `scatter @cars x:hp y:mpg color:origin`"
+   "doc": "Use numeric `x:` and `y:` values. Set `color:` for each series and `size:` for the bubble size field. Use `highlight:`, `labels` and `fmt:` as on `lines`. `scatter @cars x:hp y:mpg color:origin`"
   },
   "Scroll": {
    "jot": "scroll",
-   "doc": "a scrolling region with slim custom scrollbars; give it `h:`; `stick` keeps the end in view as content grows. `scroll h:[240px]`",
+   "doc": "Set `h:` for a region with slim custom scrollbars. Use `stick` to keep the end visible as content grows. `scroll h:[240px]`",
    "parts": [
     "scrollbar",
     "thumb"
@@ -660,7 +660,7 @@
   },
   "Segmented": {
    "jot": "segmented",
-   "doc": "a segmented control; tone names as options draw swatches; `options:^choices` (or `options:@name`) takes them from data (strings, or `{label, value}`: it shows the label and writes the value), and a value that came as a list shows its first and stays a list: `segmented #sort price | rating | distance` / `segmented ^value options:^options \"{^label}\"`",
+   "doc": "Tone names display color swatches. Use `options:^choices` or `options:@name` to supply strings or `{label, value}` objects. Jot displays the label and stores the value. For a list, Jot displays the first item and keeps the list type. `segmented #sort price | rating | distance` / `segmented ^value options:^options \"{^label}\"`",
    "state": "string",
    "parts": [
     "item",
@@ -670,7 +670,7 @@
   },
   "Select": {
    "jot": "select",
-   "doc": "a select from options, children `item`s or a bound `@collection` (`select #room @rooms`: with its own #id, the rows are its options, `^label`/`^name` shown, `^value`/`^id` held; alone, `select @room` is `#room`); `multiple` (its value a list: `=\"a,b\"` picks two), `placeholder:`, `> popup :above`: `select #room \"Room\" single | double | suite`",
+   "doc": "Supply options, `item` children or an `@collection`. With an explicit #id (`select #room @rooms`), rows supply the options. Jot displays `^label` or `^name` and stores `^value` or `^id`. Alone, `select @room` means `#room`. Use `multiple` for a list (`=\"a,b\"` selects two). Options include `placeholder:` and `> popup :above`. `select #room \"Room\" single | double | suite`",
    "state": "string",
    "parts": [
     "trigger",
@@ -688,7 +688,7 @@
   },
   "Slider": {
    "jot": "slider",
-   "doc": "a slider over a range with its value shown; `min:` `max:` `step:` (or `steps:` a count) and `unit:` can come from a row (`min:^min`), `fmt:` (as on `text`), `prefix:` and `suffix:` (or `unit:`) around the value, `ticks:1,30,60,100` labels those values under it (`ticks:5`: five, evenly; a unit glued to the number like `%` labels them too): `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000` / `slider ^value min:^min max:^max steps:^steps unit:^unit \"{^label}\"`",
+   "doc": "The slider shows the value within a range. Each row can supply `min:`, `max:`, `step:` or `steps:` (count), and `unit:`, as in `min:^min`. Use `fmt:` as on `text`. Add `prefix:` and `suffix:` or `unit:` around the value. Use `ticks:1,30,60,100` for specific labels below the track or `ticks:5` for five equally spaced labels. Labels include attached units such as `%`. `slider #nights 1..14 =5 \"Nights\"` / `slider #save 0..7000 =500 prefix:\"$\" fmt:int ticks:0,3500,7000` / `slider ^value min:^min max:^max steps:^steps unit:^unit \"{^label}\"`",
    "basic": true,
    "state": "number",
    "parts": [
@@ -704,11 +704,11 @@
   },
   "Sparkline": {
    "jot": "sparkline",
-   "doc": "a tiny line with no axes for a trend inline: `y:` the value (`x:` optional, else the row order); `area` fills under it. `sparkline @trend y:v tone:positive`"
+   "doc": "This inline trend line has no axes. Set `y:` for values. If you omit `x:`, Jot uses row order. Use `area` to fill the space below the line. `sparkline @trend y:v tone:positive`"
   },
   "Split": {
    "jot": "split",
-   "doc": "resizable panes: `pane` children with `size:30` (percent) `min:20` `collapse`; drag or arrow-key the handles (`vertical`); `!resize` on release, `#layout` holds the sizes. `split h:[280px]`",
+   "doc": "Add `pane` children with `size:30` (percent), `min:20` and `collapse`. Drag a handle or use arrow keys. Use `vertical` for a vertical split. Release triggers `!resize`. The `#layout` value stores pane sizes. `split h:[280px]`",
    "state": "order",
    "parts": [
     "pane",
@@ -722,11 +722,11 @@
   },
   "Stat": {
    "jot": "stat",
-   "doc": "a label over a big value; `fmt:` `prefix:` `suffix:` format it: `stat \"Revenue\" \"$12.4k\" delta:4.2` / `stat \"Raised\" #total fmt:usd`"
+   "doc": "Jot displays a label above a large value. Use `fmt:`, `prefix:` and `suffix:` to format the value. `stat \"Revenue\" \"$12.4k\" delta:4.2` / `stat \"Raised\" #total fmt:usd`"
   },
   "Status": {
    "jot": "status",
-   "doc": "a status line: a mark, the label, a `detail:`, figures at its end (`values:` a list), an h:mm countdown to `ends:` (ms since epoch, or ISO), a 2px progress rule along its foot (`progress:` 0..1 or a percentage; with `max:` it's over that, so `max:100` reads 1 as 1%), `alert:` inks the detail, `href:` makes the whole line one link (a new tab), `note:` a hover note; flags draw marks as on `mark` (`running:^running needs:^needsYou`), and an object as its value gives every piece (`status @line`); children are cells under it, wrapping at `min:` px (72): `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
+   "doc": "A status line has a mark, label, `detail:` and final figures (`values:` list). Set `ends:` in ms since epoch or ISO for an h:mm countdown. The 2px bottom bar accepts `progress:` from 0..1 or a percentage. With `max:`, progress uses that scale (`max:100` treats 1 as 1%). Use `alert:` to color the detail. Set `href:` to open a new tab from the whole line. Set `note:` for hover text. Flags add glyphs as on `mark` (`running:^running needs:^needsYou`). One object can supply all fields (`status @line`). Child cells wrap below the line at `min:` px (72). `status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress ends:^endsAt href:^url`",
    "parts": [
     "mark",
     "label",
@@ -742,7 +742,7 @@
   },
   "Stepper": {
    "jot": "stepper",
-   "doc": "steps in order: `step \"Title\" \"desc\"` children whose children are each step's panel, with Back and Next (`finish:\"Place order\"` on the last); `#id` holds the current step, `!action` on each change. `stepper #step`",
+   "doc": "Each `step \"Title\" \"desc\"` child contains a panel. Back and Next change the step. Use `finish:\"Place order\"` on the last step. The `#id` stores the current step. Each change triggers `!action`. `stepper #step`",
    "parts": [
     "item",
     "panel",
@@ -759,7 +759,7 @@
   },
   "Swatch": {
    "jot": "swatch",
-   "doc": "a color square: hex with or without `#`, a CSS color or a tone; empty draws a hollow square; a tooltip names it: `swatch ^hex` / `swatch \"#1E5AC8\" label:\"Cobalt\"`"
+   "doc": "Use hex with or without `#`, a CSS color or a tone. An empty value gives a hollow square. The tooltip identifies the color. `swatch ^hex` / `swatch \"#1E5AC8\" label:\"Cobalt\"`"
   },
   "Switch": {
    "jot": "switch",
@@ -776,7 +776,7 @@
   },
   "Table": {
    "jot": "table",
-   "doc": "a data grid over `@rows`; children `column \"Name\" ^field` (a column's own children are its cell template). Flags: `select` (checkbox column), props `sort:#s` `filter:#q` `limit:`, `h:` for a scrolling height; `!sort` `!select` `!activate` `!copy`. `table @people #picked select sort:#by filter:#q h:[360px]`",
+   "doc": "Bind the grid to `@rows`. Add `column \"Name\" ^field` children. Each column’s children define its cell template. Use `select` for a checkbox column. Props include `sort:#s`, `filter:#q`, `limit:` and `h:` for scroll height. Events: `!sort` `!select` `!activate` `!copy`. `table @people #picked select sort:#by filter:#q h:[360px]`",
    "parts": [
     "header",
     "row",
@@ -787,7 +787,7 @@
   },
   "Tabs": {
    "jot": "tabs",
-   "doc": "tabs: `tabs #view` with `tab \"Overview\"` children whose children are the panel",
+   "doc": "Use `tabs #view` with `tab \"Overview\"` children. Each tab’s children form its panel.",
    "basic": true,
    "state": "string",
    "parts": [
@@ -799,12 +799,12 @@
   },
   "Text": {
    "jot": "text",
-   "doc": "text, live: `text \"{#n} left\" size:sm tone:muted`. Its string takes inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`, and a string starting `- ` (or `1. `) is a list item; `fmt:` formats the values it shows (`usd` `pct` `int` `compact` `2` for decimals, `mmss` `date` `time`, any currency code; `fmt:int,mmss` one per `{value}`; `short` one decimal under ten, `count` a list's length, `plural:thread` \"1 thread\" / \"3 threads\"), `or:` stands in when the value is empty: `text \"**{#n}** raised\" fmt:usd` / `\"- **Warmer:** Portland by 3°F\"`",
+   "doc": "Jot updates the text as values change: `text \"{#n} left\" size:sm tone:muted`. Strings support inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`. Start a list item with `- ` or `1. `. Use `fmt:` for `usd`, `pct`, `int`, `compact`, `2` for decimals, `mmss`, `date`, `time` or any currency code. Use `fmt:int,mmss` for one format per `{value}`. Use `short` for one decimal below ten or `count` for list length. With `plural:thread`, Jot displays \"1 thread\" or \"3 threads\". Set `or:` for empty values. `text \"**{#n}** raised\" fmt:usd` / `\"- **Warmer:** Portland by 3°F\"`",
    "basic": true
   },
   "TimeInput": {
    "jot": "time",
-   "doc": "a time typed one segment at a time on the locale's clock; `cycle:24`, `seconds`; its value is 24-hour `HH:MM`: `time #at \"Starts at\" =09:30`",
+   "doc": "Enter each segment in the local clock format. Options include `cycle:24` and `seconds`. The value uses 24-hour `HH:MM` format. `time #at \"Starts at\" =09:30`",
    "state": "string",
    "parts": [
     "segment"
@@ -813,7 +813,7 @@
   },
   "Timeline": {
    "jot": "timeline",
-   "doc": "events on a line: `event \"Title\" \"detail\" time:\"9:41\" status:current icon:check` children, or `@rows` (`^title` `^detail` `^time` `^status`); `horizontal` runs it sideways. `timeline \"Activity\"`",
+   "doc": "Supply `event \"Title\" \"detail\" time:\"9:41\" status:current icon:check` children or `@rows` (`^title` `^detail` `^time` `^status`). Use `horizontal` for a horizontal timeline. `timeline \"Activity\"`",
    "parts": [
     "item",
     "marker"
@@ -823,7 +823,7 @@
   },
   "Timer": {
    "jot": "timer",
-   "doc": "a live time: `left:` ms counting down or `elapsed:` ms counting up from `asof:` (ms since epoch; without it, from when it was first drawn) while `running:` is true, as m:ss or h:mm:ss; `ends:` (ms since epoch, or ISO) counts down to a moment as h:mm; past zero it stays at 0:00: `timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running` / `timer ends:^endsAt`"
+   "doc": "Use `left:` for a countdown or `elapsed:` for elapsed time in ms. While `running:` is true, the timer updates in m:ss or h:mm:ss. It starts at `asof:` (ms since epoch) or the first render. Use `ends:` (ms since epoch or ISO) for an h:mm countdown to a specific time. The timer stops at 0:00. `timer left:^remainingMs elapsed:^elapsedMs asof:@asOf running:^running` / `timer ends:^endsAt`"
   },
   "Title": {
    "jot": "title",
@@ -831,7 +831,7 @@
   },
   "Toast": {
    "jot": "toast",
-   "doc": "a notification that shows when its #id turns true (then resets it); `action:\"Undo\"` + `!undo`, `sticky`, `duration:6000`. `toast #saved \"Saved\" \"Your changes are live\" tone:positive`",
+   "doc": "The notification appears when #id becomes true. Jot then resets #id. Options include `action:\"Undo\"` + `!undo`, `sticky` and `duration:6000`. `toast #saved \"Saved\" \"Your changes are live\" tone:positive`",
    "state": "boolean",
    "parts": [
     "popup",
@@ -848,7 +848,7 @@
   },
   "Toggles": {
    "jot": "toggles",
-   "doc": "a row of toggle buttons with one tab stop; an option that names an icon draws it (named by its tooltip); one pressed (its value) or `multiple` (a list): `toggles #fmt bold | italic | underline multiple`",
+   "doc": "The row has one Tab stop. Icon names display icons with tooltip labels. The value identifies the pressed button. Use `multiple` for a list. `toggles #fmt bold | italic | underline multiple`",
    "state": "order",
    "parts": [
     "item"
@@ -857,7 +857,7 @@
   },
   "Tokens": {
    "jot": "tokens",
-   "doc": "tag entry: type and press Enter or a comma to add a tag, Backspace or × removes one; its value is a list; options are the starting tags: `tokens #tags \"Tags\" design | research`",
+   "doc": "Options set the initial tags. Type a tag and press Enter or comma to add it to the list. Use Backspace or × to remove it. `tokens #tags \"Tags\" design | research`",
    "state": "order",
    "parts": [
     "token"
@@ -866,7 +866,7 @@
   },
   "Toolbar": {
    "jot": "toolbar",
-   "doc": "a row of buttons, toggles, menus and `divider`s with one Tab stop and arrow keys between them (`vertical`). `toolbar \"Formatting\"`",
+   "doc": "The toolbar groups buttons, toggles, menus and `divider` elements at one Tab stop. Arrow keys move focus. Use `vertical` for a column. `toolbar \"Formatting\"`",
    "parts": [
     "separator"
    ],
@@ -874,7 +874,7 @@
   },
   "Tooltip": {
    "jot": "tooltip",
-   "doc": "a hint on hover and keyboard focus, wrapping its single child (alone: an info button). `tooltip \"Copy link\"` + child `button icon:copy !copy`; or `tip:\"…\"` on any element: `stat \"Revenue\" \"$12.4k\" tip:\"Last 30 days\"`",
+   "doc": "Hover or use keyboard focus to show a hint. Wrap one child with `tooltip \"Copy link\"` + child `button icon:copy !copy`. Without a child, Jot displays an info button. Use `tip:\"…\"` on any element. `stat \"Revenue\" \"$12.4k\" tip:\"Last 30 days\"`",
    "parts": [
     "popup"
    ],
@@ -882,7 +882,7 @@
   },
   "Tree": {
    "jot": "tree",
-   "doc": "a tree: nested `item \"Label\"` children (`open` starts expanded) or `@rows` with a `children` field; arrows expand and collapse, `#id` holds the selection (or the checked values with `checks`); `+sortable` drags rows and nests them (createTreeReorder). `tree #file @files checks +sortable !open`",
+   "doc": "Nest `item \"Label\"` children or provide `@rows` with a `children` field. Use `open` to expand an item initially. Arrow keys expand and collapse branches. The `#id` stores the selection or the checked values with `checks`. Use `+sortable` to drag and nest rows (createTreeReorder). `tree #file @files checks +sortable !open`",
    "parts": [
     "item",
     "label"
@@ -892,12 +892,12 @@
   },
   "Video": {
    "jot": "video",
-   "doc": "a video with native controls: `src:` the file, `poster:` a still, `captions:` a VTT track; flags `autoplay muted loop`; `!play` `!ended`. `video \"Launch film\" src:\"/media/film.mp4\" poster:\"/media/film.jpg\"`",
+   "doc": "The video uses native controls. Set `src:` for the file, `poster:` for a still and `captions:` for a VTT track. Flags: `autoplay muted loop`. Events: `!play` `!ended`. `video \"Launch film\" src:\"/media/film.mp4\" poster:\"/media/film.jpg\"`",
    "basic": true
   },
   "Waterfall": {
    "jot": "waterfall",
-   "doc": "a timing waterfall over `@spans` rows with `^start` `^end` (ms) and `^label` (`^parent` nests); arrows move, Enter selects a span into `#id` and fires `!action`. `waterfall #span @spans !inspect`",
+   "doc": "Provide `@spans` with `^start` and `^end` in ms and a `^label`. Use `^parent` for nested spans. Arrow keys move focus. Enter stores the span in `#id` and triggers `!action`. `waterfall #span @spans !inspect`",
    "parts": [
     "row",
     "bar",
@@ -908,7 +908,7 @@
   },
   "Widget": {
    "jot": "widget",
-   "doc": "another widget, live, drawn by the host with its own data, refresh and actions: `src:app/name` and `input:` (an object from data, or JSON in brackets); without a host that can draw it, it says so: `widget src:printers/printer-p1p` / `widget src:browser/preview input:@page`"
+   "doc": "The host renders a nested widget with independent data, refresh and actions. Specify `src:app/name` and `input:` (an object from data or JSON in brackets). Hosts without support display a message. `widget src:printers/printer-p1p` / `widget src:browser/preview input:@page`"
   },
   "Wrap": {
    "jot": "wrap",
@@ -917,7 +917,7 @@
  },
  "behaviors": {
   "announce": {
-   "doc": "screen readers hear its text whenever it changes (polite; `tone:danger` or `urgent:true` is assertive): `text \"{#count} results\" +announce`",
+   "doc": "Screen readers announce text changes in polite mode. Use `tone:danger` or `urgent:true` for assertive mode. `text \"{#count} results\" +announce`",
    "kind": "element",
    "uiSdk": "announce",
    "platforms": {
@@ -936,7 +936,7 @@
    }
   },
   "autoscroll": {
-   "doc": "a drag near a scroller's edge scrolls it: on by default in +sortable/+transfer; +autoscroll adds it to +lasso and sets `edge:` and `speed:`: `list @rows +transfer +autoscroll edge:64`",
+   "doc": "A drag near an edge scrolls the container. This behavior is the default for +sortable and +transfer. Use +autoscroll to add it to +lasso or set `edge:` and `speed:`. `list @rows +transfer +autoscroll edge:64`",
    "kind": "group",
    "uiSdk": "createAutoScroll",
    "platforms": {
@@ -955,7 +955,7 @@
    }
   },
   "avoidkeyboard": {
-   "doc": "a bar at the bottom lifts above the on-screen keyboard while a field has focus (it gets `data-keyboard` then): `row +avoidkeyboard` holding an input and a Send button",
+   "doc": "The bottom bar moves above the on-screen keyboard while a field has focus. Jot sets `data-keyboard` during this time. `row +avoidkeyboard` with an input and a Send button",
    "kind": "element",
    "uiSdk": "bindAvoidKeyboard",
    "platforms": {
@@ -974,7 +974,7 @@
    }
   },
   "collapse": {
-   "doc": "opens and closes with an animated height as its `#id` flips (a button with `toggles:#id` drives it; focus inside returns to that button when it closes); with `+findable` a closed one is searchable: `col #details =off +collapse`",
+   "doc": "Changes to `#id` animate the height as the panel opens or closes. Use a button with `toggles:#id` to control it. On close, focus inside returns to the button. Use `+findable` to search closed panels. `col #details =off +collapse`",
    "kind": "element",
    "uiSdk": "bindPanel",
    "platforms": {
@@ -993,7 +993,7 @@
    }
   },
   "connect": {
-   "doc": "children marked `port` can be wired: drag from one port to another, or focus a port, press Enter, pick a port with the arrows and press Enter (Escape cancels, Delete unplugs); `#id` holds `[{from,to}]`: `row #wires +connect` with `card \"Prompt\" port` children",
+   "doc": "Drag between `port` children to connect them. With the keyboard, focus a port and press Enter. Select another port with the arrow keys. Press Enter to connect. Escape cancels. Delete disconnects. The `#id` stores `[{from,to}]`. `row #wires +connect` with `card \"Prompt\" port` children",
    "kind": "element",
    "uiSdk": "createConnect",
    "platforms": {
@@ -1012,7 +1012,7 @@
    }
   },
   "dismissable": {
-   "doc": "Escape or a press outside sets its `#id` false (it hides while false) and fires its `!action` with the reason; joins the UI SDK layer stack, so a menu opened inside closes first. A `panel` binds its own layer: `card #tip =on +dismissable !dismissed`",
+   "doc": "Escape or an outside press sets `#id` to false and hides the element. The `!action` event includes the reason. The UI SDK layer stack closes nested menus first. A `panel` binds its own layer. `card #tip =on +dismissable !dismissed`",
    "kind": "element",
    "uiSdk": "bindLayer",
    "platforms": {
@@ -1031,7 +1031,7 @@
    }
   },
   "drag": {
-   "doc": "a drag of the element (3px threshold, pointer captured, Escape cancels) fires its `!action` with `{dx,dy}` when it ends, and writes that to `#id`; focused, the arrows send 10px steps (Shift 50): `card \"Drag me\" #delta +drag !dragged`",
+   "doc": "A drag uses pointer capture and a 3px threshold. Escape cancels. At the end of the drag, Jot stores `{dx,dy}` in `#id` and sends it with `!action`. With focus, arrows move 10px per step (Shift 50). `card \"Drag me\" #delta +drag !dragged`",
    "kind": "element",
    "uiSdk": "bindDrag",
    "platforms": {
@@ -1050,7 +1050,7 @@
    }
   },
   "editable": {
-   "doc": "Enter, F2 or double-click edits an item's text in place (the `field:` prop, else the first `^field` it shows); Enter saves, Escape cancels, `!action` gets it: `list @files +editable field:name !rename`",
+   "doc": "Press Enter or F2, or double-click to edit text in place. Jot edits `field:` or the first visible `^field`. Enter saves. Escape cancels. The `!action` event includes the new value. `list @files +editable field:name !rename`",
    "kind": "group",
    "uiSdk": "createInlineEdit",
    "platforms": {
@@ -1069,7 +1069,7 @@
    }
   },
   "findable": {
-   "doc": "while its `#id` is false it's hidden but searchable (hidden=until-found): the browser's find-in-page, or a link to an id inside it, finds the text, opens it and fires `!action`: `col #more =off +findable`",
+   "doc": "A false `#id` hides the content with hidden=until-found. Browser search or a link to a nested id reveals the text and triggers `!action`. `col #more =off +findable`",
    "kind": "element",
    "uiSdk": "bindFindable + hiddenAttrs",
    "platforms": {
@@ -1088,7 +1088,7 @@
    }
   },
   "fling": {
-   "doc": "a card you throw sideways: momentum (velocity × projection) decides whether it flies off left or right or springs back, it rubber-bands past `limit:`, and a fling fires `!action` with the side and sets `#id`; Left/Right arrows fling, Escape springs back; it returns when `#id` is cleared: `card \"Swipe me\" #swiped +fling !swiped`",
+   "doc": "Swipe a card sideways. Momentum (velocity × projection) determines whether the card exits left or right or returns. The card resists movement beyond `limit:`. A fling sets `#id` and sends the side with `!action`. Left/Right trigger a fling. Escape restores the card. Clear `#id` to restore it after a fling. `card \"Swipe me\" #swiped +fling !swiped`",
    "kind": "element",
    "uiSdk": "createVelocityTracker + projectDistance + solveSpring + rubberBand (@ui-sdk/core/gesture)",
    "platforms": {
@@ -1107,7 +1107,7 @@
    }
   },
   "float": {
-   "doc": "floats beside its anchor (the button that `toggles:` its #id, else its previous sibling), flipping and shifting at the viewport edges; `:above :below :left :right` pick the side; hides while its #id is false: `card #tip =off +float :right +dismissable`",
+   "doc": "The element floats beside the button that `toggles:` its #id or beside its previous sibling. It flips or shifts at viewport edges. Set the side with `:above :below :left :right`. A false #id hides it. `card #tip =off +float :right +dismissable`",
    "kind": "element",
    "uiSdk": "position",
    "platforms": {
@@ -1126,7 +1126,7 @@
    }
   },
   "grid": {
-   "doc": "2D arrow keys over items wrapped in rows (`cols:4`, else the measured columns); Home/End row ends, Ctrl+Home/End corners, PageUp/PageDown: `grid @photos +grid +multiselect cols:4`",
+   "doc": "Use arrow keys for 2D navigation across rows. Set `cols:4` or let Jot measure the columns. Home/End move to row ends. Ctrl+Home/End move to corners. PageUp/PageDown move by page. `grid @photos +grid +multiselect cols:4`",
    "kind": "group",
    "uiSdk": "createGridFocus",
    "platforms": {
@@ -1145,7 +1145,7 @@
    }
   },
   "history": {
-   "doc": "ArrowUp/ArrowDown in its input bring back earlier entries, like a terminal; Enter records the entry (and fires `!action`) and clears the field: `input #cmd \"Command\" +history !run`",
+   "doc": "Use ArrowUp/ArrowDown to recall earlier input as in a terminal. Enter records the entry and triggers `!action`. The field then clears. `input #cmd \"Command\" +history !run`",
    "kind": "element",
    "uiSdk": "createInputHistory",
    "platforms": {
@@ -1164,7 +1164,7 @@
    }
   },
   "hold": {
-   "doc": "its `!action` fires only after a long press (pointer, or Space/Enter held; Escape cancels; the button fills over `delay:`); a short press just says \"press and hold\": `button \"Delete project\" tone:danger +hold delay:1200 !delete`",
+   "doc": "Hold the pointer button, Space or Enter to trigger `!action`. The button fills over `delay:`. Escape cancels. A short press displays \"press and hold\". `button \"Delete project\" tone:danger +hold delay:1200 !delete`",
    "kind": "element",
    "uiSdk": "bindHold",
    "platforms": {
@@ -1183,7 +1183,7 @@
    }
   },
   "lasso": {
-   "doc": "drag a rectangle from empty space to select the items it touches (Shift adds, Escape cancels); shares +multiselect's selection: `wrap @photos +multiselect +lasso`",
+   "doc": "Drag from empty space to select items that touch the rectangle. Shift adds items. Escape cancels. The selection matches +multiselect. `wrap @photos +multiselect +lasso`",
    "kind": "group",
    "uiSdk": "createLasso",
    "platforms": {
@@ -1202,7 +1202,7 @@
    }
   },
   "movable": {
-   "doc": "drag it anywhere inside its parent, or focus it and press the arrows (Alt+arrows per the UI SDK; Shift for a big step); its offset binds to `#id` as `{x,y}`; Escape cancels a drag; `step:` snaps: `card \"Note\" #note +movable step:8 !moved`",
+   "doc": "Drag within the parent or focus the element and use arrow keys (Alt+arrows in UI SDK). Shift increases the step. Use `step:` for snap intervals. Escape cancels a drag. The `#id` stores the offset as `{x,y}`. `card \"Note\" #note +movable step:8 !moved`",
    "kind": "element",
    "uiSdk": "createMove",
    "platforms": {
@@ -1221,7 +1221,7 @@
    }
   },
   "multiselect": {
-   "doc": "pick many: Ctrl/Cmd-click or Space toggles, Shift-click and Shift+Arrow select ranges, Ctrl/Cmd+A all, Escape clears; binds a list of values: `list #picked @files +multiselect`",
+   "doc": "Jot stores multiple values as a list. Ctrl/Cmd-click or Space toggles an item. Shift-click and Shift+Arrow select ranges. Ctrl/Cmd+A selects all. Escape clears the selection. `list #picked @files +multiselect`",
    "kind": "group",
    "uiSdk": "createSelection (multiple)",
    "platforms": {
@@ -1240,7 +1240,7 @@
    }
   },
   "pad": {
-   "doc": "a 2D pad: press or drag to pick a point, or focus its thumb and use the arrows (Shift, PageUp/PageDown, Home/End); `#id` holds `{x,y}` from 0 to 1 (y grows upward); its `!action` fires when a gesture settles: `col #mix +pad label:\"Mix\" h:[180px] !mixed`",
+   "doc": "Press or drag to select a point on a 2D pad. Focus the thumb to use arrows, Shift, PageUp/PageDown or Home/End. The `#id` stores `{x,y}` from 0 to 1. The y value increases upward. The gesture triggers `!action` when it ends. `col #mix +pad label:\"Mix\" h:[180px] !mixed`",
    "kind": "element",
    "uiSdk": "createArea",
    "platforms": {
@@ -1259,7 +1259,7 @@
    }
   },
   "pan": {
-   "doc": "pans and zooms its content: drag empty space, scroll, pinch or Ctrl/Cmd+scroll; focus it and press + − 0 (and arrows); Space+drag pans from anywhere; `#id` holds `{x,y,zoom}`: `card \"Floor plan\" #view +pan h:[260px]`",
+   "doc": "Drag empty space, scroll, pinch or use Ctrl/Cmd+scroll to pan or zoom. With focus, use + − 0 or arrow keys. Space+drag pans from any point. The `#id` stores `{x,y,zoom}`. `card \"Floor plan\" #view +pan h:[260px]`",
    "kind": "element",
    "uiSdk": "createViewport",
    "platforms": {
@@ -1278,7 +1278,7 @@
    }
   },
   "persist": {
-   "doc": "its `#id` (or `@collection`, or every #id inside it when it has none) is kept in localStorage and comes back after a reload, in every tab; `persist:\"name\"` picks the storage key: `switch #dark \"Dark mode\" +persist`",
+   "doc": "Jot saves `#id` or `@collection` in localStorage. Without either, it saves every child #id. All tabs restore the values on reload. Use `persist:\"name\"` to set the storage key. `switch #dark \"Dark mode\" +persist`",
    "kind": "element",
    "uiSdk": "createLocalStorage",
    "platforms": {
@@ -1297,7 +1297,7 @@
    }
   },
   "preview": {
-   "doc": "its options preview before they're chosen: hover or arrow to an option and `#id` shows it, click/Enter/Space keeps it (firing `!action`), Escape or leaving puts it back; a press can slide across options: `row #font +preview Inter | Georgia | Menlo !font`",
+   "doc": "Hover or use arrows to preview an option in `#id`. You can slide across options during a press. Click, Enter or Space saves the value and triggers `!action`. Escape or pointer exit restores the original value. `row #font +preview Inter | Georgia | Menlo !font`",
    "kind": "element",
    "uiSdk": "createPreview",
    "platforms": {
@@ -1316,7 +1316,7 @@
    }
   },
   "recover": {
-   "doc": "when the focused item is removed, focus moves to its neighbor (on in every group; `recover:false` turns it off): `list @todos +recover`",
+   "doc": "If you remove the focused item, focus moves to an adjacent item. Set `recover:false` to disable this default for a group. `list @todos +recover`",
    "kind": "group",
    "uiSdk": "createFocusRecovery",
    "platforms": {
@@ -1335,7 +1335,7 @@
    }
   },
   "repeat": {
-   "doc": "steps once on press and keeps stepping while held (pointer or Space/Enter), each step doing its `inc:`/`dec:`/`set:` and firing its `!action`: `button icon:plus label:\"More\" inc:#qty +repeat`",
+   "doc": "Press once for one step. Hold the pointer button, Space or Enter to repeat. Each step applies `inc:`/`dec:`/`set:` and triggers `!action`. `button icon:plus label:\"More\" inc:#qty +repeat`",
    "kind": "element",
    "uiSdk": "bindRepeat",
    "platforms": {
@@ -1354,7 +1354,7 @@
    }
   },
   "resizable": {
-   "doc": "pull its right edge, bottom edge or corner (focusable handles; arrows resize, Shift for big steps, Escape cancels a drag); its size binds to `#id` as `{width,height}`: `card \"Notes\" #size +resizable !resized`",
+   "doc": "Drag the right edge, bottom edge or corner. Focus a handle to resize with arrow keys. Shift increases the step. Escape cancels a drag. The `#id` stores `{width,height}`. `card \"Notes\" #size +resizable !resized`",
    "kind": "element",
    "uiSdk": "createResize",
    "platforms": {
@@ -1373,7 +1373,7 @@
    }
   },
   "roving": {
-   "doc": "one Tab stop; arrows, Home and End move focus between items (on by default in a group; `loop:false` stops at the ends): `list @rows +roving`",
+   "doc": "A group has one Tab stop by default. Use arrows, Home or End to move focus. Set `loop:false` to stop at the ends. `list @rows +roving`",
    "kind": "group",
    "uiSdk": "createRovingFocus",
    "platforms": {
@@ -1392,7 +1392,7 @@
    }
   },
   "select": {
-   "doc": "pick one item: click, Space or Enter selects; the value binds to `#id` (else `#<collection>_selected`), `:selected` styles it, `!action` gets it: `list #plan @plans +select !pick`",
+   "doc": "Click, Space or Enter selects one item. Jot stores the value in `#id` or `#<collection>_selected`. Use `:selected` to style the selection. The `!action` event includes the value. `list #plan @plans +select !pick`",
    "kind": "group",
    "uiSdk": "createSelection",
    "platforms": {
@@ -1411,7 +1411,7 @@
    }
   },
   "shortcut": {
-   "doc": "a page-wide keyboard shortcut that presses the element; `key:` takes `mod` (Cmd on Apple, Ctrl elsewhere) `shift alt`; it shows the keys (⌘K / Ctrl+K) and sets aria-keyshortcuts: `button \"Search\" +shortcut key:\"mod+k\" !search`",
+   "doc": "A page-wide shortcut activates the element. The `key:` prop accepts `mod` (Cmd on Apple, Ctrl elsewhere) and `shift alt`. Jot displays the keys (⌘K / Ctrl+K) and sets aria-keyshortcuts. `button \"Search\" +shortcut key:\"mod+k\" !search`",
    "kind": "element",
    "uiSdk": "registerShortcut (@ui-sdk/core/shortcuts), formatShortcut, ariaKeyshortcuts",
    "platforms": {
@@ -1430,7 +1430,7 @@
    }
   },
   "sortable": {
-   "doc": "drag to reorder (scrolls at the edges); Space picks up, arrows move, Space drops, Escape cancels; Alt+Arrow moves one place: `list @tasks +sortable !reorder`",
+   "doc": "Drag to reorder items. The list scrolls at the edges. Press Space to select an item, arrow keys to move it and Space to drop it. Escape cancels. Alt+Arrow moves one position. `list @tasks +sortable !reorder`",
    "kind": "group",
    "uiSdk": "createReorder (its createAutoScroll is on)",
    "platforms": {
@@ -1449,7 +1449,7 @@
    }
   },
   "spans": {
-   "doc": "ranges on tracks, like a schedule: drag empty track to draw, drag a span to move it, pull its ends to resize; focused span: arrows move, Shift+arrows resize, Up/Down change track, Delete removes; tracks are its options, spans its `@collection` (or `#id`) of `{id,track,start,end,title,tone}`; `readonly` only shows them, `mark:#v` draws a line across the tracks at v: `card \"Rooms\" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h`",
+   "doc": "Options define tracks. The `@collection` or `#id` stores spans as `{id,track,start,end,title,tone}`. Drag an empty track to add a span. Drag a span to move it or an end to resize it. With focus, arrows move the span and Shift+arrows resize it. Up/Down change tracks. Delete removes the span. Use `readonly` for display only. Use `mark:#v` for a line across all tracks at v. `card \"Rooms\" @bookings +spans Atlas | Birch min:9 max:17 step:0.5 unit:h`",
    "kind": "element",
    "uiSdk": "createSpans",
    "platforms": {
@@ -1468,7 +1468,7 @@
    }
   },
   "spatial": {
-   "doc": "arrows move to the visually nearest item in that direction, for free layouts (wraps, masonry, boards): `wrap @tiles +spatial`",
+   "doc": "Arrow keys move to the nearest visible item in that direction. Use this for free layouts (wraps, masonry or boards). `wrap @tiles +spatial`",
    "kind": "group",
    "uiSdk": "spatialMove, nearestInDirection",
    "platforms": {
@@ -1487,7 +1487,7 @@
    }
   },
   "stick": {
-   "doc": "a log that follows new rows unless the reader scrolled up, with a jump-to-latest button: `list @messages +stick h:[320px]`",
+   "doc": "The log scrolls to new rows unless you scroll up. A button returns to the latest row. `list @messages +stick h:[320px]`",
    "kind": "group",
    "uiSdk": "createStickToBottom",
    "platforms": {
@@ -1506,7 +1506,7 @@
    }
   },
   "swipe": {
-   "doc": "swipe a row aside to reveal its actions (item children `row > actions`, or `button \"…\" swipe`); a full swipe runs the first; Left/Right on a row opens them, Escape closes: `list @mail +swipe`",
+   "doc": "Swipe a row to show actions (`row > actions` children or `button \"…\" swipe`). A full swipe runs the first action. Left/Right show actions. Escape hides them. `list @mail +swipe`",
    "kind": "group",
    "uiSdk": "createSwipeActions",
    "platforms": {
@@ -1525,7 +1525,7 @@
    }
   },
   "transfer": {
-   "doc": "drag or carry items between lists that share `group:name` (a kanban); Space picks up, arrows place, Left/Right change list, Alt+Arrow moves at once; both collections update and it's announced: `list @todo +transfer group:board !move`",
+   "doc": "Drag items between lists with the same `group:name`, as on a kanban board. Space selects an item. Arrow keys position it. Left/Right change lists. Alt+Arrow moves it immediately. Jot updates both collections and announces the move. `list @todo +transfer group:board !move`",
    "kind": "group",
    "uiSdk": "createTransfer",
    "platforms": {
@@ -1544,7 +1544,7 @@
    }
   },
   "trap": {
-   "doc": "a focus trap for a custom modal region: while it shows (its `#id` isn't false) focus moves in, Tab and Shift+Tab cycle inside, focus can't leave, and it returns to where it was when the region hides: `card #sheet =on +trap +dismissable`",
+   "doc": "A custom modal takes focus when its `#id` is not false. Tab and Shift+Tab cycle inside the region. Focus cannot leave until the modal closes. Jot then restores the previous focus. `card #sheet =on +trap +dismissable`",
    "kind": "element",
    "uiSdk": "keepFocus",
    "platforms": {
@@ -1563,7 +1563,7 @@
    }
   },
   "typeahead": {
-   "doc": "type letters to jump to an item by its label: `list @people +typeahead`",
+   "doc": "Type letters to find an item by label. `list @people +typeahead`",
    "kind": "group",
    "uiSdk": "createTypeahead, labelOf",
    "platforms": {
@@ -1582,7 +1582,7 @@
    }
   },
   "undo": {
-   "doc": "Cmd/Ctrl+Z undoes and Shift+Cmd/Ctrl+Z (or Ctrl+Y) redoes the state changes made inside it (every #id and @collection of its children; a slider drag is one step); fires `!action` with `undo`/`redo`: `card \"Editor\" +undo`",
+   "doc": "Cmd/Ctrl+Z reverses changes to child state (every #id and @collection). One slider drag counts as one step. Shift+Cmd/Ctrl+Z or Ctrl+Y reapplies the change. The `!action` event includes `undo` or `redo`. `card \"Editor\" +undo`",
    "kind": "element",
    "uiSdk": "createUndoStack + matchesShortcut",
    "platforms": {
@@ -1601,7 +1601,7 @@
    }
   },
   "virtual": {
-   "doc": "render only the visible rows of a big `@collection` in a fixed-height list (10,000 rows stay fast); Home/End/PageUp/PageDown reach unrendered rows: `list @log +virtual h:[400px]`",
+   "doc": "The fixed-height list renders only visible rows of an `@collection` to keep 10,000 rows responsive. Use Home/End/PageUp/PageDown to reach other rows. `list @log +virtual h:[400px]`",
    "kind": "group",
    "uiSdk": "createVirtualizer",
    "platforms": {
@@ -1620,7 +1620,7 @@
    }
   },
   "wheel": {
-   "doc": "an iOS-style wheel picker: scroll, drag or arrow keys; the centered item is the value `#id`: `list #hour @hours +wheel`",
+   "doc": "Scroll, drag or use arrow keys on the iOS-style wheel. The center item sets `#id`. `list #hour @hours +wheel`",
    "kind": "group",
    "uiSdk": "bindScrollPicker (+ createSelection)",
    "platforms": {

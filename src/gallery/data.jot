@@ -1,6 +1,6 @@
 // The data family: a data grid, semantic charts (Vega-Lite without a fence), media and small display pieces.
 
-// --- table: a data grid; arrows move, Shift+arrows or a drag select cells, ⌘C copies TSV, Enter on a header sorts, Space selects a row
+// --- table: Use arrows to move. Shift+arrows or drag selects cells. ⌘C copies TSV. Enter on a header sorts. Space selects a row.
 data @people
   ```json
   [{"id":"u1","name":"Ana Ortiz","role":"Design","status":"Active","tone":"positive","seats":12,"spend":4820.5,"done":true},{"id":"u2","name":"Ben Okafor","role":"Engineering","status":"Invited","tone":"info","seats":4,"spend":960,"done":false},{"id":"u3","name":"Chloé Martin","role":"Sales","status":"Active","tone":"positive","seats":30,"spend":12480,"done":true},{"id":"u4","name":"Dev Patel","role":"Engineering","status":"Paused","tone":"warning","seats":8,"spend":2210.75,"done":false},{"id":"u5","name":"Emi Sato","role":"Support","status":"Active","tone":"positive","seats":16,"spend":3904,"done":true},{"id":"u6","name":"Farid Haddad","role":"Finance","status":"Removed","tone":"danger","seats":0,"spend":0,"done":false},{"id":"u7","name":"Grace Liu","role":"Design","status":"Active","tone":"positive","seats":6,"spend":1430.2,"done":true},{"id":"u8","name":"Hugo Weber","role":"Sales","status":"Invited","tone":"info","seats":2,"spend":310,"done":false}]
@@ -18,7 +18,7 @@ card "Team" w:[760px]
     column "Onboarded" w:[104px] align:center
       checkbox ^done
 
-// --- column: a column's own children are its cell template; with none, `table @rows` makes a column per field
+// --- column: A column’s children define its cell template. Without columns, `table @rows` creates one per field.
 data @files
   ```json
   [{"id":"f1","file":"report.pdf","kind":"PDF","size":2.4},{"id":"f2","file":"q3-plan.key","kind":"Keynote","size":18.2},{"id":"f3","file":"photo.heic","kind":"Image","size":3.1}]
@@ -26,7 +26,7 @@ data @files
 card "Files" w:[520px]
   table @files sort:-size
 
-// --- bars: grouped bars by region (add `stack` to stack them, `horizontal` to turn them)
+// --- bars: Bars show groups by region. Add `stack` to stack the bars or `horizontal` to change their orientation.
 data @sales
   ```json
   [{"month":"Jan","region":"North","sales":120},{"month":"Jan","region":"South","sales":80},{"month":"Feb","region":"North","sales":132},{"month":"Feb","region":"South","sales":95},{"month":"Mar","region":"North","sales":101},{"month":"Mar","region":"South","sales":110},{"month":"Apr","region":"North","sales":154},{"month":"Apr","region":"South","sales":120},{"month":"May","region":"North","sales":170},{"month":"May","region":"South","sales":128},{"month":"Jun","region":"North","sales":188},{"month":"Jun","region":"South","sales":141}]
@@ -34,7 +34,7 @@ data @sales
 card "Revenue by month" w:[560px]
   bars @sales x:month y:sales color:region h:[240px]
 
-// --- lines: one line per traffic source over dates
+// --- lines: Each line shows one traffic source over time.
 data @visits
   ```json
   [{"day":"2025-03-01","source":"Search","visits":420},{"day":"2025-03-01","source":"Direct","visits":241},{"day":"2025-03-01","source":"Social","visits":107},{"day":"2025-03-02","source":"Search","visits":409},{"day":"2025-03-02","source":"Direct","visits":241},{"day":"2025-03-02","source":"Social","visits":142},{"day":"2025-03-03","source":"Search","visits":421},{"day":"2025-03-03","source":"Direct","visits":294},{"day":"2025-03-03","source":"Social","visits":133},{"day":"2025-03-04","source":"Search","visits":447},{"day":"2025-03-04","source":"Direct","visits":293},{"day":"2025-03-04","source":"Social","visits":152},{"day":"2025-03-05","source":"Search","visits":476},{"day":"2025-03-05","source":"Direct","visits":288},{"day":"2025-03-05","source":"Social","visits":164},{"day":"2025-03-06","source":"Search","visits":489},{"day":"2025-03-06","source":"Direct","visits":311},{"day":"2025-03-06","source":"Social","visits":196},{"day":"2025-03-07","source":"Search","visits":476},{"day":"2025-03-07","source":"Direct","visits":312},{"day":"2025-03-07","source":"Social","visits":197},{"day":"2025-03-08","source":"Search","visits":466},{"day":"2025-03-08","source":"Direct","visits":316},{"day":"2025-03-08","source":"Social","visits":194},{"day":"2025-03-09","source":"Search","visits":459},{"day":"2025-03-09","source":"Direct","visits":340},{"day":"2025-03-09","source":"Social","visits":197},{"day":"2025-03-10","source":"Search","visits":451},{"day":"2025-03-10","source":"Direct","visits":311},{"day":"2025-03-10","source":"Social","visits":205},{"day":"2025-03-11","source":"Search","visits":471},{"day":"2025-03-11","source":"Direct","visits":310},{"day":"2025-03-11","source":"Social","visits":207},{"day":"2025-03-12","source":"Search","visits":433},{"day":"2025-03-12","source":"Direct","visits":296},{"day":"2025-03-12","source":"Social","visits":173},{"day":"2025-03-13","source":"Search","visits":452},{"day":"2025-03-13","source":"Direct","visits":298},{"day":"2025-03-13","source":"Social","visits":157},{"day":"2025-03-14","source":"Search","visits":437},{"day":"2025-03-14","source":"Direct","visits":249},{"day":"2025-03-14","source":"Social","visits":132},{"day":"2025-03-15","source":"Search","visits":440},{"day":"2025-03-15","source":"Direct","visits":244},{"day":"2025-03-15","source":"Social","visits":116},{"day":"2025-03-16","source":"Search","visits":380},{"day":"2025-03-16","source":"Direct","visits":231},{"day":"2025-03-16","source":"Social","visits":112},{"day":"2025-03-17","source":"Search","visits":364},{"day":"2025-03-17","source":"Direct","visits":251},{"day":"2025-03-17","source":"Social","visits":93},{"day":"2025-03-18","source":"Search","visits":367},{"day":"2025-03-18","source":"Direct","visits":238},{"day":"2025-03-18","source":"Social","visits":78},{"day":"2025-03-19","source":"Search","visits":369},{"day":"2025-03-19","source":"Direct","visits":225},{"day":"2025-03-19","source":"Social","visits":78},{"day":"2025-03-20","source":"Search","visits":361},{"day":"2025-03-20","source":"Direct","visits":185},{"day":"2025-03-20","source":"Social","visits":90},{"day":"2025-03-21","source":"Search","visits":367},{"day":"2025-03-21","source":"Direct","visits":211},{"day":"2025-03-21","source":"Social","visits":86},{"day":"2025-03-22","source":"Search","visits":380},{"day":"2025-03-22","source":"Direct","visits":196},{"day":"2025-03-22","source":"Social","visits":61},{"day":"2025-03-23","source":"Search","visits":359},{"day":"2025-03-23","source":"Direct","visits":185},{"day":"2025-03-23","source":"Social","visits":106},{"day":"2025-03-24","source":"Search","visits":362},{"day":"2025-03-24","source":"Direct","visits":218},{"day":"2025-03-24","source":"Social","visits":75},{"day":"2025-03-25","source":"Search","visits":379},{"day":"2025-03-25","source":"Direct","visits":203},{"day":"2025-03-25","source":"Social","visits":122},{"day":"2025-03-26","source":"Search","visits":381},{"day":"2025-03-26","source":"Direct","visits":232},{"day":"2025-03-26","source":"Social","visits":101},{"day":"2025-03-27","source":"Search","visits":429},{"day":"2025-03-27","source":"Direct","visits":245},{"day":"2025-03-27","source":"Social","visits":115},{"day":"2025-03-28","source":"Search","visits":421},{"day":"2025-03-28","source":"Direct","visits":252},{"day":"2025-03-28","source":"Social","visits":154},{"day":"2025-03-29","source":"Search","visits":420},{"day":"2025-03-29","source":"Direct","visits":281},{"day":"2025-03-29","source":"Social","visits":175},{"day":"2025-03-30","source":"Search","visits":458},{"day":"2025-03-30","source":"Direct","visits":289},{"day":"2025-03-30","source":"Social","visits":191}]
@@ -42,7 +42,7 @@ data @visits
 card "Visits" w:[560px]
   lines @visits x:day y:visits color:source h:[240px]
 
-// --- area: stacked areas per plan
+// --- area: Each area in the stack represents a plan.
 data @usage
   ```json
   [{"week":"2025-01-01","plan":"Free","gb":12},{"week":"2025-01-01","plan":"Pro","gb":30},{"week":"2025-01-01","plan":"Team","gb":8},{"week":"2025-01-08","plan":"Free","gb":14},{"week":"2025-01-08","plan":"Pro","gb":32},{"week":"2025-01-08","plan":"Team","gb":9},{"week":"2025-01-15","plan":"Free","gb":13},{"week":"2025-01-15","plan":"Pro","gb":35},{"week":"2025-01-15","plan":"Team","gb":11},{"week":"2025-01-22","plan":"Free","gb":17},{"week":"2025-01-22","plan":"Pro","gb":38},{"week":"2025-01-22","plan":"Team","gb":12},{"week":"2025-02-01","plan":"Free","gb":19},{"week":"2025-02-01","plan":"Pro","gb":37},{"week":"2025-02-01","plan":"Team","gb":15},{"week":"2025-02-08","plan":"Free","gb":22},{"week":"2025-02-08","plan":"Pro","gb":41},{"week":"2025-02-08","plan":"Team","gb":18},{"week":"2025-02-15","plan":"Free","gb":24},{"week":"2025-02-15","plan":"Pro","gb":45},{"week":"2025-02-15","plan":"Team","gb":20},{"week":"2025-02-22","plan":"Free","gb":27},{"week":"2025-02-22","plan":"Pro","gb":47},{"week":"2025-02-22","plan":"Team","gb":24}]
@@ -50,7 +50,7 @@ data @usage
 card "Storage by plan (GB)" w:[560px]
   area @usage x:week y:gb color:plan stack h:[220px]
 
-// --- scatter: horsepower against economy, colored by origin, sized by weight
+// --- scatter: Compare horsepower with fuel economy. Color indicates origin. Size indicates weight.
 data @cars
   ```json
   [{"origin":"USA","hp":175,"mpg":20.2,"weight":3613},{"origin":"USA","hp":164,"mpg":19.3,"weight":3709},{"origin":"USA","hp":157,"mpg":21.5,"weight":3371},{"origin":"USA","hp":197,"mpg":15.5,"weight":4056},{"origin":"USA","hp":162,"mpg":21.1,"weight":3901},{"origin":"USA","hp":152,"mpg":23.9,"weight":3662},{"origin":"USA","hp":131,"mpg":21.0,"weight":2677},{"origin":"USA","hp":161,"mpg":22.7,"weight":4057},{"origin":"USA","hp":118,"mpg":23.8,"weight":3802},{"origin":"USA","hp":124,"mpg":18.3,"weight":3574},{"origin":"USA","hp":177,"mpg":17.6,"weight":3909},{"origin":"USA","hp":109,"mpg":21.6,"weight":3292},{"origin":"USA","hp":144,"mpg":21.2,"weight":3705},{"origin":"USA","hp":158,"mpg":19.3,"weight":3293},{"origin":"USA","hp":156,"mpg":20.4,"weight":4038},{"origin":"USA","hp":99,"mpg":23.1,"weight":3314},{"origin":"USA","hp":151,"mpg":22.0,"weight":3373},{"origin":"USA","hp":154,"mpg":17.8,"weight":3704},{"origin":"USA","hp":228,"mpg":12.2,"weight":3313},{"origin":"USA","hp":143,"mpg":22.7,"weight":3526},{"origin":"USA","hp":149,"mpg":20.2,"weight":3266},{"origin":"USA","hp":173,"mpg":16.5,"weight":3595},{"origin":"Europe","hp":102,"mpg":27.2,"weight":2984},{"origin":"Europe","hp":117,"mpg":25.5,"weight":3068},{"origin":"Europe","hp":130,"mpg":25.3,"weight":3057},{"origin":"Europe","hp":144,"mpg":19.8,"weight":2878},{"origin":"Europe","hp":78,"mpg":25.8,"weight":3288},{"origin":"Europe","hp":84,"mpg":25.4,"weight":4026},{"origin":"Europe","hp":133,"mpg":28.0,"weight":2925},{"origin":"Europe","hp":97,"mpg":30.3,"weight":2274},{"origin":"Europe","hp":70,"mpg":26.9,"weight":3083},{"origin":"Europe","hp":89,"mpg":25.4,"weight":2929},{"origin":"Europe","hp":132,"mpg":21.0,"weight":3244},{"origin":"Europe","hp":69,"mpg":32.8,"weight":2621},{"origin":"Europe","hp":97,"mpg":25.9,"weight":3209},{"origin":"Europe","hp":108,"mpg":26.0,"weight":3144},{"origin":"Europe","hp":124,"mpg":22.7,"weight":2610},{"origin":"Europe","hp":74,"mpg":28.3,"weight":2579},{"origin":"Europe","hp":158,"mpg":22.9,"weight":2994},{"origin":"Europe","hp":69,"mpg":26.3,"weight":2871},{"origin":"Europe","hp":149,"mpg":25.1,"weight":2997},{"origin":"Europe","hp":116,"mpg":25.7,"weight":3643},{"origin":"Europe","hp":118,"mpg":29.9,"weight":3461},{"origin":"Europe","hp":99,"mpg":25.4,"weight":3307},{"origin":"Japan","hp":74,"mpg":27.8,"weight":2574},{"origin":"Japan","hp":66,"mpg":33.6,"weight":3105},{"origin":"Japan","hp":93,"mpg":34.3,"weight":2826},{"origin":"Japan","hp":131,"mpg":28.0,"weight":3011},{"origin":"Japan","hp":89,"mpg":34.2,"weight":2786},{"origin":"Japan","hp":52,"mpg":32.7,"weight":3466},{"origin":"Japan","hp":62,"mpg":33.3,"weight":3622},{"origin":"Japan","hp":138,"mpg":28.7,"weight":4050},{"origin":"Japan","hp":100,"mpg":29.4,"weight":2283},{"origin":"Japan","hp":109,"mpg":31.6,"weight":2913},{"origin":"Japan","hp":92,"mpg":31.9,"weight":3259},{"origin":"Japan","hp":88,"mpg":29.4,"weight":2891},{"origin":"Japan","hp":46,"mpg":33.0,"weight":3498},{"origin":"Japan","hp":136,"mpg":21.5,"weight":2954},{"origin":"Japan","hp":88,"mpg":28.8,"weight":3369},{"origin":"Japan","hp":74,"mpg":31.9,"weight":3005},{"origin":"Japan","hp":62,"mpg":32.8,"weight":2929},{"origin":"Japan","hp":110,"mpg":27.6,"weight":3289},{"origin":"Japan","hp":95,"mpg":29.9,"weight":3003},{"origin":"Japan","hp":46,"mpg":38.1,"weight":3625},{"origin":"Japan","hp":80,"mpg":26.0,"weight":2904},{"origin":"Japan","hp":123,"mpg":20.6,"weight":3913}]
@@ -58,7 +58,7 @@ data @cars
 card "Cars" w:[560px]
   scatter @cars x:hp y:mpg color:origin size:weight h:[260px]
 
-// --- donut: share of a whole
+// --- donut: Each segment shows a share of the total.
 data @share
   ```json
   [{"browser":"Chrome","value":64.7},{"browser":"Safari","value":18.6},{"browser":"Edge","value":5.3},{"browser":"Firefox","value":2.8},{"browser":"Other","value":8.6}]
@@ -66,7 +66,7 @@ data @share
 card "Browser share" w:[420px]
   donut @share theta:value color:browser h:[200px]
 
-// --- histogram: how order totals spread
+// --- histogram: The histogram shows the distribution of order totals.
 data @orders
   ```json
   [{"total":62.05},{"total":97.73},{"total":87.07},{"total":57.54},{"total":124.4},{"total":38.77},{"total":84.12},{"total":58.15},{"total":66.91},{"total":79.51},{"total":68.89},{"total":78.05},{"total":30.4},{"total":30.79},{"total":77.53},{"total":42.81},{"total":41.41},{"total":31.66},{"total":91.86},{"total":80.42},{"total":96.41},{"total":43.37},{"total":64.02},{"total":38.91},{"total":80.85},{"total":98.97},{"total":44.42},{"total":98.33},{"total":85.74},{"total":60.09},{"total":20.62},{"total":94.95},{"total":61.88},{"total":50.74},{"total":72.79},{"total":73.02},{"total":96.96},{"total":41.56},{"total":89.0},{"total":96.72},{"total":95.95},{"total":60.03},{"total":47.63},{"total":86.41},{"total":66.53},{"total":66.73},{"total":95.33},{"total":58.2},{"total":13.47},{"total":55.48},{"total":23.21},{"total":82.01},{"total":70.97},{"total":50.55},{"total":63.79},{"total":82.32},{"total":65.74},{"total":93.18},{"total":62.65},{"total":86.89},{"total":96.81},{"total":99.42},{"total":49.22},{"total":83.36},{"total":22.73},{"total":40.17},{"total":20.82},{"total":87.52},{"total":36.9},{"total":63.72},{"total":59.77},{"total":63.37},{"total":50.99},{"total":69.14},{"total":103.41},{"total":64.97},{"total":75.68},{"total":86.01},{"total":59.65},{"total":36.29},{"total":51.78},{"total":87.62},{"total":27.78},{"total":50.85},{"total":86.16},{"total":81.44},{"total":64.17},{"total":81.72},{"total":67.65},{"total":38.06},{"total":29.59},{"total":49.94},{"total":84.3},{"total":51.56},{"total":44.15},{"total":47.04},{"total":30.3},{"total":61.42},{"total":38.05},{"total":72.01},{"total":12.08},{"total":71.21},{"total":49.88},{"total":21.27},{"total":79.94},{"total":57.94},{"total":14.94},{"total":44.75},{"total":70.4},{"total":53.91},{"total":81.16},{"total":80.45},{"total":78.66},{"total":71.19},{"total":93.34},{"total":78.52},{"total":73.93},{"total":18.15},{"total":83.72},{"total":92.81}]
@@ -74,7 +74,7 @@ data @orders
 card "Order totals" w:[520px]
   histogram @orders x:total bins:16 tone:info h:[200px]
 
-// --- sparkline: a tiny trend beside a number
+// --- sparkline: A small chart shows the trend beside the number.
 data @trend
   ```json
   [{"v":40.4},{"v":42.0},{"v":44.6},{"v":45.9},{"v":46.4},{"v":47.4},{"v":50.4},{"v":47.7},{"v":49.3},{"v":45.2},{"v":43.9},{"v":43.6},{"v":41.4},{"v":41.7},{"v":44.2},{"v":44.8},{"v":46.0},{"v":47.3},{"v":50.8},{"v":53.5},{"v":54.4},{"v":57.4},{"v":56.6},{"v":60.6},{"v":60.1},{"v":61.3},{"v":60.3},{"v":57.8},{"v":55.5},{"v":57.7}]
@@ -84,7 +84,7 @@ card w:[360px]
     stat "MRR" "$48.2k" delta:6.1 grow
     sparkline @trend y:v area tone:positive w:[150px] h:[44px]
 
-// --- heatmap: a calendar of daily counts
+// --- heatmap: The calendar shows a count for each day.
 data @days
   ```json
   [{"date":"2025-01-05","count":2},{"date":"2025-01-06","count":7},{"date":"2025-01-07","count":5},{"date":"2025-01-08","count":5},{"date":"2025-01-09","count":4},{"date":"2025-01-10","count":6},{"date":"2025-01-11","count":6},{"date":"2025-01-12","count":5},{"date":"2025-01-13","count":9},{"date":"2025-01-14","count":7},{"date":"2025-01-15","count":8},{"date":"2025-01-16","count":8},{"date":"2025-01-17","count":3},{"date":"2025-01-18","count":6},{"date":"2025-01-19","count":6},{"date":"2025-01-20","count":9},{"date":"2025-01-21","count":3},{"date":"2025-01-22","count":3},{"date":"2025-01-23","count":6},{"date":"2025-01-24","count":7},{"date":"2025-01-25","count":6},{"date":"2025-01-26","count":5},{"date":"2025-01-27","count":9},{"date":"2025-01-28","count":7},{"date":"2025-01-29","count":9},{"date":"2025-01-30","count":9},{"date":"2025-01-31","count":7},{"date":"2025-02-01","count":10},{"date":"2025-02-02","count":7},{"date":"2025-02-03","count":11},{"date":"2025-02-04","count":7},{"date":"2025-02-05","count":7},{"date":"2025-02-06","count":8},{"date":"2025-02-07","count":8},{"date":"2025-02-08","count":7},{"date":"2025-02-09","count":6},{"date":"2025-02-10","count":7},{"date":"2025-02-11","count":6},{"date":"2025-02-12","count":7},{"date":"2025-02-13","count":11},{"date":"2025-02-14","count":6},{"date":"2025-02-15","count":6},{"date":"2025-02-16","count":6},{"date":"2025-02-17","count":4},{"date":"2025-02-18","count":8},{"date":"2025-02-19","count":11},{"date":"2025-02-20","count":3},{"date":"2025-02-21","count":7},{"date":"2025-02-22","count":4},{"date":"2025-02-23","count":2},{"date":"2025-02-24","count":9},{"date":"2025-02-25","count":7},{"date":"2025-02-26","count":3},{"date":"2025-02-27","count":9},{"date":"2025-02-28","count":8},{"date":"2025-03-01","count":6},{"date":"2025-03-02","count":7},{"date":"2025-03-03","count":7},{"date":"2025-03-04","count":7},{"date":"2025-03-05","count":3},{"date":"2025-03-06","count":7},{"date":"2025-03-07","count":4},{"date":"2025-03-08","count":1},{"date":"2025-03-09","count":0},{"date":"2025-03-10","count":3},{"date":"2025-03-11","count":4},{"date":"2025-03-12","count":8},{"date":"2025-03-13","count":0},{"date":"2025-03-14","count":1},{"date":"2025-03-15","count":2},{"date":"2025-03-16","count":5},{"date":"2025-03-17","count":6},{"date":"2025-03-18","count":0},{"date":"2025-03-19","count":0},{"date":"2025-03-20","count":5},{"date":"2025-03-21","count":2},{"date":"2025-03-22","count":0},{"date":"2025-03-23","count":3},{"date":"2025-03-24","count":6},{"date":"2025-03-25","count":4},{"date":"2025-03-26","count":4},{"date":"2025-03-27","count":4},{"date":"2025-03-28","count":7},{"date":"2025-03-29","count":2},{"date":"2025-03-30","count":1},{"date":"2025-03-31","count":4},{"date":"2025-04-01","count":0},{"date":"2025-04-02","count":6},{"date":"2025-04-03","count":5},{"date":"2025-04-04","count":4},{"date":"2025-04-05","count":0},{"date":"2025-04-06","count":0},{"date":"2025-04-07","count":5},{"date":"2025-04-08","count":0},{"date":"2025-04-09","count":2},{"date":"2025-04-10","count":5},{"date":"2025-04-11","count":0},{"date":"2025-04-12","count":4},{"date":"2025-04-13","count":1},{"date":"2025-04-14","count":2},{"date":"2025-04-15","count":3},{"date":"2025-04-16","count":4},{"date":"2025-04-17","count":3},{"date":"2025-04-18","count":6},{"date":"2025-04-19","count":0},{"date":"2025-04-20","count":0},{"date":"2025-04-21","count":6},{"date":"2025-04-22","count":3},{"date":"2025-04-23","count":1},{"date":"2025-04-24","count":6},{"date":"2025-04-25","count":7},{"date":"2025-04-26","count":0},{"date":"2025-04-27","count":0},{"date":"2025-04-28","count":3},{"date":"2025-04-29","count":3},{"date":"2025-04-30","count":3},{"date":"2025-05-01","count":8},{"date":"2025-05-02","count":2},{"date":"2025-05-03","count":5},{"date":"2025-05-04","count":0},{"date":"2025-05-05","count":3},{"date":"2025-05-06","count":6},{"date":"2025-05-07","count":8},{"date":"2025-05-08","count":7},{"date":"2025-05-09","count":6},{"date":"2025-05-10","count":3},{"date":"2025-05-11","count":3},{"date":"2025-05-12","count":7},{"date":"2025-05-13","count":5},{"date":"2025-05-14","count":7},{"date":"2025-05-15","count":8},{"date":"2025-05-16","count":6},{"date":"2025-05-17","count":5},{"date":"2025-05-18","count":5},{"date":"2025-05-19","count":12},{"date":"2025-05-20","count":8},{"date":"2025-05-21","count":6},{"date":"2025-05-22","count":6},{"date":"2025-05-23","count":7},{"date":"2025-05-24","count":7},{"date":"2025-05-25","count":4},{"date":"2025-05-26","count":9},{"date":"2025-05-27","count":12},{"date":"2025-05-28","count":1},{"date":"2025-05-29","count":5},{"date":"2025-05-30","count":9},{"date":"2025-05-31","count":6},{"date":"2025-06-01","count":6},{"date":"2025-06-02","count":7},{"date":"2025-06-03","count":10},{"date":"2025-06-04","count":9},{"date":"2025-06-05","count":7},{"date":"2025-06-06","count":14},{"date":"2025-06-07","count":6},{"date":"2025-06-08","count":4},{"date":"2025-06-09","count":8},{"date":"2025-06-10","count":8},{"date":"2025-06-11","count":8},{"date":"2025-06-12","count":2},{"date":"2025-06-13","count":7},{"date":"2025-06-14","count":8},{"date":"2025-06-15","count":3},{"date":"2025-06-16","count":8},{"date":"2025-06-17","count":11},{"date":"2025-06-18","count":10},{"date":"2025-06-19","count":12},{"date":"2025-06-20","count":4},{"date":"2025-06-21","count":4},{"date":"2025-06-22","count":4},{"date":"2025-06-23","count":10},{"date":"2025-06-24","count":11},{"date":"2025-06-25","count":1},{"date":"2025-06-26","count":10},{"date":"2025-06-27","count":4},{"date":"2025-06-28","count":6},{"date":"2025-06-29","count":1},{"date":"2025-06-30","count":8},{"date":"2025-07-01","count":10},{"date":"2025-07-02","count":7},{"date":"2025-07-03","count":7},{"date":"2025-07-04","count":9},{"date":"2025-07-05","count":4}]
@@ -92,20 +92,20 @@ data @days
 card "Commits" w:[560px]
   heatmap @days x:date y:count tone:positive
 
-// --- video: native video with a poster and controls
+// --- video: The native video player includes a poster and controls.
 card "Launch film" w:[520px]
   video "Flower" "Time-lapse, 0:05" src:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4" poster:"https://interactive-examples.mdn.mozilla.net/media/examples/plumeria.jpg"
 
-// --- audio: a styled player: play/pause, seek, time and mute
+// --- audio: The custom audio player supports play, pause, seek and mute. It also shows the time.
 card w:[460px]
   audio "T-Rex roar" "Sound effects · CC0" src:"https://interactive-examples.mdn.mozilla.net/media/cc0-audio/t-rex-roar.mp3" !play
 
-// --- empty: an empty state with an action
+// --- empty: The empty state includes an action.
 card "Search" w:[440px]
   empty "No results" "Try another search, or clear the filters." icon:search
     button "Clear filters"
 
-// --- avatars: an overlapping group, then +N
+// --- avatars: The avatars overlap. +N shows the remaining count.
 data @team
   ```json
   [{"name":"Ana Ortiz","photo":""},{"name":"Ben Okafor","photo":""},{"name":"Chloé Martin","photo":""},{"name":"Dev Patel","photo":""},{"name":"Emi Sato","photo":""},{"name":"Farid Haddad","photo":""},{"name":"Grace Liu","photo":""}]
@@ -117,7 +117,7 @@ card w:[400px]
       text "7 people are reviewing" size:sm tone:muted
     avatars @team max:4
 
-// --- kv: a key/value list
+// --- kv: Each row pairs a key with a value.
 card "Subscription" w:[400px]
   kv
     item "Plan" "Pro, billed yearly"
@@ -126,7 +126,7 @@ card "Subscription" w:[400px]
       badge "Active" tone:positive
     item "Renews" "Mar 4, 2026"
 
-// --- lines-highlight: `highlight:#run` rings the picked point, `labels` writes each value, `fmt:mmss` formats them
+// --- lines-highlight: `highlight:#run` circles the selected point. Use `labels` to show values and `fmt:mmss` to format them.
 data @runs
   ```json
   [{"run":1,"secs":1690},{"run":2,"secs":1650},{"run":3,"secs":1660},{"run":4,"secs":1610},{"run":5,"secs":1615},{"run":6,"secs":1570},{"run":7,"secs":1560},{"run":8,"secs":1540}]
@@ -135,7 +135,7 @@ card "Eight 5Ks" w:[520px]
   lines @runs x:run y:secs highlight:#run labels fmt:mmss h:[200px]
   segmented #run =8 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8
 
-// --- kv-rows: `kv @fields` repeats its item for every row, and `alert:^alert` inks a value red with a warning mark
+// --- kv-rows: `kv @fields` repeats the item for each row. `alert:^alert` adds a warning mark and turns the value red.
 data @fields
   ```json
   [{"label":"Plan","value":"Pro, billed yearly"},{"label":"Seats","value":"18 of 20"},{"label":"Card","value":"Expired Mar 2026","alert":true},{"label":"Next invoice","value":"$240.00"},{"label":"Balance due","value":"$42.50","alert":true}]
@@ -144,7 +144,7 @@ card "Billing" w:[400px]
   kv @fields
     item ^label ^value alert:^alert
 
-// --- lines-wide: wide data (`labels:` + `series:`); a null breaks its line, `ticks:` and `max:` set the scale, `limit:` draws a red rule, `suffix:` the unit
+// --- lines-wide: Wide data uses `labels:` and `series:`. A null breaks the line. `ticks:` and `max:` set the scale. `limit:` adds a red line. `suffix:` adds units.
 data @weekdays
   ```json
   ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"]
@@ -156,7 +156,7 @@ data @uptime
 card "Uptime this week" w:[560px]
   lines labels:@weekdays series:@uptime ticks:[96,98,100] max:100 limit:99 suffix:"%" h:[220px]
 
-// --- bars-horizontal: `horizontal` turns the bars; one series of wide data, its values labelled with a `suffix:`, and a `limit:` rule
+// --- bars-horizontal: `horizontal` rotates the bars for one wide series. Labels include the `suffix:`. A line marks `limit:`.
 data @regions
   ```json
   ["North","South","East","West","Central"]
@@ -168,7 +168,7 @@ data @latency
 card "p95 latency by region" w:[520px]
   bars labels:@regions series:@latency horizontal labels suffix:" ms" limit:250 h:[220px]
 
-// --- area-cap: chart props from data: `max:@storage.quota` tops the scale, `limit:@storage.cap` draws the rule
+// --- area-cap: Data sets the scale maximum (`max:@storage.quota`) and the limit line (`limit:@storage.cap`).
 data @storage
   ```json
   {"weeks":["W1","W2","W3","W4","W5","W6","W7","W8"],"series":[{"name":"Used","values":[42,48,51,58,63,66,71,76]}],"cap":80,"quota":100}

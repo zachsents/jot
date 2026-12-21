@@ -71,7 +71,7 @@ export function Outbox({ box, empty, max = 40, compact }: { box: OutboxState; em
             <div key={e.key} className="ev ev-pending" role="group" aria-label={`Approval request ?${e.ev.action}`}>
               <div className="ev-row">
                 <span className="pill pill-before">?{e.ev.action}</span>
-                <span className="ev-src">waits for approval</span>
+                <span className="ev-src">requires approval</span>
                 <span className="ev-t">{time(at)}</span>
               </div>
               {compact ? null : <Json value={{ event: "ui.approval_request", ...rest }} />}

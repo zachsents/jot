@@ -13,31 +13,31 @@ export function Why({ standalone = false }: { standalone?: boolean }) {
       <h1 id="why-title">Why Jot</h1>
       <div className="why-body">
         <p>
-          Agents can make UI now, right in the conversation. OpenAI <ExtLink href="https://openai.com/index/how-we-built-intelligent-ui/">went with an MDX-like format</ExtLink> and their own
-          component library: the model gets nouns, like cards, lists and buttons, and fills them in.
+          Jot is a UI language for agents that generate interactive widgets in chat.
+          OpenAI uses <ExtLink href="https://openai.com/index/how-we-built-intelligent-ui/">an MDX-like format</ExtLink> with its own component library. The model fills in components such as cards, lists and buttons.
         </p>
         <p>
-          Nouns get you a page. An app also needs verbs: a list you reorder by dragging or from the keyboard, a menu that closes on Escape, a button that waits for your OK
-          before it books. <ExtLink href="https://ui-sdk.dev">UI SDK</ExtLink> already does those well. Jot hands them to the agent as traits it can stack:{" "}
+          In Jot, an agent can combine <ExtLink href="https://ui-sdk.dev">UI SDK</ExtLink> behaviors as traits on one component. For example, a menu can close on Escape. A button can require your approval before it confirms a reservation.
+          Drag a row or use the keyboard to reorder this list. It supports typeahead and arrow keys:{" "}
           <code>list @stays +sortable +typeahead +roving</code>.
         </p>
         <p>
-          It's terse, so it's cheaper to write.
+          Jot uses a compact syntax to reduce token costs.
           {h ? (
             <>
               {" "}
-              In <Link to="/bench">the benchmark</Link> it takes <strong className="num">{pct(h.saved)} fewer tokens</strong> than the same widgets in hand-written JSX.
+              In <Link to="/bench">the benchmark</Link>, Jot used <strong className="num">{pct(h.saved)} fewer tokens</strong> than hand-written JSX for the same widgets.
             </>
           ) : null}{" "}
-          Every prefix renders, so you watch the widget build while it streams. It compiles to native widgets: gpui on the Mac, SwiftUI on the iPhone, and the web.
+          The renderer displays each prefix of the stream as it arrives. Jot compiles to native widgets for the web, gpui on Mac and SwiftUI on iPhone.
         </p>
-        <p>When the vocabulary runs out, the agent drops into a language it already knows: CSS, sandboxed JS, WGSL shaders, Vega-Lite charts.</p>
+        <p>For features outside the Jot vocabulary, agents can use CSS, sandboxed JS, WGSL shaders or Vega-Lite charts.</p>
       </div>
       {standalone ? (
         <p className="why-next">
           <Btn render={<Link to="/" />}>
             <Icon name="play" size={14} />
-            <span>Watch one stream</span>
+            <span>View a live stream</span>
           </Btn>
           <Btn render={<Link to="/spec" />}>
             <Icon name="book" size={14} />
@@ -45,7 +45,7 @@ export function Why({ standalone = false }: { standalone?: boolean }) {
           </Btn>
           <Btn render={<Link to="/integrate" />}>
             <Icon name="layers" size={14} />
-            <span>Use it</span>
+            <span>Integrate Jot</span>
           </Btn>
         </p>
       ) : null}

@@ -1,7 +1,7 @@
 // Each route's head: its title, description, canonical URL and the link-preview card.
 import { SITE_URL } from "./format"
 
-const DESCRIPTION = "Jot is a terse UI language agents write instead of HTML or JSX. It renders while it streams, gives agents UI SDK behaviors as stackable traits, and compiles to native widgets."
+const DESCRIPTION = "Jot is a compact UI language for agents. Use it instead of HTML or JSX. Combine UI SDK traits on a component. Jot renders streamed code and compiles to native widgets."
 
 export function seo(o: { title: string; path: string; description?: string }) {
   const description = o.description ?? DESCRIPTION

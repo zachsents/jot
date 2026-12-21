@@ -1,17 +1,17 @@
-// A host for Jot: compile what the agent wrote, draw it, send back what people do and break.
+// Compile and render Jot. Send events and errors to the agent.
 import "../../src/render/web/styles/base.css"
 import { init, compile } from "../../src/lang/compile"
 import { WebRenderer } from "../../src/render/web"
 import { agent } from "./agent" // your transport: send(msg), ask(msg) => Promise<boolean>
 
-await init() // the compiler ships as wasm: load it once
+await init() // Load the wasm compiler once.
 
 const renderer = new WebRenderer(document.querySelector<HTMLElement>("#widget")!, {
-  // !action, after a person acts: the value, the list item and the widget's state
+  // !action sends the value, list item and widget state after a user action.
   emit: ({ action, value, item, state }) => agent.send({ event: action, value, item, state }),
-  // ?action: the widget waits. true lets it happen, false stops it.
+  // ?action requires approval. true permits the action. false blocks it.
   approve: ({ action, value, state }) => agent.ask({ approve: action, value, state }),
-  // an escaped block failed in the real render: the agent fixes just that block
+  // Ask the agent to repair only the escaped block that failed.
   escapeError: ({ block, nodeId, nodeLine, message }) =>
     agent.send({ block, nodeId, line: nodeLine, message }),
 })

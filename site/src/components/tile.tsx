@@ -64,7 +64,7 @@ export function Tile({
         <span className="tile-last" aria-live="polite">
           {pend ? (
             <>
-              <code>?{pend.ev.action}</code> waits for approval
+              <code>?{pend.ev.action}</code> requires approval
             </>
           ) : box.count ? (
             `${box.count} sent to the agent`
@@ -78,7 +78,7 @@ export function Tile({
         <Collapsible className="tile-coll" open={evOpen} onOpenChange={setEvOpen}>
           <IconBtn icon="inbox" label={evOpen ? "Hide the events" : "Show the events"} as={<CollapsibleTrigger render={<Btn size="sm" variant="ghost" icon aria-label={evOpen ? "Hide the events" : "Show the events"} className={evOpen ? "on" : ""} />} />} iconSize={15} />
           <CollapsiblePanel className="tile-panel tile-ev">
-            <Outbox box={box} compact empty="Nothing sent yet." max={12} />
+            <Outbox box={box} compact empty="No events yet." max={12} />
           </CollapsiblePanel>
         </Collapsible>
         <Collapsible className="tile-coll" open={srcOpen} onOpenChange={setSrcOpen}>

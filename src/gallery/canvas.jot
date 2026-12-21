@@ -1,7 +1,7 @@
 // The canvas escape: a sandboxed draw script, with gradients, shapes filled and stroked, transforms, text set
 // at an angle, a still layer for what doesn't move and a throttled frame for what does.
 
-// --- canvas-gauge: a conic-gradient arc with rotated tick labels, drawn once with `still()`; the value eases to the slider
+// --- canvas-gauge: The gauge uses a conic gradient and rotated tick labels. `still()` draws the arc once. The value changes gradually with the slider.
 card "CPU" w:[460px]
   canvas ratio:1.6 label:"CPU load gauge"
     ```js
@@ -30,7 +30,7 @@ card "CPU" w:[460px]
     ```
   slider #load 0..100 =62 "Load"
 
-// --- canvas-clock: the face drawn once with `still()`; the hands step on the second in `frame(fn, { fps: 1 })`
+// --- canvas-clock: `still()` draws the clock face once. The hands move once per second with `frame(fn, { fps: 1 })`.
 card "Local time" w:[300px]
   canvas ratio:1 h:[240px] label:"Clock"
     ```js
@@ -60,7 +60,7 @@ card "Local time" w:[300px]
     }, { fps: 1 })
     ```
 
-// --- canvas-orbits: radial-gradient planets lit from the sun, nested `save`/`translate`/`rotate`, a still sky with tilted orbits
+// --- canvas-orbits: Radial gradients simulate sunlight on planets. Nested `save`, `translate` and `rotate` calls move them on tilted orbits against a fixed sky.
 canvas ratio:2 h:[260px] label:"Orbits"
   ```js
   const PLANETS = [[46, 4, 1.3, "#d9c7a7", "#6b5a45"], [74, 7, 0.8, "#8fd0ff", "#1d4f91"], [104, 5, 0.55, "#ff9b7a", "#7a2614"], [132, 9, 0.35, "#f3dca0", "#8a6a2a"]]
