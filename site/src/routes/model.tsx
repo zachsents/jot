@@ -169,8 +169,8 @@ function ModelPage() {
         <div>
           <h1>Model</h1>
           <p className="lede">
-            Two small open models that write Jot from a short request: <ExtLink href={HF.big}>jot-2b</ExtLink> and <ExtLink href={HF.small}>jot-0.8b</ExtLink>. They're Qwen3.5 fine-tuned on 8,897 widgets
-            Claude Opus 5.5 wrote, and they run on your own machine, or in this tab.
+            Two small open models that write Jot from a short request: <ExtLink href={HF.big}>jot-2b</ExtLink> and <ExtLink href={HF.small}>jot-0.8b</ExtLink>. They're Qwen3.5 fine-tuned on 19,804 widgets
+            Claude wrote, and they run on your own machine, or in this tab.
           </p>
         </div>
         <nav className="toc" aria-label="Sections">
@@ -197,19 +197,19 @@ function ModelPage() {
           in random order, and picks the better one or calls a tie.
         </p>
         <p className="md-loses">
-          <b>Where it loses:</b> side by side, Sonnet's widget is preferred 63% of the time over jot-2b's, and 70% over jot-0.8b's. The small models pass the checker more often, since they only ever saw widgets that passed it, but
-          they lose on design and on data: the judge's most common complaints are data bound wrong or ignored, and sections left missing or empty. Scored one at a time, jot-2b is close (2.99 vs 3.05); next to each other, the
-          difference shows.
+          <b>Where it loses:</b> side by side, Sonnet's widget is still preferred 53% of the time over jot-2b's, and 64% over jot-0.8b's. jot-2b does best on requests that come with data (56% wins or ties) and worse on the rest (42%).
+          The small models pass the checker more often, since they only ever saw widgets that passed it, but they lose on design: on jot-2b's low scores the judge's most common complaints are sections left empty or missing, and
+          data bound wrong or ignored.
         </p>
         <h3 className="md-h3">Speed</h3>
         <Speed />
         <p className="fine">
           One request at a time, the way an app calls it; medians over 30 test requests. On a GPU, jot-2b writes a whole widget about 5× faster than the API. On a Mac, it starts drawing sooner but finishes later, so jot-0.8b is
-          the one to use there. The Mac numbers were measured while the machine ran other work.
+          the one to use there.
         </p>
       </Section>
 
-      <Section id="m-race" title="Race" lede="The same request sent to both at the same instant, each streaming into Jot's renderer in real time. A timer stops when its widget is fully drawn.">
+      <Section id="m-race" title="Race" lede="The same request sent to both at the same instant, each streaming into Jot's renderer in real time. A timer stops when its widget is fully drawn. Recorded with the earlier version (v3) of both models.">
         <figure className="md-video">
           <video src="/model/race.mp4" poster="/model/race-poster.jpg" width={1920} height={1080} controls muted playsInline preload="metadata" />
           <figcaption>
@@ -218,7 +218,7 @@ function ModelPage() {
               better one. One take each, prompts fixed before any run.
             </span>
             <span className="dim">
-              These three A100 prompts went jot-2b's way: two of Sonnet's widgets draw empty because it indented its sample data wrong. Across the 300 test requests Sonnet's widget is still preferred 63% of the time.
+              These three A100 prompts went jot-2b's way: two of Sonnet's widgets draw empty because it indented its sample data wrong. Across the 300 test requests, Sonnet's widget was preferred 63% of the time over v3's (53% over the current jot-2b).
             </span>
           </figcaption>
         </figure>
@@ -248,13 +248,13 @@ function ModelPage() {
 
       <Section id="m-made" title="How it was made">
         <p className="md-p">
-          Claude Haiku 5.5 wrote UI requests across many kinds of widget, domain and size, some with data. Claude Opus 5.5 answered each with Jot's own prompt. Every answer went through Jot's checker, a render in headless
-          Chrome and a judge; anything that failed or scored 3 or less went back to Opus with what was wrong. Only widgets that passed everything and scored 4 or 5 were kept: 8,897 from 14,958 answers, about 6.4M tokens. Then a
-          full fine-tune of each model on one A100, 2 epochs (30 minutes for the 2B).
+          Claude Haiku 5.5 wrote UI requests across many kinds of widget, domain and size, some with data. Claude Opus 5.5 answered each with Jot's own prompt, then Sonnet 5.5 for a later round aimed at where jot-2b fell short (mostly data). Every
+          answer went through Jot's checker, a render in headless Chrome and a judge; anything that failed or scored 3 or less went back with what was wrong. Only widgets that passed everything and scored 4 or 5 were kept: 19,804
+          from 32,641 answers, about 15.9M tokens. Then a full fine-tune of each model on one A100, 2 epochs (63 minutes for the 2B).
         </p>
         <p className="md-p">
-          More data helped most. jot-2b's judge score and side-by-side share went {DATA_STEPS.map((d) => `${d.judgeMean.toFixed(2)} and ${d.winOrTie}% at ${d.samples.toLocaleString("en-US")} samples`).join(", then ")}. The 0.8B
-          stopped improving after the second step.
+          More data helped most. jot-2b's judge score and side-by-side share went {DATA_STEPS.map((d) => `${d.judgeMean.toFixed(2)} and ${d.winOrTie}% at ${d.samples.toLocaleString("en-US")} samples`).join(", then ")}. The last step
+          is the aimed round, and most of its gain is on requests with data.
         </p>
         <p className="fine">
           <ExtLink href={HF.big}>
