@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import type { Wllama } from "@wllama/wllama"
 import type { WebRenderer } from "../../../src/render/web"
 import { highlightShorthand } from "../lib/highlight"
-import { BROWSER_MODELS, DEMO_BRIEFS, modelPrompt, type BrowserModel } from "../lib/model"
+import { BROWSER_MODELS, DEMO_BRIEFS, ggufUrl, modelPrompt, type BrowserModel } from "../lib/model"
 import { Btn } from "./ui"
 import { loadLibs, sandboxReady } from "./widget"
 
@@ -26,7 +26,7 @@ async function loadModel(m: BrowserModel, onProgress: (f: number) => void): Prom
   }
   const [{ Wllama, LoggerWithoutDebug }, wasm] = await Promise.all([import("@wllama/wllama"), import("@wllama/wllama/esm/wasm/wllama.wasm?url")])
   const w = new Wllama({ default: wasm.default }, { logger: LoggerWithoutDebug })
-  await w.loadModelFromHF({ repo: m.repo, file: m.file }, { n_ctx: 4096, progressCallback: ({ loaded, total }: { loaded: number; total: number }) => total && onProgress(loaded / total) })
+  await w.loadModelFromUrl(ggufUrl(m), { n_ctx: 4096, progressCallback: ({ loaded, total }: { loaded: number; total: number }) => total && onProgress(loaded / total) })
   loaded = { id: m.id, w }
   return w
 }
