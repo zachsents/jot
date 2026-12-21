@@ -28,10 +28,10 @@ async function call<T>(method: string, path: string, opts: { key?: string; body?
       body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
     })
   } catch {
-    throw new ApiError(0, "network", "Couldn't reach the API. Check the connection and try again.")
+    throw new ApiError(0, "network", "The connection to the API failed. Check your connection. Try again.")
   }
   const json = await res.json().catch(() => null)
-  if (!res.ok) throw new ApiError(res.status, json?.error?.code ?? "error", json?.error?.message ?? `The API answered ${res.status}.`)
+  if (!res.ok) throw new ApiError(res.status, json?.error?.code ?? "error", json?.error?.message ?? `The API returned HTTP ${res.status}.`)
   return json as T
 }
 

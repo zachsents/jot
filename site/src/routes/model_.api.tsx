@@ -21,7 +21,7 @@ export const Route = createFileRoute("/model_/api")({
     seo({
       title: "API · Jot",
       path: "/model/api",
-      description: "jot-2b as a hosted API: an OpenAI-compatible endpoint and a Jot endpoint, streamed, billed per token each month. Nothing up front, and an MCP server for everything on the page.",
+      description: "The hosted jot-2b API streams Jot through Jot and OpenAI-compatible endpoints. The MCP server supports all page actions. Pay monthly per token with no upfront charge.",
     }),
   component: ApiPage,
 })
@@ -32,7 +32,7 @@ const TYPICAL = { input: 330, output: 650 }
 const TOC = [
   ["a-pricing", "Pricing"],
   ["a-account", "Account"],
-  ["a-use", "Use it"],
+  ["a-use", "Endpoints"],
   ["a-mcp", "MCP"],
   ["a-terms", "Terms"],
 ] as const
@@ -76,29 +76,29 @@ function PricingTable({ pricing }: { pricing: Pricing | null }) {
           <tr>
             <th scope="row">Input tokens</th>
             <td className="n">{p ? `${usd(p.input)} per million` : "…"}</td>
-            <td className="wide dim">The brief, the data and the prompt around them.</td>
+            <td className="wide dim">The prompt includes your brief and data.</td>
           </tr>
           <tr>
             <th scope="row">Output tokens</th>
             <td className="n">{p ? `${usd(p.output)} per million` : "…"}</td>
-            <td className="wide dim">The Jot it writes.</td>
+            <td className="wide dim">The model returns Jot source.</td>
           </tr>
           <tr>
-            <th scope="row">A typical widget</th>
+            <th scope="row">Typical widget</th>
             <td className="n">{typical !== null ? `about ${usd(typical, true)}` : "…"}</td>
             <td className="wide dim">
-              About {TYPICAL.input} tokens in and {TYPICAL.output} out, so a dollar buys about {typical ? Math.round(1 / typical).toLocaleString("en-US") : "…"} widgets.
+              A typical widget uses about {TYPICAL.input} input tokens and {TYPICAL.output} output tokens. That costs about one dollar per {typical ? Math.round(1 / typical).toLocaleString("en-US") : "…"} widgets.
             </td>
           </tr>
           <tr>
             <th scope="row">Monthly limit</th>
-            <td className="n">{pricing ? `${usd(pricing.monthly_limit_usd.default)} to start` : "…"}</td>
-            <td className="wide dim">Requests stop once a month's usage reaches it. Set it anywhere up to {pricing ? usd(pricing.monthly_limit_usd.max) : "…"}.</td>
+            <td className="n">{pricing ? `${usd(pricing.monthly_limit_usd.default)} by default` : "…"}</td>
+            <td className="wide dim">The API blocks requests when monthly usage reaches this limit. You can set a limit up to {pricing ? usd(pricing.monthly_limit_usd.max) : "…"}.</td>
           </tr>
           <tr>
-            <th scope="row">Limits</th>
+            <th scope="row">Context per request</th>
             <td className="n">{pricing ? `${tokens(pricing.context_tokens)} tokens` : "…"}</td>
-            <td className="wide dim">Of context per request, prompt and answer together, with up to {pricing ? tokens(pricing.max_output_tokens) : "…"} written.</td>
+            <td className="wide dim">The limit includes the prompt and response. The response can contain up to {pricing ? tokens(pricing.max_output_tokens) : "…"} tokens.</td>
           </tr>
         </tbody>
       </table>
@@ -125,12 +125,12 @@ function SignUp() {
   }
   return (
     <form className="api-card" onSubmit={go}>
-      <h3>Get a key</h3>
-      <p className="api-card-p">Put a card on file with Stripe. Nothing is charged today: each month you pay for the tokens you used, and nothing if you used none.</p>
+      <h3>Get an API key</h3>
+      <p className="api-card-p">Add a card through Stripe. You pay nothing today. Each month, you pay only for the tokens you use. If you use none, you pay nothing.</p>
       <Field className="api-field">
         <FieldLabel className="api-label">Email</FieldLabel>
         <Input className="jot-input" type="email" autoComplete="email" placeholder="you@example.com" value={email} onValueChange={(v) => setEmail(String(v))} disabled={busy} />
-        <FieldDescription className="api-hint">For receipts. Optional here: Stripe asks if you leave it out.</FieldDescription>
+        <FieldDescription className="api-hint">Enter your email for receipts. If you skip this field, Stripe requests it at checkout.</FieldDescription>
       </Field>
       <div className="api-row">
         <Btn type="submit" tone="accent" variant="solid" disabled={busy}>
@@ -161,13 +161,13 @@ function SignIn({ onKey }: { onKey: (key: string, remember: boolean) => Promise<
   }
   return (
     <form className="api-card" onSubmit={go}>
-      <h3>Have a key?</h3>
-      <p className="api-card-p">Open its account: usage, the next invoice, keys and the monthly limit.</p>
+      <h3>Sign in with an API key</h3>
+      <p className="api-card-p">Check usage and your next invoice. Manage keys and the monthly limit.</p>
       <Field className="api-field">
         <FieldLabel className="api-label">API key</FieldLabel>
         <PasswordInput className="jot-input-wrap api-secret" value={key} onValueChange={(v) => setKey(v)} disabled={busy} autoComplete="off">
           <PasswordInputControl className="jot-input" placeholder="jot_live_…" />
-          <PasswordInputToggle className="jot-btn jot-btn-icon api-eye" data-variant="ghost" data-size="sm" aria-label="Show the key">
+          <PasswordInputToggle className="jot-btn jot-btn-icon api-eye" data-variant="ghost" data-size="sm" aria-label="Show API key">
             {(state) => <Icon name={state.visible ? "eye-off" : "eye"} size={14} />}
           </PasswordInputToggle>
         </PasswordInput>
@@ -182,7 +182,7 @@ function SignIn({ onKey }: { onKey: (key: string, remember: boolean) => Promise<
       </label>
       <div className="api-row">
         <Btn type="submit" disabled={busy || !key.trim()}>
-          {busy ? "Opening…" : "Open the account"}
+          {busy ? "Signing in…" : "Sign in"}
         </Btn>
       </div>
       {error ? <p className="api-error" role="alert">{error}</p> : null}
@@ -196,7 +196,7 @@ function NewKey({ value, title, children }: { value: string; title: string; chil
     <div className="api-card api-newkey" role="status">
       <h3>{title}</h3>
       <p className="api-card-p">
-        Copy it now and keep it somewhere safe: <b>it isn't shown again</b>. Anyone with it can spend on this account, up to the monthly limit.
+        <b>This page shows the key only once.</b> Copy it now. Store it securely. Anyone with this key can charge usage to the account up to the monthly limit.
       </p>
       <div className="api-keybox">
         <code>{value}</code>
@@ -227,7 +227,7 @@ function LimitForm({ apiKey, account, max, onSaved }: { apiKey: string; account:
     e.preventDefault()
     const n = Number(value)
     if (!Number.isFinite(n) || n < 1 || n > max) {
-      setNote({ ok: false, text: `Pick a limit from $1 to ${usd(max)}.` })
+      setNote({ ok: false, text: `Enter a limit from $1 to ${usd(max)}.` })
       return
     }
     setBusy(true)
@@ -287,8 +287,8 @@ function Keys({ apiKey, account, onChange, onRevokedSelf }: { apiKey: string; ac
           <thead>
             <tr>
               <th scope="col">Label</th>
-              <th scope="col">Key id</th>
-              <th scope="col">Made</th>
+              <th scope="col">Key ID</th>
+              <th scope="col">Created</th>
               <th scope="col" className="n">
                 <span className="api-sr">Actions</span>
               </th>
@@ -312,8 +312,8 @@ function Keys({ apiKey, account, onChange, onRevokedSelf }: { apiKey: string; ac
                       <AlertDialogTitle className="api-dialog-title">Revoke “{k.label || k.id}”?</AlertDialogTitle>
                       <AlertDialogDescription className="api-dialog-p">
                         {k.this_key
-                          ? "It's the key this page is signed in with: the page signs out, and anything else using it stops working within a minute."
-                          : "Anything using it stops working within a minute. This can't be undone; make another key if you need one."}
+                          ? "This session uses the key. Revocation ends this session. Other clients lose access with this key within a minute."
+                          : "Clients lose access with this key within a minute. You cannot restore the key. Create a new one if necessary."}
                       </AlertDialogDescription>
                       <div className="api-row api-dialog-row">
                         <AlertDialogClose render={<Btn />}>Cancel</AlertDialogClose>
@@ -339,18 +339,18 @@ function Keys({ apiKey, account, onChange, onRevokedSelf }: { apiKey: string; ac
       </div>
       <form className="api-row" onSubmit={create}>
         <Field className="api-field api-field-inline">
-          <FieldLabel className="api-label">New key's label</FieldLabel>
+          <FieldLabel className="api-label">Label for the new key</FieldLabel>
           <Input className="jot-input" maxLength={40} placeholder="my app" value={label} onValueChange={(v) => setLabel(String(v))} disabled={busy} />
         </Field>
         <Btn type="submit" disabled={busy}>
-          {busy ? "Making…" : "Make a key"}
+          {busy ? "Creating key…" : "Create key"}
         </Btn>
         {error ? <span className="api-error" role="alert">{error}</span> : null}
       </form>
       {made ? (
         <NewKey value={made} title="Your new key">
           <div className="api-row">
-            <Btn onClick={() => setMade(null)}>I saved it</Btn>
+            <Btn onClick={() => setMade(null)}>I saved the key</Btn>
           </div>
         </NewKey>
       ) : null}
@@ -420,7 +420,7 @@ function Dashboard({ apiKey, pricing, onSignOut }: { apiKey: string; pricing: Pr
     }
   }
 
-  if (!account) return error ? <p className="api-error" role="alert">{error}</p> : <p className="fine">Opening the account…</p>
+  if (!account) return error ? <p className="api-error" role="alert">{error}</p> : <p className="fine">Loading account…</p>
   const status = account.subscription.status
   const inv = account.upcoming_invoice
   const used = account.usage.cost_usd
@@ -435,7 +435,7 @@ function Dashboard({ apiKey, pricing, onSignOut }: { apiKey: string; pricing: Pr
         </div>
         <div className="api-row">
           <Btn onClick={() => void portal()} disabled={portalBusy}>
-            {portalBusy ? "Opening Stripe…" : "Invoices, card and cancelling"}
+            {portalBusy ? "Opening Stripe…" : "Invoices, card and cancellation"}
           </Btn>
           <Btn variant="ghost" onClick={onSignOut}>
             Sign out
@@ -444,7 +444,7 @@ function Dashboard({ apiKey, pricing, onSignOut }: { apiKey: string; pricing: Pr
       </div>
       {status !== "active" && status !== "trialing" ? (
         <p className="api-error" role="alert">
-          Requests are refused while the subscription is {status ?? "missing"}. Fix the card in the billing portal, or sign up again.
+          The API blocks requests while the subscription is {status ?? "missing"}. Update the card in the billing portal or sign up again.
         </p>
       ) : null}
       {error ? <p className="api-error" role="alert">{error}</p> : null}
@@ -509,10 +509,10 @@ function AccountPanel({ pricing }: { pricing: Pricing | null }) {
       return <p className="fine">Setting up your account…</p>
     case "claimed":
       return (
-        <NewKey value={phase.key} title="You're in. Here's your key">
+        <NewKey value={phase.key} title="Your API key">
           <div className="api-row">
             <Btn tone="accent" variant="solid" onClick={() => setPhase({ kind: "in", key: phase.key })}>
-              I saved it: open the account
+              I saved the key. Open my account.
             </Btn>
           </div>
         </NewKey>
@@ -582,15 +582,15 @@ print(r.choices[0].message.content)`
 }
 
 const MCP_TOOLS: [string, string][] = [
-  ["generate_jot", "a widget from a brief and optional data (billed like /v1/jot)"],
-  ["get_pricing", "the prices and limits"],
-  ["start_signup", "a Stripe Checkout link for a new account"],
-  ["claim_key", "the first key, after Checkout"],
-  ["get_account", "usage this period, the next invoice, the limit and the keys"],
-  ["get_usage", "tokens and cost by day"],
-  ["create_key / revoke_key", "make or revoke keys"],
-  ["set_monthly_limit", "the most the account can spend in a month"],
-  ["billing_portal_link", "Stripe's portal: invoices, the card, cancelling"],
+  ["generate_jot", "Generate a widget from a brief and optional data. The /v1/jot rates apply."],
+  ["get_pricing", "List prices and limits."],
+  ["start_signup", "Get a Stripe Checkout link for a new account."],
+  ["claim_key", "Get the first key after Checkout."],
+  ["get_account", "Check current usage and the next invoice. List the limit and keys."],
+  ["get_usage", "Get daily token counts and costs."],
+  ["create_key / revoke_key", "Create or revoke a key."],
+  ["set_monthly_limit", "Set the maximum monthly cost for the account."],
+  ["billing_portal_link", "Open Stripe to view invoices, update the card or cancel the subscription."],
 ]
 
 function ApiPage() {
@@ -612,9 +612,9 @@ function ApiPage() {
     <div className="page page-bench page-model page-api">
       <header className="page-head">
         <div>
-          <h1>API</h1>
+          <h1>Jot API</h1>
           <p className="lede">
-            <ExtLink href={HF.big}>jot-2b</ExtLink>, hosted: send a short request, get Jot back as it's written. Pay each month for the tokens you used; nothing up front, and nothing in a month you don't use it.
+            The hosted <ExtLink href={HF.big}>jot-2b</ExtLink> model streams Jot in response to a short request. You pay monthly for the tokens you use. There is no upfront charge or fee for months without usage.
           </p>
         </div>
         <nav className="toc" aria-label="Sections">
@@ -627,15 +627,15 @@ function ApiPage() {
       </header>
       {test ? (
         <p className="api-testnote" role="note">
-          This copy of the page uses the test API: Stripe's sandbox, where a card like 4242 4242 4242 4242 signs up and nothing is charged.
+          This page uses the test API and the Stripe sandbox. Use a test card such as 4242 4242 4242 4242 to sign up. Stripe does not charge the card.
         </p>
       ) : null}
 
-      <Section id="a-pricing" title="Pricing" lede="Per token, like the big model APIs, at a fraction of their price.">
+      <Section id="a-pricing" title="Pricing" lede="The API charges per token at lower rates than large model APIs.">
         <PricingTable pricing={pricing} />
         <p className="fine">
-          Billed monthly in arrears through Stripe for the tokens counted that month. The GPUs start when a request comes in and stop when it's quiet, so the first request after a quiet spell waits a few seconds for
-          one to start.
+          Stripe charges your card at the end of each month for that month’s tokens. GPUs start on demand and stop when idle.
+          The first request after an idle period takes a few extra seconds while a GPU starts.
         </p>
       </Section>
 
@@ -643,20 +643,20 @@ function ApiPage() {
         <AccountPanel pricing={pricing} />
       </Section>
 
-      <Section id="a-use" title="Use it" lede="Two ways in: the Jot endpoint, with the data and the prompt handled for you, or the OpenAI-compatible endpoints any OpenAI client can call.">
+      <Section id="a-use" title="Endpoints" lede="The Jot endpoint prepares the prompt and data for you. You can also use any OpenAI client with the compatible endpoints.">
         <div className="md-run-grid">
           <div>
             <p className="md-p">
-              <code>POST /v1/jot</code> takes a <code>brief</code> and optional <code>data</code> (collections of rows: the model sees each one's name, size and first three rows, and binds the rest). With{" "}
-              <code>"stream": true</code> it answers in server-sent events: <code>delta</code> events with text, then <code>done</code> with the token counts. Decoding is held to Jot's grammar unless you send{" "}
+              <code>POST /v1/jot</code> accepts a <code>brief</code> and optional <code>data</code>. For each collection, the prompt includes its name, size and first three rows. The model binds the remaining rows. With{" "}
+              <code>"stream": true</code>, the API returns server-sent events. Each <code>delta</code> contains text. The final <code>done</code> event includes token counts. The decoder enforces the Jot grammar unless you send{" "}
               <code>"grammar": false</code>.
             </p>
             <Code lang="sh" text={s.curl} />
           </div>
           <div>
             <p className="md-p">
-              <code>/v1/chat/completions</code> and <code>/v1/completions</code> work with OpenAI's SDKs and anything built on them: streaming, <code>stream_options.include_usage</code>, <code>stop</code>,{" "}
-              <code>temperature</code>. A chat without a system message gets the one the model was trained with.
+              <code>/v1/chat/completions</code> and <code>/v1/completions</code> support OpenAI SDKs and their clients. Both endpoints support streaming, <code>stream_options.include_usage</code>, <code>stop</code> and{" "}
+              <code>temperature</code>. If you omit the system message in chat, the API uses the system message from training.
             </p>
             <Code lang="ts" text={s.js} />
             <Code lang="py" text={s.py} />
@@ -664,7 +664,7 @@ function ApiPage() {
         </div>
       </Section>
 
-      <Section id="a-mcp" title="MCP" lede="The same things this page does, as tools for an agent: a streamable HTTP MCP server, signed in by the key in its header.">
+      <Section id="a-mcp" title="MCP" lede="The Streamable HTTP MCP server provides agent tools for all actions on this page. Send the API key in the Authorization header.">
         <div className="md-run-grid">
           <Code lang="json" text={s.mcp} />
           <div className="table-box">
@@ -686,11 +686,11 @@ function ApiPage() {
 
       <Section id="a-terms" title="Terms">
         <ul className="api-terms">
-          <li>You pay monthly for the tokens your keys used, at the prices above, charged to the card on file. Prices can change with 30 days' notice by email; usage before then is billed at the old ones.</li>
-          <li>Cancel any time in the billing portal: keys keep working to the end of the period, which is then billed and closed.</li>
-          <li>Prompts and outputs aren't stored. What's kept is what billing needs: token counts per request and the account's keys (as hashes).</li>
-          <li>The service comes as is, with no uptime promise. Keys used for abuse, or on an account whose payments fail, can be stopped.</li>
-          <li>The weights are open (Apache-2.0) if you'd rather run it yourself: see the <a href="/model#m-run">Model</a> page.</li>
+          <li>Each month, we charge your card for the tokens your keys used at the prices above. We can change prices with 30 days’ notice by email. The old prices apply to usage before the change.</li>
+          <li>You can cancel at any time in the billing portal. Your keys remain active until the end of the period. We then charge your card and close that period.</li>
+          <li>We do not store prompts or outputs. For billing, we keep token counts per request and hashes of the account’s keys.</li>
+          <li>We provide the service as is without an uptime guarantee. We can disable keys for abuse or if payments fail on the account.</li>
+          <li>To run the model yourself, use the open weights (Apache-2.0). See <a href="/model#m-run">Jot models</a>.</li>
         </ul>
       </Section>
     </div>
