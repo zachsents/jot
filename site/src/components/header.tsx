@@ -8,11 +8,11 @@ import { theme, THEMES, type Theme } from "../lib/theme"
 import { Btn, Icon, IconBtn } from "./ui"
 
 export const PAGES = [
-  { to: "/", label: "Overview" },
+  { to: "/", label: "Home" },
   { to: "/gallery", label: "Gallery" },
   { to: "/bench", label: "Bench" },
-  { to: "/model", label: "Model" },
-  { to: "/integrate", label: "Integrate" },
+  { to: "/model", label: "Models" },
+  { to: "/integrate", label: "Setup" },
   { to: "/spec", label: "Spec" },
 ] as const
 
@@ -21,7 +21,7 @@ const THEME_LABEL: Record<Theme, string> = { system: "System", light: "Light", d
 
 function ThemeMenu() {
   const { value } = usePreference(theme)
-  const label = value === "system" ? "Theme: follows the system" : `Theme: ${value}`
+  const label = value === "system" ? "Theme: system default" : `Theme: ${value}`
   return (
     <Menu>
       <IconBtn label={label} icon={THEME_ICON[value]} as={<MenuTrigger render={<Btn icon aria-label={label} />} />} />
@@ -52,7 +52,7 @@ export function Header() {
         <span className="wordmark" aria-hidden="true">
           jot<span className="wordmark-caret" />
         </span>
-        <span className="tagline">you jot, it renders</span>
+        <span className="tagline">UI language for agents</span>
       </Link>
       <NavigationMenu className="nav" aria-label="Site">
         <NavigationMenuList className="nav-list">

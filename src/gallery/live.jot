@@ -1,7 +1,7 @@
 // The live family: status lines and marks, live times, pictures from a camera or a tool, 3D models, picks that
 // call a tool, other widgets drawn in place, and what the host needs to know about a widget.
 
-// --- status: Switch's Row: a mark, the label, a quiet detail (red on `alert:`), figures and a progress rule; `href:` links the line, `note:` shows on hover
+// --- status: The Switch Row shows a mark, label, secondary detail, figures and a progress bar. `alert:` turns the detail red. `href:` links the row. Hover for `note:`.
 data @queue
   ```json
   [{"id":"o1","label":"Riverside Cafe","mark":"warn","detail":"Proof rejected: logo too thin","alert":true,"values":["$184.00","Dec 19"],"progress":0.4,"url":"https://example.com/orders/NW-1042","note":"Re-cut at 0.8 mm"},{"id":"o2","label":"J. Alvarez","mark":"needsYou","detail":"Sign, 24 in birch: approve the layout","alert":false,"values":["$96.00","Dec 22"],"progress":0,"url":"https://example.com/orders/NW-1047","note":""},{"id":"o3","label":"Hill Studio","mark":"running","detail":"Ornaments × 40","alert":false,"values":["$312.50","Dec 23"],"progress":60,"url":"https://example.com/orders/NW-1045","note":"Cutting sheet 3 of 5"},{"id":"o4","label":"Ode Bakery","mark":"done","detail":"Shipped","alert":false,"values":["$58.00","Dec 18"],"progress":null,"url":"","note":""}]
@@ -10,7 +10,7 @@ card "Orders" w:[560px]
   col @queue gap:0
     status ^label mark:^mark detail:^detail alert:^alert values:^values progress:^progress href:^url note:^note
 
-// --- status-cells: a whole line from one object (`status @line`), its mark from flags, an h:mm countdown to `ends:`, and cells under it wrapping at `min:` px
+// --- status-cells: `status @line` uses one object. Flags set the mark. A countdown shows h:mm until `ends:`. Cells below wrap at `min:` px.
 data @line
   ```json
   {"label":"Charlie","detail":"Printing 73% · PLA Basic","running":true,"needsYou":false,"progress":73,"ends":"2027-01-01T00:00:00Z","values":["220°","60°"]}
@@ -26,7 +26,7 @@ card "Printer" w:[460px]
         text ^slot tone:muted
         badge ^name tone:^tone
 
-// --- mark: a status glyph by name (hover names it); from data an empty name draws nothing, and flags draw each true glyph in order
+// --- mark: Hover for the glyph name. An empty name in the data hides the glyph. Each true flag adds a glyph in order.
 data @jobs
   ```json
   [{"id":"j1","name":"Render frames","mark":"running"},{"id":"j2","name":"Approve the cut","mark":"needsYou"},{"id":"j3","name":"Upload proxies","mark":""},{"id":"j4","name":"Merge edits","mark":"conflict"},{"id":"j5","name":"Export","mark":"done"}]
@@ -53,7 +53,7 @@ card "Marks" w:[420px]
       mark running:^running needs:^needsYou conflict:^conflict ringing:^ringing
       text ^label
 
-// --- timer: `left:` counts down and `elapsed:` up while `running:`, a paused one holds; `ends:` counts down to a moment as h:mm (New Year 2027)
+// --- timer: While `running:` is true, `left:` counts down and `elapsed:` counts up. Pause stops both. `ends:` shows h:mm until New Year 2027.
 data @timers
   ```json
   [{"id":"t1","label":"Tea","left":252000,"running":true},{"id":"t2","label":"Sourdough","left":5025000,"running":true},{"id":"t3","label":"Run","elapsed":1394000,"running":true},{"id":"t4","label":"Pasta (paused)","left":540000,"running":false}]
@@ -67,7 +67,7 @@ card "Timers" w:[340px]
     text "New Year 2027" grow
     timer ends:"2027-01-01T00:00:00Z"
 
-// --- progress-live: live, as Switch's Playing: `at:` ms of `of:` ms from `asof:` (here when first drawn), moving each second while `running:`; a paused one holds
+// --- progress-live: Switch’s Playing indicator shows `at:` ms of `of:` ms from `asof:` (here, first render). It updates each second while `running:` is true. Pause holds the value.
 data @tracks
   ```json
   [{"id":"t1","title":"Holocene","at":81000,"of":336000,"playing":true},{"id":"t2","title":"Re: Stacks (paused)","at":140000,"of":401000,"playing":false}]
@@ -80,7 +80,7 @@ card "Playing" w:[360px]
         timer elapsed:^at running:^playing
       progress at:^at of:^of running:^playing
 
-// --- meter-segments: Switch's vitals: `segments:` cells, `figure:` for another number, `alert:` in red, and a level as options (`normal | warn | critical`)
+// --- meter-segments: Switch vitals use `segments:` cells. `figure:` sets a separate number. `alert:` adds red. Options set the level (`normal | warn | critical`).
 data @vitals
   ```json
   {"cpu":20.5,"load":12.1,"cores":10,"diskUsedPct":89.8,"diskFreeGb":24.9,"memoryPct":28,"pressure":"warn","swapGb":4.2,"alerting":{"cpu":true,"disk":false,"pressure":false}}
@@ -96,7 +96,7 @@ card "Mac mini" w:[520px]
       meter @vitals.pressure normal | warn | critical segments:3 "Pressure" alert:@vitals.alerting.pressure
       meter @vitals.swapGb max:6 "Swap" segments:20 fmt:short suffix:GB
 
-// --- feed: a printer's camera, a frame a second from a demo tool (an unchanged one comes back empty); its name on a plate, its heat in a band
+// --- feed: A demo tool returns one printer camera frame per second or an empty response for unchanged frames. A label shows the name. A band shows the temperature.
 data @camera
   ```json
   { "printer": "p1s", "fresh": true }
@@ -110,28 +110,28 @@ feed tool:camera args:@camera every:1000 label:"P1S camera" w:[560px]
   text "Chamber 31°"
   text "PLA Basic · Jade" tone:muted
 
-// --- feed-resin: a resin printer's vat, a frame every 8 s from a demo tool; asked every second, since one over 10 s old is dropped
+// --- feed-resin: The demo tool updates the resin vat image every 8 s. Jot polls each second and discards frames older than 10 s.
 feed tool:camera args:printer=saturn every:1000 label:"Saturn camera" w:[480px]
   text "Saturn" weight:600
   text "Idle · vat 24°C · 61% resin"
 
-// --- feed-interactive: a page you can drive, from a demo tool: press, scroll and type on it (after a press, Tab goes to it too, until Escape)
+// --- feed-interactive: Click, scroll or type on the page from the demo tool. After a click, the page also receives Tab until you press Escape.
 data @tab
   ```json
   { "session": "demo" }
   ```
 feed tool:browser_view args:@tab every:2000 interactive label:"Demo page" w:[640px] !browser_input
 
-// --- feed-still: a still url reloaded every 5 s, never from a cache (here a random photo service); the last picture stays until the next one loads
+// --- feed-still: The random photo URL reloads every 5 s without cache. The last image stays visible until the next one loads.
 feed "Picsum" src:"https://picsum.photos/960/540" every:5000 label:"Random photo" w:[480px]
 
-// --- model: a part to turn: drag or the arrow keys turn it; ⌘/Ctrl + the wheel, a pinch, or + and − zoom; 0 resets (an STL stands Z-up)
+// --- model: Drag or use arrows to rotate the part. Zoom with ⌘/Ctrl + wheel, a pinch or + and −. Press 0 to reset. STL uses Z-up.
 model src:"/media/bracket.stl" name:"Bracket" w:[560px]
 
-// --- model-glb: a glTF binary keeps its own materials (a terracotta glaze, a cream slip inside); `autorotate` turns it slowly until it's touched
+// --- model-glb: The glTF binary retains its terracotta glaze and cream interior slip. `autorotate` turns it slowly until you touch it.
 model src:"/media/mug.glb" name:"Mug" autorotate w:[480px]
 
-// --- model-finish: `material:` (matte, silk, glossy, metal, resin, or Switch's pla_matte, petg…) and `color:` (a hex, with or without #) dress a part
+// --- model-finish: Set `material:` to matte, silk, glossy, metal, resin or a Switch name such as pla_matte or petg. Set `color:` in hex with or without #.
 card "Finishes" w:[720px]
   grid min:120 cols:2 gap:3
     model src:"/media/nut-ascii.stl" name:"Matte green nut" material:matte color:3d7a5a
@@ -139,10 +139,10 @@ card "Finishes" w:[720px]
     model src:"/media/nut-ascii.stl" name:"Metal nut" material:metal
     model src:"/media/nut-ascii.stl" name:"Glossy red nut" material:glossy color:c81e23
 
-// --- model-gltf: a .gltf whose buffer is a file beside it; `h:` sets the height (a 4:3 box otherwise) and the part is framed to fit
+// --- model-gltf: The .gltf file uses a separate buffer file in the same directory. Set `h:` for height or use the default 4:3 frame. The part fits the frame.
 model src:"/media/mug.gltf" name:"Mug, glTF" h:[260px] w:[560px]
 
-// --- model-live: Switch's parametric part: the controls write the data, and `live` calls `!part_build` with its `args:` and shows the part that comes back
+// --- model-live: The Switch controls update the parametric part data. `live` calls `!part_build` with `args:` and displays the result.
 data @part
   ```json
   {"script": "/Users/me/parts/bracket.py", "params": "/Users/me/parts/bracket.params.json", "name": "Bracket.stl", "src": "/media/bracket.stl", "error": "", "material": "pla_matte", "color": "#2b2b2b", "layer": 0.2, "sliders": [{"key": "width_mm", "label": "Width", "value": 40, "min": 20, "max": 80, "steps": 60, "unit": "mm"}, {"key": "hole_mm", "label": "Hole", "value": 5.2, "min": 3, "max": 8, "steps": 50, "unit": "mm"}], "toggles": [{"key": "fillet", "label": "Fillet", "value": true}], "choices": [{"key": "finish", "label": "Finish", "value": ["matte"], "options": [{"label": "Matte", "value": "matte"}, {"label": "Silk", "value": "silk"}]}]}
@@ -156,9 +156,9 @@ card "Bracket" w:[560px]
   col @part.choices
     segmented ^value options:^options "{^label}"
 
-// --- model-error: `error:` from the data (a build that failed) shows over the last good part; a file that won't load says why the same way, and tells the agent
+// --- model-error: A build failure displays `error:` from the data over the last valid part. File load errors also appear there and reach the agent.
 model src:"/media/bracket.stl" name:"Bracket" error:"The fillet is larger than the wall (6 mm > 4 mm)" w:[560px]
-// --- pick: filament slots: each key opens its type and color (or a typed hex); Set calls set_filament with the slot and the picks
+// --- pick: Select a filament slot to choose its type and color or enter hex. Set calls set_filament with the slot and selections.
 data @slots
   ```json
   [{"id":"A1","title":"A1","label":"ASA","swatch":"000000","strong":true,"current":{"type":"ASA","color":"000000"},"args":{"printer":"p1s","slot":"A1"}},{"id":"A2","title":"A2","label":"PLA","swatch":"1E5AC8","strong":false,"current":{"type":"PLA","color":"1E5AC8"},"args":{"printer":"p1s","slot":"A2"}},{"id":"A3","title":"A3","label":"PETG","swatch":"F0D228","strong":false,"current":{"type":"PETG","color":"F0D228"},"args":{"printer":"p1s","slot":"A3"}},{"id":"A4","title":"A4","label":"","swatch":"","strong":false,"current":{"type":"PLA","color":"FFFFFF"},"args":{"printer":"p1s","slot":"A4"}},{"id":"ext","title":"Ext","label":"PVA","swatch":"D3C5A3","strong":false,"current":{"type":"PVA","color":"D3C5A3"},"args":{"printer":"p1s","slot":"ext"}}]
@@ -169,7 +169,7 @@ card "Charlie" "Printing 73% · 1h 2m left" w:[460px]
       segmented #type PLA | PETG | ASA | TPU | PVA | PA-CF | ABS | PA | PC | PLA-CF | PETG-CF
       color #color swatches custom 000000 | FFFFFF | 8E8E8E | 289646 | F0E6D2 | C0C0C0 | C81E23 | F0781E | F0D228 | 009696 | 1E5AC8 | 14235A | 783CAA | F08CB4 | 6E4628 | E1CDA5 | C8A03C
 
-// --- pick-data: heaters and actions with choices from data (`groups:`, `action:`); `press` keys are outlined, a heater with no choices is a reading
+// --- pick-data: Data supplies heater and action choices (`groups:`, `action:`). The `press` keys have outlines. A heater without choices displays its value.
 data @heat
   ```json
   [{"id":"noz","title":"Nozzle","label":"241°C","strong":true,"current":{"nozzle":"240"},"args":{"printer":"p1p"},"action":"heat","groups":[{"key":"nozzle","choices":["Off","190","200","210","220","230","240","250","260","270","280","300"]}]},{"id":"bed","title":"Bed","label":"70°C","strong":true,"current":{"bed":"70"},"args":{"printer":"p1p"},"action":"heat","groups":[{"key":"bed","choices":["Off","35","45","55","60","65","70","80","90","100","110"]}]},{"id":"cham","title":"Chamber","label":"25°C","strong":false,"current":{"chamber":"Off"},"args":{"printer":"p1p"},"action":"heat","groups":[]}]
@@ -184,7 +184,7 @@ card "Alpha" "Idle" w:[460px]
   row @moves gap:1
     pick ^label title:^title current:^current args:^args groups:^groups action:^action press:^press strong:^strong
 
-// --- pick-inline: choices written in Jot, each group named by its string; a `press` key with no choices calls at once
+// --- pick-inline: Each inline Jot group uses its string as the name. A `press` key without choices calls the action immediately.
 card "Desk lamp" w:[360px]
   row gap:1
     pick "Warm, 60%" title:"Light" current:"tone=Warm,level=60" args:"lamp=desk" !set_lamp
@@ -192,7 +192,7 @@ card "Desk lamp" w:[360px]
       segmented #level "Level" 20 | 40 | 60 | 80 | 100
     pick "Turn off" press args:"lamp=desk" !lamp_off
 
-// --- swatch: a color square from a hex (with or without #), a tone or any CSS color; empty is hollow; hover names it
+// --- swatch: Use hex with or without #, a tone or any CSS color. An empty value shows a hollow square. Hover for the name.
 data @inks
   ```json
   [{"id":"i1","name":"Jet black","hex":"000000"},{"id":"i2","name":"Cobalt","hex":"1E5AC8"},{"id":"i3","name":"Signal red","hex":"#C81E23"},{"id":"i4","name":"Sun","hex":"F0D228"},{"id":"i5","name":"Not loaded","hex":""}]
@@ -210,7 +210,7 @@ card "Inks" w:[320px]
     swatch danger
     swatch "rebeccapurple" size:lg
 
-// --- gallery: a strip that scrolls sideways or `slider`, one at a time with a track to scrub; a press opens the pictures full screen
+// --- gallery: Scroll the strip horizontally or use the `slider` track to view one image at a time. Press an image for full screen.
 data @photos
   ```json
   [{"url":"https://interactive-examples.mdn.mozilla.net/media/examples/plumeria.jpg","caption":"Plumeria"},{"url":"https://interactive-examples.mdn.mozilla.net/media/examples/leopard.jpg","caption":"Leopard"},{"url":"https://interactive-examples.mdn.mozilla.net/media/examples/balloon.jpg","caption":"Balloon"},{"url":"https://interactive-examples.mdn.mozilla.net/media/examples/lizard.png","caption":"Lizard"},{"url":"https://interactive-examples.mdn.mozilla.net/media/examples/moon.jpg","caption":"Moon"}]
@@ -221,13 +221,13 @@ card "Field trip" w:[520px]
   gallery @photos #shown slider ratio:1.6
     image src:^url alt:^caption
 
-// --- widget: another widget, live, drawn in place by its host with its own data, refresh and actions; a host that can't draw it shows a quiet box naming it
+// --- widget: The host embeds a live widget with independent data, refresh and actions. Unsupported hosts show a small box with the widget name.
 col gap:2 w:[560px]
   widget src:gallery/status
   caption "Above, the gallery's status block, drawn live in place by this site; below, a Switch widget it can't draw"
   widget src:printers/printer-p1p
 
-// --- grid: as many columns as fit at `min:` px (at most `cols:`), a short last row stretches; `divided` draws hairlines between cells
+// --- grid: Columns fit at `min:` px each, up to `cols:`. The last row stretches to fill the width. `divided` adds thin lines between cells.
 data @week
   ```json
   {"hours": 31.5, "grams": 1240, "spools": 3, "fails": 1, "queued": 4}
@@ -240,7 +240,7 @@ card "Filament this week" w:[560px]
     stat "Failed prints" @week.fails
     stat "In the queue" @week.queued
 
-// --- slider-rows: its range, step count and unit from each row (`min:^min` `max:^max` `steps:^steps` `unit:^unit`), the label read from the row too
+// --- slider-rows: Each row sets the label, range, step count and unit (`min:^min` `max:^max` `steps:^steps` `unit:^unit`).
 data @sliders
   ```json
   [{"id":"width_mm","label":"Width","value":40,"min":20,"max":80,"steps":60,"unit":"mm"},{"id":"hole_mm","label":"Hole","value":5.2,"min":3,"max":8,"steps":50,"unit":"mm"}]
@@ -249,7 +249,7 @@ card "Bracket" w:[360px]
   col @sliders gap:3
     slider ^value min:^min max:^max steps:^steps unit:^unit "{^label}"
 
-// --- segmented-data: options from data (`options:^options`): strings, or `{label, value}` showing the label and writing the value; a list value stays a list
+// --- segmented-data: `options:^options` accepts strings or `{label, value}` objects. Jot displays the label and stores the value. List values remain lists.
 data @choices
   ```json
   [{"id":"finish","label":"Finish","value":["matte"],"options":[{"label":"Matte","value":"matte"},{"label":"Silk","value":"silk"},{"label":"Gloss","value":"gloss"}]},{"id":"infill","label":"Infill","value":"15%","options":["10%","15%","25%","40%"]}]
@@ -258,7 +258,7 @@ card "Print settings" w:[360px]
   col @choices gap:3
     segmented ^value options:^options "{^label}"
 
-// --- icon-data: a name from data; an empty name draws nothing and takes no space
+// --- icon-data: Data supplies the icon name. An empty name hides the icon and takes no space.
 data @entries
   ```json
   [{"id":"f1","name":"Plans","kind":"folder"},{"id":"f2","name":"notes.txt","kind":""},{"id":"f3","name":"Starred","kind":"star"}]
@@ -269,7 +269,7 @@ card "Files" w:[280px]
       icon ^kind
       text ^name
 
-// --- meta: what the host needs to know (title, size, what reloads it), drawn nowhere; controls inside are the placement's settings
+// --- meta: The host reads the title, size and reload conditions without a visible element. Child controls set options for each placement.
 meta title:"Web page" ratio:1.6 refresh:browser.preview size:4x3
   select #every "Refresh" 5m | 30m | 60m =30m
 card "example.com" "A picture of the page, every {#every}"

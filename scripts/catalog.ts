@@ -32,7 +32,7 @@ for (const [name, t] of Object.entries(TRAITS).sort(([a], [b]) => a.localeCompar
 const catalog = {
   catalogId: JOT_CATALOG,
   extends: BASIC_CATALOG,
-  doc: "Jot's A2UI v1.0 catalog: a superset of the basic catalog. Clients that don't know a field ignore it. Spec: https://github.com/zachsents/jot/blob/main/docs/IR.md",
+  doc: "Jot's A2UI v1.0 catalog: a superset of the basic catalog. Clients ignore unsupported fields. Spec: https://github.com/zachsents/jot/blob/main/docs/IR.md",
   fields: {
     traits: "behaviors on the component, by name (see behaviors)",
     events: "[{ name, approve? }]: an action fired after a change; approve: true makes it a before hook that waits for the agent",

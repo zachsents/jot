@@ -1,4 +1,4 @@
-// --- field: a label, a description and validation; the ?submit button waits until every field is valid
+// --- field: The field includes a label and description. The `?submit` button requires valid values in all fields.
 card "Create your account" w:[380px]
   field "Email" "We send a confirmation link"
     input #email kind:email placeholder:"you@example.com" required
@@ -8,7 +8,7 @@ card "Create your account" w:[380px]
     password #pw new required min:8
   button "Sign up" tone:accent ?submit
 
-// --- fieldset: fields grouped under a legend
+// --- fieldset: A legend identifies the group of fields.
 card w:[420px]
   fieldset "Shipping address" "Where we send your order"
     field "Street"
@@ -19,105 +19,105 @@ card w:[420px]
       field "Postal code"
         input #zip placeholder:"1200-195"
 
-// --- label: a label that names another control and reaches it on press
+// --- label: The label names a control. Press the label to activate the control.
 card w:[360px]
   row
     label "Notifications" for:#notify
     spacer
     switch #notify =on
 
-// --- textarea: multi-line text that grows as you type, with a character count
+// --- textarea: The multiline field grows as you type and shows a character count.
 card "Feedback" w:[420px]
   textarea #note "What could be better?" "We read every one" placeholder:"Tell us anything" max:280
 
-// --- password: a password field with a show/hide toggle
+// --- password: Use the toggle to show or hide the password.
 card w:[340px]
   password #secret "Password" placeholder:"Your password"
 
-// --- number: a number with − and +, arrow keys, and a label you drag to scrub
+// --- number: Use − and + or the arrow keys to change the value. You can also drag the label.
 card "Order" w:[340px]
   row
     number #qty "Quantity" 0..99 =1 step:1
     number #weight "Weight" 0..50 =2.5 step:0.5 unit:kg
 
-// --- otp: a one-time code in boxes; a full code goes to the agent
+// --- otp: Enter the one-time code in the boxes. The widget sends the complete code to the agent.
 card "Check your phone" w:[340px]
   text "Enter the 6-digit code we sent to •••• 0142" tone:muted
   otp #code length:6 !verify
 
-// --- tokens: tags typed and committed with Enter or a comma
+// --- tokens: Type a tag. Press Enter or comma to save it.
 card w:[400px]
   tokens #tags "Tags" "Enter or a comma adds one" design | research | q3
 
-// --- file: a drop zone, the picker and a list with remove buttons
+// --- file: Drop files here or use the file picker. Each file in the list has a remove button.
 card "Attachments" w:[420px]
   file #docs accept:".pdf,image/*" multiple max:5
 
-// --- color: an area, a hue slider, a hex input and presets
+// --- color: Select a color in the color area or from a preset. You can adjust the hue slider or enter hex.
 card "Brand color" w:[280px]
   color #brand =#3a63f0
 
-// --- cropper: crop a photo; drag, resize, zoom, rotate and flip
+// --- cropper: Drag or resize the crop area. You can also zoom, rotate or flip the photo.
 card "Profile photo" w:[440px]
   cropper #crop src:"https://images.unsplash.com/photo-1501785888041-af3ef285b470?w=900&q=70" aspect:1 circle
 
-// --- radio: one of several, with descriptions from item children
+// --- radio: Choose one option. Each item supplies a description.
 card "Delivery" w:[360px]
   radio #speed "Speed"
     item "Standard" "3–5 business days" value:standard
     item "Express" "Tomorrow, before noon" value:express
     item "Pickup" "From the Alfama store" value:pickup
 
-// --- radio: a short set in a row
+// --- radio: A single row displays a short set of choices.
 card w:[300px]
   radio #size "Size" s | m | l row
 
-// --- checks: several of several; its value is the list checked
+// --- checks: Select multiple options. The value is a list of checked items.
 card "Repeat on" w:[320px]
   checks #days mon | tue | wed | thu | fri row =mon
 
-// --- toggles: icon toggles with one tab stop; multiple keeps several pressed
+// --- toggles: The icon toggles share one Tab stop. Use `multiple` to keep several active.
 card w:[320px]
   row
     toggles #fmt bold | italic | underline multiple
     toggles #align left | center | right =left
 
-// --- date: type a date or pick it from the calendar popup
+// --- date: Enter a date or select one from the calendar popup.
 card "Due date" w:[320px]
   date #due "Due" =2026-12-24
 
-// --- date: a range, with two months in the popup
+// --- date: Select a date range. The popup shows two months.
 card "Your stay" w:[360px]
   date #stay "Check in – check out" range
 
-// --- dateinput: a date typed one segment at a time
+// --- dateinput: Enter the date one segment at a time.
 card w:[300px]
   dateinput #birthday "Birthday" "Month, day, year"
 
-// --- time: a time on the locale's clock
+// --- time: Enter a time in the local clock format.
 card w:[300px]
   row
     time #start "Starts" =09:30
     time #end "Ends" =17:00 cycle:24
 
-// --- calendar: an inline month grid; mode:range picks a span
+// --- calendar: The calendar displays a month inline. Use `mode:range` to select a date range.
 card "Pick your nights" w:[620px]
   calendar #nights mode:range months:2
 
-// --- slider-ticks: `prefix:` and `fmt:` around its value, `ticks:` labels values under the track
+// --- slider-ticks: `prefix:` and `fmt:` format the value. `ticks:` labels values below the track.
 card "Roth IRA" w:[360px]
   slider #save 0..7000 =500 step:100 prefix:"$" fmt:int ticks:0,3500,7000 "Yearly contribution"
 
-// --- checks-strike: `:checked strike` crosses off what's done
+// --- checks-strike: `:checked strike` crosses out completed items.
 card "Packing" w:[300px]
   checks #packed Passport | Charger | Sunscreen | "Rain jacket" =Passport :checked strike tone:muted
 
-// --- color-swatches: only the presets, eight to a row; `custom` adds a hex field; its value is the hex as listed
+// --- color-swatches: The picker shows only presets, eight per row. `custom` adds a hex field. The value matches the listed hex code.
 card "Filament color" w:[300px]
   color #filament swatches custom 000000 | FFFFFF | 8E8E8E | 289646 | F0E6D2 | C0C0C0 | C81E23 | F0781E | F0D228 | 009696 | 1E5AC8 | 14235A | 783CAA | F08CB4 | 6E4628 | E1CDA5 | C8A03C
   text "Picked: {#filament}" size:sm tone:muted
 
-// --- focus: focus follows the work: Preview hands it to Edit, Edit gives it back to the text (`focus:` takes focus as its value turns true, once you've used the widget, never as it appears)
+// --- focus: Preview moves focus to Edit. Edit restores focus to the text. After the first interaction, `focus:` takes effect when its value becomes true.
 card "Note" w:[420px]
   textarea #draft placeholder:"Write a note, then Preview" rows:3 focus:#editing
   row gap:2
@@ -129,7 +129,7 @@ on("preview", () => (set("review", true), set("editing", false)))
 on("edit", () => (set("review", false), set("editing", true)))
 ```
 
-// --- href: a key that opens a page as a link does (`href:`, an http one in a new tab), and a dialog whose trigger opens one too as it opens
+// --- href: The `href:` button opens a page. HTTP links open in a new tab. The dialog trigger opens a page and the dialog together.
 card "Booking" w:[420px]
   row gap:2
     button "Read the spec" icon:external href:"https://jotui.sents.dev/spec"

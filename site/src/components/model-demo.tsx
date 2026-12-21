@@ -142,10 +142,10 @@ export function ModelDemo() {
     phase === "loading"
       ? `Downloading ${model.name}…`
       : phase === "writing"
-        ? "Writing…"
+        ? "Generating Jot…"
         : have === model.id
-          ? "Write it"
-          : `Download ${model.name} (${model.mb >= 1000 ? `${(model.mb / 1000).toFixed(1)} GB` : `${model.mb} MB`}) and write`
+          ? "Generate Jot"
+          : `Download ${model.name} (${model.mb >= 1000 ? `${(model.mb / 1000).toFixed(1)} GB` : `${model.mb} MB`}) and generate Jot`
 
   return (
     <div className="md-demo">
@@ -160,10 +160,10 @@ export function ModelDemo() {
             ))}
           </SegmentedControl>
           <span className="md-demo-note">
-            {gpu === false ? "No WebGPU in this browser: it runs on the CPU, slowly." : modelId === "big" ? "Better widgets, 2.5× the download. Desktop only, realistically." : "Smaller and faster; a bit worse than the 2B."}
+            {gpu === false ? "This browser lacks WebGPU. Inference runs slowly on the CPU." : modelId === "big" ? "Higher quality. The download is 2.5× as large. Use a desktop." : "This model is smaller and faster than the 2B. Its scores are slightly lower."}
           </span>
         </div>
-        <Textarea className="jot-input md-demo-brief" aria-label="What should the widget be?" value={brief} onValueChange={(v) => setBrief(String(v))} autoResize rows={2} onSubmit={() => void run()} disabled={busy} />
+        <Textarea className="jot-input md-demo-brief" aria-label="Widget prompt" value={brief} onValueChange={(v) => setBrief(String(v))} autoResize rows={2} onSubmit={() => void run()} disabled={busy} />
         <div className="md-demo-row md-demo-chips">
           {DEMO_BRIEFS.map((b) => (
             <button key={b} type="button" className="md-chip" disabled={busy} data-on={b === brief ? 1 : undefined} onClick={() => setBrief(b)}>
@@ -181,7 +181,7 @@ export function ModelDemo() {
           )}
           <span className="md-demo-stats" aria-live="polite">
             {phase === "loading"
-              ? `${Math.round(progress * 100)}% of ${model.mb >= 1000 ? `${(model.mb / 1000).toFixed(1)} GB` : `${model.mb} MB`}, kept in this browser after the first time`
+              ? `${Math.round(progress * 100)}% of ${model.mb >= 1000 ? `${(model.mb / 1000).toFixed(1)} GB` : `${model.mb} MB`}. Your browser caches the model after the first download.`
               : stats.tokens
                 ? `first token ${Math.round(stats.firstMs ?? 0)} ms · ${stats.tokens} tokens · ${tokS ? `${tokS.toFixed(0)} tokens/s` : "…"}${phase === "stopped" ? " · stopped" : ""}`
                 : null}
@@ -194,10 +194,10 @@ export function ModelDemo() {
             </ProgressTrack>
           </Progress>
         ) : null}
-        {error ? <p className="md-demo-error">It failed in this browser: {error}</p> : null}
+        {error ? <p className="md-demo-error">This browser could not run the model: {error}</p> : null}
       </div>
       <div className="split md-demo-split" data-state={phase}>
-        <section className="pane pane-src" aria-label="Jot the model wrote">
+        <section className="pane pane-src" aria-label="Generated Jot">
           <div className="pane-head">
             <div className="pane-title">
               <span className="dot dot-src" />
@@ -213,7 +213,7 @@ export function ModelDemo() {
                 </div>
               ))
             ) : (
-              <span className="md-demo-empty">{phase === "loading" ? "Loading the model…" : "The model's Jot streams here."}</span>
+              <span className="md-demo-empty">{phase === "loading" ? "Loading the model…" : "The Jot stream appears here."}</span>
             )}
           </pre>
         </section>

@@ -39,7 +39,7 @@ const copyButton = definePrimitive({
 
 const { Root: CopyRoot } = createParts(copyButton, { root: "button" })
 
-const LABEL: Record<CopyState, string> = { idle: "Copy", copied: "Copied", failed: "Couldn't copy: select the text instead" }
+const LABEL: Record<CopyState, string> = { idle: "Copy", copied: "Copied", failed: "Copy failed. Select the text instead." }
 
 export function CopyButton({ text }: { text: string }) {
   return (

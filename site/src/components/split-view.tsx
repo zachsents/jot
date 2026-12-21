@@ -340,10 +340,10 @@ export function SplitView({ example, onDrawn }: { example: Source; onDrawn?: () 
               size="sm"
               icon={playing ? "pause" : "play"}
               iconSize={15}
-              label={playing ? "Pause" : done ? "Play it again" : "Play"}
+              label={playing ? "Pause" : done ? "Replay" : "Play"}
               onClick={() => stream.toggle()}
             />
-            <IconBtn className="sv-skip" size="sm" icon="skip" iconSize={15} label="Jump to the end" onClick={() => stream.skip()} />
+            <IconBtn className="sv-skip" size="sm" icon="skip" iconSize={15} label="Skip to the end" onClick={() => stream.skip()} />
             <SegmentedControl className="seg sv-speed" aria-label="Stream speed" defaultValue="1" onValueChange={(v) => v && stream.setSpeed(Number(v))}>
               <SegmentedControlIndicator className="seg-indicator" />
               {SPEEDS.map((s) => (
@@ -402,7 +402,7 @@ export function SplitView({ example, onDrawn }: { example: Source; onDrawn?: () 
             <div className="partial-note sv-partial" aria-hidden="true">
               {partial ? (
                 <>
-                  line {partial.line} is still streaming; <code>{partial.type}</code> renders anyway
+                  Jot renders <code>{partial.type}</code> as line {partial.line} streams
                 </>
               ) : null}
             </div>
@@ -413,7 +413,7 @@ export function SplitView({ example, onDrawn }: { example: Source; onDrawn?: () 
                     <Icon name="help" size={16} />
                   </span>
                   <span className="approval-text">
-                    <code>?{waiting.ev.action}</code> waits for the agent's OK
+                    <code>?{waiting.ev.action}</code> requires agent approval
                   </span>
                   <Btn size="sm" data-decide="deny" data-id={waiting.id} onClick={() => stream.decide(waiting.id, false)}>
                     Deny

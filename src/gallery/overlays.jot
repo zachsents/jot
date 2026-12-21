@@ -1,6 +1,6 @@
 // The overlays family: dialogs, sheets, hints, notices, disclosures and the navigation chrome around them.
 
-// --- dialog: a modal with a focus trap, opened by any `button toggles:#id`; Escape, an outside press, Cancel or Save closes it
+// --- dialog: Any `button toggles:#id` opens the modal and traps focus. Press Escape, Cancel or Save, or click outside to close it.
 card "Profile" w:[380px]
   row gap:3
     avatar "AL"
@@ -15,14 +15,14 @@ card "Profile" w:[380px]
       button "Cancel" close
       button "Save" tone:accent !save
 
-// --- alert: confirm or cancel; confirming waits for the agent's approval (`?delete`), Escape cancels, an outside press doesn't
+// --- alert: Confirmation requires agent approval (`?delete`). Escape cancels. An outside click leaves the alert open.
 card "report-q3.pdf" w:[380px]
   row gap:2
     icon code tone:muted
     text "2.4 MB · edited today" grow tone:muted
     alert #del "Delete report-q3.pdf?" "It moves to the trash for 30 days, then it's gone for good." confirm:"Delete" tone:danger trigger:"Delete" ?delete
 
-// --- drawer: a sheet from the right; drag it back toward the edge, press outside or Escape to close
+// --- drawer: Drag the right drawer toward the edge to close it. You can also press Escape or click outside.
 card "Shop" w:[380px]
   row gap:2
     text "2 items in your cart" grow
@@ -43,7 +43,7 @@ card "Shop" w:[380px]
         text "$52" mono weight:semibold
       button "Checkout" tone:accent !checkout
 
-// --- drawer: a bottom sheet with snap points; the grip steps between them (Up, Down, Home, End)
+// --- drawer: The bottom sheet has snap points. Use Up, Down, Home or End on the handle to change positions.
 card "Map" w:[380px]
   row gap:2
     text "12 places nearby" grow tone:muted
@@ -53,7 +53,7 @@ card "Map" w:[380px]
       text "Dolores Park · 0.5 mi"
       text "Ferry Building · 2.3 mi"
 
-// --- tooltip: a hint on hover or keyboard focus, wrapping its child; `> popup :above` places it, and it flips at the edges
+// --- tooltip: Hover or focus the child for a hint. `> popup :above` sets its position. The hint flips at the edges.
 card "Share" w:[380px]
   row gap:2
     input #link placeholder:"https://jot.dev/s/7f3a" grow
@@ -65,7 +65,7 @@ card "Share" w:[380px]
     tooltip "Rebuilt 4 minutes ago from main"
       badge "Live" tone:positive
 
-// --- hovercard: rest the pointer (or keyboard focus) on the link to preview it
+// --- hovercard: Hover over the link or focus it with the keyboard to see a preview.
 card "Thread" w:[380px]
   row gap:1
     text "Reply from"
@@ -78,7 +78,7 @@ card "Thread" w:[380px]
       text "Wrote the first published algorithm for a machine." size:sm
   text "Loops are just notes that repeat, with a different note each time." tone:muted
 
-// --- toast: shows when its #id turns true, then resets it; an action button sends `!undo`
+// --- toast: The toast appears when its #id becomes true. It then resets the value. The action button sends `!undo`.
 card "Settings" w:[380px]
   switch #public "Public profile" =on
   row gap:2 align:end
@@ -87,7 +87,7 @@ card "Settings" w:[380px]
   toast #saved "Saved" "Your changes are live" tone:positive
   toast #archived "Archived 3 threads" action:"Undo" !undo
 
-// --- accordion: `item` titles open their panels; `multiple` lets several stay open, `#open` holds the open titles
+// --- accordion: Select an `item` title to open its panel. `multiple` allows several open panels. `#open` stores their titles.
 card "FAQ" w:[420px]
   accordion #open =Shipping multiple !toggle
     item "Shipping" "Arrives in 3 to 5 days"
@@ -97,7 +97,7 @@ card "FAQ" w:[420px]
     item "Warranty"
       text "Two years on every kettle, five on grinders."
 
-// --- collapsible: one disclosure; Enter or Space opens it, the body is findable with the browser's find
+// --- collapsible: Enter or Space opens the section. Browser search can find text inside it.
 card "Invoice #2041" w:[380px]
   row
     text "Total" grow
@@ -110,7 +110,7 @@ card "Invoice #2041" w:[380px]
       text "Hosting" grow
       text "$240.00" mono
 
-// --- carousel: slides from `@collection`; Previous, Next, the dots, arrow keys in the slides, autoplay with `play:5`
+// --- carousel: Slides come from `@collection`. Use Previous, Next, dots or arrow keys inside a slide. `play:5` enables autoplay.
 data @shots
   ```json
   [{"id":"a","title":"Lisbon","sub":"Golden hour over Alfama","emoji":"🌅"},{"id":"b","title":"Porto","sub":"Rabelo boats on the Douro","emoji":"⛵"},{"id":"c","title":"Sintra","sub":"Pena Palace in the fog","emoji":"🏰"},{"id":"d","title":"Algarve","sub":"Benagil sea cave","emoji":"🌊"}]
@@ -122,7 +122,7 @@ card "Featured" w:[420px]
       text ^title weight:semibold size:lg
       text ^sub tone:muted
 
-// --- nav: `item` groups open flyouts of links (arrows move inside), plain `link`s sit in the bar
+// --- nav: Each `item` group opens a flyout of links. Arrow keys move between them. Direct `link` children appear in the bar.
 card "Site header" w:[560px]
   nav "Main"
     item "Products"
@@ -136,7 +136,7 @@ card "Site header" w:[560px]
       link "Status" href:"#"
     link "Pricing" href:"#" !pricing
 
-// --- menubar: one Tab stop; arrows move between menus, Down opens, submenus open to the side
+// --- menubar: The menu bar has one Tab stop. Arrows move between menus. Down opens a menu. Submenus open to the side.
 card "Untitled.jot" w:[480px]
   menubar "Editor"
     menu "File"
@@ -154,7 +154,7 @@ card "Untitled.jot" w:[480px]
       checkbox #mini "Minimap"
   text "Press Tab to reach the bar, then the arrow keys." tone:muted size:sm
 
-// --- toolbar: buttons, toggles and separators with one Tab stop and arrow keys between them
+// --- toolbar: Buttons, toggles and separators share one Tab stop. Arrows move between controls.
 card "Notes" w:[420px]
   toolbar "Formatting"
     toggle #bold icon:code label:"Code"
@@ -166,7 +166,7 @@ card "Notes" w:[420px]
     button "Share" icon:send !share
   text "Arrow keys move along the bar; Space presses." tone:muted size:sm
 
-// --- scroll: a region with slim scrollbars; `stick` keeps the end in view as lines stream in
+// --- scroll: The region has slim scrollbars. `stick` keeps the last line visible as new lines arrive.
 card "Build log" w:[420px]
   scroll "Build log" h:[180px] mono
     text "▲ Next.js 15.2"
@@ -183,7 +183,7 @@ card "Build log" w:[420px]
     text "└ ƒ /api/hook            0 B      0 B"
     text "Done in 11.8s" tone:positive
 
-// --- split: drag the handle or focus it and use the arrow keys; `!resize` reports the sizes on release
+// --- split: Drag the handle or focus it and use arrows. On release, `!resize` reports the sizes.
 card "Workspace" w:[560px]
   split #layout h:[220px] !resize
     pane "Files" size:30 min:20

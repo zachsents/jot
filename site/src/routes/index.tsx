@@ -15,7 +15,7 @@ import { seo } from "../lib/seo"
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { ex?: string } =>
     typeof s.ex === "string" && SITE_EXAMPLES.some((e) => e.id === s.ex) ? { ex: s.ex } : {},
-  head: () => seo({ title: "Jot: you jot, it renders", path: "/" }),
+  head: () => seo({ title: "Jot: a UI language for agents", path: "/" }),
   component: Home,
 })
 
@@ -27,14 +27,14 @@ function Tokens() {
   return (
     <section className="tokens-band" aria-labelledby="tok-h">
       <div className="band-head">
-        <h2 id="tok-h">Tokens to write the same widget</h2>
+        <h2 id="tok-h">Token counts by format</h2>
         <Link className="band-link" to="/bench">
-          All {n} widgets, rendered <Icon name="arrow-right" size={13} />
+          View all {n} widgets <Icon name="arrow-right" size={13} />
         </Link>
       </div>
       {grid}
       <p className="fine">
-        Total across the {n} benchmark widgets, counted by the {tokenizer}. The JSX is hand-written; Intelligent UI is reconstructed from OpenAI's article.
+        The {tokenizer} counted tokens across all {n} widgets. We wrote the JSX by hand. We reconstructed Intelligent UI from OpenAI’s article.
       </p>
     </section>
   )
@@ -67,7 +67,7 @@ function Home() {
               </TabsTab>
             ))}
           </TabsList>
-          <p className="ex-blurb">{ex ? ex.blurb : "No examples yet."}</p>
+          <p className="ex-blurb">{ex ? ex.blurb : "No examples available."}</p>
         </div>
         {ex ? (
           <TabsPanel className="demo-panel" value={ex.id}>

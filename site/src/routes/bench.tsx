@@ -15,7 +15,7 @@ import { getParity, useResults, type Agg, type ParityTok, type Results, type Tok
 import { seo } from "../lib/seo"
 
 export const Route = createFileRoute("/bench")({
-  head: () => seo({ title: "Bench · Jot", path: "/bench", description: "The same widgets written in Jot, JSX, A2UI and Intelligent UI: tokens counted, every widget rendered and tested." }),
+  head: () => seo({ title: "Benchmarks · Jot", path: "/bench", description: "Compare token counts for the same widgets in Jot, JSX, A2UI and Intelligent UI. Check the render and test results for each widget." }),
   component: Bench,
 })
 
@@ -156,7 +156,7 @@ function Headline({ r }: { r: Results | null }) {
       <NotMeasured />
     ) : (
       <NotMeasured>
-        the benchmark hasn't written <code>bench/results/latest.json</code>.
+        <code>bench/results/latest.json</code> is missing.
       </NotMeasured>
     )
   const cross = (a?: Agg) => {
@@ -177,9 +177,9 @@ function Headline({ r }: { r: Results | null }) {
     <>
       <TokenHeadline results={r} />
       <p className="fine">
-        Total tokens across every scenario, counted by the <b>{r?.tokenizers?.claude?.label ?? "Claude tokenizer"}</b>. The JSX baselines are hand-written: the same widget, as tight as a person would write it against a component
-        library. A2UI JSON is this compiler's wire output for the same widget. Intelligent UI is OpenAI's ChatGPT format, reconstructed from <ExtLink href="https://openai.com/index/how-we-built-intelligent-ui/">their article</ExtLink>: they
-        haven't published its grammar, so <ExtLink href={`${REPO}/blob/main/bench/iui/FORMAT.md`}>FORMAT.md</ExtLink> marks every rule stated or guessed, and the guesses lean toward fewer tokens.
+        The <b>{r?.tokenizers?.claude?.label ?? "Claude tokenizer"}</b> counted tokens across all scenarios. We wrote concise JSX by hand with a component library.
+        The Jot compiler outputs A2UI JSON for each widget. We reconstructed the Intelligent UI format for ChatGPT from <ExtLink href="https://openai.com/index/how-we-built-intelligent-ui/">OpenAI’s article</ExtLink>.
+        OpenAI did not publish the grammar. <ExtLink href={`${REPO}/blob/main/bench/iui/FORMAT.md`}>FORMAT.md</ExtLink> identifies which rules we inferred. Our assumptions favor lower token counts.
       </p>
       {cross(o)}
     </>
@@ -263,8 +263,8 @@ function Scenarios({ r }: { r: Results | null }) {
         </table>
       </div>
       <p className="fine">
-        Tokens by the Claude tokenizer, with {r?.tokenizers?.o200k?.label ?? "o200k_base"} counts in the dim second line of each cell. “vs” is Jot against that format: fewer is a saving, more is a loss. Each name jumps to its widget, live, below the table. Correctness: the scenario rendered in headless Chrome, how many escaped blocks failed, and how many of its behaviors passed when driven with
-        real keys and pointer.
+        Each cell shows the Claude token count above the lighter {r?.tokenizers?.o200k?.label ?? "o200k_base"} count. “vs” shows how many fewer or more tokens Jot uses. Select a scenario to try the widget below.
+        The tests render each scenario in headless Chrome. They count failed escape blocks and test behaviors with real keyboard and pointer input.
       </p>
     </>
   )
@@ -404,14 +404,14 @@ function Parity() {
   return (
     <>
       <p className="fine sec-sum">
-        <b>{count("yes")} yes, {count("partial")} partial, {count("no")} no</b>, out of {total} Switch widgets recreated in Jot.
+        Of {total} Switch widgets, <b>{count("yes")} match fully, {count("partial")} match in part and {count("no")} do not match</b>.
         {all?.claude ? (
           <>
             {" "}
-            Summed, Switch's original A2UI is {num(all.claude.original)} tokens and Jot {num(all.claude.jot)}: {delta(all.claude)} (Claude tokenizer)
+            The Claude tokenizer counted {num(all.claude.original)} tokens for the original Switch A2UI and {num(all.claude.jot)} for Jot ({delta(all.claude)})
             {all.o200k ? (
               <>
-                ; {num(all.o200k.original)} vs {num(all.o200k.jot)}, {delta(all.o200k)} on o200k
+                . With o200k, the totals are {num(all.o200k.original)} vs {num(all.o200k.jot)} ({delta(all.o200k)})
               </>
             ) : null}
             .
@@ -443,7 +443,7 @@ function Parity() {
           </tbody>
         </table>
       </div>
-      <p className="fine">Tokens are Switch's original A2UI against Jot's source, by the Claude tokenizer, with o200k_base in the dim second line. More means Jot's source is larger than the original.</p>
+      <p className="fine">Each cell compares the original Switch A2UI with Jot source. The first line shows Claude tokens. The lighter line shows o200k_base tokens. “More” means Jot uses more tokens.</p>
     </>
   )
 }
@@ -592,9 +592,9 @@ function Bench() {
     <div className="page page-bench">
       <header className="page-head">
         <div>
-          <h1>Bench</h1>
+          <h1>Benchmarks</h1>
           <p className="lede">
-            The same widgets written four ways, counted and rendered for real.{" "}
+            The benchmark counts tokens in four formats and renders each widget.{" "}
             {when && !isNaN(+when) ? `Measured ${when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" })}.` : "No results file yet."}
           </p>
         </div>
@@ -609,22 +609,22 @@ function Bench() {
       <Section id="b-tokens" title="Tokens">
         <Headline r={r} />
       </Section>
-      <Section id="b-scen" title="Scenarios" lede="Each scenario's tokens, savings and whether it works.">
+      <Section id="b-scen" title="Scenarios" lede="Compare token counts and savings. Check the test results for each scenario.">
         <Scenarios r={r} />
       </Section>
-      <Section id="b-widgets" title="Widgets" lede="Every scenario's Jot, live, with the host data the benchmark gives it. Press, drag and type in them.">
+      <Section id="b-widgets" title="Widgets" lede="Try each Jot widget with the same host data as the benchmark. Use the pointer to click or drag items. Use the keyboard to enter text.">
         <Widgets list={list} r={r} onDrawn={onDrawn} onEscapeError={onEscapeError} />
       </Section>
-      <Section id="b-stress" title="Stress tests" lede="Deep trees, big data, every behavior on one list, every prefix of a stream, adversarial input.">
+      <Section id="b-stress" title="Stress tests" lede="The tests cover deep trees, large datasets and adversarial input. They also check all behaviors on one list and every prefix of a stream.">
         <Stress r={r} />
       </Section>
-      <Section id="b-a11y" title="Accessibility" lede="Roles and keyboard support per component, checked in headless Chrome.">
+      <Section id="b-a11y" title="Accessibility" lede="The tests check each component’s role and keyboard support in headless Chrome.">
         <A11y r={r} />
       </Section>
-      <Section id="b-live" title="Live runs" lede="A model writing widgets from prompts, and how many repair turns its escaped blocks needed.">
+      <Section id="b-live" title="Live runs" lede="The model generated widgets from prompts. The table shows how many turns each repair took for escaped blocks.">
         <Live r={r} />
       </Section>
-      <Section id="b-parity" title="Switch parity" lede="Widgets from Switch recreated in Jot: what made it, what's missing, and the token difference.">
+      <Section id="b-parity" title="Switch parity" lede="Compare each Switch widget with its Jot version. Check for missing features and differences in token counts.">
         <Parity />
       </Section>
     </div>

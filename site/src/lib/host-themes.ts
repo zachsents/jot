@@ -141,8 +141,8 @@ const POSTER: Record<string, string> = {
 }
 
 export const HOST_THEMES: HostTheme[] = [
-  { id: "default", label: "Default", note: "Jot's own look: what a host that sends no variables gets.", vars: {} },
-  { id: "claude", label: "Claude", note: "The variables Claude Desktop sends, in chat and the Code tab, as it sent them.", vars: CLAUDE },
-  { id: "switch", label: "Switch", note: "Switch's design system: one background, three inks, two lines, the green key.", vars: SWITCH },
-  { id: "poster", label: "Poster", note: "A loud one of our own: hard lines, no corners, offset shadows.", vars: POSTER },
+  { id: "default", label: "Default", note: "Jot uses this theme when the host sends no variables.", vars: {} },
+  { id: "claude", label: "Claude", note: "These variables match the values from Claude Desktop chat and the Code tab.", vars: CLAUDE },
+  { id: "switch", label: "Switch", note: "Switch uses one background, three text colors, two line colors and a green accent.", vars: SWITCH },
+  { id: "poster", label: "Poster", note: "This custom theme uses bold lines with square corners and offset shadows.", vars: POSTER },
 ]

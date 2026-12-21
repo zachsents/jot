@@ -25,7 +25,7 @@ export const Route = createFileRoute("/gallery")({
     ...(typeof s.family === "string" && families.includes(s.family) ? { family: s.family } : {}),
     ...(typeof s.host === "string" && HOST_THEMES.some((t) => t.id === s.host && t.id !== "default") ? { host: s.host } : {}),
   }),
-  head: () => seo({ title: "Gallery · Jot", path: "/gallery", description: "Every Jot component and behavior, each one live: press, drag and type in them, and see what they send the agent." }),
+  head: () => seo({ title: "Gallery · Jot", path: "/gallery", description: "Try every Jot component and behavior. Use the pointer or keyboard to see the events each widget sends to the agent." }),
   component: Gallery,
 })
 
@@ -99,7 +99,7 @@ function Gallery() {
       <header className="page-head">
         <div>
           <h1>Gallery</h1>
-          <p className="lede">Every component and behavior, each one live. Press, drag and type in them; what a tile would send the agent shows under it.</p>
+          <p className="lede">Try each component and behavior. Click or drag an item, or enter text. Look below each widget for the events it would send to the agent.</p>
         </div>
         <div className="host-pick">
           <SegmentedControl className="seg host-seg" aria-label="Host theme" value={host.id} onValueChange={(v) => v && pickHost(v as string)}>
@@ -150,7 +150,7 @@ function Gallery() {
       <p className="empty gallery-empty" hidden={shown.size > 0}>
         {!blocks.length ? (
           <>
-            No gallery files yet. Each family adds <code>src/gallery/&lt;family&gt;.jot</code>, and it shows up here.
+            No gallery files found. Add <code>src/gallery/&lt;family&gt;.jot</code> for each family.
           </>
         ) : (
           `Nothing matches “${query}”.`

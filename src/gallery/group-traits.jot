@@ -1,4 +1,4 @@
-// --- roving: one Tab stop; arrows, Home and End move between the items
+// --- roving: The items share one Tab stop. Arrow keys, Home and End move focus.
 card "Settings" w:[340px]
   list +roving
     item "General" icon:settings
@@ -6,7 +6,7 @@ card "Settings" w:[340px]
     item "Privacy" icon:eye
     item "Network" icon:wifi
 
-// --- typeahead: type the first letters of a name to jump to it
+// --- typeahead: Type the first letters of a name to find it.
 card "People" w:[340px]
   list @people +typeahead
     row gap:2
@@ -18,7 +18,7 @@ card "People" w:[340px]
     [{"id":"ada","name":"Ada Lovelace","role":"Analyst"},{"id":"bea","name":"Beatrice Shilling","role":"Engineer"},{"id":"cec","name":"Cecilia Payne","role":"Astronomer"},{"id":"dor","name":"Dorothy Vaughan","role":"Mathematician"},{"id":"edi","name":"Edith Clarke","role":"Engineer"}]
     ```
 
-// --- sortable: drag to reorder; Space picks up, arrows move, Space drops, Alt+Arrow moves one place
+// --- sortable: Drag to reorder. Press Space to select a row. Use arrows to move it. Press Space to drop it. Alt+Arrow moves one position.
 card "Release checklist" w:[360px]
   list @steps +sortable !reorder
     row gap:2
@@ -29,7 +29,7 @@ card "Release checklist" w:[360px]
     [{"id":"s1","title":"Freeze the branch"},{"id":"s2","title":"Run the full suite"},{"id":"s3","title":"Write the changelog"},{"id":"s4","title":"Tag and publish"}]
     ```
 
-// --- select: pick one plan with a click, Space or Enter; the choice binds to #plan
+// --- select: Click or press Space or Enter to select one plan. The choice sets #plan.
 card "Plan" w:[360px]
   list #plan @plans +select !pick =pro
     row gap:2
@@ -41,7 +41,7 @@ card "Plan" w:[360px]
     [{"id":"free","name":"Hobby","price":"$0"},{"id":"pro","name":"Pro","price":"$20"},{"id":"team","name":"Team","price":"$40"},{"id":"ent","name":"Enterprise","price":"Talk to us"}]
     ```
 
-// --- multiselect: Ctrl/Cmd-click toggles, Shift-click or Shift+Arrow selects a range, Ctrl/Cmd+A all
+// --- multiselect: Ctrl/Cmd-click toggles an item. Shift-click or Shift+Arrow selects a range. Ctrl/Cmd+A selects all items.
 card "Files" w:[380px]
   list #files @docs +multiselect +typeahead !select
     row gap:2
@@ -54,7 +54,7 @@ card "Files" w:[380px]
     [{"id":"readme.md","name":"readme.md","size":"2 KB"},{"id":"spec.md","name":"spec.md","size":"9 KB"},{"id":"main.ts","name":"main.ts","size":"4 KB"},{"id":"style.css","name":"style.css","size":"6 KB"},{"id":"logo.svg","name":"logo.svg","size":"1 KB"}]
     ```
 
-// --- grid: 2D arrow keys over a wrapped grid of tiles (cols:4); Space picks
+// --- grid: Arrow keys move in 2D across rows of tiles (cols:4). Space selects a tile.
 card "Photos" w:[440px]
   list @photos +grid +multiselect cols:4 orient:grid
     col gap:1 align:center
@@ -65,7 +65,7 @@ card "Photos" w:[440px]
     [{"id":"p1","emoji":"🌋","name":"Volcano"},{"id":"p2","emoji":"🏔️","name":"Peak"},{"id":"p3","emoji":"🏝️","name":"Island"},{"id":"p4","emoji":"🌅","name":"Sunrise"},{"id":"p5","emoji":"🌌","name":"Galaxy"},{"id":"p6","emoji":"🏜️","name":"Desert"},{"id":"p7","emoji":"🌊","name":"Wave"},{"id":"p8","emoji":"🌲","name":"Forest"},{"id":"p9","emoji":"🗻","name":"Fuji"},{"id":"p10","emoji":"🏞️","name":"Valley"}]
     ```
 
-// --- spatial: arrows go to the visually nearest tile in a free, wrapping layout
+// --- spatial: Arrows move to the nearest tile in that direction, even when tiles wrap in a free layout.
 card "Dashboard" w:[440px]
   wrap @tiles +spatial +select gap:2
     col gap:0
@@ -76,7 +76,7 @@ card "Dashboard" w:[440px]
     [{"id":"t1","name":"Monthly revenue","value":"$48.2k"},{"id":"t2","name":"Users","value":"12,480"},{"id":"t3","name":"Churn","value":"2.1%"},{"id":"t4","name":"p95 latency","value":"182 ms"},{"id":"t5","name":"Uptime this quarter","value":"99.98%"},{"id":"t6","name":"Errors","value":"14"},{"id":"t7","name":"Deploys today","value":"31"}]
     ```
 
-// --- transfer: drag cards between columns (or Space, arrows, Left/Right, Space); both lists update
+// --- transfer: Drag cards between columns. With the keyboard, press Space and use arrows to move. Left/Right change columns. Press Space to drop. Both lists update.
 grid cols:3 gap:3 w:[640px]
   col gap:1
     text "To do" weight:semibold size:sm tone:muted
@@ -103,7 +103,7 @@ grid cols:3 gap:3 w:[640px]
     [{"id":"k5","title":"Freeze the grammar"},{"id":"k6","title":"Draw the logo"}]
     ```
 
-// --- lasso: drag a rectangle from empty space to select the tiles it touches; Shift adds
+// --- lasso: Drag from empty space to select all tiles that touch the rectangle. Hold Shift to add tiles.
 card "Moodboard" w:[440px]
   wrap @swatches +multiselect +lasso gap:2 pad:2
     col gap:1 align:center
@@ -114,7 +114,7 @@ card "Moodboard" w:[440px]
     [{"id":"w1","emoji":"🍋","name":"Lemon"},{"id":"w2","emoji":"🫐","name":"Berry"},{"id":"w3","emoji":"🍑","name":"Peach"},{"id":"w4","emoji":"🥝","name":"Kiwi"},{"id":"w5","emoji":"🍇","name":"Grape"},{"id":"w6","emoji":"🥥","name":"Coconut"},{"id":"w7","emoji":"🍒","name":"Cherry"},{"id":"w8","emoji":"🍊","name":"Orange"}]
     ```
 
-// --- virtual: 10,000 rows, only the visible ones are rendered; Home, End and PageDown reach the rest
+// --- virtual: The list renders only visible rows out of 10,000. Use Home, End or PageDown to reach other rows.
 card "Ledger" w:[420px]
   list @ledger +virtual +multiselect h:[320px]
     row gap:2
@@ -126,7 +126,7 @@ card "Ledger" w:[420px]
   set("ledger", Array.from({ length: 10000 }, (_, i) => ({ id: "e" + i, n: "#" + (i + 1), name: names[i % 10], amount: "$" + ((i * 37) % 500 + 3).toFixed(2) })))
   ```
 
-// --- stick: a chat log that follows new messages unless you scrolled up; a button jumps back
+// --- stick: The chat log follows new messages unless you scroll up. Press the button to return to the latest message.
 card "Support chat" w:[380px]
   list @chat +stick h:[260px]
     col gap:0
@@ -139,7 +139,7 @@ card "Support chat" w:[380px]
   every(2500, () => { i++; push("chat", { who: i % 2 ? "Ana" : "Ben", text: lines[i % lines.length] }) })
   ```
 
-// --- wheel: an iOS-style wheel; scroll, drag or use the arrows; the centered hour is #hour
+// --- wheel: Scroll, drag or use arrows on the iOS-style wheel. The center hour sets #hour.
 card "Alarm" w:[240px]
   list #hour @hours +wheel =7 !set
     text ^label
@@ -149,7 +149,7 @@ card "Alarm" w:[240px]
     [{"id":"5","label":"05"},{"id":"6","label":"06"},{"id":"7","label":"07"},{"id":"8","label":"08"},{"id":"9","label":"09"},{"id":"10","label":"10"},{"id":"11","label":"11"},{"id":"12","label":"12"}]
     ```
 
-// --- swipe: swipe a message left for its actions (or press Left); a full swipe archives it
+// --- swipe: Swipe a message left or press Left to show its actions. A full swipe archives the message.
 card "Inbox" w:[380px]
   list @mail +swipe +recover
     col gap:0
@@ -165,7 +165,7 @@ card "Inbox" w:[380px]
     [{"id":"m1","from":"Vercel","subject":"Your deploy is live"},{"id":"m2","from":"Ana","subject":"Lunch on Friday?"},{"id":"m3","from":"GitHub","subject":"3 new pull requests"},{"id":"m4","from":"Ben","subject":"Slides for Monday"}]
     ```
 
-// --- editable: Enter, F2 or double-click renames in place; Enter saves, Escape cancels
+// --- editable: Press Enter or F2, or double-click to rename an item in place. Enter saves. Escape cancels.
 card "Playlists" w:[340px]
   list @lists +editable field:name !rename
     row gap:2
@@ -176,7 +176,7 @@ card "Playlists" w:[340px]
     [{"id":"l1","name":"Morning run"},{"id":"l2","name":"Deep focus"},{"id":"l3","name":"Road trip"}]
     ```
 
-// --- recover: delete the focused row and focus lands on its neighbor
+// --- recover: Delete the focused row. Focus moves to the adjacent row.
 card "Todos" w:[340px]
   list @todos +recover +roving
     row gap:2
@@ -190,7 +190,7 @@ card "Todos" w:[340px]
     [{"id":"t1","title":"Water the plants"},{"id":"t2","title":"Call the bank"},{"id":"t3","title":"Book the flights"},{"id":"t4","title":"Renew passport"}]
     ```
 
-// --- autoscroll: drag a row toward the edge of the short list and it scrolls
+// --- autoscroll: Drag a row near the edge to scroll the short list.
 card "Queue" w:[340px]
   list @queue +sortable +autoscroll h:[200px] edge:56 !reorder
     row gap:2
@@ -200,7 +200,7 @@ card "Queue" w:[340px]
   set("queue", Array.from({ length: 24 }, (_, i) => ({ id: "q" + i, title: "Episode " + (i + 1) })))
   ```
 
-// --- all: every group behavior stacked on one list
+// --- all: This list combines every group behavior.
 card "Everything" w:[420px]
   list #picked @all +roving +typeahead +sortable +multiselect +swipe +editable +recover +autoscroll +lasso +virtual +stick +transfer group:solo field:name h:[260px] !change
     row gap:2

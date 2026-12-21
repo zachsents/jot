@@ -23,11 +23,11 @@ const OUT = process.env.SHOTS ?? join(process.env.HOME!, "scratch/task-e9ade727d
 mkdirSync(OUT, { recursive: true })
 const ONLY = process.env.ONLY?.split(",")
 const ALL = [
-  { path: "/", name: "home", title: "Jot: you jot, it renders" },
+  { path: "/", name: "home", title: "Jot: a UI language for agents" },
   { path: "/why", name: "why", title: "Why Jot" },
   { path: "/gallery", name: "gallery", title: "Gallery · Jot" },
-  { path: "/bench", name: "bench", title: "Bench · Jot" },
-  { path: "/model", name: "model", title: "Model · Jot" },
+  { path: "/bench", name: "bench", title: "Benchmarks · Jot" },
+  { path: "/model", name: "model", title: "Models · Jot" },
   { path: "/integrate", name: "integrate", title: "Integrate · Jot" },
   { path: "/spec", name: "spec", title: "Spec · Jot" },
 
@@ -102,7 +102,7 @@ for (const p of PAGES) {
   const res = await fetch(`${SITE}/no-such-page`)
   const html = await res.text()
   // a static host serves 404.html with a 404; the dev server renders the same page with a 200
-  check(`a path with no page is the not-found page${dev ? "" : " with a 404"}`, (dev || res.status === 404) && html.includes("Nothing here") && html.includes("noindex"), res.status)
+  check(`a path with no page is the not-found page${dev ? "" : " with a 404"}`, (dev || res.status === 404) && html.includes("Page not found") && html.includes("noindex"), res.status)
   const sitemap = await fetch(`${SITE}/sitemap.xml`)
   const map = await sitemap.text()
   if (!dev) check("sitemap.xml lists the pages, not the 404", sitemap.ok && ["/gallery", "/bench", "/model", "/integrate", "/spec"].every((p) => map.includes(`jotui.sents.dev${p}<`)) && !map.includes("/404"), sitemap.status)

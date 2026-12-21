@@ -390,7 +390,7 @@ function drawPage(g: Ctx2D, w: number, h: number, p: DemoPage, t: number) {
   }
   g.fillStyle = "#9aa0a8"
   g.font = `400 16px ${sans}`
-  g.fillText("Field Notes · a demo page drawn by the gallery", 96, y0 + 860)
+  g.fillText("Field Notes · gallery demo", 96, y0 + 860)
   // the bar stays at the top
   g.fillStyle = "#fff"
   g.fillRect(0, 0, w, 76)
@@ -628,7 +628,7 @@ export function WidgetError({ what, error }: { what: string; error: string }): R
         <Icon name="alert" size={16} />
       </span>
       <div>
-        <strong>This {what} threw while rendering</strong>
+        <strong>Jot could not render this {what}</strong>
         <code>{error.slice(0, 300)}</code>
       </div>
     </div>
