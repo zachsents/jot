@@ -8,6 +8,8 @@
 // it paints, else what's wrong). The prelude returns the entry points the host calls (state, event,
 // frame, ...). A canvas never draws: its draw calls append commands `[op, ...args]` (op indexes OPS in
 // paint.ts), and each entry point returns the commands made during the call as JSON, which the host paints.
+//
+// The native crate (blocks/) runs these same preludes: after a change, `bun scripts/blocks.ts` writes them there.
 
 import { CAP, CAPPED, DRAW, OPS, OPTS, OPT_AT } from "./paint"
 
@@ -255,6 +257,9 @@ return {
     fireEvent(action, json)
     return flush()
   },
+  // how soon it wants its next frame, for a host that draws only when asked (blocks/): 0 now or on every
+  // screen frame, else the ms of its beat, or -1 when nothing in it moves
+  wants: () => String(dirty || (frameFn && slot === -1) ? 0 : frameFn ? period : -1),
 }
 })()`
 

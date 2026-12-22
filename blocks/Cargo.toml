@@ -1,0 +1,48 @@
+[package]
+name = "jot-blocks"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+description = "Jot's fenced blocks, natively: js logic and canvas scripts in a sandbox, wgsl shaders checked and translated, vega-lite charts read, and the icons."
+repository = "https://github.com/zachsents/jot"
+publish = false
+
+[lib]
+name = "jot_blocks"
+
+[dependencies]
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+# values, formats and the time zone, as Jot reads them
+jot-runtime = { path = "../runtime" }
+jiff = { version = "0.2", default-features = false, features = ["std"] }
+csscolorparser = { version = "0.9", default-features = false, features = ["named-colors"] }
+kurbo = "0.13.1"
+naga = { version = "31", default-features = false, features = ["wgsl-in", "msl-out"] }
+# the sandbox's wasm run by an interpreter: on an iPhone, and anywhere without the feature jit
+wasmi = { version = "2.0.6", default-features = false, features = ["std", "validate", "auto-dispatch"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+wasmtime = { version = "52", default-features = false, features = ["runtime", "std"], optional = true }
+stacker = { version = "0.1", optional = true }
+
+[build-dependencies]
+wasmtime = { version = "52", default-features = false, features = ["cranelift", "all-arch"], optional = true }
+
+[features]
+# Scripts run as machine code, some 15 times as fast: for a desktop app. It's compiled as the crate is built (a
+# minute more, the first time). A Mac app with a hardened runtime then needs the entitlement
+# com.apple.security.cs.allow-jit: without it the system kills it. An iPhone build ignores this.
+jit = ["dep:wasmtime", "dep:stacker"]
+
+[dev-dependencies]
+tiny-skia = "0.12"
+ttf-parser = "0.25"
+
+[lints.cargo]
+# with the feature jit the interpreter goes unused, but not on an iPhone
+unused_dependencies = "allow"
+
+[profile.release]
+debug = "line-tables-only"

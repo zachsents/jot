@@ -1,0 +1,53 @@
+# Jot's fenced blocks, natively (blocks/): its tests with the scripts interpreted (an iPhone) and as machine code
+# (a desktop), that what it takes from the web renderer is what the web's source says, that quickjs.wasm is what
+# its build script makes, and that it builds and passes on a Mac and Windows, and builds for an iPhone.
+name: blocks
+
+on:
+  push:
+    branches: [main, blocks]
+    paths: ["blocks/**", "runtime/**", "src/render/web/escapes/**", "scripts/blocks.ts", ".github/workflows/blocks.yml"]
+  pull_request:
+    paths: ["blocks/**", "runtime/**", "src/render/web/escapes/**", "scripts/blocks.ts", ".github/workflows/blocks.yml"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-26, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: blocks
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable && cargo --version
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            blocks/target
+          key: blocks-${{ matrix.os }}-${{ hashFiles('blocks/Cargo.lock') }}
+          restore-keys: blocks-${{ matrix.os }}-
+      # optimized: the scripts' time limits are the ones people get
+      - run: cargo test --release --locked
+      - run: cargo test --release --locked --features jit
+      - if: runner.os == 'Linux'
+        run: cargo clippy --release --locked --all-targets -- -D warnings && cargo clippy --release --locked --all-targets --features jit -- -D warnings
+      - if: runner.os == 'macOS'
+        name: An iPhone
+        run: rustup target add aarch64-apple-ios && cargo build --release --locked --target aarch64-apple-ios --features jit
+
+  sources:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+      - run: bun scripts/blocks.ts --check
+      - name: quickjs.wasm is what its script builds
+        run: OUT=$RUNNER_TEMP/quickjs.wasm sh blocks/quickjs/build.sh && cmp $RUNNER_TEMP/quickjs.wasm blocks/src/quickjs.wasm
