@@ -6,7 +6,8 @@ fn main() {
     println!("cargo:rerun-if-changed=src/quickjs.wasm");
     println!("cargo:rerun-if-changed=src/vm/config.rs");
     #[cfg(feature = "jit")]
-    compiled::write();
+    // Cranelift goes deeper than the 1 MB a Windows program's main thread has
+    std::thread::Builder::new().stack_size(64 << 20).spawn(compiled::write).unwrap().join().unwrap();
 }
 
 #[cfg(feature = "jit")]
