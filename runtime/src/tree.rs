@@ -104,7 +104,7 @@ pub struct Fence {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Node {
-    /// Stable across loads: `n<line>` for the line of Jot it's from, "n1" for the root.
+    /// Stable across loads: `n<line>` for the line of Jot it's from; "root" for what only holds several.
     pub key: String,
     /// The Jot component ("slider").
     pub kind: String,
@@ -447,7 +447,9 @@ impl<'a> Reader<'a> {
         let kind = kind_of(c);
         let v = vocab();
         let known = v.components.get(&kind);
-        let mut n = Node { key: if id == "root" { "n1".into() } else { id.into() }, style: style(c.get("style")), ..Node::default() };
+        // The root is the first line's element, unless it's only what holds several.
+        let key = if id == "root" && !self.comps.contains_key("n1") { "n1" } else { id };
+        let mut n = Node { key: key.into(), style: style(c.get("style")), ..Node::default() };
         let said = |k: &str| c.get(k).and_then(Value::as_str);
         n.text = c.get("text").or_else(|| c.get("label")).map(expr);
         if kind == "button"
@@ -582,6 +584,13 @@ mod tests {
         assert_eq!(root.kids[0].value, Some(Expr::Field("name".into())));
         assert_eq!((root.kids[1].id.as_deref(), root.kids[1].range), (Some("n"), Some((1., 9.))));
         assert_eq!(t.ids.get("n"), Some(&Kind::Number));
+    }
+
+    #[test]
+    fn what_holds_several_lines_isnt_the_first_of_them() {
+        let t = read(json!([{ "id": "root", "component": "Column", "children": ["n1", "n3"] }, { "id": "n1", "component": "Text", "text": "a" }, { "id": "n3", "component": "Text", "text": "b" }]), json!({}));
+        let root = t.root.unwrap();
+        assert_eq!((root.key.as_str(), root.line(), root.kids.iter().map(|k| k.key.as_str()).collect::<Vec<_>>()), ("root", 1, vec!["n1", "n3"]));
     }
 
     #[test]
