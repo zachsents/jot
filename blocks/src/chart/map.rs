@@ -649,7 +649,7 @@ pub fn chart(spec: &Obj, zone: &TimeZone) -> Got<Mapped> {
     }
     match &mut d.chart {
         // both ends bare, and nothing said: a small line
-        Chart::Lines { series, filled, stacked: false, shown: s, .. } if series.len() == 1 && shown.limit.is_none() && shown.lit.is_none() && !shown.said && [&d.place, &d.measure].iter().all(|c| c.as_ref().is_some_and(Chan::no_axis)) && s.max.is_none() => {
+        Chart::Lines { series, filled, stacked: false, shown: s, .. } if series.len() == 1 && shown.limit.is_none() && shown.lit.is_none() && !shown.figures && [&d.place, &d.measure].iter().all(|c| c.as_ref().is_some_and(Chan::no_axis)) && s.max.is_none() => {
             let s = series.remove(0);
             d.chart = Chart::Spark { values: s.values, ink: s.ink, filled: *filled };
         }
@@ -1175,7 +1175,7 @@ fn label(l: &Layer, d: &Drawn, main: &Layer, k: &Known, shown: &mut Shown) -> Go
     if let Some((before, fmt)) = words::jots(f).filter(|_| !f.is_empty() && shown.fmt.is_empty()) {
         (shown.prefix, shown.fmt) = (before.into(), fmt);
     }
-    shown.said = true;
+    shown.figures = true;
     Ok(())
 }
 

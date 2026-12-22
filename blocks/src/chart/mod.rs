@@ -73,8 +73,9 @@ pub struct Shown {
     /// The index of the label (or the point of the first series) that's lit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lit: Option<usize>,
+    /// Its figures are written on it.
     #[serde(skip_serializing_if = "no")]
-    pub said: bool,
+    pub figures: bool,
     /// Its height, axes in it; none, its own (`read` leaves it to the host).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub height: Option<f32>,

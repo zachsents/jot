@@ -181,7 +181,7 @@ impl Store {
             }
             let mut v = v.clone();
             with_ids(&mut v);
-            if blank(&v) && self.values.get(k).is_some_and(|now| self.seeds.get(k) == Some(now)) {
+            if self.bare(k, &v) && self.values.get(k).is_some_and(|now| self.seeds.get(k) == Some(now)) {
                 continue;
             }
             if self.values.get(k) != Some(&v) {
@@ -216,10 +216,20 @@ impl Store {
         self.served.insert(id.into(), self.values.get(id).cloned().unwrap_or_default());
     }
 
+    /// Whether a value is what an `#id` has when nobody said one: nothing, empty words, or a figure's 0.
+    fn bare(&self, id: &str, v: &Value) -> bool {
+        blank(v) || (self.ids.get(id) == Some(&Kind::Number) && v.as_f64() == Some(0.))
+    }
+
+    /// Whether nobody has said what a `#id` is, the widget's own lines included: a component may start it.
+    pub fn unsaid(&self, id: &str) -> bool {
+        !self.touched.contains(id) && self.bare(id, self.get(id))
+    }
+
     /// A component starts its `#id` at something its default doesn't say (a carousel at 1, a choice over rows at
     /// the first of them, whose default is empty words).
     pub fn seed(&mut self, id: &str, v: Value) {
-        if self.touched.contains(id) || !blank(self.get(id)) {
+        if !self.unsaid(id) {
             return;
         }
         self.seeds.insert(id.into(), v.clone());
@@ -841,6 +851,23 @@ mod tests {
         s.load(&tree("attic"), &none);
         s.seed("room", json!(4));
         assert_eq!(s.get("room"), &json!("attic"));
+    }
+
+    #[test]
+    fn a_figure_nobody_set_is_started_too() {
+        let tree = |at: i64| Tree { data: json!({ "slide": at }).as_object().cloned().unwrap(), ids: [("slide".to_string(), Kind::Number)].into(), ..Tree::default() };
+        let mut s = Store::default();
+        let none = BTreeSet::new();
+        s.load(&tree(0), &none);
+        assert!(s.unsaid("slide"));
+        s.seed("slide", json!(1));
+        assert_eq!(s.get("slide"), &json!(1));
+        assert!(s.load(&tree(0), &none).is_empty(), "read again, it still stands");
+        s.load(&tree(3), &none);
+        s.seed("slide", json!(1));
+        assert_eq!(s.get("slide"), &json!(3));
+        s.write("slide", json!(0));
+        assert!(!s.unsaid("slide"), "a 0 somebody set is one");
     }
 
     #[test]

@@ -196,7 +196,7 @@ fn layers_over_one_chart() {
     let xy = json!({ "x": { "field": "m", "sort": null }, "y": { "field": "v", "type": "quantitative" } });
     let of = |layers: Value| json!({ "encoding": xy, "layer": layers });
     let s = |layers: Value| shown(&mapped(&of(layers), &sales()).chart).clone();
-    assert_eq!(s(json!([{ "mark": "bar" }, { "mark": { "type": "text", "dy": -5 }, "encoding": { "text": { "field": "v", "format": ".1f" } } }])), Shown { said: true, fmt: "1".into(), ..Shown::default() });
+    assert_eq!(s(json!([{ "mark": "bar" }, { "mark": { "type": "text", "dy": -5 }, "encoding": { "text": { "field": "v", "format": ".1f" } } }])), Shown { figures: true, fmt: "1".into(), ..Shown::default() });
     assert_eq!(s(json!([{ "mark": "bar" }, { "mark": "rule", "encoding": { "y": { "datum": 7 } } }])).limit, Some(7.));
     assert_eq!(s(json!([{ "mark": "line" }, { "mark": "rule", "encoding": { "x": null, "y": { "field": "goal", "type": "quantitative" } } }])).limit, Some(5.));
     assert_eq!(s(json!([{ "mark": "bar" }, { "mark": "rule", "encoding": { "x": null, "y": { "field": "v", "aggregate": "max", "type": "quantitative" } } }])).limit, Some(9.));
