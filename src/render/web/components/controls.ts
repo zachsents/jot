@@ -24,7 +24,7 @@ import { TONES } from "../../../lang/vocab"
 import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
 import { firstRow, followRows, rowOptions, rowsKey } from "../core/row-options"
-import { btn, field, h, icon, isPlainEnter, openHref, partClass, withTooltip } from "./dom"
+import { btn, field, h, icon, isPlainEnter, openHref, partClass, wireStates, withTooltip } from "./dom"
 
 /** A prop's value now: a literal, or what its `^field`, `@name` or `#id` holds. */
 const pv = (r: WebRenderer, n: IRNode, ctx: Ctx, key: string) => evalValue(n.props[key], r.scope(ctx))
@@ -646,7 +646,7 @@ registerComponent("input", {
     el.placeholder = String(evalValue(n.props.placeholder, r.scope(ctx)) ?? r.label(n, ctx, ""))
     el.setAttribute("aria-label", r.ariaName(n, ctx))
     if (kind === "email") el.autocomplete = "email"
-    if (n.props.required) el.required = true
+    wireStates(r, n, ctx, el)
     el.addEventListener("input", () => r.putValue(n, ctx, el.value))
     // a tool's entry (`args:`): Enter calls it with the words as `field:` (`value`), waits, and clears on success;
     // a failure keeps the words and says why under it

@@ -18,6 +18,27 @@ const render = async (src: string, opts: { data?: Record<string, unknown[]>; kee
 }
 
 try {
+  // A prop follows the same state on a native input and inside the SDK textarea.
+  await render('switch #lock "Lock" =on\ninput #i readonly:#lock\ntextarea #t readonly:#lock')
+  const locked = (on: boolean) => ev<boolean>(`[...document.querySelectorAll(".jot-input")].filter(e => e.readOnly === ${on}).length === 2`)
+  check("readonly: both fields start locked", await locked(true))
+  await d.click("ui-switch")
+  check("readonly: both unlock without rebuilding", await locked(false))
+
+  await render('row w:[400px] gap:0\n  col w:[1px] h:[20px]\n  divider vertical\n  text "a"')
+  const rule = await box(".jot-divider")
+  check("a fixed width isn't a growing column", (await box(".jot-col"))?.w === 1)
+  check("a vertical divider stretches down the row", !!rule && rule.w <= 1 && rule.w > 0 && rule.h >= 20)
+  await render("row @bars w:[400px] gap:0\n  col w:^w h:[10px]", { data: { bars: [{ w: "[50%]" }, { w: "[25%]" }] } })
+  check("a repeated child's percentages are of the row", await ev(`[...document.querySelectorAll(".jot-col")].map(e => e.offsetWidth).join() === "200,100"`))
+
+  await render('text #n\ncaption #n fmt:1\nslider #n 0..9 =5 "N"')
+  const figures = () => ev<string>(`[...document.querySelectorAll(".jot-text,.jot-caption")].map(e => e.textContent).join()`)
+  check("a bare #id reads state, including with fmt:", (await figures()) === "5,5.0")
+  await d.eval('jot.renderer.setState("n", 0)')
+  await d.frames()
+  check("a bare #id follows state to zero", (await figures()) === "0,0.0")
+
   // ------------------------------------------------------------------ 1. card subtitle
   await render(`col w:[480px]\n  card "Stays" "3 nights in Lisbon"\n    text "Body"\n  card "Plain"\n    text "Body"`)
   const t1 = await box(".jot-card:nth-child(1) .jot-card-title")

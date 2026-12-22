@@ -97,7 +97,8 @@ export function mountChart(
     const full = {
       $schema: "https://vega.github.io/schema/vega-lite/v6.json",
       width: "container",
-      height: Math.max(60, height - 36),
+      // Fit already counts the axes, legend and padding inside this height.
+      height,
       autosize: { type: "fit", contains: "padding" },
       background: "transparent",
       ...spec,

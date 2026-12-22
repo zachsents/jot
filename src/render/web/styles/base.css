@@ -285,7 +285,7 @@
   min-width: 0;
   padding: var(--pady, var(--pad, 0)) var(--padx, var(--pad, 0));
 }
-.jot-row > .jot-contents { display: contents; }
+.jot-row > .jot-contents, .jot-item.jot-contents { display: contents; }
 .jot-row[data-align="end"] { justify-content: flex-end; }
 .jot-row[data-align="center"] { justify-content: center; }
 .jot-row[data-align="between"] { justify-content: space-between; }
@@ -337,6 +337,14 @@
 .jot-stack > * { grid-area: 1 / 1; min-width: 0; }
 .jot-spacer { flex: 1 1 auto; }
 .jot-divider { border: 0; border-top: var(--line-w) solid var(--line); margin: 2px 0; width: 100%; }
+.jot-divider[aria-orientation="vertical"] {
+  align-self: stretch;
+  flex: none;
+  width: 0;
+  margin: 0 2px;
+  border: 0;
+  border-left: var(--line-w) solid var(--line);
+}
 
 .jot-text { color: var(--tone-ink, inherit); min-width: 0; overflow-wrap: anywhere; }
 .jot-text[data-tone="muted"] { color: var(--fg-3); }
@@ -833,8 +841,8 @@ jot-group[aria-roledescription] > jot-item { cursor: grab; }
 /* rows wrap when a card gets narrow (phones); list rows stay on one line */
 .jot-row { flex-wrap: wrap; row-gap: 10px; }
 jot-list-item .jot-row, .jot-row:has(> .jot-select-field) { flex-wrap: nowrap; }
-.jot-row > .jot-col[style*="flex"] { min-width: min(150px, 100%) !important; }
-.jot-row > .jot-slider-field[style*="flex"] { min-width: 110px !important; }
+.jot-row > .jot-col[data-grow] { min-width: min(150px, 100%) !important; }
+.jot-row > .jot-slider-field[data-grow] { min-width: 110px !important; }
 
 /* tabs: a line of text tabs over a hairline, the selected one inked and underlined (same weight in every
    state, so nothing reflows); the indicator slides between them */

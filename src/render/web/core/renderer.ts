@@ -1065,6 +1065,9 @@ export class WebRenderer {
           }
         }
         this.seen.add(k)
+        // A lone child in a repeated row sizes against the row itself. Keep a box for a
+        // column of siblings, a styled item or a group behavior that needs its own target.
+        if (n.type === "row" && !grouped) ent.el.classList.toggle("jot-contents", !n.parts.item && it.nodes.length === 1)
         this.reconcile(ent.host!, it.nodes, it.ctx)
         els.push(ent.el)
       }

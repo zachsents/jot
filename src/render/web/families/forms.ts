@@ -29,7 +29,7 @@ import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { firstRow, followRows, rowOptions, rowsKey } from "../core/row-options"
-import { h, icon, isPlainEnter, partClass, withTooltip } from "../components/dom"
+import { h, icon, isPlainEnter, partClass, wireStates, withTooltip } from "../components/dom"
 import { ICON_NAMES } from "../icons"
 
 // ------------------------------------------------------------------ icons
@@ -76,15 +76,6 @@ function toList(v: unknown): string[] {
   return [String(v)]
 }
 const sameList = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
-
-/** `required` / `disabled` / `readonly` as flags or live expressions, mirrored onto an element. */
-function wireStates(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement, names = ["required", "disabled", "readonly"]) {
-  for (const name of names) {
-    const attr = name === "readonly" ? "read-only" : name
-    if (n.options?.includes(name)) el.setAttribute(attr, "")
-    else if (n.props[name] !== undefined) r.watch(el, () => el.toggleAttribute(attr, !!evalValue(n.props[name], r.scope(ctx))))
-  }
-}
 
 /**
  * Wrap a control with its label and description: a `ui-field` when the node has a "label" (so the SDK
@@ -341,9 +332,7 @@ registerComponent("textarea", {
     if (max) area.maxLength = max
     const min = num(r, n, ctx, "min")
     if (min) area.minLength = min
-    if (flag(n, "required")) area.required = true
-    if (flag(n, "disabled")) area.disabled = true
-    if (flag(n, "readonly")) area.readOnly = true
+    wireStates(r, n, ctx, area)
     dropFlagDefault(r, n, ctx, area)
     const cur = r.valueOf(n, ctx)
     if (cur !== undefined && cur !== null) ta.setAttribute("default-value", String(cur))

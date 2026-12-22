@@ -52,6 +52,8 @@ try {
   check("chart: logic filling the rows is clean", !e.some((x) => x.block === "chart"), JSON.stringify(e))
   const marks = await d.eval(`document.querySelectorAll(".jot-chart-host svg path[aria-roledescription='line mark'], .jot-chart-host svg .mark-line path").length`)
   const pts = await d.eval(`(() => { const p = document.querySelector(".jot-chart-host svg .mark-line path"); return p ? p.getAttribute("d").split(/[LM]/).length : 0 })()`)
+  const svgHeight = await d.eval(`document.querySelector(".jot-chart-host svg")?.getBoundingClientRect().height`)
+  check("chart: the whole requested height includes the axes", svgHeight === 140, svgHeight)
   check("chart: rows pushed by logic redraw the line (not flat)", marks > 0 && pts > 10, `${marks} marks, ${pts} points`)
   // an error after the loop: a click handler that throws starts a repair
   const broken = 'card "Boom"\n  button #go "Go" !boom\n```js\non("boom", () => { throw new Error("handler blew up") })\n```'

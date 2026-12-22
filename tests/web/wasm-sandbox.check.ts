@@ -37,6 +37,14 @@ try {
   st = await d.state()
   check("logic: derive, every, on and set work through the host functions", st.double === 6 && st.ticks >= 3 && st.clicked === "go" && !e.length, JSON.stringify({ st, e }))
 
+  // A late watchdog tick (the page was busy for longer than its timeout) isn't a stuck worker.
+  // Jump the page's clock without burning a core for six seconds.
+  await d.eval(`{ const now = performance.now.bind(performance); performance.now = () => now() + 6000 }`)
+  await d.frames(2)
+  await Bun.sleep(700)
+  await d.eval("delete performance.now")
+  check("logic: a stall on the page doesn't stop the script", (await d.state()).ticks > st.ticks && !(await d.errors()).length)
+
   // a canvas paints its draw commands (several hundred per frame)
   const busy = `canvas h:[200px]\n  ${F}js\n  frame((t) => {\n    clear("surface")\n    for (let i = 0; i < 300; i++) rect((i % 30) * (w / 30), Math.floor(i / 30) * 20, w / 30 + 1, 20, hsl(i * 1.2 + t * 40, 70, 30 + (i % 7) * 6))\n    for (let i = 0; i < 40; i++) circle(w / 2 + Math.cos(t + i) * 80, h / 2 + Math.sin(t + i) * 60, 6, hsl(i * 9))\n    text("wasm", w / 2, h / 2, "fg", 24)\n  })\n  ${F}`
   e = await errs(busy)
@@ -123,6 +131,9 @@ try {
   await w.settledErrors(8000, 1000)
   const st = await w.state()
   check("?sandbox=worker still runs logic in the worker sandbox", st.engine === "worker", JSON.stringify(st))
+  await w.render(`text "x"\n${F}js\nwhile (true) {}\n${F}`)
+  const errors = await w.settledErrors(8000, 0)
+  check("worker: the watchdog still stops a silent script", errors.some((e) => STUCK.test(e.message)), JSON.stringify(errors))
 } finally {
   await w.close()
 }

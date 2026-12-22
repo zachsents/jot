@@ -3,7 +3,7 @@
 
 import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
-import type { WebRenderer } from "../core/renderer"
+import { truthy, type WebRenderer } from "../core/renderer"
 import type { IRNode } from "../../../lang/ir"
 import { h, icon } from "./dom"
 import { componentReporter, deferredReporter } from "../escapes/components"
@@ -123,9 +123,16 @@ registerComponent("list", {
 })
 
 registerComponent("divider", {
-  build({ n }) {
+  build({ n, ctx, r, cleanups }) {
     const el = h("hr", "jot-divider")
-    if (n.options?.includes("vertical") || n.props.axis === "vertical") el.dataset.axis = "vertical"
+    const on = (name: string) => n.options?.includes(name) || truthy(r.prop(n, ctx, name))
+    r.whenConnected(el, () => {
+      const across = el.parentElement?.closest("[data-type]")?.getAttribute("data-type") === "row"
+      r.watch(el, () => {
+        const vertical = on("vertical") || r.prop(n, ctx, "axis") === "vertical" || (across && !on("horizontal"))
+        el.setAttribute("aria-orientation", vertical ? "vertical" : "horizontal")
+      }, cleanups)
+    }, cleanups)
     return { el }
   },
 })
@@ -136,6 +143,8 @@ registerComponent(["text", "title", "kbd", "heading", "caption", "code"], {
   build({ n, ctx, r }) {
     const tag = n.type === "title" || n.type === "heading" ? "h2" : n.type === "kbd" ? "kbd" : n.type === "code" ? "code" : "span"
     const el = h(tag, `jot-${n.type}`)
+    // With no words or expression of its own, a text shows its #id's value, in its format.
+    if (!n.text && !n.value && n.id) n = { ...n, value: { k: "state", id: n.id } }
     // inline Markdown in the string, `fmt:` on its values (kbd and code show their string as written)
     if (n.type !== "kbd" && n.type !== "code" && isRich(n)) richText(r, el, n, ctx, n.options?.join(" ") ?? "")
     else r.text(el, n, ctx, n.options?.join(" ") ?? "")

@@ -115,6 +115,7 @@ export function tokenDecls(key: string, v: unknown, type: string): { css: Record
       break
     case "grow":
       if (v !== false) {
+        attrs["data-grow"] = ""
         css.flex = "1 1 0"
         css["min-width"] = "0"
       }

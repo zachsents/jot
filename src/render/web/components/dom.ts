@@ -3,7 +3,7 @@ import type { IRNode } from "../../../lang/ir"
 import { evalValue } from "../../../lang/eval"
 import { cssKey } from "../core/style"
 import type { Ctx } from "../core/registry"
-import type { WebRenderer } from "../core/renderer"
+import { truthy, type WebRenderer } from "../core/renderer"
 import { icon } from "../icons"
 
 /** `href:` on a press (a button, a dialog's trigger): opens that address the way a link does, an http(s) one in a new
@@ -91,5 +91,14 @@ export function propNum(r: WebRenderer, n: IRNode, ctx: Ctx, key: string, fallba
 
 /** The placement a node's popup asked for (`> popup :above`), as a UI SDK side. */
 export const sideOf = (n: IRNode, fallback = "bottom") => n.parts.popup?.placement ?? n.parts.content?.placement ?? fallback
+
+/** `required` / `disabled` / `readonly` as flags or live expressions, mirrored onto an element. */
+export function wireStates(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement, names = ["required", "disabled", "readonly"]) {
+  for (const name of names) {
+    const attr = name === "readonly" && el.localName.startsWith("ui-") ? "read-only" : name
+    if (n.options?.includes(name)) el.setAttribute(attr, "")
+    else if (n.props[name] !== undefined) r.watch(el, () => el.toggleAttribute(attr, truthy(r.prop(n, ctx, name))))
+  }
+}
 
 export { icon }
