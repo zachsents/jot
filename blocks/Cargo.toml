@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
 license = "MIT"
-description = "Jot's fenced blocks, natively: js logic and canvas scripts in a sandbox, wgsl shaders checked and translated, vega-lite charts read, and the icons."
+description = "Jot's fenced blocks, natively: js logic and canvas scripts in a sandbox, wgsl shaders checked and translated, and vega-lite charts read."
 repository = "https://github.com/zachsents/jot"
 publish = false
 
