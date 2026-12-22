@@ -259,6 +259,9 @@ fn apply_mods(mods: &[Tok], style: &mut Style, placement: &mut Option<&'static s
     }
 }
 
+/// Elements that say a name and a line about it, and show no value beside them.
+const TITLED: &[&str] = &["empty", "event", "heading", "step", "title"];
+
 struct Target {
     id: String,
     parts: Vec<PartAst>,
@@ -387,11 +390,25 @@ impl Builder<'_> {
                         }
                     }
                     if let Some((e, next)) = read_expr(toks, i) {
-                        // `item ^label ^value`: a second lone ^field makes the first the label, as a string before it would be
                         let lone = matches!(tok, Tok::Field(_)) && next == i + 1;
                         if lone && !node.opt.contains("text") {
                             if let Some(first) = lone_read.take() {
-                                node.opt.set("text", Expr::Tpl(alloc::vec![TplPart::Expr(first)]).to_value());
+                                let words = |e| Expr::Tpl(alloc::vec![TplPart::Expr(e)]).to_value();
+                                if comp.map_or(false, |c| c.state.is_some()) {
+                                    // `checkbox ^done ^label`: a control holds the first, and a second is its words
+                                    node.opt.set("text", words(e));
+                                    i = next;
+                                    continue;
+                                }
+                                // `item ^label ^value`: a second makes the first the label, as a string before it would be
+                                node.opt.set("text", words(first));
+                                if TITLED.contains(&ty.as_str()) {
+                                    // `event ^title ^detail`: two lines of words, as two strings are
+                                    node.opt.remove("value");
+                                    node.props.set("sub", words(e));
+                                    i = next;
+                                    continue;
+                                }
                             }
                         }
                         lone_read = if lone { Some(e.clone()) } else { None };
@@ -418,7 +435,8 @@ impl Builder<'_> {
                         }
                     } else if comp.map_or(false, |c| c.collection) || ty == "chart" || ty == "data" {
                         node.opt.set("bind", Value::Str(v.clone()));
-                    } else if comp.map_or(false, |c| c.state.is_some()) {
+                    } else if ty != "menu" && comp.map_or(false, |c| c.state.is_some()) {
+                        // (a menu's rows are what it lists: whether it's open is only ever its #id)
                         if node.opt.contains("id") {
                             // `select #pick @fruits`: it has its #id, so @fruits is where its options come from
                             node.opt.set("bind", Value::Str(v.clone()));

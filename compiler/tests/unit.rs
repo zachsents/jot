@@ -297,6 +297,30 @@ fn two_lone_reads_are_the_label_then_the_value() {
 }
 
 #[test]
+fn a_controls_second_read_is_its_words() {
+    let a = done("col @todos\n  checkbox ^done ^label\n  slider ^at ^name min:0\n");
+    let b = done("col @todos\n  checkbox ^done \"{^label}\"\n  slider ^at \"{^name}\" min:0\n");
+    assert_eq!(to_a2ui(&a.ir, None).to_json(), to_a2ui(&b.ir, None).to_json());
+}
+
+#[test]
+fn an_events_second_read_is_its_detail() {
+    let a = done("timeline @steps\n  event ^title ^detail time:^at\n");
+    let b = done("timeline @steps\n  event \"{^title}\" \"{^detail}\" time:^at\n");
+    assert_eq!(to_a2ui(&a.ir, None).to_json(), to_a2ui(&b.ir, None).to_json());
+}
+
+#[test]
+fn a_menu_lists_its_rows() {
+    let c = done("menu \"Go to\" @places\n  item \"{^name}\" !go\n");
+    assert_eq!(node(&c, &[0]).at("bind"), &Value::str("places"));
+    assert!(node(&c, &[0]).at("id").is_undefined());
+    let held = done("menu \"Go to\" #open @places\n  item \"{^name}\" !go\n");
+    assert_eq!(node(&held, &[0]).at("bind"), &Value::str("places"));
+    assert_eq!(node(&held, &[0]).at("id"), &Value::str("open"));
+}
+
+#[test]
 fn a_multiple_combobox_holds_a_list() {
     let c = done("combobox #langs multiple =Rust \"Languages\"\ncombobox #one =Go\n");
     assert_eq!(c.ir.at("state").at("langs").at("kind"), &Value::str("list"));

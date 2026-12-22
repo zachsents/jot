@@ -47,6 +47,14 @@ impl Obj {
         self.entries.is_empty()
     }
 
+    fn reindex(&mut self) {
+        let mut ix = BTreeMap::new();
+        for (i, (k, _)) in self.entries.iter().enumerate() {
+            ix.insert(k.clone(), i);
+        }
+        self.index = Some(ix);
+    }
+
     fn position(&self, k: &str) -> Option<usize> {
         match &self.index {
             Some(ix) => ix.get(k).copied(),
@@ -88,15 +96,19 @@ impl Obj {
                     Some(ix) => {
                         ix.insert(String::from(k), at);
                     }
-                    None if self.entries.len() > INDEX_AT => {
-                        let mut ix = BTreeMap::new();
-                        for (i, (kk, _)) in self.entries.iter().enumerate() {
-                            ix.insert(kk.clone(), i);
-                        }
-                        self.index = Some(ix);
-                    }
+                    None if self.entries.len() > INDEX_AT => self.reindex(),
                     None => {}
                 }
+            }
+        }
+    }
+
+    /// `delete o[k]`.
+    pub fn remove(&mut self, k: &str) {
+        if let Some(i) = self.position(k) {
+            self.entries.remove(i);
+            if self.index.is_some() {
+                self.reindex();
             }
         }
     }

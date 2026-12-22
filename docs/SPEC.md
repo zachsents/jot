@@ -15,11 +15,12 @@ Jot is a compact UI language for agents. Agents can use Jot instead of HTML, JSX
 
 | Token | Meaning |
 |---|---|
-| `"Hello {#name}"` | Jot interpolates `{expr}` in the content. A second string sets the subtitle. Text supports inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`. Start a list item with `- ` or `1. `. Use `fmt:` to format values. |
+| `"Hello {#name}"` | Jot interpolates `{expr}` in the content. A second string sets the subtitle. Text supports inline Markdown: `**bold**` `*em*` `~~strike~~` `==highlight==` `` `code` `` `[link](url)`. Start a list item with `- ` or `1. `. Use `fmt:` to format the values in both strings. |
 | `#id` | Stores state, such as a slider number, switch boolean, list order or list of selected values. |
 | `=value` | Sets the default (`=5`, `=on`, `="Lisbon"`, `=mon,wed` for a list). |
 | `@name` | References host data. A container repeats its children once per row without a loop. An object counts as one row. A value element uses the data directly (`title @day`, `status @line.label`). Props, strings and expressions can reference the value (`asof:@asOf`, `"{@line.label}"`, `meter @load / @cores`). Use dots for nested fields (`@line.cells`, `^current.type`). Use `.0` to select a list element. A word after a word list tests membership (`@alerting.cpu`). |
 | `^field` | Reads a field from the current row. A container with a list in its `^field` head repeats its children for each item (`col ^accounts`). |
+| `^done ^label` | Two fields on a control: the first is what it holds, the second its label (`checkbox ^done ^label`). On an `item`, a label and its value. On an `event`, `step` or `title`, a title and its detail. |
 | `^price * #qty` | Use `+ - * /` with numbers, `^fields`, `#ids` and `@names`. |
 | `+trait` | Combines behaviors on one element: `+sortable +roving +typeahead +multiselect +dismissable`. |
 | `!action` | After hook. Jot sends the value, row and state to the agent after the action. |
@@ -167,7 +168,7 @@ card "Stays"
 - `meter`: The range is 0..1 by default. Set `max:` to a number, `^field`, `@name` or `#id`. The label and figure appear above the bar. Use `segments:20` for cells. Any positive value activates at least one cell. Options name the levels in order (`meter @pressure normal | warn | critical segments:3`). Use `figure:` to display a different number. Format it with `fmt:`, `prefix:` and `suffix:`. The suffix uses smaller text. The `alert:` prop adds a red indicator with a triangle. `meter ^price / 400` / `meter #cpu max:100 "CPU"` / `meter @load max:@cores "Load" segments:20 fmt:short alert:@alerting.load`
 - `progress`: Use 0..1, a percentage or a value relative to `max:` (a number or data reference). Omit the value for indeterminate progress. For live updates, set `at:` and the duration `of:` in ms. The start time is `asof:` (ms since epoch) or the first render. Progress updates each second while `running:` is true. `progress #pct / 100 tone:accent` / `progress at:^at of:^length asof:^asOf running:^playing`
 - `popover`: a trigger and a popup of any content: `popover "Filters" icon:settings > popup :below`
-- `menu`: A menu button accepts `item`, `divider` and `checkbox` children. Nested items form submenus. `menu icon:more label:"Actions"`
+- `menu`: A menu button accepts `item`, `divider` and `checkbox` children. With `@rows`, it lists its children once per row. Nested items form submenus. `menu icon:more label:"Actions"`
 - `panel`: The panel appears when its #id is true. Use it with `+dismissable` and `button toggles:#id`. `panel #help +dismissable > popup :below`
 - `list`: Jot repeats the children for each `@collection` row. Use `^field` to read the row. Combine traits to add behaviors. `list @todos +sortable +typeahead`
 

@@ -448,16 +448,41 @@ impl Store {
         }
     }
 
+    /// How an element writes the i-th value in its words: in its `fmt:` for it, `or:` where it's missing.
+    fn written(&self, n: &Node, at: &At) -> impl Fn(&Value, usize) -> String {
+        let spec = formats(&self.said(n, "fmt", at));
+        let or = n.prop("or").map(|e| text(&self.eval(e, at)).into_owned());
+        move |v, i| match &or {
+            Some(or) if blank(v) || v.as_array().is_some_and(Vec::is_empty) => or.clone(),
+            _ => self.shown(v, format_at(&spec, i)),
+        }
+    }
+
+    /// A string with values in it, each written as in the element's words (a pair's value, a subtitle); none when
+    /// it's a value alone.
+    pub fn filled(&self, n: &Node, e: &Expr, at: &At) -> Option<String> {
+        let Expr::Words(parts) = e else { return None };
+        let (written, mut seen) = (self.written(n, at), 0);
+        let part = |p: &Expr| match p {
+            Expr::Lit(Value::String(s)) => s.clone(),
+            p => {
+                seen += 1;
+                written(&self.eval(p, at), seen - 1)
+            }
+        };
+        Some(parts.iter().map(part).collect())
+    }
+
+    /// An element's second string.
+    pub fn second(&self, n: &Node, at: &At) -> String {
+        n.sub().map(|e| self.filled(n, e, at).unwrap_or_else(|| text(&self.eval(e, at)).into_owned())).unwrap_or_default()
+    }
+
     /// The words of a node's text (its string, else its value), with its marks, `fmt:` on each value and
     /// `or:` where one is missing. A value's own words are never read for marks.
     pub fn line(&self, n: &Node, e: &Expr, at: &At, lists: bool) -> Line {
         const SLOT: u32 = 0xe000;
-        let spec = formats(&self.said(n, "fmt", at));
-        let or = n.prop("or").map(|e| text(&self.eval(e, at)).into_owned());
-        let shown = |v: &Value, i: usize| match &or {
-            Some(or) if blank(v) || v.as_array().is_some_and(Vec::is_empty) => or.clone(),
-            _ => self.shown(v, format_at(&spec, i)),
-        };
+        let shown = self.written(n, at);
         let mut slots: Vec<String> = vec![];
         let template = match e {
             Expr::Lit(Value::String(s)) if n.text.is_some() || n.value.is_none() => s.clone(),
@@ -600,6 +625,12 @@ impl Store {
                         if !icon.is_empty() {
                             o.icon = icon;
                         }
+                        if k.sub().is_some() {
+                            o.sub = self.second(k, &it.at);
+                        }
+                        if k.prop("disabled").is_some() {
+                            o.off = crate::value::truthy(&self.prop(k, "disabled", &it.at));
+                        }
                     }
                     o
                 })
@@ -619,7 +650,7 @@ impl Store {
                     let v = self.prop(k, "value", at).into_owned();
                     out.push(Opt {
                         value: if v.is_null() { Value::String(label.clone()) } else { v },
-                        sub: k.sub().map(|e| text(&self.eval(e, at)).into_owned()).unwrap_or_default(),
+                        sub: self.second(k, at),
                         icon: self.said(k, "icon", at),
                         off: crate::value::truthy(&self.prop(k, "disabled", at)),
                         group: group.into(),
@@ -887,6 +918,23 @@ mod tests {
     }
 
     #[test]
+    fn a_second_string_is_formatted_as_the_first() {
+        let s = store(json!({ "cash": 128000, "none": null }), &[]);
+        let sub = |sub: Vec<Expr>, fmt: &str, or: Option<&str>| {
+            let n = node(|n| {
+                n.props.insert("sub".into(), Expr::Words(sub));
+                n.props.insert("fmt".into(), Expr::Lit(json!(fmt)));
+                n.props.extend(or.map(|or| ("or".to_string(), Expr::Lit(json!(or)))));
+            });
+            s.second(&n, &At::default())
+        };
+        let cash = || Expr::Data("cash".into());
+        assert_eq!(sub(vec![cash()], "usd", None), "$128,000");
+        assert_eq!(sub(vec![Expr::Lit(json!("about ")), cash(), Expr::Lit(json!(" of ")), cash()], "usd,compact", None), "about $128,000 of 128K");
+        assert_eq!(sub(vec![Expr::Data("none".into())], "usd", Some("nothing yet")), "nothing yet");
+    }
+
+    #[test]
     fn a_tools_body() {
         let s = store(json!({ "rows": [{ "name": "a", "n": 3 }], "script": "x", "camera": { "printer": "p" } }), &[]);
         let at = &s.items(&node(|n| n.bind = Some("rows".into())), &At::default()).unwrap()[0].at;
@@ -903,6 +951,15 @@ mod tests {
         let named = |o: Vec<Opt>| o.into_iter().map(|o| (o.name(), o.label)).collect::<Vec<_>>();
         assert_eq!(named(s.options(&node(|n| n.bind = Some("rooms".into())), &At::default())), [("s".into(), "Single".into()), ("d".into(), "Double".to_string())]);
         assert_eq!(named(s.options(&node(|n| { n.props.insert("options".into(), Expr::Data("sizes".into())); }), &At::default())), [("1".into(), "1".into()), ("2".into(), "2".to_string())]);
+        // A lone child says how each reads.
+        let each = Rc::new(node(|n| {
+            n.kind = "item".into();
+            n.text = Some(Expr::Words(vec![Expr::Lit(json!("Room ")), Expr::Field("id".into())]));
+            n.props.insert("sub".into(), Expr::Field("name".into()));
+            n.props.insert("value".into(), Expr::Field("name".into()));
+        }));
+        let rooms = s.options(&node(|n| (n.bind, n.kids) = (Some("rooms".into()), vec![each])), &At::default());
+        assert_eq!(rooms.iter().map(|o| (o.name(), o.label.as_str(), o.sub.as_str())).collect::<Vec<_>>(), [("Single".into(), "Room s", "Single"), ("Double".to_string(), "Room d", "Double")]);
     }
 
     #[test]
