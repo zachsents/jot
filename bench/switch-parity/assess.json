@@ -1161,7 +1161,7 @@
   {
    "id": "resin__saturn.idle",
    "file": "side/resin__saturn.idle.png",
-   "text": "the resin printer, idle: its camera picture with the status line on it. Before: no live picture. Now: `feed tool:camera every:8000 when:@frames` with the line on its plate."
+   "text": "the resin printer, idle: its camera picture with the status line on it. Before: no live picture. Now: `feed tool:camera every:8000 when:@frames` with the line along its foot."
   },
   {
    "id": "browser__tab",
@@ -2184,7 +2184,7 @@
     "pending-failed",
     "envelope"
    ],
-   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); while a call is out only the pressed key waits (Switch locks all three)",
    "left": [],
    "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
    "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
@@ -2208,7 +2208,7 @@
     "pending-failed",
     "envelope"
    ],
-   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); while a call is out only the pressed key waits (Switch locks all three)",
    "left": [],
    "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
    "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
@@ -2232,7 +2232,7 @@
     "pending-failed",
     "envelope"
    ],
-   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); while a call is out only the pressed key waits (Switch locks all three)",
    "left": [],
    "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
    "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",

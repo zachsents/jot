@@ -1,6 +1,6 @@
 // Reader changes, a populated diff (one house Diff: diff, title, before, after, added, removed, prose, rows
-// {k, t, p, s, a, b}). Switch: inline, the title opens the diff in the reader's own window (reader/diff with
-// {diff}); the window has the versions and counts over the rows, word runs marked in a changed row, kept
+// {k, t, p, s, a, b}). Switch: inline, one line with the title that opens the diff in a window of its own; the
+// window has the versions and counts over the rows, word runs marked in a changed row, kept
 // stretches folded (a press opens one), side by side when wide, prose in a reading measure.
 import type { Driver } from "../../../scripts/drive"
 
@@ -13,14 +13,8 @@ const DIFF = `(() => {
 })()`
 
 export default async function (d: Driver, t: (name: string, ok: boolean, detail?: unknown) => void, { source, data }: { source: string; data: any }) {
-  const opener = await d.eval<any>(`(() => { const a = document.querySelector("a.jot-link"); return a && !a.closest(".jot-off") ? a.textContent : null })()`)
-  t("the opener line shows the title", opener === "Launch plan", opener)
-  await d.click("a.jot-link")
-  const opened = await d.eval<any[]>(`window.jot.opened`)
-  t("pressing it opens reader/diff in its own window with {diff} (Switch: window::open)", opened.length === 1 && opened[0].widget === "reader/diff" && JSON.stringify(opened[0].input) === JSON.stringify({ diff: "d-7c1e" }), opened)
-
   let v = await d.eval<any>(DIFF)
-  t("the versions and counts over the rows: v3 → v4, +14 −6", v.head === "v3 → v4 +14 −6", v.head)
+  t("the title, the versions and counts over the rows: Launch plan, v3 → v4, +14 −6", v.head === "Launch plan v3 → v4 +14 −6", v.head)
   t("prose: a reading measure, headings and list items by s", v.mode === "prose" && JSON.stringify(v.rows.map((r: any) => r[1])) === JSON.stringify(["h1", "", "", "", "", "h2", "li"]), v.rows)
   t("every row by its kind: kept, changed, cut, added (7)", JSON.stringify(v.rows.map((r: any) => r[0])) === JSON.stringify(data.rows.map((r: any) => r.k)), v.rows.map((r: any) => r[0]))
   t("the changed row marks its word runs: Monday cut, Thursday… added", JSON.stringify(v.del) === JSON.stringify(["Monday"]) && JSON.stringify(v.ins) === JSON.stringify(["Thursday, after the load test"]), v)

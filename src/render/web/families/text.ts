@@ -1442,7 +1442,8 @@ registerComponent("diff", {
       el.dataset.mode = prose ? "prose" : "code"
       el.toggleAttribute("data-wide", wide)
       // the head: its title, the versions, the words added and cut
-      const title = r.label(n, ctx, "")
+      const said = r.label(n, ctx, "")
+      const title = said === "–" ? "" : said // a value that isn't there yet
       const before = prop("before")
       const after = prop("after")
       const given = { added: num(prop("added")), removed: num(prop("removed")) }

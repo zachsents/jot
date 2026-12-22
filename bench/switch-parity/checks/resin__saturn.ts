@@ -15,7 +15,7 @@ export default async function (d: Driver, t: T, { source, data }: { source: stri
     ev<{ feed: boolean; live: boolean; lines: { text: string; onPicture: boolean }[] }>(`(() => {
       const vis = (el) => !!el && el.getClientRects().length > 0
       const f = document.querySelector(".jot-feed")
-      return { feed: vis(f), live: !!f?.hasAttribute("data-live"), lines: [...document.querySelectorAll(".jot-text")].filter(vis).map(e => ({ text: e.textContent, onPicture: !!e.closest(".jot-feed-plate") })) }
+      return { feed: vis(f), live: !!f?.hasAttribute("data-live"), lines: [...document.querySelectorAll(".jot-text")].filter(vis).map(e => ({ text: e.textContent, onPicture: !!e.closest(".jot-feed-band") })) }
     })()`)
   const asks = () => ev<number>("window.asked.length")
 
@@ -25,7 +25,7 @@ export default async function (d: Driver, t: T, { source, data }: { source: stri
     t(`${label}: the camera asks the picture route for camera, no args`, asked?.tool === "camera" && same(asked.args, {}), asked)
     await d.waitFor(`!!document.querySelector(".jot-feed[data-live]")`, 4000)
     const s = await shown()
-    t(`${label}: the frame is drawn, the line on the picture (once)`, s.feed && s.live && same(s.lines, [{ text: line, onPicture: true }]), s)
+    t(`${label}: the frame is drawn, the line along its foot (once)`, s.feed && s.live && same(s.lines, [{ text: line, onPicture: true }]), s)
     const n = await asks()
     await Bun.sleep(2500)
     t(`${label}: polled every 8 s (no second ask within 2.5 s)`, (await asks()) === n, await asks())

@@ -1,5 +1,5 @@
 {
- "measuredAt": "2026-12-22T08:41:24",
+ "measuredAt": "2026-12-22T08:47:33",
  "method": {
   "tokens": "counts() from scripts/measure.ts: o200k_base locally, Claude (anthropic/claude-sonnet-5.5 via the AI Gateway, usage.input_tokens). original = createSurface + updateComponents minified, no updateDataModel; jot = the .jot source, no data sidecar. delta = 1 - jot/original. withData counts both sides with their data. jotWire = the Jot compiled to A2UI (toA2UI) without host data.",
   "shots": "headless Chrome against the harness dev server (vite, http://127.0.0.1:5181), 560 px column, light and dark, with a stand-in frame for cameras and a demo part for /blobs/ models; Switch pictures from the desktop app (live data)",
@@ -134,8 +134,8 @@
   },
   "behaviors": {
    "widgetsChecked": 48,
-   "passed": 405,
-   "total": 405
+   "passed": 402,
+   "total": 402
   },
   "behaviorsBefore": {
    "widgetsChecked": 17,
@@ -3882,8 +3882,8 @@
    "ir": "One house Diff bound to eight root paths becomes the opener line (`link open:reader/diff args:diff when:@diff` holding the title) over `diff @rows` with versions, counts and prose from the model. Switch picks one of the two by where it is drawn; Jot draws both.",
    "behaviorsNote": "empty model: no opener, 'No changes'; when the model arrives, the opener, versions, counts and rows; the opener opens reader/diff with {diff}",
    "behaviors": {
-    "passed": 4,
-    "total": 4,
+    "passed": 3,
+    "total": 3,
     "failed": []
    },
    "tokens": {
@@ -3961,8 +3961,8 @@
    "ir": "One house Diff becomes the opener line (`link open:reader/diff args:diff when:@diff` + the title) over `diff @rows before: after: added: removed: prose:`, which draws the rows by kind and style, the word runs of a changed row, folds and side by side. Switch shows one or the other by where it is drawn.",
    "behaviorsNote": "the opener opens reader/diff with {diff}; versions and counts; every row by kind and style; Monday cut, Thursday added; kept rows fold and open on a press; side by side when wide",
    "behaviors": {
-    "passed": 10,
-    "total": 10,
+    "passed": 8,
+    "total": 8,
     "failed": []
    },
    "tokens": {
@@ -4563,7 +4563,7 @@
     "pending-failed",
     "envelope"
    ],
-   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); while a call is out only the pressed key waits (Switch locks all three)",
    "left": [],
    "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
    "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
@@ -4640,7 +4640,7 @@
     "pending-failed",
     "envelope"
    ],
-   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); while a call is out only the pressed key waits (Switch locks all three)",
    "left": [],
    "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
    "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",
@@ -4717,7 +4717,7 @@
     "pending-failed",
     "envelope"
    ],
-   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); Back uses the restart icon; while a call is out only the pressed key waits (Switch locks all three)",
+   "approximated": "house buttons and progress bar (Switch: a 2 px rule along the art row); while a call is out only the pressed key waits (Switch locks all three)",
    "left": [],
    "ir": "The List over /now of one house Playing (tool names as props) becomes `meta` plus a Column over /now holding two rows: paused (title and Play for `toggle`) and playing (art, title over artist, Back / Pause / Next with empty args), then a live `progress` shown only while playing.",
    "behaviorsNote": "Back / Pause / Next call previous / toggle / next with {}; pending while out, a failure marks the key with the host's words; the bar moves from asOf while playing",

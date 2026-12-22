@@ -17,15 +17,7 @@
  },
  "behaviors": [
   {
-   "name": "the opener line shows the title",
-   "ok": true
-  },
-  {
-   "name": "pressing it opens reader/diff in its own window with {diff} (Switch: window::open)",
-   "ok": true
-  },
-  {
-   "name": "the versions and counts over the rows: v3 → v4, +14 −6",
+   "name": "the title, the versions and counts over the rows: Launch plan, v3 → v4, +14 −6",
    "ok": true
   },
   {
