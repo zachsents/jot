@@ -8,7 +8,7 @@ fieldset disabled:#busy
       button "Delete" when:#ui.del grow !arm
       button "Confirm" args:draft.id when:#ui.arming grow !wispr_forget
       button "{#ui.clear}" disabled:#ui.noClear grow !clear
-    textarea #text placeholder:"Dictate or paste" label:"Review text" rows:6 focus:#ui.writing
+    textarea #text placeholder:"Dictate or paste" label:"Review text" rows:16 focus:#ui.writing
   text "{#notice}" size:sm +announce when:#notice
   row
     select #destination placeholder:"To" Draft | Notes | Switch disabled:#request grow !edit
