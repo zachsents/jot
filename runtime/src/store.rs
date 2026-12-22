@@ -12,7 +12,7 @@ use serde_json::Value;
 use crate::format::{self, format_at, formats, plain};
 use crate::inline::{self, Line};
 use crate::tree::{Expr, Kind, Node, Tree, collects};
-use crate::value::{NONE, Obj, blank, lookup, num, number, path, same, slot, text};
+use crate::value::{NONE, Obj, blank, lookup, num, number, path, same, slot, text, truthy};
 
 /// What only holds its children: a row's list in one repeats them.
 const CONTAINERS: [&str; 6] = ["row", "col", "grid", "stack", "list", "wrap"];
@@ -110,9 +110,24 @@ impl Opt {
     }
 }
 
+/// A choice, and where it's from.
+#[derive(Clone, Debug)]
+pub struct Offer {
+    pub opt: Opt,
+    /// The element that says it: an `item` of its own, or the one every row is said by.
+    pub node: Option<Rc<Node>>,
+    /// Where that element reads from: its row, else where the control is.
+    pub at: At,
+}
+
 /// A row without an id of its own is given one it keeps while it moves (`r3`), never shown outside.
 fn made_id(id: &str) -> bool {
     id.strip_prefix('r').is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// The id a row came with.
+fn own_id(row: &Value) -> Option<&Value> {
+    row.get("id").filter(|v| !v.is_null() && !v.as_str().is_some_and(made_id))
 }
 
 fn key_of(row: &Value, i: usize) -> String {
@@ -366,15 +381,29 @@ impl Store {
         if !holds && !collects(&n.kind) {
             return None;
         }
-        let list = match self.row(at) {
-            Value::Object(o) => lookup(o, field),
-            _ => Cow::Borrowed(&NONE),
-        };
-        match &*list {
-            Value::Array(a) => Some(a.iter().enumerate().map(|(i, v)| make(List::Field(field.clone()), i, v)).collect()),
+        match &*self.field(at, field) {
+            Value::Array(_) => Some(self.within(n, at, field)),
             v @ Value::Object(_) if holds => Some(vec![make(List::Field(field.clone()), 0, v)]),
             // A collection's value may be its own (`carousel ^at`).
             v => (holds || v.is_null()).then(Vec::new),
+        }
+    }
+
+    /// The rows in a list the row itself holds, under a node.
+    fn within(&self, n: &Node, at: &At, field: &str) -> Vec<Item> {
+        let rows = self.field(at, field);
+        let make = |(i, v)| {
+            let at = at.into(&n.key, List::Field(field.into()), i, v);
+            Item { key: at.key().to_string(), at }
+        };
+        rows.as_array().into_iter().flatten().enumerate().map(make).collect()
+    }
+
+    /// A field of the row a place is in.
+    fn field<'a>(&'a self, at: &'a At, name: &str) -> Cow<'a, Value> {
+        match self.row(at) {
+            Value::Object(o) => lookup(o, name),
+            _ => Cow::Borrowed(&NONE),
         }
     }
 
@@ -400,10 +429,7 @@ impl Store {
     pub fn eval<'a>(&'a self, e: &'a Expr, at: &'a At) -> Cow<'a, Value> {
         match e {
             Expr::Lit(v) => Cow::Borrowed(v),
-            Expr::Field(name) => match self.row(at) {
-                Value::Object(o) => lookup(o, name),
-                _ => Cow::Borrowed(&NONE),
-            },
+            Expr::Field(name) => self.field(at, name),
             Expr::Data(name) => self.read(name),
             Expr::Math(op, a, b) => {
                 let (Some(a), Some(b)) = (number(&self.eval(a, at)), number(&self.eval(b, at))) else { return Cow::Borrowed(&NONE) };
@@ -596,66 +622,100 @@ impl Store {
         }
     }
 
-    /// The choices a control offers: written out (`a | b`), given by `options:`, its `item` children
-    /// (`section`s group them), or a collection's rows, a lone child saying how each reads.
+    /// Whether `when:` and `unless:` let an element be there.
+    pub fn there(&self, n: &Node, at: &At) -> bool {
+        n.prop("when").is_none_or(|e| truthy(&self.eval(e, at))) && !n.prop("unless").is_some_and(|e| truthy(&self.eval(e, at)))
+    }
+
+    /// The choices a control offers, without where they're from.
     pub fn options(&self, n: &Node, at: &At) -> Vec<Opt> {
+        self.offers(n, at).into_iter().map(|o| o.opt).collect()
+    }
+
+    /// The choices a control offers: written out (`a | b`), given by `options:`, its `item` children (`section`s
+    /// group them), or a collection's rows. With rows, a lone child or its `item`s say how each reads.
+    pub fn offers(&self, n: &Node, at: &At) -> Vec<Offer> {
+        let given = |opt| Offer { opt, node: None, at: at.clone() };
         if let Some(e) = n.prop("options") {
-            return self.eval(e, at).as_array().into_iter().flatten().map(row_option).collect();
+            return self.eval(e, at).as_array().into_iter().flatten().map(|v| given(row_option(v))).collect();
         }
-        if n.bind.is_some() {
-            let kids: Vec<_> = n.kids.iter().filter(|k| !matches!(k.kind.as_str(), "data" | "def" | "divider" | "style" | "logic")).collect();
-            let one = if kids.len() == 1 { Some(kids[0]) } else { None };
-            return self
-                .items(n, at)
-                .unwrap_or_default()
-                .iter()
-                .map(|it| {
-                    let row = self.row(&it.at);
-                    let row = row.get("value").filter(|_| row.get("index").is_some() && row.as_object().is_some_and(|o| o.len() == 2)).unwrap_or(row);
-                    let mut o = row_option(row);
-                    if let Some(k) = one {
-                        if let Some(words) = k.text.as_ref().or(k.value.as_ref()).map(|e| text(&self.eval(e, &it.at)).into_owned()).filter(|w| !w.is_empty()) {
-                            o.label = words;
-                        }
-                        let v = self.prop(k, "value", &it.at);
-                        if !v.is_null() {
-                            o.value = v.into_owned();
-                        }
-                        let icon = self.said(k, "icon", &it.at);
-                        if !icon.is_empty() {
-                            o.icon = icon;
-                        }
-                        if k.sub().is_some() {
-                            o.sub = self.second(k, &it.at);
-                        }
-                        if k.prop("disabled").is_some() {
-                            o.off = crate::value::truthy(&self.prop(k, "disabled", &it.at));
-                        }
-                    }
-                    o
-                })
-                .collect();
+        if n.bind.is_none() {
+            let mut out: Vec<Offer> = n.options.iter().map(|w| given(Opt::word(w))).collect();
+            self.written_offers(&n.kids, at, "", &mut out);
+            return out;
         }
-        let mut out: Vec<Opt> = n.options.iter().map(|w| Opt::word(w)).collect();
-        self.item_options(&n.kids, at, "", &mut out);
+        self.rows_said(n, self.items(n, at).unwrap_or_default())
+    }
+
+    /// The choices in a list a row holds, said as the rows it's among are: a tree's next level.
+    pub fn offers_in(&self, n: &Node, at: &At, field: &str) -> Vec<Offer> {
+        self.rows_said(n, self.within(n, at, field))
+    }
+
+    fn rows_said(&self, n: &Node, rows: Vec<Item>) -> Vec<Offer> {
+        let mut out = vec![];
+        let kids: Vec<&Rc<Node>> = n.kids.iter().filter(|k| !matches!(k.kind.as_str(), "data" | "def" | "divider" | "style" | "logic")).collect();
+        let each: Vec<&Rc<Node>> = if kids.len() == 1 { kids } else { kids.into_iter().filter(|k| k.kind == "item").collect() };
+        for it in rows {
+            let row = self.row(&it.at);
+            let row = row.get("value").filter(|_| row.get("index").is_some() && row.as_object().is_some_and(|o| o.len() == 2)).unwrap_or(row);
+            let own = row_option(row);
+            if each.is_empty() {
+                out.push(Offer { opt: own, node: None, at: it.at });
+                continue;
+            }
+            // A row with no value of its own is known by the words it's said in.
+            let named = !row.is_object() || row.get("value").is_some_and(|v| !v.is_null()) || own_id(row).is_some();
+            for k in each.iter().filter(|k| self.there(k, &it.at)) {
+                out.push(Offer { opt: self.offered(k, &it.at, own.clone(), named), node: Some(Rc::clone(k)), at: it.at.clone() });
+            }
+        }
         out
     }
 
-    fn item_options(&self, kids: &[Rc<Node>], at: &At, group: &str, out: &mut Vec<Opt>) {
-        for k in kids {
+    /// A row's choice as its element says it: what that leaves out is as the row has it.
+    fn offered(&self, k: &Node, at: &At, mut o: Opt, named: bool) -> Opt {
+        let words = if k.text.is_some() { self.label(k, at) } else { k.value.as_ref().map(|e| text(&self.eval(e, at)).into_owned()).unwrap_or_default() };
+        if !words.is_empty() {
+            o.label = words;
+        }
+        let v = self.prop(k, "value", at);
+        if !v.is_null() {
+            o.value = v.into_owned();
+        } else if !named {
+            o.value = Value::String(o.label.clone());
+        }
+        let icon = self.said(k, "icon", at);
+        if !icon.is_empty() {
+            o.icon = icon;
+        }
+        match (k.sub(), &k.value) {
+            (Some(_), _) => o.sub = self.second(k, at),
+            (None, Some(e)) if k.text.is_some() => o.sub = self.shown(&self.eval(e, at), &self.said(k, "fmt", at)),
+            _ => {}
+        }
+        if k.prop("disabled").is_some() {
+            o.off = truthy(&self.prop(k, "disabled", at));
+        }
+        o
+    }
+
+    fn written_offers(&self, kids: &[Rc<Node>], at: &At, group: &str, out: &mut Vec<Offer>) {
+        for k in kids.iter().filter(|k| self.there(k, at)) {
             match k.kind.as_str() {
-                "section" => self.item_options(&k.kids, at, &self.label(k, at), out),
+                "section" => self.written_offers(&k.kids, at, &self.label(k, at), out),
                 "item" | "text" => {
                     let label = self.label(k, at);
                     let v = self.prop(k, "value", at).into_owned();
-                    out.push(Opt {
+                    let opt = Opt {
                         value: if v.is_null() { Value::String(label.clone()) } else { v },
                         sub: self.second(k, at),
                         icon: self.said(k, "icon", at),
-                        off: crate::value::truthy(&self.prop(k, "disabled", at)),
+                        off: truthy(&self.prop(k, "disabled", at)),
                         group: group.into(),
                         label,
-                    });
+                    };
+                    out.push(Offer { opt, node: Some(k.clone()), at: at.clone() });
                 }
                 _ => {}
             }
@@ -750,14 +810,14 @@ pub fn row_option(row: &Value) -> Opt {
     if !row.is_object() {
         return Opt { value: row.clone(), label: if row.is_string() { text(row).into_owned() } else { plain(row) }, ..Opt::default() };
     }
-    let own = row.get("id").filter(|v| !v.is_null() && !v.as_str().is_some_and(made_id));
+    let own = own_id(row);
     let first = |keys: &[&str]| keys.iter().filter_map(|k| row.get(*k)).find(|v| !v.is_null());
     let label = first(&["label", "name", "title", "value"]).or(own).map(|v| if v.is_string() { text(v).into_owned() } else { plain(v) }).unwrap_or_default();
     Opt {
         value: first(&["value"]).or(own).cloned().unwrap_or_else(|| Value::String(label.clone())),
-        sub: first(&["sub", "description"]).map(|v| text(v).into_owned()).unwrap_or_default(),
+        sub: first(&["sub", "description", "detail"]).map(|v| text(v).into_owned()).unwrap_or_default(),
         icon: first(&["icon"]).map(|v| text(v).into_owned()).unwrap_or_default(),
-        off: row.get("disabled").is_some_and(crate::value::truthy),
+        off: row.get("disabled").is_some_and(truthy),
         group: first(&["group"]).map(|v| text(v).into_owned()).unwrap_or_default(),
         label,
     }
@@ -960,6 +1020,18 @@ mod tests {
         }));
         let rooms = s.options(&node(|n| (n.bind, n.kids) = (Some("rooms".into()), vec![each])), &At::default());
         assert_eq!(rooms.iter().map(|o| (o.name(), o.label.as_str(), o.sub.as_str())).collect::<Vec<_>>(), [("Single".into(), "Room s", "Single"), ("Double".to_string(), "Room d", "Double")]);
+        // Several say the rows they're there for; a row with no value of its own is known by those words.
+        let s = store(json!({ "jobs": [{ "id": "r0", "what": "Cut", "late": true }, { "id": "r1", "what": "Glue" }] }), &[]);
+        let item = |words: &str, when: &str| {
+            Rc::new(node(|n| {
+                n.kind = "item".into();
+                n.text = Some(Expr::Words(vec![Expr::Field("what".into()), Expr::Lit(json!(words))]));
+                n.props.insert(when.into(), Expr::Field("late".into()));
+            }))
+        };
+        let jobs = s.offers(&node(|n| (n.bind, n.kids) = (Some("jobs".into()), vec![item(", late", "when"), item("", "unless")])), &At::default());
+        assert_eq!(jobs.iter().map(|o| (o.opt.name(), o.at.key())).collect::<Vec<_>>(), [("Cut, late".into(), "r0"), ("Glue".to_string(), "r1")]);
+        assert!(jobs[0].node.as_ref().unwrap().prop("when").is_some());
     }
 
     #[test]
