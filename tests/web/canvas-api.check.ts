@@ -278,6 +278,10 @@ for (const sandbox of ["wasm", "worker"] as const) {
     await d.eval(`document.querySelector("#stage").style.width = ""`)
     check(tag("ratio: the height follows a narrower column, and the still layer redraws at the new size"), Math.abs(sb.w - 300) < 1 && Math.abs(sb.h - 300) < 1 && near(small.px[0], [0, 0, 255]) && !near(small.px[1], [0, 0, 255]), show({ sb, px: small.px }))
 
+    // ------------------------------------------------------------------ drawn once, no frame: nothing wipes it
+    const stays = await look(d, canvas(`rect(0, 0, 600, 400, "#c0392b")`), [[300, 200]])
+    check(tag("what a script draws as it starts stays"), !stays.errs.length && near(stays.px[0], [192, 57, 43]), show(stays))
+
     // ------------------------------------------------------------------ bad input: the block's error, at its line
     const bad: [string, string, number, RegExp][] = [
       ["a stop's offset outside 0..1", `frame(() => {\nclear()\nrect(0, 0, 10, 10, linear(0, 0, 10, 0, [[0, "#fff"], [1.5, "#000"]]))\n})`, 3, /linear: stop 1's offset must be a number from 0 to 1/],

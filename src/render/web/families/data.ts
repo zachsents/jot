@@ -183,6 +183,8 @@ interface Column {
   /** the row field it reads, when it's a plain `^field` */
   field?: string
   read: (row: Row, ctx: Ctx) => unknown
+  /** the value as its cell says it: its `fmt:`, between `prefix:` and `suffix:`, or `or:` when there's none */
+  say: (v: unknown, row: Row) => string
   sortKey?: string
   width?: string
   align?: string
@@ -207,6 +209,7 @@ function columnsOf(n: IRNode, r: WebRenderer, ctx: Ctx, sample: Row | undefined)
         label: k.charAt(0).toUpperCase() + k.slice(1),
         field: k,
         read: (row: Row) => row?.[k],
+        say: display,
         sortKey: k,
         mono: typeof (sample as any)[k] === "number",
         align: typeof (sample as any)[k] === "number" ? "end" : undefined,
@@ -223,6 +226,13 @@ function columnsOf(n: IRNode, r: WebRenderer, ctx: Ctx, sample: Row | undefined)
     }
     const expr = c.value
     const read = expr && !field ? (row: Row) => evalExpr(expr, { state: r.store.values, item: row }) : field ? (row: Row) => row?.[field!] : () => undefined
+    const say = (v: unknown, row: Row) => {
+      const p = (k: string) => evalValue(c.props[k], { state: r.store.values, item: row })
+      const words = (k: string) => String(p(k) ?? "")
+      if (v === undefined || v === null || v === "") return words("or")
+      const said = typeof v === "boolean" ? display(v) : shown(v, formatsOf(p("fmt")), 0)
+      return `${words("prefix")}${said}${words("suffix")}`
+    }
     const w = c.style.base.w
     const sortable = (!!expr || !!field) && c.props.sort !== false
     return {
@@ -230,6 +240,7 @@ function columnsOf(n: IRNode, r: WebRenderer, ctx: Ctx, sample: Row | undefined)
       label,
       field,
       read,
+      say,
       sortKey: sortable ? field ?? `col${i + 1}` : undefined,
       width: w !== undefined && !isExpr(w) ? arbitrary(w) : undefined,
       align: typeof c.style.base.align === "string" ? c.style.base.align : undefined,
@@ -504,7 +515,7 @@ registerComponent("table", {
           host.querySelectorAll<HTMLElement>(CONTROLS).forEach((x) => x.getAttribute("tabindex") !== "-1" && x.setAttribute("tabindex", "-1"))
         } else {
           const t = td.firstElementChild as HTMLElement
-          const s = display(c.read(row, ctx))
+          const s = c.say(c.read(row, ctx), row)
           if (t.textContent !== s) t.textContent = s
           if (td.title !== s && s.length > 24) td.title = s
         }

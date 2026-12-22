@@ -246,6 +246,11 @@ try {
   // ------------------------------------------------------------------ auto columns, empty collection, streaming
   await d.render(`table @files`, { data: { files: [{ id: "f1", file: "a.pdf", size: 2 }, { id: "f2", file: "b.key", size: 9 }] } })
   check("table: no columns means one per field", (await d.eval(`[...document.querySelectorAll('[role=columnheader]')].map(e => e.textContent.trim()).join("|")`)) === "File|Size")
+  await d.render(`table @spent\n  column "Name" ^name\n  column "Cost" ^cost fmt:usd or:free\n  column "Used" ^used suffix:" g" prefix:"~"`, {
+    data: { spent: [{ id: "a", name: "Clips", cost: 4.5, used: 128 }, { id: "b", name: "Hooks", used: 12.5 }] },
+  })
+  const said = await d.eval<string>(`[...document.querySelectorAll(".jot-tbody > .jot-tr")].map(r => [...r.querySelectorAll("jot-table-cell")].map(c => c.textContent.trim()).join("|")).join(" / ")`)
+  check("table: a column's `fmt:`, `prefix:`, `suffix:` and `or:`", said === "Clips|$4.50|~128 g / Hooks|free|~12.5 g", said)
   await d.render(`table @nothing\n  column "Name" ^name`)
   check("table: an empty collection says so", (await d.eval(`(() => { const e = document.querySelector(".jot-table-empty"); return !e.hidden && e.textContent })()`)) === "No rows yet")
 

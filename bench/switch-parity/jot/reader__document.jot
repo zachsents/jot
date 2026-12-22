@@ -1,4 +1,4 @@
 link open:reader/document args:doc
-  row gap:2
+  row gap:2 minh:8
     text @title weight:medium grow truncate
-    caption @detail
+    caption @detail size:sm

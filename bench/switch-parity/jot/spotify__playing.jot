@@ -8,7 +8,7 @@ col @now
     col grow
       text ^title weight:medium truncate
       caption ^by truncate
-    button icon:restart label:Back args:"" !previous
+    button icon:skip-back label:Back args:"" !previous
     button icon:pause label:Pause args:"" !toggle
     button icon:skip label:Next args:"" !next
   progress at:^at of:^length asof:^asOf running:^playing when:^playing

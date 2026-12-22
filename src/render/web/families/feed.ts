@@ -806,7 +806,7 @@ function inputs(pic: HTMLElement, root: HTMLElement, surface: Surface, send: (i:
 // ------------------------------------------------------------------ the component
 
 /** Where a feed's children go: the plate (its first, or its name) and the band (the rest); `sync` shows what's there. */
-const overlays = new WeakMap<HTMLElement, { plate: HTMLElement; band: HTMLElement; sync(kids: number): void }>()
+const overlays = new WeakMap<HTMLElement, { plate: HTMLElement; band: HTMLElement; sync(kids: IRNode[]): void }>()
 
 registerComponent("feed", {
   build({ n, ctx, r, cleanups }) {
@@ -820,13 +820,14 @@ registerComponent("feed", {
     r.own(plate, name)
     el.append(pic, err, plate, band)
     // with no children, its name (`feed "Kitchen"`) is the plate
-    let kids = 0
+    let kids: IRNode[] = []
     const sync = () => {
-      const t = kids ? "" : r.label(n, ctx, "")
+      const t = kids.length ? "" : r.label(n, ctx, "")
       if (name.textContent !== t) name.textContent = t
       name.hidden = !t
-      plate.hidden = !kids && !t
-      band.hidden = kids < 2
+      // a `spacer` first leaves the plate bare
+      plate.hidden = kids.length ? kids[0].type === "spacer" : !t
+      band.hidden = kids.length < 2
     }
     overlays.set(el, {
       plate,
@@ -1017,6 +1018,6 @@ registerComponent("feed", {
     const kids = n.children.filter((c) => c.type !== "data" && c.type !== "def")
     r.reconcile(o.plate, kids.slice(0, 1), ctx)
     r.reconcile(o.band, kids.slice(1), ctx)
-    o.sync(kids.length)
+    o.sync(kids)
   },
 })

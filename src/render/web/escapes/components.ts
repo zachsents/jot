@@ -236,18 +236,27 @@ registerComponent("canvas", {
     cleanups.push(watchdog(worker, (m) => rep.fail(m), watchdogLimit()))
     let started = false
     const dpr = () => Math.min(2, devicePixelRatio || 1)
+    // the size the script has: a new one wipes what it drew, so it's told only of one that is new
+    let size = ""
+    const measured = () => {
+      const { width: w, height: h } = c.getBoundingClientRect()
+      const now = `${w}x${h}x${dpr()}`
+      const news = w > 0 && h > 0 && now !== size
+      if (news) size = now
+      return { w, h, news }
+    }
     const start = () => {
       if (started || !el.isConnected) return
-      const b = c.getBoundingClientRect()
-      if (!b.width) return
+      const { w, h, news } = measured()
+      if (!news) return
       started = true
       const off = c.transferControlToOffscreen()
-      worker.postMessage({ t: "init", canvas: off, w: b.width, h: b.height, dpr: dpr(), colors: r.colors(), state: r.plainState(), source: n.escape!.source }, [off])
+      worker.postMessage({ t: "init", canvas: off, w, h, dpr: dpr(), colors: r.colors(), state: r.plainState(), source: n.escape!.source }, [off])
     }
     const ro = new ResizeObserver(() => {
       if (!started) return start()
-      const b = c.getBoundingClientRect()
-      worker.postMessage({ t: "resize", w: b.width, h: b.height, dpr: dpr() })
+      const { w, h, news } = measured()
+      if (news) worker.postMessage({ t: "resize", w, h, dpr: dpr() })
     })
     ro.observe(c)
     requestAnimationFrame(start)

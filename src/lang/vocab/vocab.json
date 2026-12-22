@@ -1200,7 +1200,7 @@
     },
     "feed": {
       "family": "live",
-      "doc": "Poll a tool for frames (`tool:camera args:^args every:1000`). Switch skips unchanged frames at no cost and discards frames older than 10 s. Alternatively, use `src:` for MJPEG, a still every `every:` ms, HLS or WebRTC with `kind:whep`. Set `aspect:` (16/9). With `interactive`, clicks, wheel input and keystrokes trigger `!action` with `{kind, x, y, dy, text, key}` in image pixels. Events include other tool response fields such as a browser view’s `session`. The first child overlays the top left. Other children form a band at the bottom. Tool errors such as an offline camera or no active hold appear on the picture. Only feed errors such as a missing source or playback failure reach the agent. `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
+      "doc": "Poll a tool for frames (`tool:camera args:^args every:1000`). Switch skips unchanged frames at no cost and discards frames older than 10 s. Alternatively, use `src:` for MJPEG, a still every `every:` ms, HLS or WebRTC with `kind:whep`. Set `aspect:` (16/9). With `interactive`, clicks, wheel input and keystrokes trigger `!action` with `{kind, x, y, dy, text, key}` in image pixels. Events include other tool response fields such as a browser view’s `session`. The first child overlays the top left (a `spacer` leaves it bare). Other children form a band at the bottom. Tool errors such as an offline camera or no active hold appear on the picture. Only feed errors such as a missing source or playback failure reach the agent. `feed tool:camera args:@camera every:1000` / `feed src:\"https://cam.local/stream.mjpg\"`",
       "a2ui": "Feed",
       "impl": "self",
       "flags": ["interactive"],

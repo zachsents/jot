@@ -1,7 +1,7 @@
 col @docs
   link open:reader/document args:doc
-    row gap:2
+    row gap:2 minh:8
       text ^title weight:medium grow truncate
-      caption ^comments fmt:plural:comment when:^comments
-      caption ^threads fmt:plural:thread when:^threads
-      caption ^detail
+      caption ^comments size:sm fmt:plural:comment when:^comments
+      caption ^threads size:sm fmt:plural:thread when:^threads
+      caption ^detail size:sm

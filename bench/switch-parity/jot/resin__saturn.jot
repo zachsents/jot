@@ -1,3 +1,4 @@
 feed tool:camera every:8000 when:@frames
+  spacer
   text @line
 text @line unless:@frames

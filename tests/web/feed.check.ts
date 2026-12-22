@@ -300,6 +300,8 @@ try {
   check("overlays: white on translucent black", /rgba\(0, 0, 0, 0\.[5-9]/.test(lay.bg) && lay.ink === "rgb(255, 255, 255)", `${lay.bg} ${lay.ink}`)
   await d.render(`feed tool:lay1 every:1000 w:[480px]\n  text "Only one"`, { keep: true })
   check("band: none with one child", (await d.eval(`document.querySelector(".jot-feed-band").hidden && document.querySelector(".jot-feed-plate").textContent.trim() === "Only one"`)) === true)
+  await d.render(`feed tool:lay1 every:1000 w:[480px]\n  spacer\n  text "Idle"`, { keep: true })
+  check("plate: bare under a `spacer`, the rest in the band", (await d.eval(`document.querySelector(".jot-feed-plate").hidden && document.querySelector(".jot-feed-band").textContent.trim()`)) === "Idle")
   await d.render(`feed "Kitchen" tool:lay2 every:1000 aspect:[4/3] w:[400px]`)
   await sleep(200)
   check("plate: its name when it has no children", (await d.eval(`document.querySelector(".jot-feed-plate").textContent.trim()`)) === "Kitchen")
