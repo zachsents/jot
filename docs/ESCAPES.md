@@ -63,6 +63,8 @@ A script run in QuickJS (JavaScript compiled to wasm) in a Worker: no DOM, no `c
 
 Runs once in QuickJS (wasm) in a Worker; it can only read and write its widget's state. `state` (read-only copy, kept live), `set(id, value)`, `push(listId, item)` (adds an `id` if missing), `on(action, ev => ...)` with `ev = { action, value, item, node }`, `derive(id, s => value)` (recomputed when state changes), `every(ms, fn)`, `after(ms, fn)`, `console.log`. No DOM, no network, no `setInterval`/`setTimeout` (use `every`/`after`).
 
+An `!action` that the widget's own script hears (it has an `on` for it) and that has no `args:` stays in the widget: it isn't sent to a tool or the agent.
+
 ## Both js blocks: QuickJS, not the browser's engine
 
 A js block gets exactly the functions listed above and standard JavaScript (ES2023: classes, `async`/`await`, `Map`/`Set`, typed arrays, `JSON`, `Math`, `Date`). What differs from browser JS:

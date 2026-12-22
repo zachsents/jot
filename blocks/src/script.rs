@@ -80,6 +80,12 @@ impl Logic {
         self.out()
     }
 
+    /// Whether the script has an `on(action, …)` handler now. An `!action` it hears that has no `args:` stays in
+    /// the widget: the host hands it over with `action`, and sends it nowhere else. A stopped script hears nothing.
+    pub fn hears(&mut self, action: &str) -> bool {
+        self.vm.hears(action)
+    }
+
     /// A timer it asked for is due.
     pub fn timer(&mut self, id: i32) -> Vec<Out> {
         self.vm.tell(Entry::Fire, &[f64::from(id)]);

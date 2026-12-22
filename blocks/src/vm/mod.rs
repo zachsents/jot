@@ -36,6 +36,7 @@ pub enum Entry {
     Resize,
     Frame,
     Pointer,
+    /// How soon a canvas wants its next frame; with an action, whether the script hears it.
     Wants,
 }
 
@@ -217,6 +218,11 @@ impl Vm {
     /// What the last call answered: draw commands as JSON, mostly.
     pub fn drew(&mut self) -> String {
         std::mem::take(&mut self.store.data_mut().draw)
+    }
+
+    /// Whether the script has a handler for an action.
+    pub fn hears(&mut self, action: &str) -> bool {
+        self.say(Entry::Wants, &[action]) && !self.drew().is_empty()
     }
 
     /// A string in the guest's memory, a 0 after it.

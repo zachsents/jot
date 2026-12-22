@@ -22,6 +22,7 @@ const on = (action, fn) => {
   l.push(fn)
   handlers.set(action, l)
 }
+const hears = (action) => (handlers.has(action) ? "1" : "")
 const fireEvent = (action, json) => {
   const ev = JSON.parse(json)
   for (const fn of handlers.get(action) || []) invoke(fn, ev)
@@ -178,7 +179,7 @@ return {
     return flush()
   },
   // how soon it wants its next frame, for a host that draws only when asked (blocks/): 0 now or on every
-  // screen frame, else the ms of its beat, or -1 when nothing in it moves
-  wants: () => String(dirty || (frameFn && slot === -1) ? 0 : frameFn ? period : -1),
+  // screen frame, else the ms of its beat, or -1 when nothing in it moves. With an action, whether it hears it
+  wants: (action) => action !== undefined ? hears(action) : String(dirty || (frameFn && slot === -1) ? 0 : frameFn ? period : -1),
 }
 })()

@@ -349,3 +349,14 @@ fn its_shape_on_the_wire() {
         ] })
     );
 }
+
+#[test]
+fn it_says_which_actions_it_hears() {
+    let (mut c, out) = start("on('go', () => {})\nframe(() => rect(0, 0, 5, 5), { fps: 4 })");
+    assert_eq!(out, []);
+    let before = c.frame(&at(0.)).0;
+    assert!(c.hears("go") && !c.hears("stop"));
+    // asking changes nothing it draws, nor when
+    let after = c.frame(&at(0.)).0;
+    assert_eq!((before.ops, before.again), (after.ops, after.again));
+}

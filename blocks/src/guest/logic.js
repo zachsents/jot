@@ -22,6 +22,7 @@ const on = (action, fn) => {
   l.push(fn)
   handlers.set(action, l)
 }
+const hears = (action) => (handlers.has(action) ? "1" : "")
 const fireEvent = (action, json) => {
   const ev = JSON.parse(json)
   for (const fn of handlers.get(action) || []) invoke(fn, ev)
@@ -94,5 +95,7 @@ return {
     if (!t[1]) timers.delete(id)
     invoke(t[0])
   },
+  // whether it has a handler for an action, for a host that asks (blocks/)
+  wants: hears,
 }
 })()

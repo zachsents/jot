@@ -237,6 +237,12 @@ impl Canvas {
         self.woke(true)
     }
 
+    /// Whether the script has an `on(action, …)` handler now. An `!action` it hears that has no `args:` stays in
+    /// the widget: the host hands it over with `action`, and sends it nowhere else. A stopped script hears nothing.
+    pub fn hears(&mut self, action: &str) -> bool {
+        self.vm.hears(action)
+    }
+
     pub fn pointer(&mut self, p: &Pointer) -> Vec<Out> {
         self.vm.say(Entry::Pointer, &[&serde_json::to_string(p).unwrap_or_default()]);
         self.woke(true)

@@ -180,3 +180,19 @@ fn every_way_down_ends_in_an_error() {
         assert!(fault(&out).message.contains("stack overflow"), "{source}: {out:?}");
     }
 }
+
+#[test]
+fn it_says_which_actions_it_hears() {
+    let (mut l, out) = Logic::start("on('add', () => { on('later', () => {}) })\nafter(5, () => on('timed', () => {}))\nthrow new Error('no')\non('never', () => {})", &json!({}), clock());
+    assert_eq!(fault(&out).line, Some(3));
+    let heard = |l: &mut Logic| ["add", "later", "timed", "never", "", "constructor"].map(|a| l.hears(a));
+    assert_eq!(heard(&mut l), [true, false, false, false, false, false]);
+    assert_eq!(l.action("add", &json!(null)), []);
+    l.timer(1);
+    assert_eq!(heard(&mut l), [true, true, true, false, false, false]);
+    // one that was stopped hears nothing
+    let (mut l, _) = Logic::start_within("on('go', () => { while (true) {} })", &json!({}), clock(), Duration::from_millis(200));
+    assert!(l.hears("go"));
+    l.action("go", &json!(null));
+    assert!(!l.alive() && !l.hears("go"));
+}
