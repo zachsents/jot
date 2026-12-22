@@ -448,19 +448,21 @@ pub fn parse(text: &str, final_: bool) -> (Vec<NodeRef>, Vec<Diagnostic>) {
                     content.pop();
                 }
             }
-            // a fence attaches to the element above it when indented under it
-            let fence = Fence { lang, source: content.join("\n"), complete };
-            while stack.last().map_or(false, |s| s.borrow().indent >= indent) {
+            // a fence is the body of the element above it when indented under it; however it's indented, when
+            // that element takes its language and says nothing without it (a canvas with no script)
+            let owns = |o: &NodeRef, any: bool| {
+                let o = o.borrow();
+                let langs = crate::vocab::fence_langs(o.ty.as_deref().unwrap_or(""));
+                let lacks = langs.contains(&lang.as_str()) && (o.ty.as_deref() != Some("markdown") || o.head.is_empty());
+                o.fence.is_none() && o.children.is_empty() && !langs.is_empty() && (any || lacks)
+            };
+            let after = stack.last().map_or(false, |o| owns(o, false));
+            while !after && stack.last().map_or(false, |s| s.borrow().indent >= indent) {
                 stack.pop();
             }
             let owner = stack.last().cloned();
-            let attach = match &owner {
-                Some(o) => {
-                    let o = o.borrow();
-                    o.fence.is_none() && crate::vocab::is_fence_owner(o.ty.as_deref().unwrap_or("")) && o.children.is_empty()
-                }
-                None => false,
-            };
+            let attach = after || owner.as_ref().map_or(false, |o| owns(o, true));
+            let fence = Fence { lang, source: content.join("\n"), complete };
             if attach {
                 let o = owner.unwrap();
                 let mut o = o.borrow_mut();

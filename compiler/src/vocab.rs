@@ -78,7 +78,7 @@ pub fn is_a2ui_field(k: &str) -> bool {
     has(A2UI_FIELDS, k)
 }
 
-/// Components whose body is a fenced block in an existing language (the vocabulary's `escape`).
-pub fn is_fence_owner(t: &str) -> bool {
-    has(FENCE_OWNERS, t)
+/// The languages a component takes its body in, as a fenced block (the vocabulary's `escape`); none has no such body.
+pub fn fence_langs(t: &str) -> &'static [&'static str] {
+    FENCE_OWNERS.binary_search_by(|p| p.0.cmp(t)).map_or(&[], |i| FENCE_OWNERS[i].1)
 }

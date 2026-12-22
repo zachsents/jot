@@ -230,6 +230,20 @@ fn a_data_fence_keeps_an_object_as_one_value() {
 }
 
 #[test]
+fn a_block_right_after_what_lacks_one_is_its_body() {
+    // As written by a model that doesn't indent it: beside it, or at the margin.
+    let c = done("col\n  canvas h:[200px]\n  ```js\n  frame(() => 0)\n  ```\n  chart @rows\n```vega-lite\n{}\n```\n  text \"after\"\n");
+    let col = node(&c, &[0]);
+    assert_eq!(col.at("children").as_arr().unwrap().len(), 3);
+    assert_eq!(node(&c, &[0, 0]).at("escape").at("source"), &Value::str("frame(() => 0)"));
+    assert_eq!(node(&c, &[0, 1]).at("escape").at("lang"), &Value::str("vega-lite"));
+    // One that has its block, or takes another language, leaves the next one alone.
+    let c = done("canvas\n  ```js\n  1\n  ```\n```js\n2\n```\nshader\n```css\np {}\n```\nmarkdown ^notes\n```md\nalone\n```\n");
+    let kinds: Vec<&str> = c.ir.at("nodes").as_arr().unwrap().iter().map(|n| n.at("type").as_str().unwrap()).collect();
+    assert_eq!(kinds, ["canvas", "logic", "shader", "style", "markdown", "markdown"]);
+}
+
+#[test]
 fn a_markdown_fence_is_the_body_of_its_markdown() {
     let c = done("markdown\n  ```md\n  # Hi\n  - one\n  ```\n```md\nalone\n```\n");
     assert_eq!(node(&c, &[0]).at("type"), &Value::str("markdown"));

@@ -75,7 +75,7 @@ Use `slot` to place the children of an instance. Each instance has its own local
 
 ## Fenced blocks for custom code
 
-Indent a fence under an element to define its body. A standalone fence creates a separate node. The IR preserves each fence as a node. You can address, diff or repair one node at a time. [ESCAPES.md](ESCAPES.md) defines each contract.
+Indent a fence under an element to define its body. A fence right after an element that needs one (a `canvas` with no script, a `chart` with no spec) is its body too, however it is indented. Any other standalone fence creates a separate node. The IR preserves each fence as a node. You can address, diff or repair one node at a time. [ESCAPES.md](ESCAPES.md) defines each contract.
 
 | Fence | Where | What it is |
 |---|---|---|

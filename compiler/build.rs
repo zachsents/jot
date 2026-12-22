@@ -104,8 +104,12 @@ fn main() {
         );
     }
     out.push_str("];\n");
-    // components whose body is a fenced block in an existing language (a fence indented under one attaches to it)
-    list(&mut out, "FENCE_OWNERS", comps.iter().filter(|(_, d)| d.at("escape").as_arr().map_or(false, |a| !a.is_empty())).map(|(k, _)| k.clone()).collect());
+    // components whose body is a fenced block in an existing language, and the languages each takes
+    out.push_str("pub static FENCE_OWNERS: &[(&str, &[&str])] = &[\n");
+    for (name, d) in comps.iter().filter(|(_, d)| d.at("escape").as_arr().map_or(false, |a| !a.is_empty())) {
+        let _ = writeln!(out, "    ({:?}, &{:?}),", name, strs(d.at("escape")));
+    }
+    out.push_str("];\n");
 
     let mut traits: Vec<(String, Value)> = vocab.at("traits").as_obj().unwrap().iter().map(|(k, v)| (k.clone(), v.clone())).collect();
     traits.sort_by(|a, b| a.0.cmp(&b.0));
