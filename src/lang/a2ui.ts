@@ -164,6 +164,11 @@ function typeOf(c: J): string {
 /** fields the wire form gives a meaning; a prop of the same name goes as `prop_<name>` */
 const HANDLED = new Set(vocab.a2ui.fields)
 
+/** A component's own props: every field the wire form gives no other meaning. */
+function propsIn(n: IRNode, c: J) {
+  for (const [k, v] of Object.entries(c)) if (!HANDLED.has(k)) n.props[k === "ariaLabel" ? "label" : k.startsWith("prop_") ? k.slice(5) : k] = undyn(v)!
+}
+
 /** A2UI messages (or one surface) → the Jot IR the renderers draw. Unknown components keep their props. */
 export function fromA2UI(input: unknown[] | Surface): IR {
   let surface: Partial<Surface> = {}
@@ -239,10 +244,7 @@ export function fromA2UI(input: unknown[] | Surface): IR {
     if (typeof c.code === "string") n.escape = { lang: String(c.lang ?? "text"), source: c.code, complete: true }
     if (type === "image" && c.url !== undefined) n.props.src = undyn(c.url)!
     if (type === "icon" && typeof c.name === "string") n.options = [c.name]
-    for (const [k, v] of Object.entries(c)) {
-      if (HANDLED.has(k)) continue
-      n.props[k === "ariaLabel" ? "label" : k.startsWith("prop_") ? k.slice(5) : k] = undyn(v)!
-    }
+    propsIn(n, c)
     // children: ids, a template over a list, a basic Card's child, basic Tabs
     const ch = c.children
     if (Array.isArray(ch)) n.children = ch.map((x) => build(String(x), seen)).filter(Boolean) as IRNode[]
@@ -261,7 +263,10 @@ export function fromA2UI(input: unknown[] | Surface): IR {
         const body = typeof t.child === "string" ? comps.get(t.child) : undefined
         const tab: IRNode = { key: String(t.child ?? `tab${line}`), type: "tab", props: {}, traits: [], events: [], style: { base: {}, states: {} }, parts: {}, children: [], line: ++line, text: toExpr(undyn(t.title)) }
         if (body?.tabValue) tab.id = String(body.tabValue)
-        if (body?.icon) tab.props.icon = body.icon as Value
+        if (body) {
+          propsIn(tab, body)
+          tab.style = styleIn(body.style)
+        }
         if (body && Array.isArray(body.children)) tab.children = body.children.map((x) => build(String(x), seen)).filter(Boolean) as IRNode[]
         return tab
       })

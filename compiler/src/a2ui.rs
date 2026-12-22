@@ -143,6 +143,24 @@ fn style_out(s: &Value) -> Option<Obj> {
     }
 }
 
+/// An element's props under their own names; one the wire form uses for something else is `prop_<name>`.
+fn props_out(c: &mut Obj, ty: &str, props: &Value) {
+    for (k, v) in props.entries_js() {
+        if k == "sub" || (ty == "image" && k == "src") {
+            continue;
+        }
+        // Jot's label: is the accessible name; A2UI's label is visible text
+        let key = if k == "label" {
+            String::from("ariaLabel")
+        } else if vocab::is_a2ui_field(&k) {
+            format!("prop_{}", k)
+        } else {
+            k
+        };
+        c.set(&key, dynamic(&v));
+    }
+}
+
 // ------------------------------------------------------------------ IR → A2UI
 
 struct Emit {
@@ -243,20 +261,7 @@ impl Emit {
             c.set("min", r.and_then(|r| r.first()).cloned().unwrap_or(Value::Undefined));
             c.set("max", r.and_then(|r| r.get(1)).cloned().unwrap_or(Value::Undefined));
         }
-        for (k, v) in props.entries_js() {
-            if k == "sub" || (ty == "image" && k == "src") {
-                continue;
-            }
-            // Jot's label: is the accessible name; A2UI's label is visible text
-            let key = if k == "label" {
-                String::from("ariaLabel")
-            } else if vocab::is_a2ui_field(&k) {
-                format!("prop_{}", k)
-            } else {
-                k
-            };
-            c.set(&key, dynamic(&v));
-        }
+        props_out(&mut c, &ty, props);
         let traits = n.at("traits");
         if traits.length().map_or(false, |l| l > 0) {
             c.set("traits", traits.clone());
@@ -302,12 +307,7 @@ impl Emit {
             c.set("lang", esc.at("lang").clone());
             c.set("code", esc.at("source").clone());
         }
-        if ty == "json" {
-            // spliced IR is its children
-            self.comps[slot] = Value::Obj(c);
-            return id;
-        }
-        // children
+        // children (a json fence's are the IR spliced in from its source)
         let bind = n.at("bind");
         if bind.truthy() && !kids.is_empty() {
             let tpl = if kids.len() == 1 {
@@ -335,9 +335,9 @@ impl Emit {
                 if t.at("id").truthy() {
                     col.set("tabValue", t.at("id").clone());
                 }
-                let icon = t.at("props").at("icon");
-                if icon.truthy() {
-                    col.set("icon", icon.clone());
+                props_out(&mut col, "tab", t.at("props"));
+                if let Some(st) = style_out(t.at("style")) {
+                    col.set("style", Value::Obj(st));
                 }
                 let children: Vec<Value> = t.at("children").iter_js().iter().map(|k| Value::Str(self.emit(k, None))).collect();
                 col.set("children", Value::Arr(children));
