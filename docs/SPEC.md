@@ -90,11 +90,11 @@ Indent a fence under an element to define its body. A standalone fence creates a
 
 Code blocks run in a sandbox. A block can read and write its widget’s state, draw, and send or handle widget actions. It cannot access the network, files or DOM. Canvas code sends draw commands to the host.
 
-The design uses WebAssembly across platforms: browser wasm on the web, wasmtime in gpui and wasm3 on iPhone. The iPhone lacks a JIT. QuickJS runs as wasm so agents can generate and repair JavaScript blocks quickly. For compute-intensive blocks, the design uses Rust, Zig or C compiled to wasm.
+The design uses WebAssembly across platforms: browser wasm on the web, wasmtime in a desktop app and wasmi, an interpreter, on iPhone. The iPhone lacks a JIT. QuickJS runs as wasm so agents can generate and repair JavaScript blocks quickly. For compute-intensive blocks, the design uses Rust, Zig or C compiled to wasm.
 
 On the web, `logic` and `canvas` run in QuickJS as wasm inside a worker. The worker exchanges JSON values through four host functions (set, log, error, timer). Each call has a 3s deadline. The memory limit is 64 MB. Unknown names cause exceptions. The sandbox excludes `Intl`, `setTimeout` and `fetch`.
 
-gpui and SwiftUI do not yet run code blocks.
+For a renderer without a web view, the Rust crate [`blocks/`](../blocks/src/lib.rs) runs the same QuickJS and preludes for `js` and `canvas` blocks, checks `wgsl` and translates it to Metal's language, and reads a `vega-lite` spec into a chart the host draws itself (a spec it can't comes back with why, for Vega to draw elsewhere). It draws nothing: a canvas answers with outlines and words to paint, and the host paints them. Switch's gpui and SwiftUI apps are being moved onto it.
 
 ## Errors go back to the agent
 

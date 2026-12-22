@@ -36,8 +36,9 @@ fn draw(source: &str) -> Drawing {
     d
 }
 
+/// What went wrong, given time enough for a slow machine that interprets.
 fn fault(source: &str) -> Fault {
-    let (mut c, mut out) = start(source);
+    let (mut c, mut out) = Canvas::start_within(source, &json!({}), colors(), Clock::at(1_797_863_415_250., zone()), (200., 100.), Duration::from_secs(60));
     out.extend(c.frame(&at(0.)).1);
     out.into_iter().find_map(|o| if let Out::Fault(f) = o { Some(f) } else { None }).unwrap_or_else(|| panic!("no fault: {source}"))
 }

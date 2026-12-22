@@ -2,6 +2,7 @@
 //!
 //! - [`script`]: ` ```js ` on its own, a widget's logic.
 //! - [`canvas`]: ` ```js ` under `canvas`, its drawing as outlines to fill.
+//! - [`chart`]: ` ```vega-lite ` under `chart`, as one of the charts a host draws itself.
 //! - [`shader`]: ` ```wgsl ` under `shader`, checked, and in Metal's language too.
 //!
 //! Scripts run in QuickJS compiled to wasm (the web's own version and preludes), interpreted or, with the
@@ -9,6 +10,7 @@
 //! handed, on any platform. Nothing here draws, and nothing waits: the host calls, and is answered.
 
 pub mod canvas;
+pub mod chart;
 pub mod script;
 pub mod shader;
 mod vm;

@@ -5,7 +5,7 @@
 //! The web paints onto pixels that stay; here what was painted stays as ops, until something covers it
 //! whole (`clear`, a filled rectangle over the canvas, a still layer's next frame).
 
-mod color;
+pub(crate) mod color;
 mod paint;
 mod path;
 

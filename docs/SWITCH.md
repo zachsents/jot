@@ -23,7 +23,7 @@ How Jot goes into Switch (Switchboard). Nothing is built in Switch yet. This pag
    - A failing escape block posts `{block, nodeId, line, nodeLine, message}`. The core sends the agent a repair turn for that block only, at most 3 times, while the client shows a quiet "fixing" state.
 4. **Escape blocks natively.**
    - WGSL: naga to MSL, drawn in a Metal view (desktop in Rust; iPhone through naga in the core or a small Rust library).
-   - JS logic and canvas: one wasm runtime (wasmtime on desktop, wasm3 on iPhone, decided above) running QuickJS. A block gets only the host functions it's handed: read state, write state, timers, fire an action, draw. Canvas sends draw commands that gpui paint and SwiftUI Canvas draw. Compiled languages (Rust, Zig, C) can target the same host functions for heavy blocks.
+   - JS logic and canvas: one wasm (wasmtime on desktop, wasmi on iPhone) running QuickJS. A block gets only the host functions it's handed: read state, write state, timers, fire an action, draw. Canvas sends draw commands that gpui paint and SwiftUI Canvas draw. Compiled languages (Rust, Zig, C) can target the same host functions for heavy blocks.
    - Vega-Lite: mapped onto Switch's native chart parts where the spec fits, else an SVG the core renders (decided above); the compiler's report says which.
    - CSS: web only; the token subset goes native and the rest is reported as degraded.
    - HTML: sanitized; a WKWebView on desktop, plain text on iPhone.
