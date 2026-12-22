@@ -31,7 +31,7 @@ export function visible(r: WebRenderer, c: IRNode, ctx: Ctx) {
 
 /** An unbound component gets its written items once. Over rows, each matching line is a template. */
 export function partsOf(r: WebRenderer, n: IRNode, ctx: Ctx, kids: IRNode[]): Part[] {
-  if (!n.bind) return kids.map((node) => ({ node, ctx, key: node.key }))
+  if (!n.bind) return kids.filter((node) => visible(r, node, ctx)).map((node) => ({ node, ctx, key: node.key }))
   return r.itemsOf(n, ctx).flatMap((it) => {
     const nodes = kids.length ? kids : [defaultPart(n, it.row)]
     return nodes.filter((node) => visible(r, node, it.ctx)).map((node) => ({ node, ctx: it.ctx, key: `${it.key}/${node.key}` }))
@@ -92,10 +92,30 @@ export function rowOptions(r: WebRenderer, n: IRNode, ctx: Ctx, labelField?: str
   })
 }
 
-/** Selection by keyboard and pointer both go through the SDK's change event. Don't run a
- * template action for the initial value or an imperative update from the store. */
+/** A written `item` as a choice: what it says, and what picking it writes. */
+export function writtenOption(r: WebRenderer, node: IRNode, ctx: Ctx): RowOption {
+  const prop = (k: string) => r.prop(node, ctx, k)
+  const said = evalValue(node.text ?? node.value, r.scope(ctx))
+  const label = said !== undefined && said !== null ? text(said) : node.options?.[0] ?? node.type
+  const raw = prop("value") ?? node.id ?? label
+  const icon = prop("icon")
+  return {
+    value: String(raw), label, raw, row: undefined, node, ctx,
+    icon: icon !== undefined && icon !== null && icon !== "" ? String(icon) : undefined,
+    sub: node.props.sub !== undefined ? r.sub(node, ctx) : undefined,
+    disabled: !!node.options?.includes("disabled") || truthy(prop("disabled")),
+  }
+}
+
+/** The items a control writes out, a section's among them. */
+const items = (kids: IRNode[]): IRNode[] => kids.flatMap((c) => (c.type === "section" || c.type === "group" ? items(c.children) : [c]))
+/** And everything a menu lists, its submenus' too. */
+const listed = (n: IRNode): IRNode[] => (["menu", "menubar", "nav"].includes(n.type) ? n.children.flatMap((c) => [c, ...listed({ ...c, type: n.type })]) : items(n.children))
+
+/** Selection by keyboard and pointer both go through the SDK's change event. Don't run an
+ * item's own action for the initial value or an imperative update from the store. */
 export function onChoice(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement) {
-  if (!n.bind || !n.children.some((c) => c.events.length)) return
+  if (!items(n.children).some((c) => c.events.length)) return
   const list = (v: unknown) => (Array.isArray(v) ? v : v == null ? [] : [v]).map(String)
   let last = list(r.valueOf(n, ctx))
   el.addEventListener("valuechange", (e) => {
@@ -105,8 +125,20 @@ export function onChoice(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement) {
     const changed = next.find((v) => !last.includes(v)) ?? last.find((v) => !next.includes(v))
     last = next
     if (detail?.reason === "imperative" || changed === undefined) return
-    const opt = rowOptions(r, n, ctx).find((o) => o.value === changed)
+    const opts = n.bind ? rowOptions(r, n, ctx) : items(n.children).filter((c) => visible(r, c, ctx)).map((c) => writtenOption(r, c, ctx))
+    const opt = opts.find((o) => o.value === changed)
     if (opt?.node?.events.length) void r.fire(opt.node, opt.ctx, opt.raw)
+  })
+}
+
+/** A tab's or a step's own action runs as it's reached, by its own button, the arrows or Next. */
+export function onReached(r: WebRenderer, el: HTMLElement, parts: Part[], valueOf: (p: Part) => string) {
+  if (!parts.some((p) => p.node.events.length)) return
+  el.addEventListener("valuechange", (e) => {
+    const detail = (e as CustomEvent).detail
+    if (e.target !== el || detail?.reason === "imperative") return
+    const p = parts.find((p) => valueOf(p) === String(detail?.value))
+    if (p?.node.events.length) void r.fire(p.node, p.ctx, valueOf(p))
   })
 }
 
@@ -123,9 +155,8 @@ export function firstRow(r: WebRenderer, n: IRNode, ctx: Ctx, opts: { value: str
   return first
 }
 
-/** A choice control's rebuild key (its sig): the rows its options come from. */
+/** A choice control's rebuild key (its sig): the rows its options come from, and the state that says which are there. */
 export function rowsKey(n: IRNode, r: WebRenderer) {
-  if (!n.bind) return null
   // A condition or a label can also read widget state, independently of the collection.
   const refs: unknown[] = []
   const read = (v: unknown) => {
@@ -134,17 +165,21 @@ export function rowsKey(n: IRNode, r: WebRenderer) {
     else if (v.k === "tpl") v.parts.forEach(read)
     else if (v.k === "bin") { read(v.a); read(v.b) }
   }
+  if (!n.bind) {
+    for (const c of listed(n)) [c.props.when, c.props.unless].forEach(read)
+    return refs.length ? JSON.stringify(refs) : null
+  }
   for (const c of n.children) [c.text, c.value, ...Object.values(c.props)].forEach(read)
   return JSON.stringify([r.rows(n), refs])
 }
 
 /**
- * A choice control drawn from rows redraws when they change (rows the logic derives arrive after it's built):
- * its sig moved, so the next render rebuilds it with the new options.
+ * A choice control drawn from rows redraws when they change (rows the logic derives arrive after it's built), and
+ * a written one when an item comes or goes: its sig moved, so the next render rebuilds it with the new options.
  */
 export function followRows(r: WebRenderer, n: IRNode, el: Element) {
-  if (!n.bind) return
   let key = rowsKey(n, r)
+  if (key === null) return
   r.watch(el, () => {
     const k = rowsKey(n, r)
     if (k === key) return

@@ -261,6 +261,23 @@ fn apply_mods(mods: &[Tok], style: &mut Style, placement: &mut Option<&'static s
 
 /// Elements that say a name and a line about it, and show no value beside them.
 const TITLED: &[&str] = &["empty", "event", "heading", "step", "title"];
+/// Elements with nothing to show but their words: a field alone is what they say (a `link`'s is where it goes, unless
+/// it has an `href:`).
+const SAID: &[&str] = &["button", "empty", "event", "step"];
+
+/// A value as words, in the element's `fmt:`.
+fn said(e: Expr) -> Value {
+    Expr::Tpl(alloc::vec![TplPart::Expr(e)]).to_value()
+}
+
+/// The first `{^field}`, `{#id}` or `{@name}` in a prop's string.
+fn braced(s: &str) -> Option<&str> {
+    s.match_indices('{').find_map(|(i, _)| {
+        let end = i + s[i..].find('}')?;
+        let name = s[i + 1..end].strip_prefix(['^', '#', '@'])?;
+        (!name.is_empty() && name.bytes().all(|b| b.is_ascii_alphanumeric() || !b.is_ascii() || b"_.-".contains(&b))).then(|| &s[i..=end])
+    })
+}
 
 struct Target {
     id: String,
@@ -344,7 +361,17 @@ impl Builder<'_> {
                     if prev_pipe || next_pipe {
                         options.push(v.clone());
                         piped = true;
-                    } else if !node.opt.contains("text") {
+                        i += 1;
+                        continue;
+                    }
+                    if !node.opt.contains("text") && (ty == "item" || TITLED.contains(&ty.as_str())) {
+                        if let Some(first) = lone_read.take() {
+                            // `item ^name "by {^who}"`: its name, then the line about it, as two strings are
+                            node.opt.remove("value");
+                            node.opt.set("text", said(first));
+                        }
+                    }
+                    if !node.opt.contains("text") {
                         node.opt.set("text", parse_template(v).to_value());
                     } else {
                         // a plain subtitle stays a plain string (the same on the wire both ways)
@@ -393,19 +420,18 @@ impl Builder<'_> {
                         let lone = matches!(tok, Tok::Field(_)) && next == i + 1;
                         if lone && !node.opt.contains("text") {
                             if let Some(first) = lone_read.take() {
-                                let words = |e| Expr::Tpl(alloc::vec![TplPart::Expr(e)]).to_value();
                                 if comp.map_or(false, |c| c.state.is_some()) {
                                     // `checkbox ^done ^label`: a control holds the first, and a second is its words
-                                    node.opt.set("text", words(e));
+                                    node.opt.set("text", said(e));
                                     i = next;
                                     continue;
                                 }
                                 // `item ^label ^value`: a second makes the first the label, as a string before it would be
-                                node.opt.set("text", words(first));
+                                node.opt.set("text", said(first));
                                 if TITLED.contains(&ty.as_str()) {
                                     // `event ^title ^detail`: two lines of words, as two strings are
                                     node.opt.remove("value");
-                                    node.props.set("sub", words(e));
+                                    node.props.set("sub", said(e));
                                     i = next;
                                     continue;
                                 }
@@ -469,6 +495,13 @@ impl Builder<'_> {
                     }
                 }
                 Tok::Prop { k, v } => {
+                    // (what a press copies is filled in then)
+                    if let Some(read) = Some(v).filter(|_| k != "copy").and_then(|v| braced(v)) {
+                        self.diagnostics.push(Diagnostic::warn(
+                            a.line,
+                            format!("{} in {}: stays as written, only an element's own words are filled in: read a whole value ({}:^field) from the data", read, k, k),
+                        ));
+                    }
                     if vocab::is_style_key(k) {
                         scope_set(&mut node.style, scope, k, parse_value(v));
                     } else {
@@ -478,6 +511,11 @@ impl Builder<'_> {
                 Tok::Range(lo, hi) => node.opt.set("range", Value::Arr(alloc::vec![Value::Num(*lo), Value::Num(*hi)])),
             }
             i += 1;
+        }
+        let says = SAID.contains(&ty.as_str()) || (ty == "link" && (node.props.contains("href") || node.props.contains("url")));
+        if let Some(e) = lone_read.filter(|_| says && !node.opt.contains("text")) {
+            node.opt.remove("value");
+            node.opt.set("text", said(e));
         }
         if let Some(v) = &bind_as_id {
             self.diagnostics.push(Diagnostic::info(a.line, format!("@{} on a {} read as #{}", v, ty, v)));

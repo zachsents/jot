@@ -20,14 +20,14 @@ Jot is a compact UI language for agents. Agents can use Jot instead of HTML, JSX
 | `=value` | Sets the default (`=5`, `=on`, `="Lisbon"`, `=mon,wed` for a list). |
 | `@name` | References host data. A container repeats its children once per row without a loop. An object counts as one row. A value element uses the data directly (`title @day`, `status @line.label`). Props, strings and expressions can reference the value (`asof:@asOf`, `"{@line.label}"`, `meter @load / @cores`). Use dots for nested fields (`@line.cells`, `^current.type`). Use `.0` to select a list element. A word after a word list tests membership (`@alerting.cpu`). |
 | `^field` | Reads a field from the current row. A container with a list in its `^field` head repeats its children for each item (`col ^accounts`). |
-| `^done ^label` | Two fields on a control: the first is what it holds, the second its label (`checkbox ^done ^label`). On an `item`, a label and its value. On an `event`, `step` or `title`, a title and its detail. |
+| `^done ^label` | Two fields on a control: the first is what it holds, the second its label (`checkbox ^done ^label`). On an `item`, a label and its value. On an `event`, `step` or `title`, a title and its detail. A string after the first field is the second line there too (`item ^name "by {^who}"`). |
 | `^price * #qty` | Use `+ - * /` with numbers, `^fields`, `#ids` and `@names`. |
 | `+trait` | Combines behaviors on one element: `+sortable +roving +typeahead +multiselect +dismissable`. |
 | `!action` | After hook. Jot sends the value, row and state to the agent after the action. |
 | `?action` | Before hook. Jot runs the action only if the agent approves it. |
 | `:state` | The tokens that follow apply in this state: `:checked tone:accent`. |
 | `:above` `:below` `:left` `:right` | Sets the popup position. |
-| `key:value` | Sets a semantic token (`tone:danger size:sm gap:2 w:[372px]`) or a prop (`step:0.5 icon:plus sort:#by`). Values can reference `#id`, `^field` or `@name`. |
+| `key:value` | Sets a semantic token (`tone:danger size:sm gap:2 w:[372px]`) or a prop (`step:0.5 icon:plus sort:#by`). Values can reference `#id`, `^field` or `@name`, a whole value at a time: `{^field}` inside a prop's string stays as written (`href:^url`, not `href:"/rooms/{^id}"`). |
 | `[raw]` | an arbitrary value: `w:[372px]` `bg:[#0b1020]` |
 | `1..14` | a range |
 | `a \| b \| c` | options (words, numbers, labels like `7d` or `2026-07`, or "strings") |

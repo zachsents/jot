@@ -851,6 +851,7 @@ registerComponent("nav", {
 /** Items of one menu: `item`, `divider`, `checkbox`, nested `item` children as a submenu. */
 function barItems(r: WebRenderer, owner: IRNode, menu: IRNode, ctx: Ctx, into: HTMLElement, byValue: Map<string, IRNode>) {
   for (const c of kids(menu)) {
+    if (!visible(r, c, ctx)) continue
     if (c.type === "divider") {
       into.append(h("ui-menu-separator", "jot-menu-sep"))
       continue
@@ -895,12 +896,14 @@ function barItems(r: WebRenderer, owner: IRNode, menu: IRNode, ctx: Ctx, into: H
 
 registerComponent("menubar", {
   ownsChildren: true,
+  sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-menubar", "jot-menubar") as AnyEl
     el.setAttribute("aria-label", r.ariaName(n, ctx) === "menubar" ? "Menu bar" : r.ariaName(n, ctx))
     if (has(n, "vertical")) el.setAttribute("orientation", "vertical")
+    followRows(r, n, el)
     for (const m of kids(n)) {
-      if (m.type !== "menu" && m.type !== "item") continue
+      if ((m.type !== "menu" && m.type !== "item") || !visible(r, m, ctx)) continue
       const menu = h("ui-menu", "jot-bar-menu")
       const trig = h("ui-menu-trigger")
       const b = triggerButton(r, { ...m, props: { ...m.props, chevron: false } }, ctx, "Menu")
@@ -942,7 +945,7 @@ const TOOLBAR_WRAP: Record<string, string> = {
 }
 
 registerComponent("toolbar", {
-  sig: rowsKey,
+  sig: (n, r) => (n.bind ? rowsKey(n, r) : null),
   build({ n, ctx, r }) {
     const el = h("ui-toolbar", "jot-toolbar") as AnyEl
     followRows(r, n, el)

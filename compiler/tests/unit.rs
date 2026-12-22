@@ -311,6 +311,39 @@ fn an_events_second_read_is_its_detail() {
 }
 
 #[test]
+fn a_field_then_a_string_are_the_name_and_a_line_about_it() {
+    for ty in ["item", "event", "step", "title", "empty"] {
+        let a = done(&format!("col @people\n  {ty} ^name \"by {{^who}}\" icon:sun\n"));
+        let b = done(&format!("col @people\n  {ty} \"{{^name}}\" \"by {{^who}}\" icon:sun\n"));
+        assert_eq!(to_a2ui(&a.ir, None).to_json(), to_a2ui(&b.ir, None).to_json(), "{ty}");
+    }
+    // What a control holds or a button sends comes before its words.
+    let c = done("col @people\n  checkbox ^here \"Here\" \"since {^when}\"\n  button ^id \"Open\" \"now\"\n");
+    for (i, words) in [(0, "Here"), (1, "Open")] {
+        assert!(!node(&c, &[0, i]).at("value").is_undefined());
+        assert_eq!(node(&c, &[0, i]).at("text").at("v"), &Value::str(words));
+        assert!(!node(&c, &[0, i]).at("props").at("sub").is_undefined());
+    }
+}
+
+#[test]
+fn a_field_alone_is_what_a_button_says() {
+    for ty in ["button", "link href:^page", "event", "step", "empty"] {
+        let a = done(&format!("col @people\n  {} ^name icon:sun !go\n", ty));
+        let b = done(&format!("col @people\n  {} \"{{^name}}\" icon:sun !go\n", ty));
+        assert_eq!(to_a2ui(&a.ir, None).to_json(), to_a2ui(&b.ir, None).to_json(), "{ty}");
+    }
+    assert!(node(&done("col @people\n  link ^page\n"), &[0, 0]).at("text").is_undefined(), "where it goes");
+}
+
+#[test]
+fn a_props_string_is_as_written() {
+    let c = done("list @rooms\n  link \"See\" href:\"/rooms/{^id}\"\n  button \"Copy\" copy:\"{^id}\"\n  text \"{^id}\" tip:\"{ }\"\n");
+    let said: Vec<String> = c.report.at("diagnostics").as_arr().unwrap().iter().map(|d| d.at("message").text()).collect();
+    assert!(said.len() == 1 && said[0].starts_with("{^id} in href:"), "{said:?}");
+}
+
+#[test]
 fn a_menu_lists_its_rows() {
     let c = done("menu \"Go to\" @places\n  item \"{^name}\" !go\n");
     assert_eq!(node(&c, &[0]).at("bind"), &Value::str("places"));

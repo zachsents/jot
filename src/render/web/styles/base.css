@@ -351,6 +351,7 @@
 .jot-title { margin: 0; font-size: 17px; font-weight: 650; letter-spacing: -0.01em; color: var(--tone-ink, var(--fg)); }
 /* a section title under the widget's title (same family, a step down), and small quiet text that keeps AA */
 .jot-heading { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 650; letter-spacing: -0.005em; color: var(--tone-ink, var(--fg)); overflow-wrap: anywhere; }
+.jot-title-sub { display: block; font-size: 12.5px; line-height: 17px; font-weight: 400; letter-spacing: normal; color: var(--fg-3); }
 .jot-caption { font-size: 12px; line-height: 1.45; font-weight: 400; color: var(--tone-ink, var(--fg-3)); min-width: 0; overflow-wrap: anywhere; }
 .jot-kbd {
   font: 500 11px var(--mono);

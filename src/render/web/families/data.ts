@@ -1781,7 +1781,7 @@ registerComponent("kv", {
     }
     draw()
     // rows that come, go or move redraw it (a row's own fields update in place)
-    if (n.bind && !d.watching) {
+    if (!d.watching && rowsKey(n, r) !== null) {
       d.watching = true
       let last = rowsKey(n, r)
       r.watch(entry.el, () => {

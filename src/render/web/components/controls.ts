@@ -23,7 +23,7 @@ import { announce } from "@ui-sdk/core"
 import { TONES } from "../../../lang/vocab"
 import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
-import { firstRow, followRows, rowOptions, rowsKey, partsOf, onChoice, type Part } from "../core/row-options"
+import { firstRow, followRows, rowOptions, rowsKey, partsOf, onChoice, onReached, visible, writtenOption, type Part } from "../core/row-options"
 import { appendBody, reconcileBodies, btn, field, h, icon, isPlainEnter, openHref, partClass, wireStates, withTooltip } from "./dom"
 
 /** A prop's value now: a literal, or what its `^field`, `@name` or `#id` holds. */
@@ -458,13 +458,8 @@ export function optionsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Option[] {
   if (n.options?.length) return n.options.map((o) => ({ value: o, label: o }))
   if (n.bind) return rowOptions(r, n, ctx, pstr(r, n, ctx, "labelField"))
   return n.children
-    .filter((c) => c.type !== "divider")
-    .map((c) => {
-      const label = c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.options?.[0] ?? c.type
-      const v = evalValue(c.props.value, r.scope(ctx))
-      const ic = evalValue(c.props.icon, r.scope(ctx))
-      return { value: v !== undefined ? String(v) : c.id ?? label, label, icon: ic ? String(ic) : undefined, node: c, tone: c.style.base.tone as string | undefined }
-    })
+    .filter((c) => c.type !== "divider" && visible(r, c, ctx))
+    .map((c) => ({ ...writtenOption(r, c, ctx), tone: c.style.base.tone as string | undefined }))
 }
 
 registerComponent("segmented", {
@@ -635,7 +630,6 @@ registerComponent("tabs", {
       if (tabIcon) b.append(icon(tabIcon, 14))
       b.append(h("span", undefined, String(evalValue(c.text ?? c.value, r.scope(ctx)) ?? c.type)))
       if (c.props.sub !== undefined) b.append(h("small", undefined, r.sub(c, ctx)))
-      if (c.events.length) b.addEventListener("click", () => void r.fire(c, ctx, valueOf(tab)))
       const badge = pstr(r, c, ctx, "badge")
       if (badge !== undefined) b.append(h("span", "jot-badge jot-badge-sm", badge))
       t.append(b)
@@ -644,6 +638,7 @@ registerComponent("tabs", {
       p.setAttribute("value", valueOf(tab))
       el.append(p)
     }
+    onReached(r, el, tabs, valueOf)
     r.bindValue(n, ctx, el, "valuechange", () => (el as any).value, (v) => {
       const t = match(v)
       if (t !== undefined && (el as any).value !== t) (el as any).value = t

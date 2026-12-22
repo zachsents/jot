@@ -146,9 +146,16 @@ registerComponent(["text", "title", "kbd", "heading", "caption", "code"], {
     const el = h(tag, `jot-${n.type}`)
     // With no words or expression of its own, a text shows its #id's value, in its format.
     if (!n.text && !n.value && n.id) n = { ...n, value: { k: "state", id: n.id } }
+    // `title "Stays" "3 nights"`: a line about it under its words
+    const about = tag === "h2" && n.props.sub !== undefined ? h("span", "jot-title-sub") : undefined
+    const words = about ? h("span") : el
     // inline Markdown in the string, `fmt:` on its values (kbd and code show their string as written)
-    if (n.type !== "kbd" && n.type !== "code" && isRich(n)) richText(r, el, n, ctx, n.options?.join(" ") ?? "")
-    else r.text(el, n, ctx, n.options?.join(" ") ?? "")
+    if (n.type !== "kbd" && n.type !== "code" && isRich(n)) richText(r, words, n, ctx, n.options?.join(" ") ?? "")
+    else r.text(words, n, ctx, n.options?.join(" ") ?? "")
+    if (about) {
+      r.bindSub(about, n, ctx)
+      el.append(words, about)
+    }
     return { el }
   },
 })

@@ -23,7 +23,7 @@ import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { cssKey } from "../core/style"
-import { rowLabel, rowValue, rowOptions, rowsKey, partsOf, followRows, onChoice, type Part, type RowOption } from "../core/row-options"
+import { rowLabel, rowValue, rowOptions, rowsKey, partsOf, followRows, onChoice, onReached, visible, type Part, type RowOption } from "../core/row-options"
 import { appendBody, reconcileBodies, h, icon, partClass, sideOf } from "../components/dom"
 
 // ------------------------------------------------------------------ shared: options, groups, binding
@@ -109,9 +109,10 @@ export function groupsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Group[] {
   const groups: Group[] = []
   let loose: Group | null = null
   for (const c of n.children) {
+    if (!visible(r, c, ctx)) continue
     if (c.type === "section" || c.type === "group") {
       loose = null
-      const items = c.children.filter((x) => x.type !== "divider" && x.type !== "data" && x.type !== "def").map((x) => optOfNode(r, x, ctx))
+      const items = c.children.filter((x) => x.type !== "divider" && x.type !== "data" && x.type !== "def" && visible(r, x, ctx)).map((x) => optOfNode(r, x, ctx))
       groups.push({ label: textOf(r, c, ctx), items })
     } else if (c.type === "divider") {
       loose = null
@@ -208,10 +209,10 @@ function optBody(r: WebRenderer, o: Opt, into: HTMLElement, parts: { icon?: stri
   if (o.tone) into.setAttribute("data-tone", o.tone)
 }
 
-/** Watch a bound collection and call `fill` when it changes (rows edited by logic, a reorder, an agent). */
+/** Call `fill` when what's listed changes: a bound collection's rows (edited by logic, a reorder, an agent), or a written item's `when:`. */
 function onRows(r: WebRenderer, n: IRNode, el: HTMLElement, fill: () => void) {
-  if (!n.bind) return
   let last = rowsKey(n, r)
+  if (last === null) return
   r.watch(el, () => {
     const now = rowsKey(n, r)
     if (now === last) return
@@ -593,7 +594,7 @@ interface TRow {
 function treeOf(r: WebRenderer, n: IRNode, ctx: Ctx): TNode[] {
   const fromNode = (c: IRNode): TNode => {
     const o = optOfNode(r, c, ctx)
-    const kids = c.children.filter((x) => x.type === "item" || x.type === "section" || !!x.text)
+    const kids = c.children.filter((x) => (x.type === "item" || x.type === "section" || !!x.text) && visible(r, x, ctx))
     return {
       key: c.key,
       value: o.value,
@@ -622,7 +623,7 @@ function treeOf(r: WebRenderer, n: IRNode, ctx: Ctx): TNode[] {
   let nodes: TNode[]
   if (n.bind) nodes = rowOptions(r, n, ctx).map(fromRow)
   else {
-    nodes = n.children.filter((c) => c.type === "item" || c.type === "section" || (!!c.text && c.type !== "data")).map(fromNode)
+    nodes = n.children.filter((c) => (c.type === "item" || c.type === "section" || (!!c.text && c.type !== "data")) && visible(r, c, ctx)).map(fromNode)
     // a static tree someone reordered keeps its shape
     const shape = r.shared.get(`tree:${ctx.prefix}${n.key}`) as TRow[] | undefined
     if (shape) nodes = reshape(nodes, shape)
@@ -1289,7 +1290,7 @@ registerComponent("timeline", {
         if (body && ev.node) r.reconcile(body, ev.node.children, ev.ctx ?? ctx)
       })
     }
-    if (n.bind && !d.watching) {
+    if (!d.watching) {
       d.watching = true
       onRows(r, n, el, () => {
         d.sig = ""
@@ -1340,7 +1341,6 @@ registerComponent("stepper", {
       const trig = h("ui-stepper-trigger")
       const b = h("button", "jot-step-btn")
       b.type = "button"
-      if (c.events.length) b.addEventListener("click", () => void r.fire(c, ctx, valueOf(step)))
       const ind = h("ui-stepper-indicator", `jot-step-ind ${partClass(n, "indicator")}`)
       // the button shows the step's number, so its name is that number and the title beside it ("2 Team"):
       // speech input can say what it sees
@@ -1405,6 +1405,7 @@ registerComponent("stepper", {
       requestAnimationFrame(sync)
     }
     el.append(nav)
+    onReached(r, el, steps, valueOf)
     bindSdk(r, n, ctx, el, "valuechange", () => (el as any).value ?? (steps[0] ? valueOf(steps[0]) : null), (v) => ((el as any).value = v))
     return { el }
   },

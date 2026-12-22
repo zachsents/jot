@@ -28,7 +28,7 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { firstRow, followRows, rowOptions, rowsKey, onChoice } from "../core/row-options"
+import { firstRow, followRows, rowOptions, rowsKey, onChoice, visible, writtenOption } from "../core/row-options"
 import { appendBody, reconcileBodies, h, icon, isPlainEnter, partClass, wireStates, withTooltip } from "../components/dom"
 import { ICON_NAMES } from "../icons"
 
@@ -165,18 +165,8 @@ function choicesOf(r: WebRenderer, n: IRNode, ctx: Ctx): Choice[] {
   if (opts.length) return opts.map((o) => ({ value: o, label: o }))
   if (n.bind) return rowOptions(r, n, ctx)
   return n.children
-    .filter((c) => c.type !== "data" && c.type !== "def" && c.type !== "divider")
-    .map((c) => {
-      const label = c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.options?.[0] ?? c.type
-      const v = evalValue(c.props.value, r.scope(ctx))
-      return {
-        value: v !== undefined ? String(v) : c.id ?? c.options?.[0] ?? label,
-        label,
-        sub: c.props.sub,
-        icon: c.props.icon !== undefined ? String(c.props.icon) : undefined,
-        disabled: !!evalValue(c.props.disabled, r.scope(ctx)) || !!c.options?.includes("disabled"),
-      }
-    })
+    .filter((c) => c.type !== "data" && c.type !== "def" && c.type !== "divider" && visible(r, c, ctx))
+    .map((c) => writtenOption(r, c, ctx))
 }
 
 /** A group's own label (`"Size"`): a ui-field around it names the group; without one, aria-label. */
@@ -208,7 +198,8 @@ registerComponent("radio", {
       text.append(h("span", "jot-choice-label", c.label))
       if (c.sub !== undefined) {
         const s = h("span", "jot-choice-sub")
-        r.bindText(s, c.sub, ctx)
+        if (c.node?.props.sub !== undefined) r.bindSub(s, c.node, c.ctx ?? ctx)
+        else r.bindText(s, c.sub, ctx)
         text.append(s)
       }
       appendBody(r, text, c)
@@ -249,7 +240,8 @@ registerComponent("checks", {
       text.append(h("span", "jot-choice-label", c.label))
       if (c.sub !== undefined) {
         const s = h("span", "jot-choice-sub")
-        r.bindText(s, c.sub, ctx)
+        if (c.node?.props.sub !== undefined) r.bindSub(s, c.node, c.ctx ?? ctx)
+        else r.bindText(s, c.sub, ctx)
         text.append(s)
       }
       appendBody(r, text, c)

@@ -51,6 +51,54 @@ try {
     await d.frames(2)
     check(`${owner}: the item's own event carries its row`, await fired(), JSON.stringify(await d.events()))
   }
+  // written once, an item acts as a row's does
+  for (const [owner, pick] of [
+    ["radio #which", ".jot-choice:last-of-type ui-radio"],
+    ["segmented #which", "ui-segmented-control-item:last-of-type"],
+    ["listbox #which", "ui-listbox-item:last-of-type"],
+    ["tabs #which", "ui-tabs-tab:last-of-type button"],
+  ]) {
+    const child = owner.startsWith("tabs") ? "tab" : "item"
+    await d.render(`${owner} !moved\n  ${child} "One"\n  ${child} "Two" !chosen\n`, {})
+    await d.click(pick)
+    await d.frames(2)
+    const got = (await d.events()).map((e) => `${e.action}:${e.value}`)
+    check(`${owner.split(" ")[0]}: a written item's own action runs too`, got.includes("chosen:Two") && got.includes("moved:Two"), got.join())
+  }
+  await d.render('stepper #at\n  step "One"\n  step "Two" !reached\n', {})
+  await d.click("ui-stepper-next button")
+  await d.frames(2)
+  check("stepper: Next reaches a step as its own button does", (await d.events()).some((e) => e.action === "reached" && e.value === "Two"))
+  // `when:` lets a written item come and go
+  for (const [owner, child, open] of [
+    ["timeline", "event"], ["stepper", "step"], ["tabs #t", "tab"], ["accordion", "item"], ["nav", "link"], ["toolbar", "button"], ["kv", "item"], ["tree", "item"],
+    ["listbox #l", "item"], ["command", "item"], ["radio #r", "item"], ["checks #c", "item"], ["toggles #g", "item"], ["segmented #s", "item"],
+    ["menu \"Pick\"", "item", "ui-menu-trigger button"], ["menubar", "menu"], ["select #p", "item", "ui-select-trigger button"], ["combobox #b", "item", ".jot-cbx-trigger"],
+  ]) {
+    await d.render(`${owner}\n  ${child} "Always"\n  ${child} "Sometimes" when:#show\nswitch #show\n`, {})
+    const names = async () => {
+      if (open) await d.click(open)
+      await d.frames(2)
+      return d.eval<string>("document.body.innerText")
+    }
+    const before = await names()
+    if (open) await d.eval("document.activeElement?.blur(); document.body.click()")
+    await d.eval('jot.renderer.setState("show", true)')
+    await d.frames(2)
+    const after = await names()
+    check(`${owner.split(" ")[0]}: a written item comes when it's let`, before.includes("Always") && !before.includes("Sometimes") && after.includes("Always") && after.includes("Sometimes"), JSON.stringify([before, after]))
+  }
+  // a field alone, or before a string, is what an element with no value says
+  await render('timeline @rows\n  event ^what "by {^more}"')
+  check("event: its title, then a line about it", (await text(".jot-tl-title")) === "Start|Finish" && (await text(".jot-tl-desc")) === "by Red|by Blue")
+  await render("stepper @rows\n  step ^what")
+  check("step: a field is its title", (await text(".jot-step-title")) === "Start|Finish")
+  await render("row @rows\n  button ^what !pick")
+  check("button: a field is what it says", (await text(".jot-btn-label")) === "Start|Finish")
+  await render('col @rows\n  title ^what "by {^more}"')
+  check("title: a line about it under its words", (await text(".jot-title > span:first-child")) === "Start|Finish" && (await text(".jot-title-sub")) === "by Red|by Blue")
+  await render('list @rows\n  item ^what "by {^more}"')
+  check("item: its name, then a line about it", (await text(".jot-plain-item .jot-caption")) === "by Red|by Blue")
   await d.render('stepper @rows\nlistbox #pick @rows\n', { data: { rows: [{ label: "One" }, { label: "Two" }] } })
   check("no item: read the row fields by name", (await text(".jot-step-title")) === "One|Two" && (await text(".jot-opt-label")) === "One|Two")
   await render('radio #choice @rows\n  item "{^what}" "{^more}" value:^id\n    badge ^more')
