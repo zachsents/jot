@@ -11,8 +11,11 @@ use serde_json::Value;
 
 use crate::format::{self, format_at, formats, plain};
 use crate::inline::{self, Line};
-use crate::tree::{Expr, Kind, Node, Tree};
+use crate::tree::{Expr, Kind, Node, Tree, collects};
 use crate::value::{NONE, Obj, blank, lookup, num, number, path, same, slot, text};
+
+/// What only holds its children: a row's list in one repeats them.
+const CONTAINERS: [&str; 6] = ["row", "col", "grid", "stack", "list", "wrap"];
 
 /// Where a node is drawn: in which row of which list, and the rows that one is in.
 #[derive(Clone, Debug, Default)]
@@ -337,8 +340,9 @@ impl Store {
         }
     }
 
-    /// The rows a node repeats its children over: its `@collection`, or the current row's list
-    /// (`col ^accounts`); none when it doesn't repeat.
+    /// The rows a node repeats its children over: its `@collection`, or for a container or a collection the
+    /// current row's list (`col ^accounts`, `gallery ^photos`); none when it doesn't repeat (`item ^question`
+    /// says its value, and holds its children once).
     pub fn items(&self, n: &Node, at: &At) -> Option<Vec<Item>> {
         let make = |list: List, i: usize, v: &Value| {
             let at = at.into(&n.key, list, i, v);
@@ -348,15 +352,20 @@ impl Store {
             return Some(self.rows(n).iter().map(|(i, v)| make(List::Data(bind.clone()), *i, v)).collect());
         }
         let Some(Expr::Field(field)) = &n.value else { return None };
+        let holds = CONTAINERS.contains(&n.kind.as_str());
+        if !holds && !collects(&n.kind) {
+            return None;
+        }
         let list = match self.row(at) {
             Value::Object(o) => lookup(o, field),
             _ => Cow::Borrowed(&NONE),
         };
-        Some(match &*list {
-            Value::Array(a) => a.iter().enumerate().map(|(i, v)| make(List::Field(field.clone()), i, v)).collect(),
-            v @ Value::Object(_) => vec![make(List::Field(field.clone()), 0, v)],
-            _ => vec![],
-        })
+        match &*list {
+            Value::Array(a) => Some(a.iter().enumerate().map(|(i, v)| make(List::Field(field.clone()), i, v)).collect()),
+            v @ Value::Object(_) if holds => Some(vec![make(List::Field(field.clone()), 0, v)]),
+            // A collection's value may be its own (`carousel ^at`).
+            v => (holds || v.is_null()).then(Vec::new),
+        }
     }
 
     /// A place in a list the renderer made itself.
@@ -758,6 +767,7 @@ mod tests {
         let outer = node(|n| n.bind = Some("services".into()));
         let inner = node(|n| {
             n.key = "n2".into();
+            n.kind = "col".into();
             n.value = Some(Expr::Field("accounts".into()));
         });
         let at = &s.items(&outer, &At::default()).unwrap()[0].at;
@@ -766,6 +776,16 @@ mod tests {
         assert_eq!(*s.eval(&Expr::Field("label".into()), &rows[1].at), json!("y"));
         assert_eq!(rows[1].at.name("n3"), "n1/r0/n2/1/n3");
         assert_eq!(rows[1].at.collection(), Some("services"));
+        // Its value, not rows: what it holds is drawn once.
+        let of = |kind: &str, field: &str| {
+            let n = node(|n| {
+                n.kind = kind.into();
+                n.value = Some(Expr::Field(field.into()));
+            });
+            s.items(&n, at).map(|rows| rows.len())
+        };
+        assert_eq!((of("item", "label"), of("collapsible", "accounts"), of("carousel", "label")), (None, None, None));
+        assert_eq!((of("col", "label"), of("gallery", "accounts"), of("gallery", "none")), (Some(0), Some(2), Some(0)));
     }
 
     #[test]

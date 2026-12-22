@@ -198,6 +198,8 @@ struct Component {
     state: Kind,
     /// Its value is a read of data, not its own state (`status @line`).
     scalar: bool,
+    /// It draws rows (`table`, `gallery`).
+    collection: bool,
 }
 
 struct Vocab {
@@ -223,7 +225,7 @@ fn vocab() -> &'static Vocab {
                 "list" => Kind::List,
                 _ => Kind::Any,
             };
-            components.insert(name.clone(), Component { wire, state, scalar: c["scalar"] == Value::Bool(true) });
+            components.insert(name.clone(), Component { wire, state, scalar: c["scalar"] == Value::Bool(true), collection: c["collection"] == Value::Bool(true) });
         }
         // The basic catalog's names, where two of Jot's share one.
         for (wire, kind) in [("Column", "col"), ("DateTimeInput", "date"), ("AudioPlayer", "audio"), ("CheckBox", "checkbox")] {
@@ -232,6 +234,11 @@ fn vocab() -> &'static Vocab {
         let fields = v["a2ui"]["fields"].as_array().into_iter().flatten().filter_map(|f| f.as_str().map(str::to_string)).collect();
         Vocab { components, by_wire, fields }
     })
+}
+
+/// Whether a component draws rows itself (`table`, `gallery`), rather than what it's given once.
+pub fn collects(kind: &str) -> bool {
+    vocab().components.get(kind).is_some_and(|c| c.collection)
 }
 
 /// Whether a component is in the vocabulary.
