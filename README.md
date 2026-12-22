@@ -157,6 +157,7 @@ npm run build        # every page prerendered to site/dist/client
 npm run serve        # the built site plus the model API the harness uses (needs AI_GATEWAY_API_KEY)
 npm run harness      # the harness and examples/ on :5179, which the checks drive
 bun test             # compiler, IR and A2UI round trip, the golden corpus
+node scripts/check-web.mjs templates lists  # just these browser checks, with a temporary harness
 bun bench/run.ts     # the benchmark (serves from JOT_URL, default :4796)
 bun scripts/compile-times.ts --chrome   # compile time per widget, in bun and Chrome
 ```

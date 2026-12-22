@@ -35,6 +35,8 @@ Jot is a compact UI language for agents. Agents can use Jot instead of HTML, JSX
 | `> part` | Selects a part: `select #room > popup :above`. On a separate line, `> item :selected tone:accent` styles the parent’s part. Use `#room > popup ...` to style a part of an element elsewhere. |
 | `grow` `mono` `wrap` `center` `strike` `truncate` | Style flags. Use `:checked strike` to cross out a completed item. The `truncate` flag limits text to one line with a final … |
 
+With `@rows`, each item child (`item`, `event`, `step`, `tab`, `link`, `button`) is a template: its words, props, `when:`, actions and children read the current row, including at each level of a tree. Without a template the component reads its usual fields from the row.
+
 **Style tokens**
 
 - `tone`: `neutral accent positive warning danger info muted`

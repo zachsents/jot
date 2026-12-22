@@ -7,6 +7,7 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
+import { partsOf, visible, rowsKey, followRows, type Part } from "../core/row-options"
 import { btn, h, icon, openHref, partClass, sideOf } from "./dom"
 
 /** A trigger button for a popup component: its icon and text, or an accessible name. */
@@ -47,19 +48,24 @@ registerComponent("popover", {
 })
 
 /** Menu items: `item "Copy" icon:copy !copy`, `divider`, `item "Share"` with nested items (a submenu), `checkbox`/`radio` items. */
-function menuItems(r: WebRenderer, n: IRNode, ctx: Ctx, into: HTMLElement, byValue: Map<string, IRNode>) {
-  for (const c of n.children) {
+function menuItems(r: WebRenderer, n: IRNode, ctx: Ctx, into: HTMLElement, byValue: Map<string, Part>) {
+  const parts = partsOf(r, n, ctx, n.children.filter((c) => c.type !== "data" && c.type !== "def"))
+  for (const part of parts) {
+    const { node: c, ctx } = part
+    if (!visible(r, c, ctx)) continue
+    const key = ctx.prefix + c.key
     if (c.type === "divider") {
       into.append(h("ui-menu-separator", "jot-menu-sep"))
       continue
     }
-    const label = c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.options?.[0] ?? c.type
+    const label = String(evalValue(c.text ?? c.value, r.scope(ctx)) ?? c.options?.[0] ?? c.type)
+    const name = r.prop(c, ctx, "icon")
     // an item still streaming in whose label hasn't started (`item "`) waits for it: a nameless item is nothing yet
     if (c.partial && !label.trim()) continue
     if (c.children.length && c.type === "item") {
       const sub = h("ui-menu-sub")
       const st = h("ui-menu-sub-trigger", `jot-menu-item ${partClass(n, "item")}`)
-      if (c.props.icon) st.append(icon(String(c.props.icon), 14))
+      if (name) st.append(icon(String(name), 14))
       st.append(h("span", "jot-grow", label), icon("chevron-right", 14))
       const sc = h("ui-menu-sub-content", `jot-popup ${partClass(n, "popup")}`)
       menuItems(r, c, ctx, sc, byValue)
@@ -69,8 +75,8 @@ function menuItems(r: WebRenderer, n: IRNode, ctx: Ctx, into: HTMLElement, byVal
     }
     const tag = c.type === "checkbox" ? "ui-menu-checkbox-item" : "ui-menu-item"
     const it = h(tag, `jot-menu-item ${partClass(n, "item")}`)
-    it.setAttribute("value", c.key)
-    if (c.props.icon) it.append(icon(String(c.props.icon), 14))
+    it.setAttribute("value", key)
+    if (name) it.append(icon(String(name), 14))
     it.append(h("span", "jot-grow", label))
     if (c.type === "checkbox") {
       const ind = h("ui-menu-item-indicator")
@@ -79,16 +85,18 @@ function menuItems(r: WebRenderer, n: IRNode, ctx: Ctx, into: HTMLElement, byVal
       if (c.id && r.store.get(c.id)) it.setAttribute("default-checked", "")
       it.addEventListener("checkedchange", (e) => c.id && r.setState(c.id, !!(e as CustomEvent).detail?.value))
     }
-    if (c.props.shortcut) it.append(h("ui-menu-shortcut", "jot-kbd-hint", String(c.props.shortcut)))
+    if (c.props.sub !== undefined) it.append(h("small", undefined, r.sub(c, ctx)))
+    if (c.props.shortcut) it.append(h("ui-menu-shortcut", "jot-kbd-hint", String(r.prop(c, ctx, "shortcut"))))
     if (c.style.base.tone) it.setAttribute("data-tone", String(c.style.base.tone))
-    if (c.props.disabled) it.setAttribute("disabled", "")
-    byValue.set(c.key, c)
+    if (r.prop(c, ctx, "disabled")) it.setAttribute("disabled", "")
+    byValue.set(key, part)
     into.append(it)
   }
 }
 
 registerComponent("menu", {
   popup: "menu",
+  sig: rowsKey,
   ownsChildren: true,
   build({ n, ctx, r }) {
     const el = h("ui-menu")
@@ -98,15 +106,18 @@ registerComponent("menu", {
     content.setAttribute("side", sideOf(n))
     content.setAttribute("align", "start")
     content.setAttribute("side-offset", "6")
-    const byValue = new Map<string, IRNode>()
+    followRows(r, n, el)
+    const byValue = new Map<string, Part>()
     menuItems(r, n, ctx, content, byValue)
     el.addEventListener("action", (e) => {
-      const c = byValue.get(String((e as CustomEvent).detail?.value))
-      if (!c) return
+      const part = byValue.get(String((e as CustomEvent).detail?.value))
+      if (!part) return
+      const { node: c, ctx } = part
       const set = c.props.set
       if (set && typeof set === "object" && (set as any).k === "state") r.setState((set as any).id, evalValue(c.props.to ?? c.props.value ?? true, r.scope(ctx)))
-      void r.fire(c, ctx)
-      void r.fire(n, ctx, c.text ? evalExpr(c.text, r.scope(ctx)) : c.key)
+      const value = r.prop(c, ctx, "value")
+      void r.fire(c, ctx, value)
+      void r.fire(n, ctx, value ?? evalValue(c.text ?? c.value, r.scope(ctx)) ?? c.key)
     })
     el.append(trig, content)
     return { el }

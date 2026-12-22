@@ -23,8 +23,8 @@ import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { cssKey } from "../core/style"
-import { rowLabel, rowValue } from "../core/row-options"
-import { h, icon, partClass, sideOf } from "../components/dom"
+import { rowLabel, rowValue, rowOptions, rowsKey, partsOf, followRows, onChoice, type Part, type RowOption } from "../core/row-options"
+import { appendBody, reconcileBodies, h, icon, partClass, sideOf } from "../components/dom"
 
 // ------------------------------------------------------------------ shared: options, groups, binding
 
@@ -56,6 +56,7 @@ export interface Opt {
   tone?: string
   node?: IRNode
   row?: unknown
+  ctx?: Ctx
 }
 export interface Group {
   label?: string
@@ -68,7 +69,7 @@ function optOfNode(r: WebRenderer, c: IRNode, ctx: Ctx): Opt {
   return {
     value: v !== undefined && v !== null ? String(v) : (c.id ?? label),
     label,
-    sub: c.props.sub !== undefined ? str(r, ctx, c.props.sub) : undefined,
+    sub: c.props.sub !== undefined ? r.sub(c, ctx) : undefined,
     icon: c.props.icon !== undefined ? str(r, ctx, c.props.icon) : undefined,
     shortcut: c.props.shortcut !== undefined ? str(r, ctx, c.props.shortcut) : undefined,
     disabled: !!c.options?.includes("disabled") || truthy(r.prop(c, ctx, "disabled")),
@@ -77,16 +78,13 @@ function optOfNode(r: WebRenderer, c: IRNode, ctx: Ctx): Opt {
   }
 }
 
-function optOfRow(row: any): Opt {
+function optOfRow(r: WebRenderer, o: RowOption): Opt {
+  const { node, ctx, row } = o
   return {
-    value: rowValue(row),
-    label: rowLabel(row),
-    sub: row?.sub ?? row?.detail ?? row?.description ?? undefined,
-    icon: row?.icon ?? undefined,
-    shortcut: row?.shortcut ?? undefined,
-    disabled: !!row?.disabled,
-    tone: row?.tone ?? undefined,
-    row,
+    ...o,
+    sub: node ? o.sub : row?.sub ?? row?.detail ?? row?.description,
+    shortcut: node?.props.shortcut !== undefined ? str(r, ctx, node.props.shortcut) : row?.shortcut,
+    tone: node?.style.base.tone !== undefined ? str(r, ctx, node.style.base.tone) : row?.tone,
   }
 }
 
@@ -98,13 +96,13 @@ export function groupsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Group[] {
   const words = (n.options ?? []).filter((o) => !FLAG_WORDS.has(o))
   if (words.length) return [{ items: words.map((o) => ({ value: o, label: o })) }]
   if (n.bind) {
-    const rows = r.rows(n)
     const groups: Group[] = []
-    for (const row of rows) {
+    for (const o of rowOptions(r, n, ctx)) {
+      const row = o.row
       const g = typeof row === "object" && row && "group" in row ? String((row as any).group) : undefined
       let grp = groups.find((x) => x.label === g)
       if (!grp) groups.push((grp = { label: g, items: [] }))
-      grp.items.push(optOfRow(row))
+      grp.items.push(optOfRow(r, o))
     }
     return groups
   }
@@ -184,12 +182,12 @@ function labelAbove(r: WebRenderer, n: IRNode, ctx: Ctx, tag = "span") {
 function subUnder(r: WebRenderer, n: IRNode, ctx: Ctx) {
   if (n.props.sub === undefined) return null
   const s = h("span", "jot-field-sub")
-  r.bindText(s, n.props.sub, ctx)
+  r.bindSub(s, n, ctx)
   return s
 }
 
 /** An option's look inside any list: icon, label (in the element's text part when it has one), sub, shortcut. */
-function optBody(o: Opt, into: HTMLElement, parts: { icon?: string; text?: string; indicator?: string; shortcut?: string }) {
+function optBody(r: WebRenderer, o: Opt, into: HTMLElement, parts: { icon?: string; text?: string; indicator?: string; shortcut?: string }) {
   if (o.icon) {
     const ic = h(parts.icon ?? "span", "jot-opt-icon")
     ic.append(icon(o.icon, 15))
@@ -199,6 +197,7 @@ function optBody(o: Opt, into: HTMLElement, parts: { icon?: string; text?: strin
   const main = h(parts.text ?? "span", "jot-opt-label", o.label)
   text.append(main)
   if (o.sub) text.append(h("span", "jot-opt-sub", o.sub))
+  appendBody(r, text, o)
   into.append(text)
   if (parts.shortcut && o.shortcut) into.append(h(parts.shortcut, "jot-opt-shortcut"))
   if (parts.indicator) {
@@ -212,9 +211,9 @@ function optBody(o: Opt, into: HTMLElement, parts: { icon?: string; text?: strin
 /** Watch a bound collection and call `fill` when it changes (rows edited by logic, a reorder, an agent). */
 function onRows(r: WebRenderer, n: IRNode, el: HTMLElement, fill: () => void) {
   if (!n.bind) return
-  let last: unknown = r.store.get(n.bind)
+  let last = rowsKey(n, r)
   r.watch(el, () => {
-    const now = r.store.get(n.bind!)
+    const now = rowsKey(n, r)
     if (now === last) return
     last = now
     fill()
@@ -228,6 +227,7 @@ const rowsSig = (n: IRNode, r: WebRenderer) => (n.bind ? r.rows(n).length : null
 
 registerComponent("combobox", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsSig,
   build({ n, ctx, r }) {
     const multiple = flag(r, n, ctx, "multiple")
@@ -278,7 +278,7 @@ registerComponent("combobox", {
       it.setAttribute("value", o.value)
       it.setAttribute("label", o.label)
       if (o.disabled) it.setAttribute("disabled", "")
-      optBody(o, it, { icon: "ui-combobox-item-icon", text: "ui-combobox-item-text", indicator: "ui-combobox-item-indicator" })
+      optBody(r, o, it, { icon: "ui-combobox-item-icon", text: "ui-combobox-item-text", indicator: "ui-combobox-item-indicator" })
       return it
     }
     const createEl = creatable ? h("ui-combobox-create", `jot-opt jot-opt-create ${partClass(n, "item")}`) : null
@@ -299,6 +299,7 @@ registerComponent("combobox", {
     onRows(r, n, el, fill)
     content.append(empty, list)
     el.append(content)
+    onChoice(r, n, ctx, el)
     if (multiple) {
       const tpl = h("template")
       const chip = h("ui-combobox-chip", `jot-chip ${partClass(n, "chip")}`)
@@ -340,6 +341,7 @@ registerComponent("combobox", {
 
 registerComponent("autocomplete", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsSig,
   build({ n, ctx, r }) {
     const wrap = h("div", "jot-cbx-field")
@@ -377,7 +379,7 @@ registerComponent("autocomplete", {
           // the value is the text: an item fills the field with its label
           it.setAttribute("value", o.label)
           if (o.disabled) it.setAttribute("disabled", "")
-          optBody(o, it, { icon: "ui-autocomplete-item-icon", text: "ui-autocomplete-item-text" })
+          optBody(r, o, it, { icon: "ui-autocomplete-item-icon", text: "ui-autocomplete-item-text" })
           return it
         })
         if (g.label) {
@@ -398,6 +400,8 @@ registerComponent("autocomplete", {
       const v = String(d?.value ?? "")
       if (d?.reason === "imperative" || approving) return
       if (d?.reason === "item-press") {
+        const picked = allOpts(groupsOf(r, n, ctx)).find((o) => o.label === v)
+        if (picked?.node?.events.length) void r.fire(picked.node, picked.ctx ?? ctx, picked.value)
         if (r.hasBefore(n)) {
           e.preventDefault()
           approving = true
@@ -436,6 +440,7 @@ registerComponent("autocomplete", {
 
 registerComponent("listbox", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsSig,
   build({ n, ctx, r }) {
     const multiple = flag(r, n, ctx, "multiple")
@@ -456,7 +461,7 @@ registerComponent("listbox", {
       it.setAttribute("value", o.value)
       it.setAttribute("label", o.label)
       if (o.disabled) it.setAttribute("disabled", "")
-      optBody(o, it, { icon: "ui-listbox-item-icon", indicator: "ui-listbox-item-indicator" })
+      optBody(r, o, it, { icon: "ui-listbox-item-icon", indicator: "ui-listbox-item-indicator" })
       return it
     }
     const fill = () => {
@@ -473,6 +478,7 @@ registerComponent("listbox", {
     fill()
     onRows(r, n, el, fill)
     bindSdk(r, n, ctx, el, "valuechange", () => (el as any).value, (v) => ((el as any).value = v ?? (multiple ? [] : null)), multiple)
+    onChoice(r, n, ctx, el)
     wrap.append(el)
     const sub = subUnder(r, n, ctx)
     if (sub) wrap.append(sub)
@@ -484,6 +490,7 @@ registerComponent("listbox", {
 
 registerComponent("command", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsSig,
   build({ n, ctx, r }) {
     const el = h("ui-command", "jot-command")
@@ -508,13 +515,13 @@ registerComponent("command", {
         const items = g.items.map((o) => {
           const it = h("ui-command-item", `jot-opt jot-cmd-item ${partClass(n, "item")}`)
           // children are keyed by their line, rows by their value: unique either way
-          const value = o.node ? o.node.key : `${o.value}`
+          const value = o.node ? (o.ctx?.prefix ?? "") + o.node.key : `${o.value}`
           byValue.set(value, o)
           it.setAttribute("value", value)
           it.setAttribute("label", o.label)
           if (o.shortcut) it.setAttribute("shortcut", o.shortcut)
           if (o.disabled) it.setAttribute("disabled", "")
-          optBody(o, it, { icon: "ui-command-item-icon", text: "ui-command-item-text", shortcut: "ui-command-shortcut" })
+          optBody(r, o, it, { icon: "ui-command-item-icon", text: "ui-command-item-text", shortcut: "ui-command-shortcut" })
           return it
         })
         if (g.label) {
@@ -535,10 +542,10 @@ registerComponent("command", {
       const run = (async () => {
         if (o.node) {
           const c = o.node
-          const ok = await r.fire(c, ctx, o.value)
+          const ok = await r.fire(c, o.ctx ?? ctx, o.value)
           if (!ok) return
           const set = c.props.set
-          if (isExpr(set) && set.k === "state") r.setState(set.id, evalValue(c.props.to ?? true, r.scope(ctx)))
+          if (isExpr(set) && set.k === "state") r.setState(set.id, evalValue(c.props.to ?? true, r.scope(o.ctx ?? ctx)))
         }
         await r.fire(n, o.row ? { ...ctx, item: () => o.row as Record<string, unknown> } : ctx, o.value)
       })()
@@ -574,6 +581,7 @@ interface TNode {
   children: TNode[]
   node?: IRNode
   row?: any
+  ctx?: Ctx
 }
 
 interface TRow {
@@ -600,26 +608,19 @@ function treeOf(r: WebRenderer, n: IRNode, ctx: Ctx): TNode[] {
       node: c,
     }
   }
-  const fromRow = (row: any, path: string): TNode => {
-    const o = optOfRow(row)
-    const kids = Array.isArray(row?.children) ? row.children : undefined
-    const key = `${path}/${o.value}`
+  const fromRow = (option: RowOption): TNode => {
+    const o = optOfRow(r, option)
+    const { row, ctx: scope, node } = option
+    const branch = Array.isArray(row?.children)
     return {
-      key,
-      value: o.value,
-      label: o.label,
-      sub: o.sub,
-      icon: o.icon,
-      tone: o.tone,
-      disabled: o.disabled,
-      open: !!row?.open,
-      branch: !!kids,
-      children: (kids ?? []).map((k: any) => fromRow(k, key)),
-      row,
+      ...o, key: scope.prefix + (node?.key ?? ""), row,
+      open: node?.props.open !== undefined ? truthy(r.prop(node, scope, "open")) : !!row?.open,
+      branch,
+      children: branch ? rowOptions(r, n, scope, undefined, true).map(fromRow) : [],
     }
   }
   let nodes: TNode[]
-  if (n.bind) nodes = r.rows(n).map((row) => fromRow(row, ""))
+  if (n.bind) nodes = rowOptions(r, n, ctx).map(fromRow)
   else {
     nodes = n.children.filter((c) => c.type === "item" || c.type === "section" || (!!c.text && c.type !== "data")).map(fromNode)
     // a static tree someone reordered keeps its shape
@@ -727,6 +728,7 @@ function defineTreeSort() {
 
 registerComponent("tree", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsSig,
   build({ n, ctx, r, cleanups }) {
     const checks = flag(r, n, ctx, "checks")
@@ -793,6 +795,7 @@ registerComponent("tree", {
       }
       row.append(h("span", "jot-tree-text", x.label))
       if (x.sub) row.append(h("span", "jot-tree-sub", x.sub))
+      appendBody(r, row, x)
       if (x.tone) it.setAttribute("data-tone", x.tone)
       it.append(row)
       // +sortable: createTreeReorder keeps the treeitem focused, but measures only its row (not its children)
@@ -838,7 +841,7 @@ registerComponent("tree", {
     // an item's own `!action` runs on Enter or a press, like opening a file
     el.addEventListener("action", (e) => {
       const x = byValue.get(String((e as CustomEvent).detail?.value))
-      if (x?.node?.events.length) (e as CustomEvent).detail?.waitUntil?.(r.fire(x.node, ctx, x.value))
+      if (x?.node?.events.length) (e as CustomEvent).detail?.waitUntil?.(r.fire(x.node, x.ctx ?? ctx, x.value))
     })
     const rebuildFromData = () => {
       nodes = treeOf(r, n, ctx)
@@ -1051,7 +1054,7 @@ registerComponent("mention", {
       const c = String(d?.trigger ?? (el as any).api?.getMatch?.()?.trigger ?? char)
       const o = (byChar.get(c) ?? [...byChar.values()].flat()).find((x) => x.value === String(d?.value))
       queueMicrotask(() => r.putValue(n, ctx, ta.value))
-      if (o?.node?.events.length) void r.fire(o.node, ctx, o.value)
+      if (o?.node?.events.length) void r.fire(o.node, o.ctx ?? ctx, o.value)
       void r.fire(n, o?.row ? { ...ctx, item: () => o.row as Record<string, unknown> } : ctx, { value: o?.value ?? d?.value, label: o?.label, trigger: c })
     })
     r.watch(ta, () => {
@@ -1201,9 +1204,10 @@ registerComponent("timeline", {
   reconcile({ entry, n, ctx, r }) {
     const el = entry.el
     const d = entry.data!
-    type Ev = { key: string; title: string; detail?: string; time?: string; status?: string; icon?: string; tone?: string; node?: IRNode; row?: any }
+    type Ev = { key: string; title: string; detail?: string; time?: string; status?: string; icon?: string; tone?: string; node?: IRNode; row?: any; ctx?: Ctx; value?: unknown }
+    const templates = n.children.filter((c) => c.type === "event" || c.type === "item" || c.type === "step")
     const events = (): Ev[] =>
-      n.bind
+      n.bind && !templates.length
         ? r.rows(n).map((row: any, i) => ({
             key: String(row?.id ?? i),
             title: String(row?.title ?? row?.label ?? row?.name ?? ""),
@@ -1214,16 +1218,15 @@ registerComponent("timeline", {
             tone: row?.tone,
             row,
           }))
-        : n.children
-            .filter((c) => c.type === "event" || c.type === "item" || c.type === "step")
-            .map((c) => ({
-              key: c.key,
+        : partsOf(r, n, ctx, templates)
+            .map(({ node: c, key, ctx }) => ({
+              key, ctx, value: r.prop(c, ctx, "value"),
               title: textOf(r, c, ctx),
-              detail: c.props.sub !== undefined ? str(r, ctx, c.props.sub) : undefined,
+              detail: c.props.sub !== undefined ? r.sub(c, ctx) : undefined,
               time: c.props.time !== undefined ? str(r, ctx, c.props.time) : undefined,
               status: c.props.status !== undefined ? str(r, ctx, c.props.status) : c.options?.find((o) => STATUSES.has(o)),
               icon: c.props.icon !== undefined ? str(r, ctx, c.props.icon) : undefined,
-              tone: c.style.base.tone !== undefined ? String(c.style.base.tone) : undefined,
+              tone: c.style.base.tone !== undefined ? str(r, ctx, c.style.base.tone) : undefined,
               node: c,
             }))
     const draw = () => {
@@ -1255,9 +1258,9 @@ registerComponent("timeline", {
         if (acts) {
           it.classList.add("jot-tl-actionable")
           const run = () => {
-            const ictx = ev.row ? { ...ctx, item: () => ev.row } : ctx
-            if (ev.node?.events.length) void r.fire(ev.node, ctx, ev.title)
-            if (n.events.length) void r.fire(n, ictx, ev.title)
+            const ictx = ev.ctx ?? (ev.row ? { ...ctx, item: () => ev.row } : ctx)
+            if (ev.node?.events.length) void r.fire(ev.node, ictx, ev.value ?? ev.title)
+            if (n.events.length) void r.fire(n, ictx, ev.value ?? ev.title)
           }
           it.addEventListener("keydown", (e) => {
             if (e.target === it && (e.key === "Enter" || e.key === " ")) {
@@ -1269,22 +1272,22 @@ registerComponent("timeline", {
             if (!(e.target as HTMLElement).closest("button, a, input, textarea, select")) run()
           })
         }
-        if (ev.node?.children.length) r.reconcile(body, ev.node.children, ctx)
+        if (ev.node?.children.length) r.reconcile(body, ev.node.children, ev.ctx ?? ctx)
         else body.remove()
         return it
       })
       el.replaceChildren(...els)
     }
     // rebuild when the events change; otherwise keep the elements and refresh their bodies
-    const sig = JSON.stringify(events().map(({ node, row, ...rest }) => ({ ...rest, kids: node?.children.map((c) => c.key) })))
+    const sig = JSON.stringify(events().map(({ node, row, ctx, ...rest }) => ({ ...rest, kids: node?.children.map((c) => c.key) })))
     if (d.sig !== sig || !el.children.length) {
       d.sig = sig
       draw()
     } else {
-      for (const c of n.children) {
-        const body = el.querySelector(`ui-timeline-item[value="${c.key}"] > .jot-tl-body`) as HTMLElement | null
-        if (body) r.reconcile(body, c.children, ctx)
-      }
+      events().forEach((ev, i) => {
+        const body = el.children[i]?.querySelector<HTMLElement>(":scope > .jot-tl-body")
+        if (body && ev.node) r.reconcile(body, ev.node.children, ev.ctx ?? ctx)
+      })
     }
     if (n.bind && !d.watching) {
       d.watching = true
@@ -1302,7 +1305,7 @@ registerComponent("event", {
     const el = h("div", "jot-tl-loose")
     el.append(h("strong", undefined, textOf(r, n, ctx)))
     if (n.props.time !== undefined) el.append(h("span", "jot-tl-time", str(r, ctx, n.props.time)))
-    if (n.props.sub !== undefined) el.append(h("span", "jot-tl-desc", str(r, ctx, n.props.sub)))
+    if (n.props.sub !== undefined) el.append(h("span", "jot-tl-desc", r.sub(n, ctx)))
     const body = h("div", "jot-col")
     el.append(body)
     return { el, host: body }
@@ -1312,29 +1315,32 @@ registerComponent("event", {
 // ------------------------------------------------------------------ stepper
 
 registerComponent("stepper", {
-  sig: (n) => n.children.map((c) => [c.key, c.type, c.id, JSON.stringify(c.text), JSON.stringify(c.props), c.options]),
+  sig: (n, r) => [rowsKey(n, r), n.children.map((c) => [c.key, c.type, c.id, JSON.stringify(c.text), c.props, c.options, c.events])],
   build({ n, ctx, r }) {
     const el = h("ui-stepper", "jot-stepper")
     el.setAttribute("aria-label", String(evalValue(n.props.label, r.scope(ctx)) ?? (n.text ? r.label(n, ctx) : "Steps")))
     const vertical = flag(r, n, ctx, "vertical")
     if (vertical) el.setAttribute("orientation", "vertical")
     if (flag(r, n, ctx, "free") || r.prop(n, ctx, "linear") === false) el.setAttribute("linear", "false")
-    const steps = n.children.filter((c) => c.type === "step" || (c.type !== "data" && !!c.text))
-    const valueOf = (c: IRNode) => {
+    const steps = partsOf(r, n, ctx, n.children.filter((c) => c.type === "step" || (c.type !== "data" && !!c.text)))
+    followRows(r, n, el)
+    const valueOf = ({ node: c, ctx, key }: Part) => {
       const v = r.prop(c, ctx, "value")
-      return v !== undefined && v !== null ? String(v) : (c.id ?? textOf(r, c, ctx) ?? c.key) || c.key
+      return v !== undefined && v !== null ? String(v) : (c.id ?? textOf(r, c, ctx) ?? key) || key
     }
     const cur = r.valueOf(n, ctx)
     if (cur !== undefined && cur !== null && cur !== "") el.setAttribute("default-value", String(cur))
     const list = h("ui-stepper-list", "jot-step-list")
-    steps.forEach((c, i) => {
+    steps.forEach((step, i) => {
+      const { node: c, ctx } = step
       const it = h("ui-stepper-item", `jot-step ${partClass(n, "item")}`)
-      it.setAttribute("value", valueOf(c))
+      it.setAttribute("value", valueOf(step))
       if (c.options?.includes("disabled") || truthy(r.prop(c, ctx, "disabled"))) it.setAttribute("disabled", "")
       if (c.options?.includes("completed") || c.options?.includes("done") || truthy(r.prop(c, ctx, "completed"))) it.setAttribute("completed", "")
       const trig = h("ui-stepper-trigger")
       const b = h("button", "jot-step-btn")
       b.type = "button"
+      if (c.events.length) b.addEventListener("click", () => void r.fire(c, ctx, valueOf(step)))
       const ind = h("ui-stepper-indicator", `jot-step-ind ${partClass(n, "indicator")}`)
       // the button shows the step's number, so its name is that number and the title beside it ("2 Team"):
       // speech input can say what it sees
@@ -1351,15 +1357,15 @@ registerComponent("stepper", {
       const title = h("ui-stepper-title", "jot-step-title", textOf(r, c, ctx))
       title.id = `${sid}-title`
       text.append(title)
-      if (c.props.sub !== undefined) text.append(h("ui-stepper-description", "jot-step-desc", str(r, ctx, c.props.sub)))
+      if (c.props.sub !== undefined) text.append(h("ui-stepper-description", "jot-step-desc", r.sub(c, ctx)))
       it.append(trig, text)
       if (i < steps.length - 1) it.append(h("ui-stepper-separator", "jot-step-sep"))
       list.append(it)
     })
     el.append(list)
-    for (const c of steps) {
+    for (const step of steps) {
       const p = h("ui-stepper-panel", `jot-step-panel jot-body ${partClass(n, "panel")}`)
-      p.setAttribute("value", valueOf(c))
+      p.setAttribute("value", valueOf(step))
       p.setAttribute("keep-mounted", "")
       el.append(p)
     }
@@ -1404,8 +1410,8 @@ registerComponent("stepper", {
   },
   reconcile({ entry, n, ctx, r }) {
     const panels = Array.from(entry.el.querySelectorAll(":scope > ui-stepper-panel")) as HTMLElement[]
-    const steps = n.children.filter((c) => c.type === "step" || (c.type !== "data" && !!c.text))
-    steps.forEach((c, i) => panels[i] && r.reconcile(panels[i], c.children, ctx))
+    const steps = partsOf(r, n, ctx, n.children.filter((c) => c.type === "step" || (c.type !== "data" && !!c.text)))
+    steps.forEach(({ node: c, ctx }, i) => panels[i] && r.reconcile(panels[i], c.children, ctx))
   },
 })
 

@@ -23,8 +23,8 @@ import { announce } from "@ui-sdk/core"
 import { TONES } from "../../../lang/vocab"
 import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
-import { firstRow, followRows, rowOptions, rowsKey } from "../core/row-options"
-import { btn, field, h, icon, isPlainEnter, openHref, partClass, wireStates, withTooltip } from "./dom"
+import { firstRow, followRows, rowOptions, rowsKey, partsOf, onChoice, type Part } from "../core/row-options"
+import { appendBody, reconcileBodies, btn, field, h, icon, isPlainEnter, openHref, partClass, wireStates, withTooltip } from "./dom"
 
 /** A prop's value now: a literal, or what its `^field`, `@name` or `#id` holds. */
 const pv = (r: WebRenderer, n: IRNode, ctx: Ctx, key: string) => evalValue(n.props[key], r.scope(ctx))
@@ -127,6 +127,11 @@ registerComponent("button", {
       const s = h("span", "jot-btn-label")
       r.text(s, n, ctx)
       b.append(s)
+      if (n.props.sub !== undefined) {
+        const detail = h("small")
+        r.bindSub(detail, n, ctx)
+        b.append(detail)
+      }
     }
     // `confirm:"Confirm"` asks for a second press: the first relabels it for 3 s
     const confirmText = n.props.confirm !== undefined ? pstr(r, n, ctx, "confirm") || "Confirm" : undefined
@@ -188,7 +193,7 @@ registerComponent("button", {
       // waiting for approval dims it here; a tool call in flight is marked by the core (data-pending) until it settles
       const approval = r.hasBefore(n)
       if (approval) b.setAttribute("data-pending", "")
-      void r.call(n, ctx).finally(() => {
+      void r.call(n, ctx, { value: r.prop(n, ctx, "value") }).finally(() => {
         busy = false
         if (approval && !r.callState(n, ctx).pending) b.removeAttribute("data-pending")
       })
@@ -263,7 +268,7 @@ registerComponent(["switch", "checkbox"], {
       textBox.append(t)
       if (n.props.sub) {
         const s = h("span", "jot-field-sub")
-        r.bindText(s, n.props.sub, ctx)
+        r.bindSub(s, n, ctx)
         textBox.append(s)
       }
     } else {
@@ -431,6 +436,9 @@ export interface Option {
   label: string
   /** the value as data wrote it (a number stays a number when it's written back) */
   raw?: unknown
+  sub?: string
+  ctx?: Ctx
+  disabled?: boolean
   icon?: string
   node?: IRNode
   tone?: string
@@ -448,7 +456,7 @@ export function optionsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Option[] {
     return list.map(optionFrom).filter((o): o is Option => !!o)
   }
   if (n.options?.length) return n.options.map((o) => ({ value: o, label: o }))
-  if (n.bind) return rowOptions(r, n, ctx, pstr(r, n, ctx, "labelField")).map(({ value, label, raw, icon }) => ({ value, label, raw, icon }))
+  if (n.bind) return rowOptions(r, n, ctx, pstr(r, n, ctx, "labelField"))
   return n.children
     .filter((c) => c.type !== "divider")
     .map((c) => {
@@ -461,10 +469,12 @@ export function optionsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Option[] {
 
 registerComponent("segmented", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-segmented-control", "jot-segmented")
     followRows(r, n, el)
+    onChoice(r, n, ctx, el)
     r.watch(el, () => el.setAttribute("aria-label", r.ariaName(n, ctx)))
     let opts = optionsOf(r, n, ctx)
     // the picked item's value as its option wrote it; a value bound to a list shows its first
@@ -478,7 +488,8 @@ registerComponent("segmented", {
       for (const o of opts) {
         const it = h("ui-segmented-control-item", partClass(n, "item"))
         it.setAttribute("value", o.value)
-        if (TONES.includes(o.value)) {
+        if (o.disabled) it.setAttribute("disabled", "")
+        if (!o.ctx && TONES.includes(o.value)) {
           const sw = h("span", "jot-swatch")
           sw.style.setProperty("--swatch", `var(--c-${o.value})`)
           it.append(sw)
@@ -486,7 +497,9 @@ registerComponent("segmented", {
         } else {
           if (o.icon) it.append(icon(o.icon, 14))
           it.append(h("span", undefined, o.label))
+          if (o.sub) it.append(h("small", undefined, o.sub))
         }
+        appendBody(r, it, o)
         el.append(it)
       }
     }
@@ -521,10 +534,12 @@ registerComponent("segmented", {
 
 registerComponent("select", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-select", "jot-select")
     followRows(r, n, el)
+    onChoice(r, n, ctx, el)
     const opts = optionsOf(r, n, ctx)
     const multiple = n.props.multiple === true || n.options?.includes("multiple")
     if (multiple) el.setAttribute("multiple", "")
@@ -563,7 +578,10 @@ registerComponent("select", {
       const it = h("ui-select-item", `jot-select-item ${partClass(n, "item")}`)
       it.setAttribute("value", o.value)
       if (o.icon) it.append(icon(o.icon, 14))
+      if (o.disabled) it.setAttribute("disabled", "")
       it.append(h("ui-select-item-text", undefined, o.label))
+      if (o.sub) it.append(h("small", undefined, o.sub))
+      appendBody(r, it, o)
       const ind = h("ui-select-item-indicator")
       ind.append(icon("check", 14))
       it.append(ind)
@@ -590,8 +608,9 @@ registerComponent("select", {
 registerComponent("tabs", {
   build({ n, ctx, r }) {
     const el = h("ui-tabs", "jot-tabs")
-    const tabs = n.children.filter((c) => c.type === "tab" || !!c.text)
-    const valueOf = (c: IRNode) => (c.id ?? (c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.key))
+    const tabs = partsOf(r, n, ctx, n.children.filter((c) => c.type === "tab" || !!c.text))
+    followRows(r, n, el)
+    const valueOf = ({ node: c, ctx, key }: Part) => String(r.prop(c, ctx, "value") ?? c.id ?? evalValue(c.text ?? c.value, r.scope(ctx)) ?? key)
     // `tabs #view =telemetry` over `tab "Telemetry"`: a value matches its tab whatever the case
     const match = (v: unknown) => (v == null || v === "" ? undefined : tabs.map(valueOf).find((t) => t.toLowerCase() === String(v).toLowerCase()))
     const raw = r.valueOf(n, ctx)
@@ -605,21 +624,24 @@ registerComponent("tabs", {
     list.setAttribute("aria-label", r.ariaName(n, ctx))
     list.append(h("ui-tabs-indicator"))
     el.append(list)
-    for (const c of tabs) {
+    for (const tab of tabs) {
+      const { node: c, ctx } = tab
       const t = h("ui-tabs-tab")
-      t.setAttribute("value", valueOf(c))
+      t.setAttribute("value", valueOf(tab))
       // the part class sits on the button, which carries aria-selected (`> tab :selected tone:accent`)
       const b = h("button", partClass(n, "tab"))
       b.type = "button"
       const tabIcon = pstr(r, c, ctx, "icon")
       if (tabIcon) b.append(icon(tabIcon, 14))
-      b.append(h("span", undefined, c.text ? String(evalExpr(c.text, r.scope(ctx))) : c.type))
+      b.append(h("span", undefined, String(evalValue(c.text ?? c.value, r.scope(ctx)) ?? c.type)))
+      if (c.props.sub !== undefined) b.append(h("small", undefined, r.sub(c, ctx)))
+      if (c.events.length) b.addEventListener("click", () => void r.fire(c, ctx, valueOf(tab)))
       const badge = pstr(r, c, ctx, "badge")
       if (badge !== undefined) b.append(h("span", "jot-badge jot-badge-sm", badge))
       t.append(b)
       list.append(t)
       const p = h("ui-tabs-panel", `jot-body ${partClass(n, "panel")}`)
-      p.setAttribute("value", valueOf(c))
+      p.setAttribute("value", valueOf(tab))
       el.append(p)
     }
     r.bindValue(n, ctx, el, "valuechange", () => (el as any).value, (v) => {
@@ -628,11 +650,11 @@ registerComponent("tabs", {
     })
     return { el }
   },
-  sig: (n) => n.children.map((c) => [c.key, c.id, JSON.stringify(c.text), c.props.icon, c.props.badge]),
+  sig: (n, r) => [rowsKey(n, r), n.children.map((c) => [c.key, c.id, JSON.stringify(c.text), c.props, c.events])],
   reconcile({ entry, n, ctx, r }) {
     const panels = Array.from(entry.el.querySelectorAll(":scope > ui-tabs-panel")) as HTMLElement[]
-    const tabs = n.children.filter((c) => c.type === "tab" || !!c.text)
-    tabs.forEach((c, i) => panels[i] && r.reconcile(panels[i], c.children, ctx))
+    const tabs = partsOf(r, n, ctx, n.children.filter((c) => c.type === "tab" || !!c.text))
+    tabs.forEach(({ node: c, ctx }, i) => panels[i] && r.reconcile(panels[i], c.children, ctx))
   },
 })
 

@@ -25,14 +25,15 @@ import { createParts } from "@ui-sdk/web"
 import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
 import { formatsOf } from "../../../lang/format"
-import { shown } from "../components/rich"
+import { shown, words as formattedWords } from "../core/words"
+import { visible, rowsKey } from "../core/row-options"
 import { TONES } from "../../../lang/vocab"
 import { arbitrary, cssKey } from "../core/style"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
 import { mountChart, type ChartHandle } from "../escapes/chart"
 import { componentReporter, deferredReporter } from "../escapes/components"
-import { btn, h, icon, partClass, withTooltip } from "../components/dom"
+import { btn, h, icon, partClass, withTooltip, wireItem } from "../components/dom"
 
 // ================================================================== helpers
 
@@ -220,17 +221,19 @@ function columnsOf(n: IRNode, r: WebRenderer, ctx: Ctx, sample: Row | undefined)
     const label = r.label(c, ctx, "")
     let field = c.value?.k === "field" ? c.value.name : undefined
     // `column "Name"` with no value reads the field named like its header
-    if (!c.value && !c.children.length && label) {
+    if (!c.value && c.props.sub === undefined && !c.children.length && label) {
       const guess = Object.keys(sample ?? {}).find((k) => k.toLowerCase() === label.toLowerCase().replace(/\s+/g, ""))
       field = guess ?? label.toLowerCase()
     }
-    const expr = c.value
-    const read = expr && !field ? (row: Row) => evalExpr(expr, { state: r.store.values, item: row }) : field ? (row: Row) => row?.[field!] : () => undefined
+    const expr = c.value ?? c.props.sub
+    const read = expr !== undefined && !field ? (row: Row) => evalValue(expr, { state: r.store.values, item: row }) : field ? (row: Row) => row?.[field!] : () => undefined
     const say = (v: unknown, row: Row) => {
       const p = (k: string) => evalValue(c.props[k], { state: r.store.values, item: row })
       const words = (k: string) => String(p(k) ?? "")
       if (v === undefined || v === null || v === "") return words("or")
-      const said = typeof v === "boolean" ? display(v) : shown(v, formatsOf(p("fmt")), 0)
+      const formats = formatsOf(p("fmt"))
+      const said = isExpr(expr) && expr.k === "tpl" ? formattedWords(expr, { state: r.store.values, item: row }, formats)
+        : typeof v === "boolean" ? display(v) : shown(v, formats, 0)
       return `${words("prefix")}${said}${words("suffix")}`
     }
     const w = c.style.base.w
@@ -1242,7 +1245,7 @@ registerComponent(CHARTS, {
       head.append(t)
       if (n.props.sub) {
         const s = h("span", "jot-dchart-sub")
-        r.bindText(s, n.props.sub, ctx)
+        r.bindSub(s, n, ctx)
         head.append(s)
       }
       el.append(head)
@@ -1454,7 +1457,7 @@ registerComponent("video", {
       cap.append(t)
       if (n.props.sub) {
         const s = h("span", "jot-media-sub")
-        r.bindText(s, n.props.sub, ctx)
+        r.bindSub(s, n, ctx)
         cap.append(s)
       }
       el.append(cap)
@@ -1485,7 +1488,7 @@ registerComponent("audio", {
     head.append(t)
     if (n.props.sub) {
       const s = h("span", "jot-audio-sub")
-      r.bindText(s, n.props.sub, ctx)
+      r.bindSub(s, n, ctx)
       head.append(s)
     }
     const time = h("span", "jot-audio-time", "0:00")
@@ -1587,7 +1590,7 @@ registerComponent("empty", {
     el.append(ic, t)
     if (n.props.sub) {
       const s = h("p", "jot-empty-sub")
-      r.bindText(s, n.props.sub, ctx)
+      r.bindSub(s, n, ctx)
       el.append(s)
     }
     const host = h("div", "jot-empty-actions")
@@ -1686,8 +1689,17 @@ function kvRow(r: WebRenderer, c: IRNode, ctx: Ctx, sig: string, overRows: boole
       put(label, say(KV_LABELS.map((f) => item?.[f]).find((v) => v !== undefined && v !== null && v !== "")))
     })
   else label.textContent = c.type === "item" ? "" : c.type
-  if (c.props.icon) dt.append(icon(String(c.props.icon), 14))
   dt.append(label)
+  if (c.props.icon !== undefined) {
+    let name: unknown
+    watch(dt, () => {
+      const next = r.prop(c, ctx, "icon")
+      if (name === next) return
+      name = next
+      dt.replaceChildren(...(name ? [icon(String(name), 14), label] : [label]))
+    })
+  }
+  wireItem(r, row, c, ctx, label)
   const dd = h("dd", "jot-kv-value")
   const val = h("span", "jot-kv-text")
   // `fmt:` (and `prefix:`/`suffix:`) on an item formats its value: `item "Tax" #tax fmt:usd`; any of them may come from data
@@ -1697,7 +1709,7 @@ function kvRow(r: WebRenderer, c: IRNode, ctx: Ctx, sig: string, overRows: boole
     watch(val, () => {
       const sc = scope()
       const v = evalValue(shownBy, sc)
-      put(val, formatted ? `${say(evalValue(c.props.prefix, sc))}${shown(v, formatsOf(evalValue(c.props.fmt, sc)), 0)}${say(evalValue(c.props.suffix, sc))}` : say(v))
+      put(val, formatted ? `${say(evalValue(c.props.prefix, sc))}${formattedWords(shownBy, sc, formatsOf(evalValue(c.props.fmt, sc)))}${say(evalValue(c.props.suffix, sc))}` : say(v))
     })
   else if (c.options?.length) val.textContent = c.options.join(" ")
   const host = h("span", "jot-kv-host")
@@ -1747,6 +1759,7 @@ registerComponent("kv", {
       const live = new Set<string>()
       for (const g of groups)
         for (const c of items) {
+          if (!visible(r, c, g.ctx)) continue
           const key = g.key + c.key
           live.add(key)
           const sig = JSON.stringify({ ...c, children: c.children.map((x) => x.key) })
@@ -1770,10 +1783,9 @@ registerComponent("kv", {
     // rows that come, go or move redraw it (a row's own fields update in place)
     if (n.bind && !d.watching) {
       d.watching = true
-      let last = r.read(n.bind)
+      let last = rowsKey(n, r)
       r.watch(entry.el, () => {
-        const bind = entry.node.bind
-        const now = bind ? r.read(bind) : undefined
+        const now = rowsKey(entry.node, r)
         if (now === last) return
         last = now
         draw()

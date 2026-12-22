@@ -28,8 +28,8 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { firstRow, followRows, rowOptions, rowsKey } from "../core/row-options"
-import { h, icon, isPlainEnter, partClass, wireStates, withTooltip } from "../components/dom"
+import { firstRow, followRows, rowOptions, rowsKey, onChoice } from "../core/row-options"
+import { appendBody, reconcileBodies, h, icon, isPlainEnter, partClass, wireStates, withTooltip } from "../components/dom"
 import { ICON_NAMES } from "../icons"
 
 // ------------------------------------------------------------------ icons
@@ -96,7 +96,7 @@ function labelled(r: WebRenderer, n: IRNode, ctx: Ctx, control: HTMLElement, nam
   f.append(lab, control)
   if (n.props.sub) {
     const d = h("ui-field-description", `jot-fdesc ${partClass(n, "description")}`)
-    r.bindText(d, n.props.sub, ctx)
+    r.bindSub(d, n, ctx)
     f.append(d)
   }
   f.append(h("ui-field-error", "jot-ferror"))
@@ -148,6 +148,8 @@ function dropFlagDefault(r: WebRenderer, n: IRNode, ctx: Ctx, native?: HTMLInput
 // ------------------------------------------------------------------ choices
 
 interface Choice {
+  node?: IRNode
+  ctx?: Ctx
   value: string
   label: string
   /** the value as data wrote it */
@@ -161,7 +163,7 @@ interface Choice {
 function choicesOf(r: WebRenderer, n: IRNode, ctx: Ctx): Choice[] {
   const opts = (n.options ?? []).filter((o) => !FLAG_WORDS.has(o))
   if (opts.length) return opts.map((o) => ({ value: o, label: o }))
-  if (n.bind) return rowOptions(r, n, ctx).map(({ value, label, raw, sub, icon, disabled }) => ({ value, label, raw, sub, icon, disabled }))
+  if (n.bind) return rowOptions(r, n, ctx)
   return n.children
     .filter((c) => c.type !== "data" && c.type !== "def" && c.type !== "divider")
     .map((c) => {
@@ -183,10 +185,12 @@ const choiceSig = rowsKey
 
 registerComponent("radio", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: choiceSig,
   build({ n, ctx, r }) {
     const g = h("ui-radio-group", `jot-radio-group${flag(n, "row") || flag(n, "horizontal") ? " jot-choice-row" : ""}`)
     followRows(r, n, g)
+    onChoice(r, n, ctx, g)
     g.id = controlId(r, n, ctx)
     const choices = choicesOf(r, n, ctx)
     const cur = firstRow(r, n, ctx, choices)
@@ -200,12 +204,14 @@ registerComponent("radio", {
       const ind = h("ui-radio-indicator", `jot-radio-dot ${partClass(n, "indicator")}`)
       radio.append(ind)
       const text = h("span", "jot-choice-text")
+      if (c.icon) text.append(icon(c.icon, 14))
       text.append(h("span", "jot-choice-label", c.label))
       if (c.sub !== undefined) {
         const s = h("span", "jot-choice-sub")
         r.bindText(s, c.sub, ctx)
         text.append(s)
       }
+      appendBody(r, text, c)
       lab.append(radio, text)
       g.append(lab)
     }
@@ -216,10 +222,12 @@ registerComponent("radio", {
 
 registerComponent("checks", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: choiceSig,
   build({ n, ctx, r }) {
     const g = h("ui-checkbox-group", `jot-checks-group${flag(n, "row") || flag(n, "horizontal") ? " jot-choice-row" : ""}`)
     followRows(r, n, g)
+    onChoice(r, n, ctx, g)
     g.id = controlId(r, n, ctx)
     g.setAttribute("role", "group")
     const choices = choicesOf(r, n, ctx)
@@ -237,12 +245,14 @@ registerComponent("checks", {
       ind.append(icon("check", 12))
       cb.append(ind)
       const text = h("span", "jot-choice-text")
+      if (c.icon) text.append(icon(c.icon, 14))
       text.append(h("span", "jot-choice-label", c.label))
       if (c.sub !== undefined) {
         const s = h("span", "jot-choice-sub")
         r.bindText(s, c.sub, ctx)
         text.append(s)
       }
+      appendBody(r, text, c)
       lab.append(cb, text)
       g.append(lab)
     }
@@ -263,10 +273,12 @@ function seedList(r: WebRenderer, n: IRNode, ctx: Ctx, list: unknown[]) {
 
 registerComponent("toggles", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
   sig: choiceSig,
   build({ n, ctx, r }) {
     const g = h("ui-toggle-group", `jot-toggles ${partClass(n, "group")}`)
     followRows(r, n, g)
+    onChoice(r, n, ctx, g)
     g.id = controlId(r, n, ctx)
     const multiple = flag(n, "multiple")
     if (multiple) g.setAttribute("multiple", "")
@@ -283,7 +295,7 @@ registerComponent("toggles", {
       const b = h("button", `jot-btn jot-tg-btn ${partClass(n, "item")}`)
       b.type = "button"
       const iconName = c.icon ?? (isIcon(c.value) ? c.value : undefined)
-      const iconOnly = !!iconName && (c.icon === undefined || c.label === c.value)
+      const iconOnly = !c.node && !!iconName && (c.icon === undefined || c.label === c.value)
       if (iconName) {
         const ti = h("ui-toggle-icon")
         ti.append(ficon(iconName, 16))
@@ -296,6 +308,8 @@ registerComponent("toggles", {
         g.append(withTooltip(t, cap(c.label)))
       } else {
         b.append(h("span", "jot-btn-label", c.label))
+        appendBody(r, b, c)
+        if (c.sub !== undefined) b.append(h("small", undefined, String(evalValue(c.sub as any, r.scope(ctx)))))
         t.append(b)
         g.append(t)
       }
@@ -1083,7 +1097,7 @@ registerComponent("field", {
     f.append(host)
     if (n.props.sub) {
       const d = h("ui-field-description", `jot-fdesc ${partClass(n, "description")}`)
-      r.bindText(d, n.props.sub, ctx)
+      r.bindSub(d, n, ctx)
       f.append(d)
     }
     // the browser's message (required, kind:email …), and an error of the agent's own
@@ -1136,7 +1150,7 @@ registerComponent("fieldset", {
     fs.append(legend)
     if (n.props.sub) {
       const d = h("ui-field-description", `jot-fdesc ${partClass(n, "description")}`)
-      r.bindText(d, n.props.sub, ctx)
+      r.bindSub(d, n, ctx)
       fs.append(d)
     }
     const group = h("ui-field-group", "jot-field-group")

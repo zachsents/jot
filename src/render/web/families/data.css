@@ -323,9 +323,11 @@
 
 .jot-kv { margin: 0; width: 100%; display: flex; flex-direction: column; }
 .jot-kv-row {
-  display: grid;
-  grid-template-columns: minmax(96px, 36%) 1fr;
-  gap: 12px;
+  /* Both words get their intrinsic minimum. When they cannot share a line, the value
+     wraps as a unit and can take the full width. Only an overlong word breaks. */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
   padding: 7px 0;
   border-top: 1px solid color-mix(in oklab, var(--line) 75%, transparent);
   align-items: baseline;
@@ -333,13 +335,14 @@
 .jot-kv-row:first-child { border-top: 0; padding-top: 0; }
 .jot-kv-row:last-child { padding-bottom: 0; }
 /* baseline rows: a leading icon or alert mark sits centered and stays out of the baseline, so key and value line up */
-.jot-kv-key { display: flex; align-items: baseline; gap: 6px; font-size: 13px; color: var(--fg-3); min-width: 0; }
+.jot-kv-key, .jot-kv-value { min-width: auto; max-width: 100%; overflow-wrap: break-word; }
+.jot-kv-key { display: flex; flex: 0 1 36%; align-items: baseline; gap: 6px; font-size: 13px; color: var(--fg-3); }
 .jot-kv-key > .jot-icon { align-self: center; }
-.jot-kv-value { margin: 0; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: 13px; color: var(--tone-ink, var(--fg)); overflow-wrap: anywhere; }
+.jot-kv-value { margin: 0; display: flex; flex: 1 1 0; align-items: baseline; gap: 8px; font-size: 13px; color: var(--tone-ink, var(--fg)); }
 .jot-kv-value[data-align="end"] { justify-content: flex-end; text-align: right; }
 .jot-kv-text:empty { display: none; }
 .jot-kv-host { display: contents; }
-.jot-kv-label { min-width: 0; }
+.jot-kv-label, .jot-kv-text { min-width: 0; }
 /* `alert:` true: the value inked red, a warning mark before it (its word, "alert", is for screen readers) */
 .jot-kv-value[data-alert] { color: var(--c-danger-ink); }
 .jot-kv-alert { flex: none; display: inline-flex; align-items: center; align-self: center; margin-inline-end: -3px; color: var(--c-danger); }

@@ -23,7 +23,8 @@ import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, isExpr } from "../../../lang/eval"
 import { registerComponent, registerPropWrapper, type Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
-import { btn, h, icon, partClass, sideOf, withTooltip } from "../components/dom"
+import { appendBody, reconcileBodies, btn, h, icon, partClass, sideOf, withTooltip } from "../components/dom"
+import { partsOf, followRows, rowsKey, visible, type Part } from "../core/row-options"
 import { triggerButton } from "../components/overlays-base"
 
 type AnyEl = HTMLElement & Record<string, any>
@@ -70,7 +71,7 @@ function popupHead(r: WebRenderer, n: IRNode, ctx: Ctx, owner: string, content: 
   } else content.setAttribute("aria-label", r.ariaName(n, ctx))
   if (n.props.sub !== undefined) {
     const d = h(`${owner}-description`, "jot-dlg-desc")
-    r.bindText(d, n.props.sub, ctx)
+    r.bindSub(d, n, ctx)
     titles.append(d)
   }
   head.append(titles)
@@ -171,17 +172,16 @@ function closer(r: WebRenderer, n: IRNode, el: AnyEl) {
 function placeChildren(
   r: WebRenderer,
   container: HTMLElement,
-  nodes: IRNode[],
-  ctx: Ctx,
+  parts: Part[],
   cache: Map<string, HTMLElement>,
   wrap: (c: IRNode) => { tag: string; cls?: string; leaf?: boolean },
 ) {
   const els: HTMLElement[] = []
   const live = new Set<string>()
-  for (const c of nodes) {
+  for (const { node: c, ctx, key } of parts) {
     if (c.type === "data" || c.type === "def") continue
     const w = wrap(c)
-    const k = `${c.key}:${w.tag}`
+    const k = `${key}:${w.tag}`
     live.add(k)
     let el = cache.get(k)
     if (!el) {
@@ -570,23 +570,26 @@ registerComponent("accordion", {
     if (has(n, "multiple")) el.setAttribute("multiple", "")
     el.setAttribute("hidden-until-found", "")
     if (n.props.label !== undefined) el.setAttribute("aria-label", r.ariaName(n, ctx))
-    for (const c of kids(n)) {
+    followRows(r, n, el)
+    for (const { node: c, ctx: row } of partsOf(r, n, ctx, kids(n))) {
       const it = h("ui-accordion-item", `jot-acc-item ${partClass(n, "item")}`)
-      it.setAttribute("value", itemValue(r, c, ctx))
-      if (c.props.disabled) it.setAttribute("disabled", "")
+      it.setAttribute("value", itemValue(r, c, row))
+      if (r.prop(c, row, "disabled")) it.setAttribute("disabled", "")
       const head = h("ui-accordion-header")
       const h3 = h("h3", "jot-acc-heading")
       const trig = h("ui-accordion-trigger")
       const b = h("button", `jot-acc-trigger ${partClass(n, "trigger")}`) as HTMLButtonElement
       b.type = "button"
-      if (c.props.icon) b.append(icon(String(c.props.icon), 16))
+      const name = r.prop(c, row, "icon")
+      if (name) b.append(icon(String(name), 16))
+      if (c.events.length) b.addEventListener("click", () => void r.fire(c, row, itemValue(r, c, row)))
       const lab = h("span", "jot-acc-label")
       const t = h("span", "jot-acc-title")
-      r.text(t, { ...c, value: undefined }, ctx, c.type)
+      r.text(t, c, row, c.type)
       lab.append(t)
       if (c.props.sub !== undefined) {
         const s = h("span", "jot-acc-sub")
-        r.bindText(s, c.props.sub, ctx)
+        r.bindSub(s, c, row)
         lab.append(s)
       }
       b.append(lab, icon("chevron", 16))
@@ -606,10 +609,10 @@ registerComponent("accordion", {
     })
     return { el }
   },
-  sig: (n) => n.children.map((c) => [c.key, c.type, c.id, JSON.stringify(c.text), JSON.stringify(c.props)]),
+  sig: (n, r) => [rowsKey(n, r), n.children.map((c) => [c.key, c.type, c.id, JSON.stringify(c.text), c.props, c.events])],
   reconcile({ entry, n, ctx, r }) {
     const bodies = Array.from(entry.el.querySelectorAll(":scope > ui-accordion-item > ui-accordion-panel > .jot-acc-body")) as HTMLElement[]
-    kids(n).forEach((c, i) => bodies[i] && r.reconcile(bodies[i], c.children, ctx))
+    partsOf(r, n, ctx, kids(n)).forEach(({ node, ctx: row }, i) => bodies[i] && r.reconcile(bodies[i], node.children, row))
   },
 })
 
@@ -628,7 +631,7 @@ registerComponent("collapsible", {
     b.append(t)
     if (n.props.sub !== undefined) {
       const s = h("span", "jot-coll-sub")
-      r.bindText(s, n.props.sub, ctx)
+      r.bindSub(s, n, ctx)
       b.append(s)
     }
     trig.append(b)
@@ -757,29 +760,30 @@ registerComponent("carousel", {
 
 // ------------------------------------------------------------------ nav
 
-function navLink(r: WebRenderer, c: IRNode, ctx: Ctx, cls: string, rich: boolean) {
+function navLink(r: WebRenderer, c: IRNode, ctx: Ctx, cls: string) {
   const wrap = h("ui-navigation-menu-link")
   if (has(c, "current")) wrap.setAttribute("current", "")
   const a = h("a", cls) as HTMLAnchorElement
   const href = str(r, c.props.href ?? c.props.url, ctx, "")
   setHref(a, href)
-  if (c.props.icon) {
+  if (r.prop(c, ctx, "icon")) {
     const i = h("ui-navigation-menu-link-icon")
-    i.append(icon(String(c.props.icon), 16))
+    i.append(icon(String(r.prop(c, ctx, "icon")), 16))
     a.append(i)
   }
   const t = h("span", "jot-nav-link-title")
-  r.text(t, { ...c, value: undefined }, ctx, href || "link")
-  if (rich && c.props.sub !== undefined) {
+  r.text(t, c, ctx, href || "link")
+  if (c.props.sub !== undefined) {
     const col = h("span", "jot-nav-link-text")
     const s = h("span", "jot-nav-link-sub")
-    r.bindText(s, c.props.sub, ctx)
+    r.bindSub(s, c, ctx)
     col.append(t, s)
     a.append(col)
   } else a.append(t)
+  appendBody(r, a, { node: c, ctx })
   a.addEventListener("click", (e) => {
     if (!href || href === "#") e.preventDefault()
-    if (c.events.length) void r.fire(c, ctx)
+    if (c.events.length) void r.fire(c, ctx, r.prop(c, ctx, "value"))
   })
   wrap.append(a)
   return wrap
@@ -787,18 +791,22 @@ function navLink(r: WebRenderer, c: IRNode, ctx: Ctx, cls: string, rich: boolean
 
 registerComponent("nav", {
   ownsChildren: true,
+  reconcile: reconcileBodies,
+  sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-navigation-menu", "jot-nav") as AnyEl
     el.setAttribute("aria-label", r.ariaName(n, ctx) === "nav" ? "Main" : r.ariaName(n, ctx))
     if (has(n, "vertical")) el.setAttribute("orientation", "vertical")
     if (n.props.hover === false) el.setAttribute("open-on-hover", "false")
     const list = h("ui-navigation-menu-list", "jot-nav-list")
-    for (const c of kids(n)) {
+    followRows(r, n, el)
+    const parts = partsOf(r, n, ctx, kids(n))
+    for (const { node: c, ctx } of parts) {
       const item = h("ui-navigation-menu-item", "jot-nav-item")
       item.setAttribute("value", itemValue(r, c, ctx))
-      const sub = kids(c)
+      const sub = kids(c).filter((s) => visible(r, s, ctx))
       if (c.type === "link" || !sub.length) {
-        if (c.type === "link" || c.type === "item") item.append(navLink(r, c, ctx, `jot-nav-top ${partClass(n, "link")}`, false))
+        if (c.type === "link" || c.type === "item") item.append(navLink(r, c, ctx, `jot-nav-top ${partClass(n, "link")}`))
         else r.reconcile(item, [c], ctx)
         list.append(item)
         continue
@@ -806,9 +814,10 @@ registerComponent("nav", {
       const trig = h("ui-navigation-menu-trigger")
       const b = h("button", `jot-nav-top ${partClass(n, "trigger")}`) as HTMLButtonElement
       b.type = "button"
-      if (c.props.icon) b.append(icon(String(c.props.icon), 16))
+      if (r.prop(c, ctx, "icon")) b.append(icon(String(r.prop(c, ctx, "icon")), 16))
       const t = h("span")
-      r.text(t, { ...c, value: undefined }, ctx, c.type)
+      r.text(t, c, ctx, c.type)
+      if (c.events.length) b.addEventListener("click", () => void r.fire(c, ctx, itemValue(r, c, ctx)))
       b.append(t, icon("chevron", 14))
       trig.append(b)
       const content = h("ui-navigation-menu-content", `jot-popup jot-nav-panel ${partClass(n, "popup")}`)
@@ -821,7 +830,7 @@ registerComponent("nav", {
       if (rich && sub.length > 3) grid.dataset.cols = "2"
       for (const s of sub) {
         const li = h("li")
-        if (s.type === "link" || s.type === "item") li.append(navLink(r, s, ctx, `jot-nav-link ${partClass(n, "link")}`, true))
+        if (s.type === "link" || s.type === "item") li.append(navLink(r, s, ctx, `jot-nav-link ${partClass(n, "link")}`))
         else if (s.type === "divider") {
           li.className = "jot-nav-sep"
           li.setAttribute("role", "separator")
@@ -933,8 +942,10 @@ const TOOLBAR_WRAP: Record<string, string> = {
 }
 
 registerComponent("toolbar", {
+  sig: rowsKey,
   build({ n, ctx, r }) {
     const el = h("ui-toolbar", "jot-toolbar") as AnyEl
+    followRows(r, n, el)
     el.setAttribute("aria-label", r.ariaName(n, ctx) === "toolbar" ? "Toolbar" : r.ariaName(n, ctx))
     if (has(n, "vertical")) el.setAttribute("orientation", "vertical")
     if (n.props.loop === false) el.setAttribute("loop", "false")
@@ -943,7 +954,7 @@ registerComponent("toolbar", {
   reconcile({ entry, n, ctx, r }) {
     const cache = ((entry.data!.slots as Map<string, HTMLElement>) ??= new Map())
     entry.data!.slots = cache
-    placeChildren(r, entry.el, n.children, ctx, cache, (c) => {
+    placeChildren(r, entry.el, partsOf(r, n, ctx, n.children), cache, (c) => {
       if (c.type === "divider") return { tag: "ui-toolbar-separator", cls: `jot-toolbar-sep ${partClass(n, "separator")}`, leaf: true }
       const tag = TOOLBAR_WRAP[c.type]
       return tag ? { tag, cls: "jot-slot" } : { tag: "span", cls: "jot-slot" }

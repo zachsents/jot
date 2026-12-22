@@ -4,6 +4,8 @@
 
 import type { Expr, IR, IRNode, Value } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr, lookup, type Scope } from "../../../lang/eval"
+import { formatsOf } from "../../../lang/format"
+import { words } from "./words"
 import { TONES } from "../../../lang/vocab"
 import { Store } from "./store"
 import { cssKey, styleSheetFor, tokenDecls } from "./style"
@@ -933,10 +935,10 @@ export class WebRenderer {
   }
 
   /** A node's rows: its `@collection` (sorted by `sort:` when asked), or its children as static items. */
-  itemsOf(n: IRNode, ctx: Ctx): { key: string; nodes: IRNode[]; ctx: Ctx }[] {
-    if (!n.bind && CONTAINERS.has(n.type) && n.value?.k === "field") {
+  itemsOf(n: IRNode, ctx: Ctx, nestedField?: string): { row?: unknown; key: string; nodes: IRNode[]; ctx: Ctx }[] {
+    const field = nestedField ?? (!n.bind && CONTAINERS.has(n.type) && n.value?.k === "field" ? n.value.name : undefined)
+    if (field) {
       // nested iteration: the current row's list (an object is one row); writes go back into it in place
-      const field = n.value.name
       const list = () => {
         const v = lookup(ctx.item?.(), field)
         return Array.isArray(v) ? v : v && typeof v === "object" ? [v] : []
@@ -945,11 +947,12 @@ export class WebRenderer {
         const key = keyOf(r, i)
         const find = () => {
           const l = list()
-          const j = l.findIndex((x, k) => keyOf(x, k) === key)
+          const j = i < l.length && keyOf(l[i], i) === key ? i : l.findIndex((x, k) => keyOf(x, k) === key)
           return j < 0 ? asRow(r, i) : asRow(l[j], j)
         }
         return {
           key,
+          row: r,
           nodes: n.children,
           ctx: {
             prefix: `${ctx.prefix}${n.key}/${key}/`,
@@ -977,6 +980,7 @@ export class WebRenderer {
       const key = keyOf(r, i)
       return {
         key,
+        row: r,
         nodes: n.children,
         ctx: {
           prefix: `${ctx.prefix}${n.key}/${key}/`,
@@ -985,7 +989,7 @@ export class WebRenderer {
             // an object bound as a collection is its one row
             if (all && typeof all === "object" && !Array.isArray(all)) return all as Record<string, unknown>
             const list = Array.isArray(all) ? all : []
-            const j = list.findIndex((x, k) => keyOf(x, k) === key)
+            const j = i < list.length && keyOf(list[i], i) === key ? i : list.findIndex((x, k) => keyOf(x, k) === key)
             return j < 0 ? asRow(r, i) : asRow(list[j], j)
           },
           itemKey: key,
@@ -1168,6 +1172,16 @@ export class WebRenderer {
       const v = evalExpr(e, this.scope(ctx))
       this.setText(el, typeof v === "string" ? v : fmt(v))
     })
+  }
+
+  /** A second string can have the same interpolations and formats as the first. */
+  sub(n: IRNode, ctx: Ctx) {
+    const scope = this.scope(ctx)
+    return words(n.props.sub, scope, formatsOf(evalValue(n.props.fmt, scope)))
+  }
+
+  bindSub(el: HTMLElement, n: IRNode, ctx: Ctx) {
+    this.watch(el, () => this.setText(el, this.sub(n, ctx)))
   }
 
   /** Keep a text node bound to any expression or value. */

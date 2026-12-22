@@ -5,8 +5,9 @@ import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import { registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
 import type { IRNode } from "../../../lang/ir"
-import { h, icon } from "./dom"
+import { h, icon, wireItem } from "./dom"
 import { componentReporter, deferredReporter } from "../escapes/components"
+import { words } from "../core/words"
 import { isRich, richText, shown } from "./rich"
 import { formatsOf } from "../../../lang/format"
 
@@ -20,7 +21,7 @@ registerComponent("card", {
       head.append(t)
       if (n.props.sub) {
         const s = h("p", "jot-card-sub")
-        r.bindText(s, n.props.sub, ctx)
+        r.bindSub(s, n, ctx)
         head.append(s)
       }
       el.append(head)
@@ -256,10 +257,11 @@ registerComponent("stat", {
     // `stat #tminus =60 "T-minus"`: with no value of its own it shows its entity's state
     const own = n.bind ?? n.id
     const sub = n.props.sub ?? n.value ?? (own ? ({ k: "state", id: own } as const) : undefined)
-    const formats = formatsOf(n.props.fmt)
-    const pre = n.props.prefix !== undefined ? String(n.props.prefix) : ""
-    const post = n.props.suffix ?? n.props.unit
-    if (sub) r.watch(v, () => (v.textContent = `${pre}${shown(evalValue(sub, r.scope(ctx)), formats, 0)}${post !== undefined ? String(post) : ""}`))
+    if (sub !== undefined) r.watch(v, () => {
+      const pre = r.prop(n, ctx, "prefix") ?? ""
+      const post = r.prop(n, ctx, "suffix") ?? r.prop(n, ctx, "unit") ?? ""
+      v.textContent = `${pre}${words(sub, r.scope(ctx), formatsOf(r.prop(n, ctx, "fmt")))}${post}`
+    })
     el.append(l, v)
     if (n.props.delta !== undefined) {
       const d = h("div", "jot-stat-delta")
@@ -314,10 +316,18 @@ registerComponent("link", {
 registerComponent("item", {
   build({ n, ctx, r }) {
     const el = h("div", "jot-row jot-plain-item")
-    if (n.props.icon) el.append(icon(String(n.props.icon), 16))
+    const name = r.prop(n, ctx, "icon")
+    if (name) el.append(icon(String(name), 16))
     const t = h("span", "jot-text")
     r.text(t, n, ctx)
     el.append(t)
+    const sub = n.props.sub ?? (n.text ? n.value : undefined)
+    if (sub !== undefined) {
+      const detail = h("span", "jot-caption")
+      r.watch(detail, () => detail.textContent = words(sub, r.scope(ctx), formatsOf(r.prop(n, ctx, "fmt"))))
+      el.append(detail)
+    }
+    wireItem(r, el, n, ctx, t)
     const host = h("div", "jot-contents")
     el.append(host)
     return { el, host }

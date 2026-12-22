@@ -4,10 +4,13 @@
 // an interpolated value is always plain text (formatted by `fmt:`), whatever it holds.
 import type { Expr, IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, lookup } from "../../../lang/eval"
-import { formatAt, formatsOf, formatValue, hasMarkdown, parseMarkdownLine, safeHref, type Inline } from "../../../lang/format"
+import { formatsOf, hasMarkdown, parseMarkdownLine, safeHref, type Inline } from "../../../lang/format"
 import type { Ctx } from "../core/registry"
 import type { WebRenderer } from "../core/renderer"
+import { shown as shownValue } from "../core/words"
 import { h } from "./dom"
+
+export { shown } from "../core/words"
 
 // an interpolation's place in the template while its marks are parsed (private use: no string has them)
 const SLOT = 0xe000
@@ -26,13 +29,6 @@ export function isRich(n: IRNode): boolean {
 
 /** Only body text makes list items: a heading or title that starts `1. ` is numbered, not a list. */
 const listsIn = (n: IRNode) => n.type === "text" || n.type === "caption"
-
-/** A value as the text shows it: formatted by the i-th format, else the house way. */
-export const shown = (v: unknown, formats: string[], i: number) => shownValue(v, formats, i)
-const shownValue = (v: unknown, formats: string[], i: number) => {
-  const f = formatAt(formats, i)
-  return f ? formatValue(v, f) : typeof v === "string" ? v : fmt(v)
-}
 
 /** Nothing to show: missing, null, an empty string or an empty list (`or:` stands in for it). */
 export const isEmptyValue = (v: unknown) => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length)

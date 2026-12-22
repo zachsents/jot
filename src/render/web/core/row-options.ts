@@ -1,9 +1,11 @@
 // Options from a bound collection, shared by every control that offers a choice (select, segmented, radio,
 // checks, toggles, combobox): each row is one option, read the same way everywhere.
 import type { IRNode } from "../../../lang/ir"
-import { evalExpr, evalValue, fmt } from "../../../lang/eval"
+import { evalValue, fmt, isExpr } from "../../../lang/eval"
 import type { Ctx } from "./registry"
-import type { WebRenderer } from "./renderer"
+import { truthy, type WebRenderer } from "./renderer"
+import { formatsOf } from "../../../lang/format"
+import { words } from "./words"
 
 /** The renderer gives rows without an id `r<i>`; that's no name for an option. */
 export const ownId = (row: any) => (row?.id !== undefined && !/^r\d+$/.test(String(row.id)) ? String(row.id) : undefined)
@@ -15,44 +17,96 @@ export const rowLabel = (row: any) => (plain(row) ? String(row) : text(row?.labe
 export const rowRaw = (row: any): unknown => (plain(row) ? row : (row?.value ?? (ownId(row) !== undefined ? row.id : rowLabel(row))))
 export const rowValue = (row: any) => String(rowRaw(row))
 
+/** An item has two identities: its line in the template, and the row it was drawn for.
+ * Keep the row's context all the way to its panel, any nested controls and the action. */
+export interface Part {
+  node: IRNode
+  ctx: Ctx
+  key: string
+}
+
+export function visible(r: WebRenderer, c: IRNode, ctx: Ctx) {
+  return (c.props.when === undefined || truthy(r.prop(c, ctx, "when"))) && (c.props.unless === undefined || !truthy(r.prop(c, ctx, "unless")))
+}
+
+/** An unbound component gets its written items once. Over rows, each matching line is a template. */
+export function partsOf(r: WebRenderer, n: IRNode, ctx: Ctx, kids: IRNode[]): Part[] {
+  if (!n.bind) return kids.map((node) => ({ node, ctx, key: node.key }))
+  return r.itemsOf(n, ctx).flatMap((it) => {
+    const nodes = kids.length ? kids : [defaultPart(n, it.row)]
+    return nodes.filter((node) => visible(r, node, it.ctx)).map((node) => ({ node, ctx: it.ctx, key: `${it.key}/${node.key}` }))
+  })
+}
+
+/** With no template, use the same label and value fields as the choice controls. */
+function defaultPart(n: IRNode, row: any): IRNode {
+  const type = ({ stepper: "step", tabs: "tab", nav: "link", toolbar: "button" } as Record<string, string>)[n.type] ?? "item"
+  const props: IRNode["props"] = { value: rowValue(row) }
+  for (const name of ["icon", "href", "url", "disabled", "completed", "shortcut", "badge"]) {
+    if (row?.[name] !== undefined) props[name] = { k: "field", name }
+  }
+  const sub = row?.sub ?? row?.description ?? row?.detail
+  if (sub != null) props.sub = text(sub)
+  return {
+    type, key: n.key + "/item", line: n.line, text: { k: "str", v: rowLabel(row) }, props,
+    style: { base: {}, states: {} }, parts: {}, events: [], traits: [], children: [],
+  }
+}
+
 export interface RowOption {
   value: string
   label: string
   raw: unknown
   icon?: string
-  sub?: unknown
+  sub?: string
   disabled?: boolean
-  row: unknown
+  row: any
+  node?: IRNode
+  ctx: Ctx
 }
 
-/** The child that says how each row reads (`select #a @genres` / `  item ^name value:^slug`), when there is one. */
-function template(n: IRNode): IRNode | undefined {
-  const kids = n.children.filter((c) => c.type !== "data" && c.type !== "def" && c.type !== "divider" && c.type !== "style" && c.type !== "logic")
-  return kids.length === 1 ? kids[0] : undefined
+/** A plain row uses its usual fields. An item template supplies the words and the value to write.
+ * The single-child spelling predates `item` and can also be a text or another label. */
+export function rowOptions(r: WebRenderer, n: IRNode, ctx: Ctx, labelField?: string, nested = false): RowOption[] {
+  const kids = n.children.filter((c) => !["data", "def", "divider", "style", "logic", "section", "group"].includes(c.type))
+  const templates = kids.length === 1 ? kids : kids.filter((c) => c.type === "item")
+  return r.itemsOf(n, ctx, nested ? "children" : undefined).flatMap((it) => {
+    const row: any = it.row
+    const scope = r.scope(it.ctx)
+    return (templates.length ? templates : [undefined]).flatMap((node) => {
+      if (node && !visible(r, node, it.ctx)) return []
+      const prop = (k: string) => evalValue(node?.props[k], scope)
+      const said = node && evalValue(node.text ?? node.value, scope)
+      const label = said !== undefined && said !== null ? text(said) : labelField && !plain(row) ? text(row?.[labelField]) : rowLabel(row)
+      const raw = prop("value") ?? (node && row?.value == null && ownId(row) === undefined ? label : rowRaw(row))
+      const sub = node ? node.props.sub ?? (node.text ? node.value : undefined) : undefined
+      const icon = prop("icon") ?? row?.icon
+      return [{
+        value: String(raw), label, raw,
+        icon: typeof icon === "string" ? icon : undefined,
+        sub: sub !== undefined ? words(sub, scope, formatsOf(prop("fmt"))) : row?.sub ?? row?.description ?? row?.detail,
+        disabled: !!node?.options?.includes("disabled") || truthy(prop("disabled") ?? row?.disabled),
+        row, node, ctx: it.ctx,
+      }]
+    })
+  })
 }
 
-/**
- * One option per row of the bound collection. A lone child is the row's template: its text (or `^field`) is the
- * label, its `value:` what a pick writes, its `icon:` the icon, read against each row in turn.
- */
-export function rowOptions(r: WebRenderer, n: IRNode, ctx: Ctx, labelField?: string): RowOption[] {
-  const t = template(n)
-  return r.rows(n).map((row: any) => {
-    const scope = r.scope({ ...ctx, item: () => row })
-    const said = t ? (t.text ? evalExpr(t.text, scope) : t.value ? evalValue(t.value, scope) : undefined) : undefined
-    const tv = t ? evalValue(t.props.value, scope) : undefined
-    const ti = t ? evalValue(t.props.icon, scope) : undefined
-    const label = said !== undefined && said !== null && said !== "" ? text(said) : labelField && !plain(row) ? text(row?.[labelField]) : rowLabel(row)
-    const raw = tv !== undefined && tv !== null ? tv : rowRaw(row)
-    return {
-      value: String(raw),
-      label,
-      raw,
-      icon: typeof ti === "string" ? ti : typeof row?.icon === "string" ? row.icon : undefined,
-      sub: plain(row) ? undefined : (row?.sub ?? row?.description),
-      disabled: !plain(row) && !!row?.disabled,
-      row,
-    }
+/** Selection by keyboard and pointer both go through the SDK's change event. Don't run a
+ * template action for the initial value or an imperative update from the store. */
+export function onChoice(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement) {
+  if (!n.bind || !n.children.some((c) => c.events.length)) return
+  const list = (v: unknown) => (Array.isArray(v) ? v : v == null ? [] : [v]).map(String)
+  let last = list(r.valueOf(n, ctx))
+  el.addEventListener("valuechange", (e) => {
+    if (e.target !== el) return
+    const detail = (e as CustomEvent).detail
+    const next = list(detail?.value)
+    const changed = next.find((v) => !last.includes(v)) ?? last.find((v) => !next.includes(v))
+    last = next
+    if (detail?.reason === "imperative" || changed === undefined) return
+    const opt = rowOptions(r, n, ctx).find((o) => o.value === changed)
+    if (opt?.node?.events.length) void r.fire(opt.node, opt.ctx, opt.raw)
   })
 }
 
@@ -70,7 +124,19 @@ export function firstRow(r: WebRenderer, n: IRNode, ctx: Ctx, opts: { value: str
 }
 
 /** A choice control's rebuild key (its sig): the rows its options come from. */
-export const rowsKey = (n: IRNode, r: WebRenderer) => (n.bind ? JSON.stringify(r.rows(n)) : null)
+export function rowsKey(n: IRNode, r: WebRenderer) {
+  if (!n.bind) return null
+  // A condition or a label can also read widget state, independently of the collection.
+  const refs: unknown[] = []
+  const read = (v: unknown) => {
+    if (!isExpr(v)) return
+    if (v.k === "state") refs.push(r.read(v.id))
+    else if (v.k === "tpl") v.parts.forEach(read)
+    else if (v.k === "bin") { read(v.a); read(v.b) }
+  }
+  for (const c of n.children) [c.text, c.value, ...Object.values(c.props)].forEach(read)
+  return JSON.stringify([r.rows(n), refs])
+}
 
 /**
  * A choice control drawn from rows redraws when they change (rows the logic derives arrive after it's built):

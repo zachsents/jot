@@ -2,7 +2,7 @@
 import type { IRNode } from "../../../lang/ir"
 import { evalValue } from "../../../lang/eval"
 import { cssKey } from "../core/style"
-import type { Ctx } from "../core/registry"
+import type { Ctx, WebComponent } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
 import { icon } from "../icons"
 
@@ -57,7 +57,7 @@ export function field(r: WebRenderer, n: IRNode, ctx: Ctx, control: HTMLElement,
   wrap.append(control)
   if (n.props.sub) {
     const s = h("span", "jot-field-sub")
-    r.bindText(s, n.props.sub, ctx)
+    r.bindSub(s, n, ctx)
     wrap.append(s)
   }
   return wrap
@@ -102,3 +102,37 @@ export function wireStates(r: WebRenderer, n: IRNode, ctx: Ctx, el: HTMLElement,
 }
 
 export { icon }
+
+// When the control itself survives a render, its nested controls must still be reconciled.
+const bodies = new WeakMap<Element, () => void>()
+export const reconcileBodies: WebComponent["reconcile"] = ({ entry, n }) => {
+  if (n.bind && n.children.some((c) => c.children.length)) {
+    for (const body of entry.el.querySelectorAll(".jot-option-body")) bodies.get(body)?.()
+  }
+}
+
+/** A choice can carry a body in addition to its label. Keep it in the item's scope. */
+export function appendBody(r: WebRenderer, into: HTMLElement, { node, ctx }: { node?: IRNode; ctx?: Ctx }) {
+  if (!ctx || !node?.children.length) return
+  const body = h("span", "jot-col jot-option-body")
+  const draw = () => r.reconcile(body, node.children, ctx)
+  bodies.set(body, draw)
+  draw()
+  into.append(body)
+}
+
+/** A press on an item, but not on a control inside it. */
+export function wireItem(r: WebRenderer, el: HTMLElement, n: IRNode, ctx: Ctx, label: HTMLElement) {
+  if (!n.events.length) return
+  el.setAttribute("role", "button")
+  el.tabIndex = 0
+  el.addEventListener("click", (e) => {
+    if (!(e.target as Element).closest("button, a, input, textarea, select")) void r.fire(n, ctx, r.prop(n, ctx, "value") ?? label.textContent)
+  })
+  el.addEventListener("keydown", (e) => {
+    if (e.target === el && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault()
+      el.click()
+    }
+  })
+}
