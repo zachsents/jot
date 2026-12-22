@@ -48,14 +48,14 @@ pub enum Chart {
     Points { series: Vec<Points>, #[serde(skip_serializing_if = "String::is_empty")] x_label: String, #[serde(skip_serializing_if = "String::is_empty")] y_label: String, #[serde(flatten)] shown: Shown },
     /// How raw values spread, counted into bars.
     Histogram { values: Vec<f64>, #[serde(skip_serializing_if = "Option::is_none")] bins: Option<u32>, #[serde(flatten)] shown: Shown },
-    /// A value per day, as weeks of squares, darker for more.
-    Days { days: Vec<Day>, #[serde(flatten)] shown: Shown },
+    /// A value per day, as weeks of squares, darker for more: in `steps`, least first, or the host's own colors.
+    Days { days: Vec<Day>, #[serde(skip_serializing_if = "Vec::is_empty")] steps: Vec<String>, #[serde(flatten)] shown: Shown },
     /// What the chart parts can't draw, drawn already: an SVG at its own size. `read` never answers this.
     Svg { svg: String, w: f32, h: f32 },
 }
 
-/// What every chart may take: how its figures read, how high its scale goes, a red line across, the
-/// label its highlighted mark is at, and whether each mark says its value.
+/// What every chart may take: how its figures read, how high its scale goes and where it's marked, a red line
+/// across, the label its highlighted mark is at, and whether each mark says its value.
 #[derive(Clone, Debug, Default, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Shown {
@@ -70,6 +70,9 @@ pub struct Shown {
     pub max: Option<f64>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub limit: Option<f64>,
+    /// The figures its scale is marked at, which it reaches to show; none, the host's own round steps.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub marks: Vec<f64>,
     /// The index of the label (or the point of the first series) that's lit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub lit: Option<usize>,

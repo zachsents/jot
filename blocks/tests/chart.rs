@@ -163,6 +163,7 @@ fn figures_and_scales() {
     assert_eq!(of(json!({ "axis": { "labelExpr": "'~' + format(datum.value, 'd') + '%'" } })), Shown { prefix: "~".into(), suffix: "%".into(), ..d() });
     assert_eq!(of(json!({ "scale": { "domain": [0, 20] } })), Shown { max: Some(20.), ..d() });
     assert_eq!(of(json!({ "scale": { "domainMax": 9 } })), d());
+    assert_eq!(of(json!({ "axis": { "values": [0, 5, 10] } })), Shown { marks: vec![0., 5., 10.], ..d() });
     for (more, why) in [
         (json!({ "axis": { "labelExpr": "datum.value / 60 + ' h'" } }), "an axis whose labels are worked out"),
         (json!({ "scale": { "type": "log" } }), "a log scale"),

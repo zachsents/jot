@@ -395,6 +395,11 @@ fn figures(c: &Chan, shown: &mut Shown, zone: &TimeZone) -> Got<()> {
     Ok(())
 }
 
+/// The figures an axis is written to be marked at.
+fn marks(c: &Chan) -> Vec<f64> {
+    c.axis().and_then(|a| a.get("values")).and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_f64).collect()).unwrap_or_default()
+}
+
 /// What a measure's scale is held to: the top it's given. `zero`: it's drawn from nothing up.
 fn top(c: &Chan, least: f64, most: f64, zero: bool) -> Got<Option<f64>> {
     let Some(s) = c.raw.get("scale") else { return if c.descends() { why("an axis upside down") } else { Ok(None) } };
@@ -655,7 +660,7 @@ pub fn chart(spec: &Obj, zone: &TimeZone) -> Got<Mapped> {
         }
         Chart::Bars { shown: s, .. } | Chart::Lines { shown: s, .. } | Chart::Donut { shown: s, .. } | Chart::Points { shown: s, .. } | Chart::Histogram { shown: s, .. } | Chart::Days { shown: s, .. } => {
             let own = std::mem::take(s);
-            *s = Shown { max: own.max, lit: own.lit.or(shown.lit), fmt: if own.fmt.is_empty() { shown.fmt } else { own.fmt }, ..shown };
+            *s = Shown { max: own.max, marks: own.marks, lit: own.lit.or(shown.lit), fmt: if own.fmt.is_empty() { shown.fmt } else { own.fmt }, ..shown };
         }
         _ => {}
     }
@@ -850,7 +855,7 @@ fn bars(l: &Layer, k: &Known) -> Got<Drawn> {
     {
         let values: Vec<f64> = l.rows.iter().filter_map(|r| number(&field(r, &p.field))).collect();
         let most = rows.iter().filter_map(|r| r.n).fold(0., f64::max);
-        let shown = Shown { max: top(&measure, 0., most, true)?, ..Shown::default() };
+        let shown = Shown { max: top(&measure, 0., most, true)?, marks: marks(&measure), ..Shown::default() };
         return Ok(Drawn { chart: Chart::Histogram { values, bins: Some(b.count as u32), shown }, along: "y", place, measure: Some(measure), all });
     }
     let mut ends: Vec<(Value, Value)> = vec![];
@@ -890,7 +895,7 @@ fn bars(l: &Layer, k: &Known) -> Got<Drawn> {
         Color::Test(test) => tested(test, &rows, &all, k)?,
         _ => None,
     };
-    let shown = Shown { max: if share { Some(1.) } else { top(&measure, least, most, true)? }, fmt: if share { "pct".into() } else { String::new() }, lit, ..Shown::default() };
+    let shown = Shown { max: if share { Some(1.) } else { top(&measure, least, most, true)? }, marks: marks(&measure), fmt: if share { "pct".into() } else { String::new() }, lit, ..Shown::default() };
     let (called, ink) = match &by {
         Some(b) => (names(b, &of, k)?, inks(b, &of)),
         None => (vec![measure.name()], vec![if let Color::Ink(i) = hue { i } else { None }]),
@@ -1021,7 +1026,7 @@ fn trend(mains: &[Layer], k: &Known) -> Got<Drawn> {
         shares(&mut t);
     }
     let (least, most) = reach(&t, stacked);
-    let shown = Shown { max: if share { Some(1.) } else { top(&measure, least, most, area)? }, fmt: if share { "pct".into() } else { String::new() }, ..Shown::default() };
+    let shown = Shown { max: if share { Some(1.) } else { top(&measure, least, most, area)? }, marks: marks(&measure), fmt: if share { "pct".into() } else { String::new() }, ..Shown::default() };
     let at: Vec<f64> = if place.scaled() { all.iter().filter_map(Value::as_f64).collect() } else { vec![] };
     let labels = labels(&place, &all, &|_| None, k.zone)?;
     let ticks = place.no_axis().then(|| vec![String::new(); labels.len()]);
@@ -1086,7 +1091,7 @@ fn points(l: &Layer, k: &Known) -> Got<Drawn> {
     if x.label_expr()?.is_some() {
         return why("an axis whose labels are worked out");
     }
-    let shown = Shown { max: top(&y, c, d, false)?, lit, ..Shown::default() };
+    let shown = Shown { max: top(&y, c, d, false)?, marks: marks(&y), lit, ..Shown::default() };
     let said = |c: &Chan| c.title().unwrap_or_else(|| c.name());
     Ok(Drawn { chart: Chart::Points { x_label: said(&x), y_label: said(&y), series, shown }, along: "y", place: Some(x), measure: Some(y), all: vec![] })
 }
@@ -1130,7 +1135,7 @@ fn days(l: &Layer, k: &Known) -> Got<Drawn> {
     if !["week", "yearweek"].contains(&pair[0].as_str()) && !pair.iter().any(|p| p.starts_with("year")) && out.first().map(|d| d.date[..4].to_string()) != out.last().map(|d| d.date[..4].to_string()) {
         return why("the days of several years as one");
     }
-    Ok(Drawn { chart: Chart::Days { days: out, shown: Shown::default() }, along: "color", place: None, measure: Some(*c), all: vec![] })
+    Ok(Drawn { chart: Chart::Days { days: out, steps: vec![], shown: Shown::default() }, along: "color", place: None, measure: Some(*c), all: vec![] })
 }
 
 /// Points on a line are the line's own; one alone is the point that's lit.
