@@ -332,6 +332,10 @@ try {
   check("segmented #size @sizes: the rows are its segments", (await ev<string>(`[...document.querySelectorAll("ui-segmented-control-item")].map((e) => e.textContent.trim()).join()`)) === "S,M")
   check("select #pick @fruits: #pick holds the choice", "pick" in (await d.state()), JSON.stringify(await d.state()))
 
+  await d.render(`segmented #s options:[S,M,L] =M\nselect #t options:"Small, Large"\nslider #n 0..9 =2\nslider #p 0..1 =0.5`, { final: true })
+  check("options:[S,M,L]: written out in brackets, they're its segments", (await ev<string>(`[...document.querySelectorAll("ui-segmented-control-item")].map((e) => e.textContent.trim()).join()`)) === "S,M,L")
+  check("a slider with no step goes by ones, and one that's 1 wide by hundredths", (await ev<string>(`[...document.querySelectorAll("ui-slider")].map((e) => e.getAttribute("step")).join()`)) === "1,0.01")
+
   // ------------------------------------------------------------------ 21. two lone reads: the label, then the value
   await d.render(`kv @facts\n  item ^k ^v`, { data: { facts: [{ k: "Plan", v: "Pro" }, { k: "Seats", v: 3 }] } })
   await d.frames(3)

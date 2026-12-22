@@ -23,6 +23,7 @@ import { announce } from "@ui-sdk/core"
 import { TONES } from "../../../lang/vocab"
 import { componentImpl, registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
+import { choicesOf } from "../core/words"
 import { firstRow, followRows, rowOptions, rowsKey, partsOf, onChoice, onReached, visible, writtenOption, type Part } from "../core/row-options"
 import { appendBody, reconcileBodies, btn, field, h, icon, isPlainEnter, openHref, partClass, wireStates, withTooltip } from "./dom"
 
@@ -341,7 +342,8 @@ registerComponent("slider", {
     head.append(lab)
     if (!readsOwnValue(n)) head.append(val)
     const s = h("ui-slider")
-    // the range: `1..14`, or `min:` `max:` (numbers or values from data); `step:`, or `steps:` (a count)
+    // the range: `1..14`, or `min:` `max:` (numbers or values from data); `step:`, or `steps:` (a count). With
+    // neither it goes by ones, and by parts of one where a range has a fraction in it or is only 1 wide (`0..1`)
     const limits = () => {
       const lo = n.range?.[0] ?? pnum(r, n, ctx, "min") ?? 0
       let hi = n.range?.[1] ?? pnum(r, n, ctx, "max") ?? 100
@@ -349,12 +351,13 @@ registerComponent("slider", {
       let step = pnum(r, n, ctx, "step")
       const steps = pnum(r, n, ctx, "steps")
       if ((step === undefined || step <= 0) && steps !== undefined && steps > 0) step = (hi - lo) / steps
-      return { lo, hi, step: step !== undefined && step > 0 ? step : undefined }
+      const whole = Number.isInteger(lo) && Number.isInteger(hi) && hi - lo > 1
+      return { lo, hi, step: step !== undefined && step > 0 ? step : whole ? 1 : Math.min(0.1, 10 ** Math.floor(Math.log10((hi - lo) / 100))) }
     }
     const lim = limits()
     s.setAttribute("min", String(lim.lo))
     s.setAttribute("max", String(lim.hi))
-    if (lim.step !== undefined) s.setAttribute("step", String(lim.step))
+    s.setAttribute("step", String(lim.step))
     let cur = r.valueOf(n, ctx)
     if (Array.isArray(cur)) cur = cur[0]
     if (cur !== undefined && cur !== null) s.setAttribute("default-value", String(cur))
@@ -446,15 +449,11 @@ export interface Option {
 
 /**
  * A list of options: `options:` (a list from data, `options:^choices` / `options:@sizes`, of words or
- * `{ label, value }`; or a literal "a,b"), `a | b | c`, children `item "Label" value:x`, or a bound
+ * `{ label, value }`; or one written out, `[a,b]`, "a, b"), `a | b | c`, children `item "Label" value:x`, or a bound
  * `@collection` (`^label`/`^name`).
  */
 export function optionsOf(r: WebRenderer, n: IRNode, ctx: Ctx): Option[] {
-  if (n.props.options !== undefined) {
-    const v = pv(r, n, ctx, "options")
-    const list = Array.isArray(v) ? v : typeof v === "string" ? v.split(/\s*[,|]\s*/) : []
-    return list.map(optionFrom).filter((o): o is Option => !!o)
-  }
+  if (n.props.options !== undefined) return choicesOf(pv(r, n, ctx, "options")).map(optionFrom).filter((o): o is Option => !!o)
   if (n.options?.length) return n.options.map((o) => ({ value: o, label: o }))
   if (n.bind) return rowOptions(r, n, ctx, pstr(r, n, ctx, "labelField"))
   return n.children

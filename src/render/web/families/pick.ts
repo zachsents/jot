@@ -16,6 +16,7 @@ import { evalExpr, evalValue } from "../../../lang/eval"
 import { TONES } from "../../../lang/vocab"
 import { registerComponent, type Ctx } from "../core/registry"
 import { truthy, type WebRenderer } from "../core/renderer"
+import { choicesOf } from "../core/words"
 import { h, icon, partClass, sideOf, withTooltip } from "../components/dom"
 
 type AnyEl = HTMLElement & Record<string, any>
@@ -144,10 +145,7 @@ function childGroups(r: WebRenderer, n: IRNode, ctx: Ctx): Group[] {
       (c.value?.k === "field" ? c.value.name : c.value?.k === "state" ? c.value.id : undefined) ??
       (named || (text ? text.toLowerCase().replace(/\s+/g, "_") : `group${i + 1}`))
     let raw: unknown[] = (c.options ?? []).filter((o) => !FLAG_WORDS.has(o))
-    if (!raw.length) {
-      const v = evalValue(c.props.options ?? c.props.choices, scope)
-      if (Array.isArray(v)) raw = v
-    }
+    if (!raw.length) raw = choicesOf(evalValue(c.props.options ?? c.props.choices, scope))
     if (!raw.length)
       raw = c.children
         .filter((k) => k.type === "item")

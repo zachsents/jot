@@ -637,7 +637,10 @@ impl Store {
     pub fn offers(&self, n: &Node, at: &At) -> Vec<Offer> {
         let given = |opt| Offer { opt, node: None, at: at.clone() };
         if let Some(e) = n.prop("options") {
-            return self.eval(e, at).as_array().into_iter().flatten().map(|v| given(row_option(v))).collect();
+            return match &*self.eval(e, at) {
+                Value::String(s) => written(&s.replace('|', ",")).iter().filter(|v| !blank(v)).map(|v| given(row_option(v))).collect(),
+                v => v.as_array().into_iter().flatten().map(|v| given(row_option(v))).collect(),
+            };
         }
         if n.bind.is_none() {
             let mut out: Vec<Offer> = n.options.iter().map(|w| given(Opt::word(w))).collect();
@@ -802,6 +805,24 @@ impl Store {
             x => same(x, v),
         }
     }
+}
+
+/// A list written out in a prop: `[Mon,Tue]`, `0,50,100`, `["a, b","c"]`.
+pub fn written(s: &str) -> Vec<Value> {
+    let s = s.trim();
+    let inside = s.strip_prefix('[').and_then(|s| s.strip_suffix(']')).unwrap_or(s);
+    if let Ok(Value::Array(a)) = serde_json::from_str(&format!("[{inside}]")) {
+        return a;
+    }
+    let one = |p: &str| {
+        let t = ['"', '\''].iter().find_map(|q| p.strip_prefix(*q)?.strip_suffix(*q)).unwrap_or(p);
+        match t.parse::<f64>() {
+            _ if t == "null" => Value::Null,
+            Ok(n) if n.is_finite() => num(n),
+            _ => Value::String(t.into()),
+        }
+    };
+    inside.split(',').map(|p| one(p.trim())).collect()
 }
 
 /// A row as a choice: a plain one is itself; else its `value` (its own id, its label), said as its
@@ -1011,6 +1032,11 @@ mod tests {
         let named = |o: Vec<Opt>| o.into_iter().map(|o| (o.name(), o.label)).collect::<Vec<_>>();
         assert_eq!(named(s.options(&node(|n| n.bind = Some("rooms".into())), &At::default())), [("s".into(), "Single".into()), ("d".into(), "Double".to_string())]);
         assert_eq!(named(s.options(&node(|n| { n.props.insert("options".into(), Expr::Data("sizes".into())); }), &At::default())), [("1".into(), "1".into()), ("2".into(), "2".to_string())]);
+        // Written out in its line.
+        for (said, first) in [("[S,M,L]", json!("S")), ("S, M, L", json!("S")), ("S | M | L", json!("S")), ("[1,2,3]", json!(1)), ("[\"a, b\",\"c\",\"d\"]", json!("a, b"))] {
+            let all = s.options(&node(|n| { n.props.insert("options".into(), Expr::Lit(json!(said))); }), &At::default());
+            assert_eq!((all.len(), &all[0].value), (3, &first), "{said}");
+        }
         // A lone child says how each reads.
         let each = Rc::new(node(|n| {
             n.kind = "item".into();

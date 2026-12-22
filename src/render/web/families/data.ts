@@ -25,7 +25,7 @@ import { createParts } from "@ui-sdk/web"
 import type { IRNode } from "../../../lang/ir"
 import { evalExpr, evalValue, fmt, isExpr } from "../../../lang/eval"
 import { formatsOf } from "../../../lang/format"
-import { shown, words as formattedWords } from "../core/words"
+import { listOf, shown, words as formattedWords } from "../core/words"
 import { visible, rowsKey } from "../core/row-options"
 import { TONES } from "../../../lang/vocab"
 import { arbitrary, cssKey } from "../core/style"
@@ -838,23 +838,6 @@ export function vegaFormat(spec: unknown): { format?: string; expr?: (v: string)
       return { expr: (v) => `floor(round(${v}) / 60) + ':' + (round(${v}) % 60 < 10 ? '0' : '') + (round(${v}) % 60)` }
   }
   return {}
-}
-
-/** A list from a prop: a list from data, or one written out (`ticks:[0,50,100]`, `ticks:0,50,100`, `labels:[Mon,Tue]`). */
-function listOf(v: unknown): unknown[] | undefined {
-  if (Array.isArray(v)) return v
-  if (v === undefined || v === null || v === "" || v === false || v === true) return undefined
-  if (typeof v !== "string") return [v]
-  const s = v.trim()
-  const inner = s.startsWith("[") && s.endsWith("]") ? s.slice(1, -1) : s
-  try {
-    const j = JSON.parse(`[${inner}]`)
-    if (Array.isArray(j)) return j
-  } catch {}
-  return inner.split(",").map((p) => {
-    const t = p.trim().replace(/^(["'])(.*)\1$/, "$2")
-    return t === "null" ? null : t !== "" && Number.isFinite(Number(t)) ? Number(t) : t
-  })
 }
 
 const finite = (v: unknown): number | undefined => {

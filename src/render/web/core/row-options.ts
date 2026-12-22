@@ -16,6 +16,8 @@ export const rowLabel = (row: any) => (plain(row) ? String(row) : text(row?.labe
 /** What picking a row writes, as data wrote it: `^value`, its own id, else its label (a number stays a number). */
 export const rowRaw = (row: any): unknown => (plain(row) ? row : (row?.value ?? (ownId(row) !== undefined ? row.id : rowLabel(row))))
 export const rowValue = (row: any) => String(rowRaw(row))
+/** What it says beside its label: `^sub`, `^description` or `^detail`. A plain row has none (a word has a `sub` of its own, JavaScript's). */
+const rowSub = (row: any) => (plain(row) ? undefined : (row?.sub ?? row?.description ?? row?.detail))
 
 /** An item has two identities: its line in the template, and the row it was drawn for.
  * Keep the row's context all the way to its panel, any nested controls and the action. */
@@ -45,7 +47,7 @@ function defaultPart(n: IRNode, row: any): IRNode {
   for (const name of ["icon", "href", "url", "disabled", "completed", "shortcut", "badge"]) {
     if (row?.[name] !== undefined) props[name] = { k: "field", name }
   }
-  const sub = row?.sub ?? row?.description ?? row?.detail
+  const sub = rowSub(row)
   if (sub != null) props.sub = text(sub)
   return {
     type, key: n.key + "/item", line: n.line, text: { k: "str", v: rowLabel(row) }, props,
@@ -84,7 +86,7 @@ export function rowOptions(r: WebRenderer, n: IRNode, ctx: Ctx, labelField?: str
       return [{
         value: String(raw), label, raw,
         icon: typeof icon === "string" ? icon : undefined,
-        sub: sub !== undefined ? words(sub, scope, formatsOf(prop("fmt"))) : row?.sub ?? row?.description ?? row?.detail,
+        sub: sub !== undefined ? words(sub, scope, formatsOf(prop("fmt"))) : rowSub(row),
         disabled: !!node?.options?.includes("disabled") || truthy(prop("disabled") ?? row?.disabled),
         row, node, ctx: it.ctx,
       }]
