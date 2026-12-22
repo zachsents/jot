@@ -178,7 +178,7 @@ impl Store {
             }
             let mut v = v.clone();
             with_ids(&mut v);
-            if v.is_null() && self.values.get(k).is_some_and(|now| self.seeds.get(k) == Some(now)) {
+            if blank(&v) && self.values.get(k).is_some_and(|now| self.seeds.get(k) == Some(now)) {
                 continue;
             }
             if self.values.get(k) != Some(&v) {
@@ -213,9 +213,10 @@ impl Store {
         self.served.insert(id.into(), self.values.get(id).cloned().unwrap_or_default());
     }
 
-    /// A component starts its `#id` at something its default doesn't say (a carousel at 1).
+    /// A component starts its `#id` at something its default doesn't say (a carousel at 1, a choice over rows at
+    /// the first of them, whose default is empty words).
     pub fn seed(&mut self, id: &str, v: Value) {
-        if self.touched.contains(id) || !self.get(id).is_null() {
+        if self.touched.contains(id) || !blank(self.get(id)) {
             return;
         }
         self.seeds.insert(id.into(), v.clone());
@@ -805,6 +806,21 @@ mod tests {
         s.write("tab", json!("d"));
         s.load(&tree("e", json!([1])), &["tab".to_string()].into());
         assert_eq!(s.get("tab"), &json!("d"), "not told yet: it stands");
+    }
+
+    #[test]
+    fn a_start_stands_in_for_nothing_said() {
+        let ids = [("room", Kind::String)];
+        let tree = |room: &str| Tree { data: json!({ "room": room }).as_object().cloned().unwrap(), ids: ids.iter().map(|(k, v)| (k.to_string(), *v)).collect(), ..Tree::default() };
+        let mut s = Store::default();
+        let none = BTreeSet::new();
+        s.load(&tree(""), &none);
+        s.seed("room", json!(4));
+        assert!(s.load(&tree(""), &none).is_empty(), "read again, it still stands");
+        assert_eq!(s.get("room"), &json!(4));
+        s.load(&tree("attic"), &none);
+        s.seed("room", json!(4));
+        assert_eq!(s.get("room"), &json!("attic"));
     }
 
     #[test]
