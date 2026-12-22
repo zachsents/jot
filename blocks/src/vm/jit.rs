@@ -1,6 +1,7 @@
 //! The wasm run as machine code (wasmtime), compiled as the crate is built (build.rs): some 15 times as
-//! fast as interpreting it. Machine code has to be let run: a Mac app with a hardened runtime needs the
-//! entitlement `com.apple.security.cs.allow-jit`, and without it is killed at its first block.
+//! fast as interpreting it. Machine code has to be let run: a Mac app with a hardened runtime is killed at its
+//! first block unless it has the entitlement `com.apple.security.cs.allow-unsigned-executable-memory`
+//! (`allow-jit` covers only pages mapped for it, and these aren't).
 //!
 //! The engine asks for the time as it goes, but a built-in that loops inside C doesn't: a thread counts
 //! tenths of a second while a script runs, and the compiled code stops itself at a count.

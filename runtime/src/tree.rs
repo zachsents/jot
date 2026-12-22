@@ -1,6 +1,6 @@
 //! The tree a widget arrives as (docs/IR.md): A2UI's messages, their flat components read into nodes.
 
-use std::collections::{BTreeMap, HashMap, HashSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::OnceLock;
 
@@ -178,6 +178,15 @@ pub struct Tree {
     pub ids: BTreeMap<String, Kind>,
     /// Asks an agent hasn't answered, as the host sent them.
     pub asks: Vec<Value>,
+    /// Values among its data that no component declares and the host only keeps for it: a script made them.
+    pub kept: BTreeSet<String>,
+}
+
+impl Tree {
+    /// Whether a top value is the widget's own, not the host's data: a `#id`, or one its script makes.
+    pub fn owns(&self, name: &str) -> bool {
+        self.ids.contains_key(name) || self.kept.contains(name) || !self.data.contains_key(name)
+    }
 }
 
 /// What a `#id` holds, from its component.
@@ -390,6 +399,7 @@ impl Tree {
                 if let Some(a) = cs.get("asks").and_then(Value::as_array) {
                     t.asks = a.clone();
                 }
+                t.kept.extend(cs.get("kept").and_then(Value::as_array).into_iter().flatten().filter_map(Value::as_str).map(String::from));
                 t.data.extend(cs.get("dataModel").and_then(Value::as_object).into_iter().flatten().map(|(k, v)| (k.clone(), v.clone())));
                 add(cs.get("components"), &mut comps);
             }
@@ -584,6 +594,17 @@ mod tests {
         assert_eq!(root.kids[0].value, Some(Expr::Field("name".into())));
         assert_eq!((root.kids[1].id.as_deref(), root.kids[1].range), (Some("n"), Some((1., 9.))));
         assert_eq!(t.ids.get("n"), Some(&Kind::Number));
+    }
+
+    #[test]
+    fn its_own_values_and_the_hosts_data() {
+        let t = Tree::read(&json!([{ "version": "1.0", "createSurface": {
+            "surfaceId": "s",
+            "components": [{ "id": "root", "component": "Slider", "value": { "@path": "/n" }, "min": 1, "max": 9 }],
+            "dataModel": { "n": 4, "rows": [], "count": 2 },
+            "kept": ["count"],
+        } }]));
+        assert_eq!(["n", "count", "new", "rows"].map(|k| t.owns(k)), [true, true, true, false]);
     }
 
     #[test]

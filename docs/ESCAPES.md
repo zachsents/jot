@@ -108,7 +108,7 @@ The Rust crate `blocks/` (`jot-blocks`) runs these blocks for a native renderer,
 | `vega-lite` | bars, lines, areas, points, a donut, a histogram, days or a sparkline for the host's own chart parts, or the spec back with why it isn't one of them (`chart::read`) |
 
 - `scripts/blocks.ts` writes the crate's copies of the JavaScript preludes from the web's (`workers/guest.ts`), and CI checks they're the same. `blocks/quickjs/build.sh` builds its `quickjs.wasm` from pinned sources, and CI checks that too.
-- Scripts are interpreted unless the crate's feature `jit` is on, which runs them as machine code compiled with the crate, over ten times as fast. A Mac app with a hardened runtime then needs the entitlement `com.apple.security.cs.allow-jit`: without it the system kills it. An iPhone build always interprets.
+- Scripts are interpreted unless the crate's feature `jit` is on, which runs them as machine code compiled with the crate, over ten times as fast. A Mac app with a hardened runtime is killed at its first block, even with the entitlement `com.apple.security.cs.allow-jit` (the code isn't on the pages it covers); only `com.apple.security.cs.allow-unsigned-executable-memory` lets it run, which takes that protection off the whole app, so leave `jit` off there. An iPhone build always interprets.
 - `chart` passes over what only sets how a chart looks (corners, schemes, angles), since those are the host's to decide. A log scale, two scales, a map of colors, or marks of different kinds over one another come back to be drawn by Vega.
 - A shader's words for a mistake are naga's here and the browser's on the web: the line is the same, the wording isn't always.
 - `html` and `css` stay the web's.

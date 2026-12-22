@@ -32,8 +32,9 @@ wasmtime = { version = "52", default-features = false, features = ["cranelift", 
 
 [features]
 # Scripts run as machine code, some 15 times as fast: for a desktop app. It's compiled as the crate is built (a
-# minute more, the first time). A Mac app with a hardened runtime then needs the entitlement
-# com.apple.security.cs.allow-jit: without it the system kills it. An iPhone build ignores this.
+# minute more, the first time). Not for a Mac app with a hardened runtime, which the system kills at its first
+# block: allow-jit doesn't cover these pages, and what does (com.apple.security.cs.allow-unsigned-executable-memory)
+# takes that protection off the whole app. An iPhone build ignores this.
 jit = ["dep:wasmtime", "dep:stacker"]
 
 [dev-dependencies]
