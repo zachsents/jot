@@ -1,0 +1,31 @@
+# What a Jot widget means, in Rust (runtime/): its tests, and that every case of the compiler's golden corpus
+# reads back off the wire as the tree the compiler made.
+name: runtime
+
+on:
+  push:
+    paths: ["runtime/**", "compiler/**", "src/lang/vocab/**", ".github/workflows/runtime.yml"]
+  pull_request:
+    paths: ["runtime/**", "compiler/**", "src/lang/vocab/**", ".github/workflows/runtime.yml"]
+  workflow_dispatch:
+
+jobs:
+  runtime:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: runtime
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable && cargo --version
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            runtime/target
+          key: runtime-${{ hashFiles('runtime/Cargo.toml', 'runtime/Cargo.lock') }}
+          restore-keys: runtime-
+      - run: cargo test --locked
+      - run: cargo clippy --locked --all-targets -- -D warnings

@@ -1,0 +1,16 @@
+[package]
+name = "jot-runtime"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "What a Jot widget means, for renderers in Rust: its tree read off the wire, its data and state, its expressions, formats, rows and options."
+repository = "https://github.com/zachsents/jot"
+publish = false
+
+[dependencies]
+serde_json = { version = "1", features = ["preserve_order"] }
+# Dates in the person's time zone, the zones carried along (an iPhone has none to read).
+jiff = { version = "0.2", default-features = false, features = ["std", "alloc", "tz-system", "tzdb-bundle-always"] }
+
+[dev-dependencies]
+jot-compiler = { path = "../compiler" }
