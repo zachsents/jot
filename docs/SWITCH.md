@@ -8,7 +8,7 @@ How Jot goes into Switch (Switchboard). Nothing is built in Switch yet. This pag
 |---|---|
 | How do agents write widgets? | **In Jot only.** It replaces A2UI JSON as what agents write and what they're taught: the old way goes, with no parallel path. A2UI stays only as the compiled IR that clients receive. |
 | Who answers a `?action` approval in chat? | **The agent decides**, as Jot's MCP server works now. It doesn't go to the user's queue. |
-| Can the apps add wasm runtimes? | **Yes, both:** wasmtime in the desktop app and wasm3 in the iPhone app (iOS allows no JIT). |
+| Can the apps add wasm runtimes? | **Yes, both:** wasmtime in the desktop app and wasmi in the iPhone app (iOS allows no JIT). |
 | Native Vega-Lite charts | **Switch's own native chart parts wherever the spec fits**, so charts stay interactive, themed and accessible natively (Switch widgets draw natively, never in web views). Only a spec that can't map falls back to an SVG the core renders, and the compiler reports which. |
 | Jot's hosted `/api` functions (`generate`, `health`, `count`) | **Deleted**, with their Vercel config and secrets. jotui.sents.dev is a static site; the model proxy lives only in the local `server/serve.ts` that the bench and recordings use. |
 
