@@ -7,10 +7,11 @@ import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox"
 import { Field, FieldDescription, FieldLabel } from "@ui-sdk/react/field"
 import { Input } from "@ui-sdk/react/input"
 import { PasswordInput, PasswordInputControl, PasswordInputToggle } from "@ui-sdk/react/password-input"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip"
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react"
 import { CopyButton } from "../components/copy-button"
 import { Btn, ExtLink, Icon } from "../components/ui"
-import { API_LIVE, ApiError, apiBase, day, jotApi, onTestApi, savedKey, usd, type Account, type Pricing, type UsageDay } from "../lib/jot-api"
+import { API_LIVE, ApiError, apiBase, claimIsOver, day, jotApi, onTestApi, savedKey, usd, type Account, type Pricing, type UsageDay } from "../lib/jot-api"
 import { HF } from "../lib/model"
 import { useReady } from "../lib/ready"
 import { seo } from "../lib/seo"
@@ -70,7 +71,7 @@ function PricingTable({ pricing }: { pricing: Pricing | null }) {
   const p = pricing?.usd_per_million_tokens
   const typical = p ? (TYPICAL.input / 1e6) * p.input + (TYPICAL.output / 1e6) * p.output : null
   return (
-    <div className="table-box api-pricing">
+    <div className="table-box api-pricing api-rows">
       <table className="data">
         <tbody>
           <tr>
@@ -167,9 +168,16 @@ function SignIn({ onKey }: { onKey: (key: string, remember: boolean) => Promise<
         <FieldLabel className="api-label">API key</FieldLabel>
         <PasswordInput className="jot-input-wrap api-secret" value={key} onValueChange={(v) => setKey(v)} disabled={busy} autoComplete="off">
           <PasswordInputControl className="jot-input" placeholder="jot_live_…" />
-          <PasswordInputToggle className="jot-btn jot-btn-icon api-eye" data-variant="ghost" data-size="sm" aria-label="Show API key">
-            {(state) => <Icon name={state.visible ? "eye-off" : "eye"} size={14} />}
-          </PasswordInputToggle>
+          <Tooltip type="label">
+            <TooltipTrigger
+              render={
+                <PasswordInputToggle className="jot-btn jot-btn-icon api-eye" data-variant="ghost" data-size="sm" aria-label="Show API key">
+                  {(state) => <Icon name={state.visible ? "eye-off" : "eye"} size={14} />}
+                </PasswordInputToggle>
+              }
+            />
+            <TooltipContent className="jot-tooltip">Show API key</TooltipContent>
+          </Tooltip>
         </PasswordInput>
       </Field>
       <label className="api-check">
@@ -464,7 +472,8 @@ function Dashboard({ apiKey, pricing, onSignOut }: { apiKey: string; pricing: Pr
 
 // ---- the account section: which of the above ----
 
-type Phase = { kind: "starting" } | { kind: "out" } | { kind: "claiming" } | { kind: "claimed"; key: string; error?: undefined } | { kind: "claim-failed"; error: string } | { kind: "in"; key: string }
+/** `session`: the claim can still be made again (the answer got lost, or the API had trouble). */
+type Phase = { kind: "starting" } | { kind: "out" } | { kind: "claiming" } | { kind: "claimed"; key: string } | { kind: "claim-failed"; error: string; session?: string } | { kind: "in"; key: string }
 
 function AccountPanel({ pricing }: { pricing: Pricing | null }) {
   const search = Route.useSearch()
@@ -476,18 +485,33 @@ function AccountPanel({ pricing }: { pricing: Pricing | null }) {
     setPhase({ kind: "out" })
   }, [])
 
-  useEffect(() => {
-    const session = search.session_id
-    if (session) {
+  const claim = useCallback(
+    (session: string) => {
+      // The session id stays in the address until the claim is settled, so a reload makes it again too.
+      const settle = () => {
+        jotApi.forgetClaim(session)
+        void navigate({ search: {}, replace: true, hash: "a-account" })
+      }
       setPhase({ kind: "claiming" })
-      jotApi
-        .claim(session)
-        .then((r) => {
+      jotApi.claim(session).then(
+        (r) => {
           savedKey.set(r.key, false)
           setPhase({ kind: "claimed", key: r.key })
-        })
-        .catch((err) => setPhase({ kind: "claim-failed", error: message(err) }))
-        .finally(() => void navigate({ search: {}, replace: true, hash: "a-account" }))
+          settle()
+        },
+        (err) => {
+          const over = claimIsOver(err)
+          setPhase({ kind: "claim-failed", error: message(err), ...(over ? {} : { session }) })
+          if (over) settle()
+        },
+      )
+    },
+    [navigate],
+  )
+
+  useEffect(() => {
+    if (search.session_id) {
+      claim(search.session_id)
       return
     }
     const k = savedKey.get()
@@ -517,7 +541,25 @@ function AccountPanel({ pricing }: { pricing: Pricing | null }) {
           </div>
         </NewKey>
       )
-    case "claim-failed":
+    case "claim-failed": {
+      const { session } = phase
+      if (session)
+        return (
+          <div className="api-grid">
+            <div className="api-card">
+              <h3>Get your API key</h3>
+              <p className="api-error" role="alert">
+                {phase.error}
+              </p>
+              <p className="api-card-p">You do not have to sign up again. This page keeps your signup until it receives the key.</p>
+              <div className="api-row">
+                <Btn tone="accent" variant="solid" onClick={() => claim(session)}>
+                  Try again
+                </Btn>
+              </div>
+            </div>
+          </div>
+        )
       return (
         <div className="api-grid">
           <p className="api-error api-grid-full" role="alert">
@@ -527,6 +569,7 @@ function AccountPanel({ pricing }: { pricing: Pricing | null }) {
           <SignIn onKey={openWith} />
         </div>
       )
+    }
     case "out":
       return (
         <div className="api-grid">
@@ -635,7 +678,7 @@ function ApiPage() {
         <PricingTable pricing={pricing} />
         <p className="fine">
           Stripe charges your card at the end of each month for that month’s tokens. GPUs start on demand and stop when idle.
-          The first request after an idle period takes a few extra seconds while a GPU starts.
+          The first request after an idle period takes about 10 seconds longer because a GPU has to start.
         </p>
       </Section>
 
@@ -667,7 +710,7 @@ function ApiPage() {
       <Section id="a-mcp" title="MCP" lede="The Streamable HTTP MCP server provides agent tools for all actions on this page. Send the API key in the Authorization header.">
         <div className="md-run-grid">
           <Code lang="json" text={s.mcp} />
-          <div className="table-box">
+          <div className="table-box api-rows">
             <table className="data">
               <tbody>
                 {MCP_TOOLS.map(([name, what]) => (

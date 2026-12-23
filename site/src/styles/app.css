@@ -772,6 +772,7 @@ table.data.parity-table tbody th { white-space: nowrap; }
 .page-api .api-pricing { max-width: 860px; }
 .page-api .api-pricing table.data th { width: 150px; }
 .page-api .api-pricing table.data td.n { width: 170px; }
+.page-api .bench-sec .api-rows table.data .wide { white-space: normal; min-width: 0; }
 .api-testnote { margin: 0 0 18px; padding: 9px 12px; max-width: 860px; font-size: 13px; color: var(--c-warning-ink); background: var(--c-warning-soft); border-radius: 10px; }
 .api-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; max-width: 860px; align-items: start; }
 .api-grid-full { grid-column: 1 / -1; }
@@ -824,5 +825,14 @@ table.data.parity-table tbody th { white-space: nowrap; }
 @media (max-width: 760px) {
   .api-grid { grid-template-columns: minmax(0, 1fr); }
   .api-stats { grid-template-columns: minmax(0, 1fr); }
-  .page-api .api-pricing table.data th, .page-api .api-pricing table.data td.n { width: auto; }
+  /* a name and its price on one line, what they mean under them */
+  .page-api .api-rows table.data, .page-api .api-rows tbody { display: block; }
+  .page-api .api-rows tr { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 9px 14px; border-bottom: 1px solid var(--line); }
+  .page-api .api-rows tr:last-child { border-bottom: 0; }
+  .page-api .bench-sec .api-rows table.data tr > * { width: auto; min-width: 0; padding: 0; border: 0; }
+  .page-api .bench-sec .api-rows table.data .wide { flex: 0 0 100%; }
+  /* the keys (Revoke with them) and the days fit a phone */
+  .page-api .api-dash table.data th, .page-api .api-dash table.data td { padding-inline: 7px; }
+  .page-api .api-dash table.data tr > :first-child { padding-left: 14px; min-width: 0; }
+  .page-api .api-dash table.data tr > :last-child { padding-right: 14px; }
 }

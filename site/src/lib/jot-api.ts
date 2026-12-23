@@ -62,12 +62,40 @@ export type UsageDay = { date: string; input_tokens: number; output_tokens: numb
 
 const here = () => `${location.origin}/model/api`
 
+/** What makes a claim made again the same claim, so it gives the same key when the first answer got lost: random, and
+ * kept (over a reload too) until the key is here. */
+const claims = new Map<string, string>()
+const claimSlot = (sessionId: string) => `jot-api-claim:${sessionId}`
+function claimToken(sessionId: string) {
+  const slot = claimSlot(sessionId)
+  let token = claims.get(slot)
+  try {
+    token ??= localStorage.getItem(slot) ?? undefined
+  } catch {}
+  token ??= crypto.randomUUID() + crypto.randomUUID()
+  claims.set(slot, token)
+  try {
+    localStorage.setItem(slot, token)
+  } catch {}
+  return token
+}
+/** The API's answers to a claim that asking again can't change. */
+const CLAIM_OVER = new Set(["already_claimed", "no_such_session", "bad_session"])
+export const claimIsOver = (err: unknown) => err instanceof ApiError && CLAIM_OVER.has(err.code)
+
 export const jotApi = {
   pricing: () => call<Pricing>("GET", "/pricing"),
   /** A Stripe Checkout link: the card goes on file there; it comes back here with ?session_id=. */
   signup: (email: string) => call<{ url: string }>("POST", "/account/signup", { body: { email: email.trim() || undefined, return_url: here() } }),
-  /** The new account's first key, once. */
-  claim: (sessionId: string) => call<{ key: string; id: string; email?: string | null }>("POST", "/account/claim", { body: { session_id: sessionId } }),
+  /** The new account's first key, once; asked again until it's here, it's the same one. */
+  claim: (sessionId: string) => call<{ key: string; id: string; email?: string | null }>("POST", "/account/claim", { body: { session_id: sessionId, idempotency_key: claimToken(sessionId) } }),
+  /** The claim is settled: nothing of it is kept. */
+  forgetClaim: (sessionId: string) => {
+    claims.delete(claimSlot(sessionId))
+    try {
+      localStorage.removeItem(claimSlot(sessionId))
+    } catch {}
+  },
   account: (key: string) => call<Account>("GET", "/account", { key }),
   usage: (key: string, days = 30) => call<{ days: UsageDay[] }>("GET", `/account/usage?days=${days}`, { key }),
   createKey: (key: string, label: string) => call<{ key: string; id: string; label: string }>("POST", "/account/keys", { key, body: { label } }),
