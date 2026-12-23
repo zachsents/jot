@@ -328,8 +328,7 @@ row
   await render(`carousel #p2 "Auto" play:1 loop
   text "One"
   text "Two"`)
-  await sleep(1800)
-  check("carousel: `play:1` rotates on its own", (await st()).p2 === 2 || (await ev<number>(`document.querySelector("ui-carousel").page`)) === 2)
+  check("carousel: `play:1` rotates on its own", await d.waitFor(`document.querySelector("ui-carousel").page === 2`, 6000))
   await d.click(".jot-car-play .jot-btn")
   check("carousel: the play toggle stops rotation", (await ev<boolean>(`document.querySelector("ui-carousel").playing`)) === false && (await attr(".jot-car-play .jot-btn", "aria-label")) === "Start slide rotation")
 

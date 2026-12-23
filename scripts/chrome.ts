@@ -1,6 +1,6 @@
 // Headless Chrome with WebGPU, driven over the DevTools protocol. Shared by the escape checks.
 import { spawn } from "node:child_process"
-import { mkdtempSync, mkdirSync, rmSync } from "node:fs"
+import { mkdtempSync, mkdirSync, readFileSync, rmSync } from "node:fs"
 import { join } from "node:path"
 
 export class CDP {
@@ -55,13 +55,13 @@ export class CDP {
 const CHROME = process.env.CHROME ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 export async function launchChrome(opts: { headless?: boolean; width?: number; height?: number } = {}) {
-  const port = 9300 + Math.floor(Math.random() * 500)
   mkdirSync(join(process.env.HOME!, "scratch"), { recursive: true })
   const profile = mkdtempSync(join(process.env.HOME!, "scratch", "check-escapes-"))
   const { width = 1440, height = 1000 } = opts
   const chrome = spawn(CHROME, [
     ...(opts.headless === false ? [] : ["--headless=new"]),
-    `--remote-debugging-port=${port}`,
+    // Its own free port, which it writes in its profile: some of these run at once.
+    "--remote-debugging-port=0",
     `--user-data-dir=${profile}`,
     "--enable-unsafe-webgpu",
     "--enable-features=Vulkan",
@@ -73,6 +73,7 @@ export async function launchChrome(opts: { headless?: boolean; width?: number; h
   async function cdpTarget(): Promise<string> {
     for (let i = 0; i < 100; i++) {
       try {
+        const port = readFileSync(join(profile, "DevToolsActivePort"), "utf8").split("\n")[0]
         const list = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as any[]
         const page = list.find((t) => t.type === "page")
         if (page) return page.webSocketDebuggerUrl
