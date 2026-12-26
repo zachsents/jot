@@ -11,7 +11,7 @@ mod run;
 #[path = "jit.rs"]
 mod run;
 
-use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::{Clock, Fault};
@@ -49,7 +49,7 @@ pub enum Said {
 }
 
 /// Checks a gradient (`paint`, as JSON) or path data (`path`) where a script makes it: what's wrong, or "".
-pub type Check = Rc<dyn Fn(&str, &str) -> String>;
+pub type Check = Arc<dyn Fn(&str, &str) -> String + Send + Sync>;
 
 pub struct Host {
     clock: Clock,

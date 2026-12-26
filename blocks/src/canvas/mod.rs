@@ -9,11 +9,9 @@ pub(crate) mod color;
 mod paint;
 mod path;
 
-use std::cell::RefCell;
 use std::collections::HashMap;
 use std::ops::Range;
-use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, RwLock};
 use std::time::{Duration, Instant};
 
 use serde::{Deserialize, Serialize};
@@ -155,7 +153,7 @@ const EASE: f64 = 10.;
 pub struct Canvas {
     vm: Vm,
     clock: Clock,
-    colors: Rc<RefCell<Colors>>,
+    colors: Arc<RwLock<Colors>>,
     board: Board,
     /// It animates: a frame that threw stops it, and what's drawn stays.
     running: bool,
@@ -175,9 +173,9 @@ impl Canvas {
 
     /// The same with another limit on each call than the contract's 3 s.
     pub fn start_within(source: &str, state: &Value, colors: Colors, clock: Clock, (w, h): (f32, f32), limit: Duration) -> (Canvas, Vec<Out>) {
-        let colors = Rc::new(RefCell::new(colors));
+        let colors = Arc::new(RwLock::new(colors));
         let named = colors.clone();
-        let check = Rc::new(move |kind: &str, value: &str| paint::problem(kind, value, &named.borrow()));
+        let check = Arc::new(move |kind: &str, value: &str| paint::problem(kind, value, &named.read().unwrap()));
         let vm = match Vm::open(include_str!("../guest/canvas.js"), clock.clone(), check, limit) {
             Ok(vm) => vm,
             // the sandbox is ours, and whole: its tests run it on every platform it's built for
@@ -251,7 +249,7 @@ impl Canvas {
     /// The theme changed: the still layer and the next frame are drawn in its colors. What a handler drew
     /// outside a frame keeps the ones it had.
     pub fn colors(&mut self, colors: Colors) -> Vec<Out> {
-        *self.colors.borrow_mut() = colors;
+        *self.colors.write().unwrap() = colors;
         self.last.clear();
         self.board.recolor();
         let (w, h) = self.board.size();
@@ -314,7 +312,7 @@ impl Canvas {
         if drew.is_empty() {
             return true;
         }
-        match self.board.replay(drew, &self.colors.borrow()) {
+        match self.board.replay(drew, &self.colors.read().unwrap()) {
             Ok(()) => true,
             Err(message) => {
                 out.push(Out::Fault(Fault::new(message, None)));

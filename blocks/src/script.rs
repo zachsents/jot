@@ -13,7 +13,7 @@
 //! ```
 
 use std::collections::HashMap;
-use std::rc::Rc;
+use std::sync::Arc;
 use std::time::Duration;
 
 use serde_json::Value;
@@ -55,7 +55,7 @@ impl Logic {
 
     /// The same with another limit on each call than the contract's 3 s.
     pub fn start_within(source: &str, state: &Value, clock: Clock, limit: Duration) -> (Logic, Vec<Out>) {
-        let vm = Vm::open(include_str!("guest/logic.js"), clock.clone(), Rc::new(|_, _| String::new()), limit);
+        let vm = Vm::open(include_str!("guest/logic.js"), clock.clone(), Arc::new(|_, _| String::new()), limit);
         let mut logic = match vm {
             Ok(vm) => Logic { vm, clock, every: HashMap::new() },
             // the sandbox is ours, and whole: its tests run it on every platform it's built for

@@ -7,7 +7,9 @@
 //!
 //! Scripts run in QuickJS compiled to wasm (the web's own version and preludes), interpreted or, with the
 //! feature `jit`, as machine code, so a block has no way to a file, the network or a clock but the ones it's
-//! handed, on any platform. Nothing here draws, and nothing waits: the host calls, and is answered.
+//! handed, on any platform. Nothing here draws, and nothing waits: the host calls, and is answered. A running
+//! block is `Send`: interpreted, a canvas takes some 30 ms to start and draw, which a host can do on another
+//! thread, and have it back.
 
 pub mod canvas;
 pub mod chart;
@@ -16,7 +18,7 @@ pub mod shader;
 mod vm;
 
 use std::fmt;
-use std::rc::Rc;
+use std::sync::Arc;
 
 use jiff::Timestamp;
 use jiff::tz::TimeZone;
@@ -51,19 +53,19 @@ impl std::error::Error for Fault {}
 #[derive(Clone)]
 pub struct Clock {
     /// Milliseconds since 1970, UTC.
-    pub now: Rc<dyn Fn() -> f64>,
+    pub now: Arc<dyn Fn() -> f64 + Send + Sync>,
     pub zone: TimeZone,
 }
 
 impl Clock {
     /// This machine's time, in the person's time zone.
     pub fn local(zone: TimeZone) -> Clock {
-        Clock { now: Rc::new(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0., |d| d.as_millis() as f64)), zone }
+        Clock { now: Arc::new(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0., |d| d.as_millis() as f64)), zone }
     }
 
     /// One moment, held still: a picture that comes out the same.
     pub fn at(ms: f64, zone: TimeZone) -> Clock {
-        Clock { now: Rc::new(move || ms), zone }
+        Clock { now: Arc::new(move || ms), zone }
     }
 
     /// How many minutes local time is behind UTC at a moment (ms since 1970), as JavaScript's

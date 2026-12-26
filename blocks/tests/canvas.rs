@@ -1,8 +1,7 @@
 //! The contract of a canvas block (docs/ESCAPES.md), as a host sees it: what its script draws, as ops.
 
-use std::cell::Cell;
-use std::rc::Rc;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
+use std::thread;
 use std::time::Duration;
 
 use jot_blocks::canvas::{Base, Canvas, Colors, Drawing, Family, Frame, Ink, Op, Pointer, PointerKind, TextAlign};
@@ -221,18 +220,34 @@ fn only_a_still_layer_asks_for_nothing_more() {
 }
 
 #[test]
+fn a_canvas_starts_on_one_thread_and_goes_on_in_another() {
+    let begun = thread::spawn(|| {
+        let (mut c, _) = start("let n = 0; frame(() => { clear(); circle(10, 10, 4, 'accent'); set('n', ++n) })");
+        let first = c.frame(&at(0.)).0;
+        (c, first)
+    });
+    let (mut c, first) = begun.join().unwrap();
+    assert!(!first.ops.is_empty());
+    assert_eq!(c.frame(&at(1.)), (first, vec![Out::Set { id: "n".into(), value: json!(2) }]));
+    let mut red = colors();
+    red.insert("accent".into(), "#ff0000".into());
+    c.colors(red);
+    assert!(matches!(c.frame(&at(2.)).0.ops.last(), Some(Op::Fill { ink: Ink::Flat(ink), .. }) if &**ink == "#ff0000"));
+}
+
+#[test]
 fn a_throttled_frame_keeps_the_clocks_beat() {
-    let now = Rc::new(Cell::new(10_100.));
+    let now = Arc::new(Mutex::new(10_100.));
     let t = now.clone();
-    let clock = Clock { now: Rc::new(move || t.get()), zone: TimeZone::UTC };
+    let clock = Clock { now: Arc::new(move || *t.lock().unwrap()), zone: TimeZone::UTC };
     let (mut c, _) = Canvas::start("let n = 0; frame(() => { clear(); text(++n, 0, 0) }, { fps: 4 }); on('go', () => set('n', n))", &json!({}), colors(), clock, 200., 100.);
     let said = |d: &Drawing| if let Some(Op::Text { t, .. }) = d.ops.last() { t.to_string() } else { String::new() };
     let d = c.frame(&at(0.)).0;
     assert_eq!((said(&d), d.again), ("1".into(), Some(150.)));
-    now.set(10_200.);
+    *now.lock().unwrap() = 10_200.;
     let d = c.frame(&at(0.1)).0;
     assert_eq!((said(&d), d.again), ("1".into(), Some(50.)));
-    now.set(10_250.);
+    *now.lock().unwrap() = 10_250.;
     let d = c.frame(&at(0.15)).0;
     assert_eq!((said(&d), d.again), ("2".into(), Some(250.)));
     assert_eq!(c.action("go", &json!(null)), [Out::Set { id: "n".into(), value: json!(2) }]);

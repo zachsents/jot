@@ -1,7 +1,6 @@
 //! The contract of a logic block (docs/ESCAPES.md), as a host sees it.
 
-use std::cell::Cell;
-use std::rc::Rc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use jot_blocks::script::{Logic, Out};
@@ -58,17 +57,17 @@ fn pushes_with_an_id() {
 
 #[test]
 fn timers_fire_when_told() {
-    let now = Rc::new(Cell::new(1000.));
+    let now = Arc::new(Mutex::new(1000.));
     let t = now.clone();
-    let clock = Clock { now: Rc::new(move || t.get()), zone: TimeZone::UTC };
+    let clock = Clock { now: Arc::new(move || *t.lock().unwrap()), zone: TimeZone::UTC };
     let (mut l, out) = Logic::start("let n = 0; every(100, () => set('n', ++n)); after(20, () => set('once', true)); every(1, () => {})", &json!({}), clock);
     assert_eq!(out, [Out::Timer { id: 1, ms: 100. }, Out::Timer { id: 2, ms: 20. }, Out::Timer { id: 3, ms: 50. }]);
     assert_eq!(l.timer(2), [set("once", json!(true))]);
     assert_eq!(l.timer(2), []);
-    now.set(1103.);
+    *now.lock().unwrap() = 1103.;
     assert_eq!(l.timer(1), [set("n", json!(1)), Out::Timer { id: 1, ms: 97. }]);
     // it slept: the beat holds, the missed ones are gone
-    now.set(1750.);
+    *now.lock().unwrap() = 1750.;
     assert_eq!(l.timer(1), [set("n", json!(2)), Out::Timer { id: 1, ms: 50. }]);
 }
 
