@@ -1,6 +1,6 @@
 // /model: the small models that write Jot (jot-2b, jot-0.8b): a live demo running one in the browser, the
 // eval against Claude Sonnet 5.5 (where they lose included), side-by-sides from the test set, and how to run them.
-import { createFileRoute } from "@tanstack/react-router"
+import { Link, createFileRoute } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { CopyButton } from "../components/copy-button"
 import { ModelDemo } from "../components/model-demo"
@@ -170,7 +170,7 @@ function ModelPage() {
           <h1>Jot models</h1>
           <p className="lede">
             <ExtLink href={HF.big}>jot-2b</ExtLink> and <ExtLink href={HF.small}>jot-0.8b</ExtLink> are small open models that generate Jot from a short prompt.
-            We fine-tuned Qwen3.5 on 19,804 widgets that Claude generated. You can run either model locally or in this tab.
+            We fine-tuned Qwen3.5 on 19,804 widgets that Claude generated. You can run either model locally or in this tab, or call jot-2b through the <Link to="/model/api">hosted API</Link>.
           </p>
         </div>
         <nav className="toc" aria-label="Sections">

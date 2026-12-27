@@ -17,6 +17,7 @@ import { Route as IntegrateRouteImport } from './routes/integrate'
 import { Route as ModelRouteImport } from './routes/model'
 import { Route as SpecRouteImport } from './routes/spec'
 import { Route as WhyRouteImport } from './routes/why'
+import { Route as ModelApiRouteImport } from './routes/model_.api'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -58,6 +59,11 @@ const WhyRoute = WhyRouteImport.update({
   path: '/why',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ModelApiRoute = ModelApiRouteImport.update({
+  id: '/model_/api',
+  path: '/model/api',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -68,6 +74,7 @@ export interface FileRoutesByFullPath {
   '/model': typeof ModelRoute
   '/spec': typeof SpecRoute
   '/why': typeof WhyRoute
+  '/model/api': typeof ModelApiRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -78,6 +85,7 @@ export interface FileRoutesByTo {
   '/model': typeof ModelRoute
   '/spec': typeof SpecRoute
   '/why': typeof WhyRoute
+  '/model/api': typeof ModelApiRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/model': typeof ModelRoute
   '/spec': typeof SpecRoute
   '/why': typeof WhyRoute
+  '/model_/api': typeof ModelApiRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
     | '/model'
     | '/spec'
     | '/why'
+    | '/model/api'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
     | '/model'
     | '/spec'
     | '/why'
+    | '/model/api'
   id:
     | '__root__'
     | '/'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '/model'
     | '/spec'
     | '/why'
+    | '/model_/api'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -132,6 +144,7 @@ export interface RootRouteChildren {
   ModelRoute: typeof ModelRoute
   SpecRoute: typeof SpecRoute
   WhyRoute: typeof WhyRoute
+  ModelApiRoute: typeof ModelApiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -192,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WhyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/model_/api': {
+      id: '/model_/api'
+      path: '/model/api'
+      fullPath: '/model/api'
+      preLoaderRoute: typeof ModelApiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -204,6 +224,7 @@ const rootRouteChildren: RootRouteChildren = {
   ModelRoute: ModelRoute,
   SpecRoute: SpecRoute,
   WhyRoute: WhyRoute,
+  ModelApiRoute: ModelApiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

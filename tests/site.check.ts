@@ -8,7 +8,8 @@
 //   the nav moves between pages without a reload; a table-of-contents link is a real #anchor
 // - per page: the split view streams and a ?action waits for Approve; the gallery draws every block; the
 //   bench draws every scenario's widget and handles no data and data; the docs render with copy buttons;
-//   the demo, every tile and the spec's Jot examples say how long their compile took
+//   the demo, every tile and the spec's Jot examples say how long their compile took; the API page shows the
+//   prices it's given and gets a new account its first key even when the answer is lost once (the API is answered here)
 // Screenshots (the viewport, and the full page) go to ~/scratch/task-e9ade727d3a3/site/.
 //
 //   JOT_SITE=http://127.0.0.1:3000 bun tests/site.check.ts
@@ -30,7 +31,7 @@ const ALL = [
   { path: "/model", name: "model", title: "Models · Jot" },
   { path: "/integrate", name: "integrate", title: "Integrate · Jot" },
   { path: "/spec", name: "spec", title: "Spec · Jot" },
-
+  { path: "/model/api", name: "api", title: "API · Jot" },
 ]
 const PAGES = ALL.filter((p) => !ONLY || ONLY.includes(p.name))
 type Page = (typeof ALL)[number]
@@ -53,6 +54,12 @@ const FIXTURE = {
   live: [{ id: "l1", prompt: "the most complex widget you can make", model: "anthropic/claude-sonnet-5.5", outcome: "repaired", retries: 1, attempts: 2, ms: 48000 }],
   parity: [{ widget: "Weather", recreated: "yes", jotTokens: 180, originalTokens: 620, delta: -440, missing: "" }, { widget: "Diff", recreated: "partial", jotTokens: 300, originalTokens: 400, delta: -100, missing: "inline word diff" }],
 }
+
+const PRICING = { model: "jot-2b", currency: "usd", usd_per_million_tokens: { input: 0.5, output: 5 }, billing: "monthly", monthly_limit_usd: { default: 25, max: 500 }, context_tokens: 8192, max_output_tokens: 4096 }
+type Call = { method: string; path: string; body: any }
+/** What /model/api hears from the API, whichever it calls: a status and JSON, or null for an answer lost on its way. */
+let api: (c: Call) => { status: number; json: unknown } | null = (c) => (c.path === "/pricing" ? { status: 200, json: PRICING } : { status: 401, json: { error: { code: "invalid_api_key", message: "Invalid API key." } } })
+const apiCalls: Call[] = []
 
 // how many of these elements say how long a compile took ("compiled in 0.06 ms")
 const TIMED = (sel: string) => `[...document.querySelectorAll(${JSON.stringify(sel)})].filter(s => /^compiled in [\\d.]+ ms$/.test(s.textContent.trim())).length`
@@ -105,7 +112,7 @@ for (const p of PAGES) {
   check(`a path with no page is the not-found page${dev ? "" : " with a 404"}`, (dev || res.status === 404) && html.includes("Page not found") && html.includes("noindex"), res.status)
   const sitemap = await fetch(`${SITE}/sitemap.xml`)
   const map = await sitemap.text()
-  if (!dev) check("sitemap.xml lists the pages, not the 404", sitemap.ok && ["/gallery", "/bench", "/model", "/integrate", "/spec"].every((p) => map.includes(`jotui.sents.dev${p}<`)) && !map.includes("/404"), sitemap.status)
+  if (!dev) check("sitemap.xml lists the pages, not the 404", sitemap.ok && ["/gallery", "/bench", "/model", "/model/api", "/integrate", "/spec"].every((p) => map.includes(`jotui.sents.dev${p}<`)) && !map.includes("/404"), sitemap.status)
 }
 
 const { cdp, close } = await launchChrome({ width: 1440, height: 900 })
@@ -113,6 +120,7 @@ try {
   await cdp.send("Page.enable")
   await cdp.send("Runtime.enable")
   await cdp.send("Network.enable")
+  await answerApi()
   await flows()
   for (const size of SIZES)
     for (const scheme of SCHEMES)
@@ -126,6 +134,79 @@ try {
   await close()
 }
 done()
+
+// ------------------------------------------------------------------ the hosted API, answered here
+
+async function answerApi() {
+  const headers = ["origin", "methods", "headers"].map((h) => ({ name: `access-control-allow-${h}`, value: "*" })).concat({ name: "access-control-allow-headers", value: "authorization, content-type" })
+  cdp.on("Fetch.requestPaused", ({ requestId, request }) => {
+    const reply = (responseCode: number, json?: unknown) =>
+      cdp.send("Fetch.fulfillRequest", { requestId, responseCode, responseHeaders: [...headers, { name: "content-type", value: "application/json" }], ...(json === undefined ? {} : { body: Buffer.from(JSON.stringify(json)).toString("base64") }) })
+    if (request.method === "OPTIONS") return void reply(204).catch(() => {})
+    const c = { method: request.method, path: new URL(request.url).pathname, body: request.postData ? JSON.parse(request.postData) : undefined }
+    apiCalls.push(c)
+    const a = api(c)
+    void (a ? reply(a.status, a.json) : cdp.send("Fetch.failRequest", { requestId, errorReason: "ConnectionReset" })).catch(() => {})
+  })
+  await cdp.send("Fetch.enable", { patterns: [{ urlPattern: "https://zachsents--jot-api*" }] })
+}
+
+/** The account a key opens: this month, the next invoice, the limit, the keys. */
+async function signedIn(tag: string, cut: () => Promise<string[]>) {
+  const usual = api
+  const now = 1798070400
+  const keys = [{ id: "abcd1234", label: "first key", created: now - 86400 * 9, this_key: true }, { id: "efgh5678", label: "the staging server's own key, forty long", created: now - 86400, this_key: false }]
+  const account = { customer: "cus_Fixture1", email: "somebody.with.a.long.name@example.com", mode: "live", subscription: { id: "sub_1", status: "active", period_start: now - 86400 * 9, period_end: now + 86400 * 21 }, usage: { input_tokens: 1234567, output_tokens: 2345678, cost_usd: 12.345674 }, upcoming_invoice: { amount_due_usd: 12.35, total_usd: 12.35, period_end: now + 86400 * 21, next_payment_attempt: now + 86400 * 21 }, monthly_limit_usd: 25, keys }
+  const days = [0, 1, 2, 3].map((i) => ({ date: `2026-12-2${i}`, input_tokens: 300000 + i, output_tokens: 580000 + i, cost_usd: 3.05 }))
+  api = (c) => (c.path === "/account" ? { status: 200, json: account } : c.path === "/account/usage" ? { status: 200, json: { days } } : usual(c))
+  await cdp.eval(`sessionStorage.setItem("jot-api-key", "jot_test_cus_Fixture1_abcd1234_" + "k".repeat(32)); window.__old = 1`)
+  await cdp.send("Page.reload", {})
+  await cdp.waitFor(`!window.__old && document.querySelectorAll("#a-account .api-keys tbody tr").length === 2`, 30000)
+  const h = await cdp.eval<any>(`({ text: document.querySelector("#a-account").innerText, rows: document.querySelectorAll("#a-account .api-keys tbody tr").length, wide: document.scrollingElement.scrollWidth - innerWidth })`)
+  const missing = ["somebody.with.a.long.name@example.com", "$12.35", "1,234,567", "2,345,678", "abcd1234", "first key"].filter((t) => !h.text.includes(t))
+  check(`${tag}: signed in, the account shows its usage, next invoice and keys`, h.rows === 2 && missing.length === 0 && h.wide <= 0, `missing ${missing.join()}, ${h.wide} too wide`)
+  await cdp.eval(`document.querySelector("#a-account").scrollIntoView()`)
+  await Bun.sleep(150)
+  await shot(cdp, `${tag}-signed-in.png`)
+  check(`${tag}: signed in, no table cuts its text off`, (await cut()).length === 0, (await cut()).join(" | "))
+  api = usual
+  await cdp.eval(`sessionStorage.clear(); window.__old = 1`)
+  await cdp.send("Page.reload", {})
+  await cdp.waitFor(`!window.__old && document.querySelectorAll("#a-account form").length === 2`, 30000)
+}
+
+/** Back from Stripe Checkout: the first key, when the answer to the claim gets lost, and when it was claimed before. */
+async function claiming() {
+  const usual = api
+  const KEY = `jot_test_cus_Fixture1_abcd1234_${"k".repeat(32)}`
+  const back = "/model/api?session_id=cs_test_fixture"
+  const press = (label: string) => `[...document.querySelectorAll("#a-account button")].find(b => b.textContent.trim() === ${JSON.stringify(label)})`
+  const claims = () => apiCalls.filter((c) => c.path === "/account/claim").map((c) => c.body)
+  let lost = 2
+  api = (c) => (c.path === "/account/claim" ? (lost-- > 0 ? null : { status: 200, json: { key: KEY, id: "abcd1234" } }) : usual(c))
+  apiCalls.length = 0
+  await cold(cdp, back)
+  const asks = await cdp.waitFor(`!!${press("Try again")}`, 30000)
+  const at = await cdp.eval<any>(`({ url: location.search, said: document.querySelector("#a-account [role=alert]")?.textContent, forms: document.querySelectorAll("#a-account form").length })`)
+  check("api: a lost first key can be asked for again, and the page doesn't offer a second signup", asks && at.url.includes("session_id=cs_test_fixture") && at.said.length > 20 && at.forms === 0, JSON.stringify(at))
+  await shot(cdp, "api-claim-lost.png")
+  await cdp.eval(`window.__old = 1`)
+  await cdp.send("Page.reload", {})
+  await cdp.waitFor(`!window.__old && !!${press("Try again")}`, 30000)
+  await cdp.eval(`${press("Try again")}.click()`)
+  const got = await cdp.waitFor(`document.querySelector("#a-account .api-keybox code")?.textContent === ${JSON.stringify(KEY)}`, 15000)
+  await cdp.waitFor(`!location.search`, 5000)
+  const now = await cdp.eval<any>(`({ url: location.pathname + location.search, kept: Object.keys(localStorage).filter(k => k.startsWith("jot-api-claim")) })`)
+  check("api: asking again shows the key, then drops the session from the address and the claim from storage", got && now.url === "/model/api" && now.kept.length === 0, JSON.stringify(now))
+  const tokens = new Set(claims().map((b) => b.idempotency_key))
+  check("api: a reload and a retry make the same claim", claims().length === 3 && tokens.size === 1 && [...tokens][0]?.length >= 32, JSON.stringify([claims().length, tokens.size]))
+  api = (c) => (c.path === "/account/claim" ? { status: 409, json: { error: { code: "already_claimed", message: "This signup's key was already shown once." } } } : usual(c))
+  await cold(cdp, back)
+  await cdp.waitFor(`!location.search && document.querySelectorAll("#a-account form").length === 2`, 30000)
+  const over = await cdp.eval<any>(`({ url: location.search, said: document.querySelector("#a-account [role=alert]")?.textContent, forms: document.querySelectorAll("#a-account form").length, again: !!${press("Try again")} })`)
+  check("api: a signup claimed before says so, with sign-up and sign-in", !over.url && /already shown/.test(over.said ?? "") && over.forms === 2 && !over.again, JSON.stringify(over))
+  api = usual
+}
 
 // ------------------------------------------------------------------ moving around
 
@@ -149,7 +230,7 @@ async function flows() {
   check("/spec#heading loads at the heading", top >= 0 && top < 160, top)
   // the nav moves between pages without a reload (every page in the nav, whatever ONLY says)
   await cdp.eval(`window.__stay = 1`)
-  const nav = ALL.filter((p) => p.path !== "/why")
+  const nav = ALL.filter((p) => p.path !== "/why" && p.path !== "/model/api")
   for (const p of nav) {
     await cdp.eval(`[...document.querySelectorAll(".nav a")].find(a => a.getAttribute("href") === ${JSON.stringify(p.path)}).click()`)
     const ok = await cdp.waitFor(ready(p), 30000)
@@ -334,6 +415,26 @@ async function pageChecks(tag: string, size: (typeof SIZES)[number], scheme: str
     check(`${tag}: the spec renders (headings, tables, highlighted Jot, copy buttons)`, h.h2 > 2 && h.tables > 0 && h.jot > 0 && h.copy > 0, JSON.stringify(h))
     const sTimed = await cdp.waitFor(`${TIMED(".md .md-ms")} === document.querySelectorAll(".md pre.is-jot").length`, 15000)
     check(`${tag}: each Jot example says how long its compile took`, sTimed, await cdp.eval<number>(TIMED(".md .md-ms")))
+  }
+  if (p.name === "api") {
+    await cdp.waitFor(`document.querySelector(".api-pricing td.n")?.textContent.includes("$")`, 15000)
+    const h = await cdp.eval<any>(`({ prices: [...document.querySelectorAll(".api-pricing td.n")].slice(0, 2).map(e => e.textContent), forms: document.querySelectorAll("#a-account form").length, copy: document.querySelectorAll(".md-code .copy-btn").length, code: document.querySelectorAll(".md-code").length })`)
+    check(`${tag}: the prices the API gives, sign-up and sign-in, and code to copy`, h.prices.join() === "$0.50 per million,$5.00 per million" && h.forms === 2 && h.code >= 4 && h.copy === h.code, JSON.stringify(h))
+    // a table scrolls inside its box, so text past the edge is only seen by looking for it
+    const cut = () => cdp.eval<string[]>(`[...document.querySelectorAll(".page-api .table-box")].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.slice(0, 60))`)
+    check(`${tag}: no table cuts its text off`, (await cut()).length === 0, (await cut()).join(" | "))
+    await signedIn(tag, cut)
+    if (first) {
+      const eye = `document.querySelector(".api-secret button")`
+      const type = () => cdp.eval<string>(`document.querySelector(".api-secret input").type`)
+      const hidden = await type()
+      await cdp.eval(`${eye}.click()`)
+      const shown = await type()
+      check(`${tag}: the eye shows the key being typed, and says it's pressed`, hidden === "password" && shown === "text" && (await cdp.eval(`${eye}.getAttribute("aria-pressed")`)) === "true", [hidden, shown])
+      await claiming()
+      await cold(cdp, p.path)
+      await cdp.waitFor(ready(p), 30000)
+    }
   }
   if (p.name === "why") {
     const h = await cdp.eval<any>(`({ paras: document.querySelectorAll(".why p").length, next: [...document.querySelectorAll(".why-next a")].map(a => a.getAttribute("href")) })`)
